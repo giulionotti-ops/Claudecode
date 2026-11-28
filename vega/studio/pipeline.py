@@ -1,6 +1,7 @@
 """Make one video for a channel agent. This script is the orchestrator, so orchestration costs no tokens.
 
-  python3 -m studio.pipeline make <aid> [--draft]       # next video, start to "ready for review" (--draft: 540x960, 15 fps test)
+  python3 -m studio.pipeline make <aid> [--draft] [--script film.md]   # next video (--draft: 540x960, 15 fps test;
+                                                       #  --script: the owner's own film script, no marketer)
   python3 -m studio.pipeline fix <aid> <vid> "<note>"   # the owner asked for changes
   python3 -m studio.pipeline analyse <aid>              # analyst session (after stats.py)
 
@@ -22,9 +23,9 @@ import sys
 import uuid
 from pathlib import Path
 
-from . import audit, channel, director_learn, gate, shotlist, state
+from . import audit, channel, director_learn, filmscript, gate, shotlist, state
 
-TIMEOUT = {"marketer": 25 * 60, "producer": 75 * 60, "supervisor": 12 * 60, "director": 20 * 60, "analyst": 15 * 60}
+TIMEOUT = {"marketer": 25 * 60, "producer": 110 * 60, "supervisor": 12 * 60, "director": 20 * 60, "analyst": 15 * 60}
 LABEL = {**channel.ROLE_LABEL, "director": "Directing"}
 DRAFT_SIZE = "540x960"
 TOOLS = "Bash Read Write Edit Glob Grep Skill Agent WebSearch WebFetch TodoWrite"
@@ -152,10 +153,11 @@ def _direct(aid: str, vid: str, vdir: Path) -> bool | None:
         rounds = int(state.channel(aid).get("script_rounds", 3))
     except (TypeError, ValueError):
         rounds = 3
+    owner = (vdir / "owner_script.txt").exists()
     for f in ("script_review.json", "shotlist.json"):
         (vdir / f).unlink(missing_ok=True)
-    _role(aid, vid, vdir, "supervisor", brief="director")
-    for r in range(1, rounds + 1):
+    _role(aid, vid, vdir, "supervisor", OWNER_BRIEF if owner else "", brief="director")
+    for r in range(1, 0 if owner else rounds + 1):   # the owner's own script is never sent back to the marketer
         review = channel.read_json(vdir / "script_review.json", {})
         score = _script_score(vdir)
         if review.get("ok") is not False and score >= need:
@@ -170,16 +172,23 @@ def _direct(aid: str, vid: str, vdir: Path) -> bool | None:
         (vdir / "shotlist.json").unlink(missing_ok=True)
         _role(aid, vid, vdir, "supervisor", f"The marketer rewrote the script (round {r}). Score it again honestly; "
               f"write the shot list only if it reaches {need}/10.", brief="director")
-    if _script_score(vdir) < need or channel.read_json(vdir / "script_review.json", {}).get("ok") is False:
+    if not owner and (_script_score(vdir) < need or channel.read_json(vdir / "script_review.json", {}).get("ok") is False):
         return None
     if _script_ok(vdir):   # a rewrite must still pass the script rules
         channel.event(aid, "direct", f"The rewritten script of {vid} breaks the script rules: {_script_ok(vdir)}", video=vid)
         return None
-    errs = shotlist.check(vdir, channel.read_json(channel.paths(aid)["style"], {}))
+    style = channel.read_json(channel.paths(aid)["style"], {})
+    if owner:   # the owner's film decides the length
+        style = {**style, "max_seconds": max(float(style.get("max_seconds") or 0),
+                                             filmscript.parse((vdir / "film_script.md").read_text()).get("duration", 0) + 1)}
+
+    def problems() -> list[str]:
+        return shotlist.check(vdir, style) + [f"film script: {e}" for e in filmscript.check(vdir, owner)]
+    errs = problems()
     if errs and (vdir / "shotlist.json").exists():
-        _role(aid, vid, vdir, "supervisor", "Your shot list did not pass the check. Fix exactly these, keep the rest:\n- "
-              + "\n- ".join(errs[:15]), brief="director")
-        errs = shotlist.check(vdir, channel.read_json(channel.paths(aid)["style"], {}))
+        _role(aid, vid, vdir, "supervisor", "Your film script / shot list did not pass the check. Fix exactly these, "
+              "keep the rest:\n- " + "\n- ".join(errs[:15]), brief="director")
+        errs = problems()
     if errs:
         channel.event(aid, "direct", f"The shot list for {vid} is incomplete ({len(errs)} problems); the producer uses it as a guide.",
                       video=vid)
@@ -188,6 +197,29 @@ def _direct(aid: str, vid: str, vdir: Path) -> bool | None:
     n = len(shotlist.load(vdir).get("shots", []))
     channel.event(aid, "direct", f"Shot list for {vid} ready: {n} shots", video=vid)
     return True
+
+
+OWNER_BRIEF = ("OWNER FILM SCRIPT: the owner wrote `film_script.md` (see `owner_script.txt`). It is the script: never "
+               "rewrite its words, never send it back. Score it in script_review.json for the record only. Your job: "
+               "turn it 1:1 into shotlist.json - one or more shotlist shots per film-script SHOT, cut exactly where it "
+               "cuts, every timed moment kept, any gap in its times filled as the hold its editing rhythm names. Add "
+               "what the owner left out (lens, light carried over, palette, materials, assets, the real film frame) in "
+               "the shot list, never in the film script. `python3 -m studio.filmscript check videos/<NNN>` must say ok.")
+
+
+def _adherence(vdir: Path) -> list[str]:
+    """With a film script, the supervisor must score every one of its shots in adherence.json."""
+    fs = channel.read_json(vdir / "film_script.json", {})
+    if not fs.get("shots"):
+        return []
+    ad = channel.read_json(vdir / "adherence.json", {})
+    rows = {str(x.get("id")): x for x in ad.get("shots") or [] if isinstance(x, dict)}
+    miss = [s["id"] for s in fs["shots"] if s["id"] not in rows]
+    if miss:
+        return [f"adherence.json does not score film-script shots {', '.join(miss)}"]
+    low = [f"SHOT {i} {_num(x.get('score')):g}/10 ({'; '.join(map(str, x.get('missing') or []))[:120]})"
+           for i, x in rows.items() if _num(x.get("score")) < 7]
+    return [f"render does not follow the film script: {', '.join(low)}"] if low else []
 
 
 def _check(aid: str, vid: str, vdir: Path) -> dict:
@@ -216,6 +248,10 @@ def _check(aid: str, vid: str, vdir: Path) -> dict:
     if not g["ok"]:
         verdict["ok"] = False
         verdict.setdefault("issues", []).append({"role": "producer", "fix": "; ".join(g["problems"])})
+    ad = _adherence(vdir)
+    if ad:   # a shot that does not match its film-script block is never ok
+        verdict["ok"] = False
+        verdict.setdefault("issues", []).append({"role": "producer", "fix": "; ".join(ad)})
     for role, x in a["roles"].items():
         if x["missing"]:
             verdict["ok"] = False
@@ -273,12 +309,39 @@ def _finish(aid: str, vid: str, vdir: Path, verdict: dict) -> dict:
     return v
 
 
-def make(aid: str, draft: bool = False) -> dict:
+def _owner_script(vdir: Path, src: Path) -> str | None:
+    """The owner's film script becomes the video's script: no marketer, no rewrite. Returns a problem or None."""
+    errs = filmscript.adopt(vdir, src)
+    if errs:
+        return "the owner's film script: " + "; ".join(errs[:5])
+    text = (vdir / "film_script.md").read_text()
+    fs = filmscript.parse(text)
+    prem = re.search(r"premise:?\**\s*(.+)", text, re.I)
+    lines = [f'{d["who"]}: "{d["line"]}"' for s in fs["shots"] for d in s["dialogue"]]
+    channel.write_json(vdir / "script.json", {
+        "topic": fs["title"], "angle": "owner film script", "hook": (lines or [fs["title"]])[0],
+        "script": "\n".join(lines) or fs["title"], "title": fs["title"].title(),
+        "description": prem.group(1).strip() if prem else fs["title"],
+        "beats": [{"line": " / ".join(d["line"] for d in s["dialogue"]), "picture": f"SHOT {s['id']}: {s['title']}"}
+                  for s in fs["shots"]],
+        "experiment": "owner-written film script at full shooting-script detail", "skills_used": []})
+    (vdir / "SOURCES.md").write_text("Fiction written by the owner: no factual claims.\n")
+    return None
+
+
+def make(aid: str, draft: bool = False, script: Path | None = None) -> dict:
     vid, vdir = _new_video(aid)
     if draft:
         channel.write_json(vdir / "draft.json", {"draft": True, "size": DRAFT_SIZE, "fps": 15})
         channel.update_video(aid, vid, draft=True)
-    if not _role(aid, vid, vdir, "marketer") or _script_ok(vdir):
+    if script:
+        problem = _owner_script(vdir, script)
+        if problem:
+            channel.update_video(aid, vid, status="failed", summary=problem)
+            channel.event(aid, "failed", f"Video {vid} stopped: {problem}", video=vid, important=True)
+            return channel.update_video(aid, vid)
+        channel.event(aid, "script", f"Video {vid}: the owner's film script '{filmscript.parse((vdir / 'film_script.md').read_text())['title']}' is the script", video=vid)
+    elif not _role(aid, vid, vdir, "marketer") or _script_ok(vdir):
         problem = _script_ok(vdir) or "the marketer session failed"
         _role(aid, vid, vdir, "marketer", f"The last try failed: {problem}. Write script.json and SOURCES.md now.")
         if _script_ok(vdir):
@@ -291,6 +354,8 @@ def make(aid: str, draft: bool = False) -> dict:
         channel.event(aid, "error", f"Director pass failed: {str(e)[:160]}", video=vid)
         # the score gate still holds: render only a script that reached min_score and passes the rules
         directed = None if _script_score(vdir) < min_score(aid) or _script_ok(vdir) else True
+    if directed is None and script:   # an owner's script is never stopped by the score
+        directed = True
     if directed is None:   # the script never reached min_score: nothing is rendered, no credits spent on a video
         score, need = _script_score(vdir), min_score(aid)
         summary = f"The script stopped at {score:g}/10 (needs {need}/10); nothing was rendered."
@@ -342,6 +407,14 @@ def busy(aid: str) -> bool:
 def main(argv: list[str]) -> int:
     draft = "--draft" in argv
     argv = [a for a in argv if a != "--draft"]
+    script = None
+    if "--script" in argv:
+        i = argv.index("--script")
+        if i + 1 >= len(argv) or not Path(argv[i + 1]).exists():
+            print("--script needs an existing film script file")
+            return 2
+        script = Path(argv[i + 1]).resolve()
+        del argv[i:i + 2]
     if len(argv) < 2 or argv[0] not in ("make", "fix", "analyse"):
         print(__doc__)
         return 2
@@ -356,7 +429,7 @@ def main(argv: list[str]) -> int:
         return 3
     try:
         if argv[0] == "make":
-            out = make(argv[1], draft=draft)
+            out = make(argv[1], draft=draft, script=script)
         elif argv[0] == "fix":
             out = fix(argv[1], argv[2], argv[3])
         else:

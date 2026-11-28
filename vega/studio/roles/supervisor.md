@@ -26,6 +26,11 @@ and make sure nobody was lazy.
 6. Film detail: put the stills next to the film frames the shot list names. Plain CG (perfect surfaces, an empty
    dark void, no foreground, no atmosphere, razor edges) scores 6 at most, however clean it is. Name what is
    missing per shot ("3A: no wear on the brass, no foreground, void background").
+6b. Film script: if `film_script.md` exists, run `python3 -m studio.filmscript checklist videos/<NNN>` and score
+   every SHOT against its numbered lines by looking at the frames at those times. Write `adherence.json`:
+   `{"shots": [{"id": "1", "score": 0-10, "seen": [line numbers done], "missing": ["what is not on screen"]}]}`,
+   one row per film-script shot, no shot left out. A shot under 7 sends the video back; be strict - the timed
+   moments, the light, the camera move and the exit are what count.
 7. Effort: the roles used their skills fully (audit.json), and the video is not a lazy copy of the last one.
 
 ## Write `verdict.json`

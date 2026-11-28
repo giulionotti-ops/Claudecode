@@ -30,7 +30,16 @@ will build, shot by shot, as precisely as a Hollywood shooting script. The produ
    each `refs/<subject>/sheet.jpg` (numbers match `refs.json`: artist, date, source). Borrow real details: how
    artists drew the wings, the feathers, the metal, the proportions, the light. Put them in the shots
    (`"refs": "griffin sheet 02 + 06: lion haunches, eagle crest, folded wings"`).
-3. Then write `shotlist.json`: every second of the video designed - size, angle, lens, camera move,
+3. **Film script first** (`film_script.md`, format in the `neesmo-director` skill's `references/film-script.md`):
+   the owner's bar is a shooting script a VFX team could build from - "The Thing in the Woods" level. Header
+   (creative direction, premise, the most important thing), scenes, every `**SHOT n — SIZE (mm:ss–mm:ss)**` with
+   40+ words of set and people, a Lighting block, Camera movement, Sound, timed moments ("At 00:21, her head moves
+   15 degrees left"), dialogue with delivery notes, and an exit (`Cut.`). Close with the VFX execution notes
+   (hero asset, environmental VFX, colour palette, editing rhythm table, one final creative instruction). Run
+   `python3 -m studio.filmscript check videos/<NNN>` until it says ok. If `owner_script.txt` exists the owner
+   wrote `film_script.md`: never change a word of it; your work starts at the shot list.
+4. Then write `shotlist.json` from the film script: one or more shotlist shots per film-script SHOT, cutting exactly
+   where it cuts, every timed moment and line kept, every second of the video designed - size, angle, lens, camera move,
    lighting, palette, composition, action, VFX, on-screen text, layered SFX, music cue, transition, and the
    real film whose technique you borrow. Fit the engine in `style.json` (what it can animate). With the
    `neesmo-3d` engine, plan like a cinematographer on a real set: materials (what each object is made of and how
@@ -40,8 +49,9 @@ will build, shot by shot, as precisely as a Hollywood shooting script. The produ
    macro", "Blade Runner 2049 haze", "Fight Club title-sequence macro") and list in `vfx` the details that make it
    dense: the HDRI place, the worn surfaces, bevels, screws and seams, the foreground element, the haze or dust.
    A shot with nothing but the subject on a dark background is not a plan.
-4. Run `python3 -m studio.shotlist check videos/<NNN>` (from this folder) and fix every line it prints. Repeat until it says `ok`.
-5. Append one line to `neesmo/director/notes.md`: `- <NNN>: <one thing you tried on purpose and why>`.
-6. Append 1-2 lines to `neesmo/board.md`, e.g. `- @producer 012: shot 3B is the hero shot, give the orbit 4 full seconds.`
+5. Run `python3 -m studio.shotlist check videos/<NNN>` and `python3 -m studio.filmscript check videos/<NNN>` (from
+   this folder) and fix every line they print. Repeat until both say `ok`.
+6. Append one line to `neesmo/director/notes.md`: `- <NNN>: <one thing you tried on purpose and why>`.
+7. Append 1-2 lines to `neesmo/board.md`, e.g. `- @producer 012: shot 3B is the hero shot, give the orbit 4 full seconds.`
 
 End your reply with one line: how many shots, the hook shot, and the main film reference.

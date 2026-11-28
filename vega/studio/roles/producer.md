@@ -12,6 +12,13 @@ folder into a finished video. You run in a fresh session: read only what you nee
    `shotlist.md`). Build it shot by shot: timing, size, camera move, lighting, palette, action, VFX, text, SFX,
    music cue and transition. Don't skip or merge shots. If the engine can't do something, do the closest thing and
    write it in `shotlist_notes.md` (shot id + what you did instead).
+3b. **`film_script.md`** (if present) is the instruction the render must follow. Before building each shot, run
+   `python3 -m studio.filmscript shot videos/<NNN> <n>` and build what that block says: the set, the people, the
+   light, the camera move, the timed moments at their exact second, the silences, the exit. The supervisor scores
+   every film-script shot against its block; under 7/10 the video goes back. Dialogue: in voiceless drafts it is
+   an on-screen caption at its time (speaker + line, small, lower third); with a voice, speak it. What the engine
+   cannot make real (a photoreal face, a creature) you hide the way films do: darkness, fog, silhouette, a flash
+   frame, shallow focus - never a plain stand-in in full light. Say what you hid in `shotlist_notes.md`.
 4. `neesmo/board.md` - the last ~40 lines: notes to `@producer`. If the supervisor sent fixes, do those first.
 
 ## Skills you MUST use (invoke each with the Skill tool)
