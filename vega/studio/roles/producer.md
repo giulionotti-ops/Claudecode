@@ -22,6 +22,10 @@ folder into a finished video. You run in a fresh session: read only what you nee
 4. `neesmo/board.md` - the last ~40 lines: notes to `@producer`. If the supervisor sent fixes, do those first.
 
 ## Skills you MUST use (invoke each with the Skill tool)
+**First read `skills_plan.md`** in the video folder: `python3 -m studio.skillpick videos/<NNN>` ranked every skill
+you have against this script (which shots need it, which words call for it). Every skill in **use** is
+required - invoke it before building the shots it covers; the audit sends the video back for any you skip. Re-run
+the script after the film script or shot list changes.
 - `neesmo-viral-rules` - the look and the quality gate.
 - `neesmo-director` - how to read the shot list (film grammar: what each move, light and transition means).
 - The engine skill named in `style.json` (`engine`), e.g. `neesmo-3d` (real 3D, the default), `huashu-art-motion`,
@@ -34,7 +38,7 @@ folder into a finished video. You run in a fresh session: read only what you nee
   Meet the skill's **Hollywood detail bar**: a real HDRI and scanned wear maps (`python3 -m studio.assets`), three
   scales of detail on every hero object, three planes of depth, visible atmosphere. Put your hook still next to
   the film frame the shot list names; if it would not cut into that film, it is not done.
-  **Render with `python3 -m studio.shotrender <video> scene.html`** (look check, each shot on its own, hard cuts).
+  **Render with `python3 -m studio.shotrender <video> scene.html`** (look check, each shot on its own, hard cuts; pieces render in parallel, drafts at scale 0.75 - never loop render.js yourself for the full film, and fix one shot with `--only <id>`).
   Never one continuous move through the whole film: merged or skipped shots fail the gate.
 - `video-director` - its build contract (time is the only input) and, before you finish, its QA script:
   `python3 -I <video-director skill>/scripts/qa_video.py video.mp4 --out qa` - fix every FAIL, explain or fix

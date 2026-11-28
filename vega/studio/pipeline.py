@@ -23,7 +23,7 @@ import sys
 import uuid
 from pathlib import Path
 
-from . import audit, channel, director_learn, filmscript, gate, shotlist, state
+from . import audit, channel, director_learn, filmscript, gate, shotlist, skillpick, state
 
 TIMEOUT = {"marketer": 25 * 60, "producer": 110 * 60, "supervisor": 12 * 60, "director": 20 * 60, "analyst": 15 * 60}
 LABEL = {**channel.ROLE_LABEL, "director": "Directing"}
@@ -230,7 +230,8 @@ def _check(aid: str, vid: str, vdir: Path) -> dict:
     g = gate.check(vdir, style)
     (vdir / "gate.json").write_text(json.dumps(g, indent=1))
     v = next(x for x in channel.queue(aid) if x["id"] == vid)
-    a = audit.audit(state.channel_dir(aid), v.get("sessions", {}), style.get("engine", ""))
+    a = audit.audit(state.channel_dir(aid), v.get("sessions", {}), style.get("engine", ""),
+                    channel.read_json(vdir / "skills_plan.json", {}).get("use") or [])
     (vdir / "audit.json").write_text(json.dumps(a, indent=1))
     channel.event(aid, "gate", "Checks passed" if g["ok"] and a["ok"] else
                   "Checks found: " + "; ".join(g["problems"] + [f"{r} skipped {', '.join(x['missing'])}"
@@ -309,6 +310,16 @@ def _finish(aid: str, vid: str, vdir: Path, verdict: dict) -> dict:
     return v
 
 
+def _pick_skills(aid: str, vdir: Path) -> None:
+    """Which skills fit this script (studio.skillpick): written before the producer starts, required by the audit."""
+    try:
+        p = skillpick.write(vdir, state.channel_dir(aid) / ".roles" / "producer" / ".claude" / "skills",
+                            channel.read_json(channel.paths(aid)["style"], {}))
+        channel.event(aid, "skills", f"Skills for this script: {', '.join(p['use'])}", video=vdir.name)
+    except Exception as e:   # never stop a video over the plan; the producer can run it itself
+        channel.event(aid, "skills", f"skill plan failed: {str(e)[:120]}", video=vdir.name)
+
+
 def _owner_script(vdir: Path, src: Path) -> str | None:
     """The owner's film script becomes the video's script: no marketer, no rewrite. Returns a problem or None."""
     errs = filmscript.adopt(vdir, src)
@@ -363,6 +374,7 @@ def make(aid: str, draft: bool = False, script: Path | None = None) -> dict:
                              title=channel.read_json(vdir / "script.json", {}).get("title"))
         channel.event(aid, "video", f"Video {vid}: {summary}", video=vid, status="needs_owner", important=True)
         return channel.update_video(aid, vid)
+    _pick_skills(aid, vdir)
     _role(aid, vid, vdir, "producer")
     verdict = _check(aid, vid, vdir)
     verdict = _fix_rounds(aid, vid, vdir, verdict)

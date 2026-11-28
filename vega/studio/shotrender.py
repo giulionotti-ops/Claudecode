@@ -4,6 +4,10 @@ One long camera move through the whole film hides the director's cuts. This scri
 shotlist.json on its own (render.js --from <start> --to <end>) and joins them, so each planned cut really is a cut.
 
   python3 -m studio.shotrender videos/<NNN> scene.html [--w 540 --h 960 --fps 15] [--only 4B,7A] [--out picture.mp4]
+                                [--jobs 3] [--scale 0.75]
+
+- Fast: shots are cut into ~3 s pieces rendered in parallel (--jobs, default half the CPU cores, max 4).
+  Drafts (draft.json) draw at --scale 0.75 and upscale; finals at 1.
 
 - Runs studio.looklint on the scene first and stops if the film-look basics are missing (--force skips it).
 
@@ -12,6 +16,8 @@ shotlist.json on its own (render.js --from <start> --to <end>) and joins them, s
 - Writes <video>/shots/<id>.mp4 and <video>/<out> (picture only, no sound; mix sound and captions after).
 """
 import hashlib
+import os
+from concurrent.futures import ThreadPoolExecutor
 import json
 import re
 import subprocess
@@ -19,6 +25,7 @@ import sys
 from pathlib import Path
 
 ENGINE = Path(__file__).parent / "skills" / "neesmo-3d" / "engine" / "render.js"
+CHUNK = 3.0   # seconds per parallel piece
 
 
 def _opt(argv: list[str], key: str, default: str) -> str:
@@ -31,7 +38,8 @@ def _opt(argv: list[str], key: str, default: str) -> str:
     return default
 
 
-def render(vdir: Path, scene: Path, w: int, h: int, fps: int, only: set[str], out: str) -> int:
+def render(vdir: Path, scene: Path, w: int, h: int, fps: int, only: set[str], out: str,
+           jobs: int = 1, scale: float = 1.0) -> int:
     sl = json.loads((vdir / "shotlist.json").read_text())
     shots = sl.get("shots") or []
     if not shots:
@@ -47,7 +55,7 @@ def render(vdir: Path, scene: Path, w: int, h: int, fps: int, only: set[str], ou
     sd.mkdir(exist_ok=True)
     # a kept clip is reused only if the scene, the size and the shot times are exactly what made it
     scene_hash = hashlib.md5(scene.read_bytes()).hexdigest()
-    done = []
+    done, todo = [], []   # todo: (sid, want, [(piece file, from, to)])
     for s, sid in zip(shots, ids):
         try:
             a, b = float(s.get("start") or 0), float(s.get("end") or 0)
@@ -58,26 +66,60 @@ def render(vdir: Path, scene: Path, w: int, h: int, fps: int, only: set[str], ou
             print(f"shot {sid}: end must be after start ({a}-{b}); fix shotlist.json")
             return 1
         f, meta = sd / f"{sid}.mp4", sd / f"{sid}.json"
-        want = {"start": a, "end": b, "w": w, "h": h, "fps": fps, "scene": scene_hash}
+        want = {"start": a, "end": b, "w": w, "h": h, "fps": fps, "scene": scene_hash, "scale": scale}
         try:
             same = json.loads(meta.read_text()) == want
         except (OSError, ValueError):
             same = False
-        if same and f.exists() and sid not in only:
-            done.append(f)
-            continue
-        print(f"shot {sid}: {a:.2f}-{b:.2f} s", flush=True)
-        part = sd / f"{sid}.part.mp4"
-        part.unlink(missing_ok=True)
-        r = subprocess.run(["node", str(ENGINE), str(scene), str(part), "--w", str(w), "--h", str(h),
-                            "--fps", str(fps), "--from", str(a), "--to", str(b)])
-        if r.returncode or not part.exists() or part.stat().st_size < 1000:
-            part.unlink(missing_ok=True)
-            print(f"shot {sid} failed; fix the scene and run again (finished shots are kept)")
-            return 1
-        part.replace(f)
-        meta.write_text(json.dumps(want))
         done.append(f)
+        if same and f.exists() and sid not in only:
+            continue
+        n = round((b - a) * fps)
+        step = max(1, round(CHUNK * fps)) if jobs > 1 else n
+        pieces = [(sd / f"{sid}.p{k:02d}.mp4", a + i / fps, a + min(n, i + step) / fps)
+                  for k, i in enumerate(range(0, n, step))]
+        todo.append((sid, want, pieces))
+
+    def one(piece: tuple[Path, float, float]) -> bool:
+        pf, fa, fb = piece
+        pf.unlink(missing_ok=True)
+        r = subprocess.run(["node", str(ENGINE), str(scene), str(pf), "--w", str(w), "--h", str(h), "--fps", str(fps),
+                            "--from", f"{fa:.6f}", "--to", f"{fb:.6f}", "--scale", str(scale)],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+        ok = not r.returncode and pf.exists() and pf.stat().st_size > 1000
+        if not ok:
+            print(f"piece {pf.name} failed: {(r.stderr or '').strip()[-300:]}", flush=True)
+        return ok
+
+    allp = [p for _, _, ps in todo for p in ps]
+    if allp:
+        print(f"rendering {len(todo)} shots as {len(allp)} pieces, {jobs} at a time (scale {scale:g})", flush=True)
+    with ThreadPoolExecutor(max(1, jobs)) as ex:
+        res = dict(zip([p[0] for p in allp], ex.map(one, allp)))
+    failed = []
+    for sid, want, pieces in todo:
+        if not all(res.get(p[0]) for p in pieces):
+            failed.append(sid)
+            continue
+        f = sd / f"{sid}.mp4"
+        if len(pieces) == 1:
+            pieces[0][0].replace(f)
+        else:
+            pl = sd / f"{sid}.pieces.txt"
+            pl.write_text("".join(f"file '{p[0].name}'\n" for p in pieces))
+            r = subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(pl), "-c", "copy",
+                                str(f)])
+            if r.returncode:
+                failed.append(sid)
+                continue
+            for p in pieces:
+                p[0].unlink(missing_ok=True)
+            pl.unlink(missing_ok=True)
+        (sd / f"{sid}.json").write_text(json.dumps(want))
+        print(f"shot {sid} done", flush=True)
+    if failed:
+        print(f"shots {', '.join(failed)} failed; fix the scene and run again (finished shots are kept)")
+        return 1
     lst = sd / "concat.txt"
     lst.write_text("".join(f"file '{f.name}'\n" for f in done))
     r = subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(lst),
@@ -98,6 +140,12 @@ def main(argv: list[str]) -> int:
         return 2
     only = {x.strip() for x in _opt(argv, "--only", "").split(",") if x.strip()}
     out = _opt(argv, "--out", "picture.mp4")
+    try:
+        jobs = int(_opt(argv, "--jobs", str(max(1, min(4, (os.cpu_count() or 2) // 2)))))
+        scale = float(_opt(argv, "--scale", "0"))
+    except ValueError:
+        print("--jobs needs a whole number, --scale a number")
+        return 2
     force = "--force" in argv
     if force:
         argv.remove("--force")
@@ -123,7 +171,9 @@ def main(argv: list[str]) -> int:
         return 1
     if errs:
         (vdir / "look_skipped.txt").write_text("\n".join(errs))
-    return render(vdir, scene.resolve(), w, h, fps, only, out)
+    if not scale:
+        scale = 0.75 if (vdir / "draft.json").exists() else 1.0
+    return render(vdir, scene.resolve(), w, h, fps, only, out, jobs, scale)
 
 
 if __name__ == "__main__":
