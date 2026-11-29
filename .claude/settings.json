@@ -8,21 +8,53 @@
             "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/session-start.sh"
           }
         ]
+      },
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "graphify hook-guard compact",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Grep",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "graphify hook-guard search",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Read|Glob",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "graphify hook-guard read",
+            "timeout": 10
+          }
+        ]
       }
     ]
   },
   "enabledPlugins": {
-    "claude-code-setup@claude-plugins-official": true,
+    "claude-code-setup@claude-plugins-official": false,
     "claude-mem@thedotmack": true,
-    "lemo-opuscar@lemolab": true,
-    "ponytail@ponytail": true,
-    "hyperframes@hyperframes": true,
-    "ui-ux-pro-max@ui-ux-pro-max-skill": true,
-    "document-skills@anthropic-agent-skills": true,
-    "example-skills@anthropic-agent-skills": true,
-    "andrej-karpathy-skills@karpathy-skills": true,
-    "superpowers@claude-plugins-official": true,
-    "banana-claude@banana-claude-marketplace": true
+    "lemo-opuscar@lemolab": false,
+    "ponytail@ponytail": false,
+    "hyperframes@hyperframes": false,
+    "ui-ux-pro-max@ui-ux-pro-max-skill": false,
+    "document-skills@anthropic-agent-skills": false,
+    "example-skills@anthropic-agent-skills": false,
+    "andrej-karpathy-skills@karpathy-skills": false,
+    "superpowers@claude-plugins-official": false,
+    "banana-claude@banana-claude-marketplace": false
   },
   "extraKnownMarketplaces": {
     "claude-plugins-official": {
@@ -79,5 +111,9 @@
         "repo": "AgriciDaniel/banana-claude"
       }
     }
+  },
+  "env": {
+    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet",
+    "CAVEMAN_DEFAULT_MODE": "ultracave"
   }
 }
