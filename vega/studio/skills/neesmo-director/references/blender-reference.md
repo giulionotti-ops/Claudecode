@@ -41,6 +41,26 @@ film script says instead of what the model guesses. It also saves credits: fewer
    MAINTAIN CONSISTENCY. Match the duration to the reference.
 9. Check every reference number matches the right upload before generating. Draft first, then full quality.
 
+## What the frames show (watched the course clips and images with the huashu-art-motion breakdown)
+- **Blockout vs final, 25 s POV apartment shot:** the final copies the Blender camera path, door positions,
+  corridor depth and when the wife steps in, frame for frame. The blockout is flat white and grey boxes, a black
+  ceiling, one-colour props and a crude block figure. The video model adds the rest: stained plaster, cardboard
+  boxes where the grey cubes were, a warm ceiling practical, the baby, RGB light in the gaming room. So the
+  blockout only needs **camera, layout, scale and timing**. Everything else is anchors and prompt.
+- **Visual anchor = blockout still repainted:** the realistic hallway keeps the exact composition of the Blender
+  still (same door on the left, boxes at the same spot, same vanishing point). Composition from 3D, look from AI.
+- **Storyboard first:** a numbered 12-panel grid (3 x 4) of the hero beats before any 3D.
+- **Location sheet:** one wide establishing panel on top, three close-ups (waterfall, branch, roots) below.
+- **Character sheet:** front full body, back full body, face close-up, flat grey, neutral pose and expression.
+- **Creature sheet:** side view on grey with a **cm ruler** for scale, plus four macro close-ups (eye, skin,
+  foot, tail). The scale bar tells the model how big it is next to the humans.
+- **Blockout iteration:** v1 terrarium was a box packed with trees; v2 was emptier with one tree and a waterfall,
+  bigger and open on top. Empty sets give the camera room; the model fills them later.
+- **The chase (10 s, one continuous move):** top-down overhead on the forest floor with the creature small in
+  frame, descend to ground level, close-up on the man ducking, pan to the companion, tilt up to the creature,
+  tongue strike into the lens at the end. One camera path, each beat a new subject: overhead -> descend ->
+  close-up -> pan -> tilt -> hit.
+
 ## Rules to keep
 - Tag every reference and say what it is for. Untagged references get misread.
 - Bind each character, prop and place by name; never "images 1-4 are four characters".
