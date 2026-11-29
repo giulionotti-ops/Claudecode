@@ -46,6 +46,21 @@ tools and no private data goes to `free-llm`: summaries, rewrites, titles/descri
 translations, brainstorm lists, first-draft scripts, classification, log digests. If it is down,
 use the Haiku helpers.
 
+## Video and short scripts
+
+Every time a video or short script is asked for:
+1. Ask the user if they want to give images or videos for inspiration, before sending the script prompt.
+2. Send this prompt, blanks filled: "write a script for a '<short or video>' about '<video idea>',
+   pick a style from the various skills installed and then, based on the chosen style, describe the
+   scenes as if I was the vfx artist that had to make the short and you were the writer trying to
+   really get me to create exactly what you imagined, so animations, details explained the fullest
+   to the tiniest detail in every scene, lighting, camera angle, sfx. And make sure the script
+   follows the marketing rules and skills so that we can make it viral"
+3. Make a test render.
+4. A supervisor agent compares the test render with the user's images/videos (watch frames, not
+   just the transcript) and scores closeness out of 10. No inspiration given: score against the script.
+5. Above 8/10: approve and run the real render. Otherwise fix from the supervisor notes and test again.
+
 ## Don't re-read history
 
 When checking another session or a log, read only the newest reply or the lines needed
