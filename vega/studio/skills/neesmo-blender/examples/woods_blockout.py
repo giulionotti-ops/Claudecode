@@ -310,6 +310,8 @@ if "still" in A:
 sc.render.filepath = str(OUT) + "/"
 sc.render.image_settings.file_format = "PNG"
 bpy.ops.render.render(animation=True)
+BLACK = [(F(12) - 4, F(12) - 2), (F(60) - 4, F(60) - 2)]         # "Cut to black for three frames" + final hard black
+vf = "drawbox=c=black:t=fill:enable='" + "+".join(f"between(n,{a},{b})" for a, b in BLACK) + "'"
 subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", str(OUT / "%04d.png"),
-                "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", str(OUT) + ".mp4"], check=True)
+                "-vf", vf, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", str(OUT) + ".mp4"], check=True)
 print("BLOCKOUT_DONE", str(OUT) + ".mp4")
