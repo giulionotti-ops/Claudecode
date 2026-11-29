@@ -44,6 +44,11 @@ CATALOG = {
                             r"timeline|newspaper|document"),
     "seedance-2-5-prompter": ("reference-driven AI video prompt (Blender blockout, anchors)", r"seedance|blockout|"
                               r"reference video|camera path|ai video|character sheet"),
+    "lemo-opuscar": ("a short film made in code in a set film style", r"film style|short film|noir|anime|"
+                     r"stop-motion|claymation|vhs|retro film"),
+    "nano-banana-pro": ("AI stills: character sheets, anchor frames, key art", r"still|anchor|character sheet|"
+                        r"key art|portrait|reference image|thumbnail"),
+    "video-editing": ("cutting and structuring real footage", r"footage|interview|talking head|b-roll|cutaway"),
     "short-editing": ("editing real clips into a short", r"clip|montage|b-roll|stock footage|edit"),
     "clips": ("cutting clips from real footage", r"clip|footage|stream|vod"),
     "voicestudio": ("spoken voice and character voices", r"voice-?over|narrat|speak|voice acting"),

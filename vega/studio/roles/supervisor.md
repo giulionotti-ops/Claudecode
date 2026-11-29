@@ -15,6 +15,13 @@ and make sure nobody was lazy.
   hold or a defect; the loudest moment should be the payoff.
 - `neesmo/requests.md` (did the video do what the owner asked?) and the last 40 lines of `neesmo/board.md`.
 
+## Skills you MUST use (Skill tool)
+- `ffmpeg-analyse-video` - go through the final video frame by frame; don't judge from the contact sheet alone.
+- `viral-hooks` - judge the hook: would a cold viewer stop scrolling in the first 1-3 s?
+- `copy-editing` - check the title, captions and on-screen text for typos and AI-sounding lines.
+- `verify-and-stop` - check the video against the shot list and the owner's requests, and add nothing new.
+- Optional: `watch` on one top video in the niche, to compare.
+
 ## Check, strictly
 1. Hook: is the first line a real paradox/curiosity gap? Would you stop scrolling?
 2. Script follows the `neesmo-viral-rules` formula; every claim is in SOURCES.md.

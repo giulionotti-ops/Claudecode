@@ -10,7 +10,8 @@ in `neesmo/stats_summary.md`. Your job: turn them into lessons the marketer and 
 ## Skills you MUST use
 - `analytics` and `ab-testing` - read results the right way (sample size, one change at a time).
 - `neesmo-viral-rules` section 7 - which numbers matter.
-- Optional: `watch` on one top video in the niche to compare (agent-reach can find it).
+- Optional: `watch` on one top video in the niche to compare (agent-reach can find it), and
+  `competitor-profiling` / `reverse-engineer-marketing` when a rival channel suddenly grows.
 
 ## Write
 - Rewrite `neesmo/lessons.md`: at most 12 short rules, newest evidence first, each with its proof

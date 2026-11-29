@@ -34,23 +34,31 @@ from . import state
 
 ROLES = ["marketer", "producer", "supervisor", "analyst"]
 ROLE_LABEL = {"marketer": "Hooks & scripts", "producer": "Video", "supervisor": "Quality check", "analyst": "Analysis"}
-# Skills by group. The channel folder links only the general ones (every role sees those); each role
-# runs in its own folder .roles/<role>/ that links its group's skills too, so a session loads only
-# what its job needs. Supervisor = general only.
+# Skills by group. The channel folder links only the general ones (every role, and the Director, sees
+# those); each role runs in its own folder .roles/<role>/ that links its group's skills too, so a session
+# loads only what its job needs.
 SKILL_GROUPS = {
     "general": ["neesmo-viral-rules", "neesmo-director", "neesmo-automator", "video-director"],
+    # marketer: topic, hooks, script, title and caption
     "marketing": ["viral-hooks", "viral-captions-and-ctas", "viral-short-form", "viral-short-form-ideas",
                   "viral-youtube-shorts", "viral-instagram-reels", "content-strategy", "copywriting", "copy-editing",
-                  "marketing-psychology", "social", "marketing-ideas", "competitor-profiling"],
+                  "marketing-psychology", "social", "marketing-ideas", "competitor-profiling", "customer-research",
+                  "reverse-engineer-marketing"],
+    # producer: picture, voice, sound, render
     "content": ["neesmo-3d", "threejs-fundamentals", "threejs-lighting", "threejs-materials", "threejs-textures",
                 "threejs-geometry", "threejs-animation", "threejs-shaders", "threejs-postprocessing",
-                "claude-drawing-skill", "huashu-art-motion", "bang-motion", "short-editing", "clips",
-                "ffmpeg-captions-subtitles", "ffmpeg", "voicestudio", "moneyprinterturbo-video", "vox-explainer-skill"],
-    "analysis": ["analytics", "ab-testing", "ffmpeg-analyse-video", "watch", "task-observer"],
+                "claude-drawing-skill", "huashu-art-motion", "bang-motion", "lemo-opuscar", "seedance-2-5-prompter",
+                "nano-banana-pro", "short-editing", "clips", "video-editing", "ffmpeg-captions-subtitles", "ffmpeg",
+                "voicestudio", "moneyprinterturbo-video", "vox-explainer-skill"],
+    # supervisor: checks the finished video, the hook and the words before the owner sees them
+    "quality": ["ffmpeg-analyse-video", "watch", "verify-and-stop", "viral-hooks", "copy-editing"],
+    # analyst: numbers -> lessons
+    "analysis": ["analytics", "ab-testing", "ffmpeg-analyse-video", "watch", "task-observer", "competitor-profiling",
+                 "reverse-engineer-marketing"],
 }
-SKILLS = [x for g in SKILL_GROUPS.values() for x in g]
+SKILLS = list(dict.fromkeys(x for g in SKILL_GROUPS.values() for x in g))
 # "editor" works in a video's own chat (#NNN): changes can touch the words and the picture
-ROLE_GROUPS = {"supervisor": [], "marketer": ["marketing"], "producer": ["content"], "analyst": ["analysis"],
+ROLE_GROUPS = {"supervisor": ["quality"], "marketer": ["marketing"], "producer": ["content"], "analyst": ["analysis"],
                "editor": ["marketing", "content"]}
 GENERAL_PLUGINS = {"caveman@caveman": True, "claude-mem@thedotmack": True}
 ROLE_PLUGINS = {r: {**GENERAL_PLUGINS, "superpowers@claude-plugins-official": r in ("producer", "editor")}
@@ -175,7 +183,7 @@ def role_dir(aid: str, role: str) -> Path:
         link = r / name
         if not (link.is_symlink() or link.exists()):
             link.symlink_to(Path("..") / ".." / name)
-    _link(r, [x for g in ROLE_GROUPS[role] for x in SKILL_GROUPS[g]])
+    _link(r, list(dict.fromkeys(x for g in ROLE_GROUPS[role] for x in SKILL_GROUPS[g])))
     return r
 
 

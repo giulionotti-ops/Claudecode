@@ -2,7 +2,7 @@
 
 Everything installed across all Claude sessions (cloud and server), collected from every branch of this repo.
 
-**163 skills** in `.claude/skills/`, **11 plugins** in `.claude/settings.json`, **5 agents** in `.claude/agents/`.
+**163 skills**: 17 general ones load in every chat from `.claude/skills/`; the other 146 sit in `.claude/skill-library/` and load only on request., **11 plugins** in `.claude/settings.json`, **5 agents** in `.claude/agents/`.
 
 ## Video, shorts & reels (29)
 
@@ -222,3 +222,18 @@ Everything installed across all Claude sessions (cloud and server), collected fr
 | `cavecrew-reviewer` | Diff/file reviewer (Sonnet) that returns findings only, sorted by file and line. Use after an edit or before a commit. No architecture opinions. |
 | `copywriter` | Cheap copy writer (Haiku) for YouTube/TikTok text from facts you give it - titles, descriptions, hashtags, pinned comments, captions, post text, short summaries |
 | `runner` | Cheap command runner (Haiku). Runs given build/render/test/check/upload-status commands and reports pass/fail with the key numbers. Use for long or noisy comman |
+
+## Neesmo agents and subagents
+
+Set in `vega/studio/channel.py` (`SKILL_GROUPS` / `ROLE_GROUPS`). Each channel agent's folder links only the
+general skills, and each subagent runs in `.roles/<role>/`, which links its own group. The Neesmo installer
+(`vega/studio/manifest.json`) fetches every skill listed below into `~/.neesmo-kit`.
+
+| Who | Skills |
+|---|---|
+| All (Director + every subagent) | neesmo-viral-rules, neesmo-director, neesmo-automator, video-director |
+| Marketer (topic, hooks, script) | viral-hooks, viral-captions-and-ctas, viral-short-form, viral-short-form-ideas, viral-youtube-shorts, viral-instagram-reels, content-strategy, copywriting, copy-editing, marketing-psychology, social, marketing-ideas, competitor-profiling, customer-research, reverse-engineer-marketing |
+| Producer (picture, voice, render) | neesmo-3d, threejs-* (8), claude-drawing-skill, huashu-art-motion, bang-motion, lemo-opuscar, seedance-2-5-prompter, nano-banana-pro, short-editing, clips, video-editing, ffmpeg-captions-subtitles, ffmpeg, voicestudio, moneyprinterturbo-video, vox-explainer-skill |
+| Supervisor (quality check) | ffmpeg-analyse-video, watch, verify-and-stop, viral-hooks, copy-editing |
+| Analyst (numbers to lessons) | analytics, ab-testing, ffmpeg-analyse-video, watch, task-observer, competitor-profiling, reverse-engineer-marketing |
+| Editor (a video's own chat) | Marketer + Producer skills |

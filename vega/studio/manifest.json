@@ -24,7 +24,7 @@
      "skills": ["viral-hooks", "viral-captions-and-ctas", "viral-short-form", "viral-short-form-ideas"],
      "edition_skills": {"youtube": ["viral-youtube-shorts"], "instagram": ["viral-instagram-reels"]}},
     {"id": "skills-marketing", "group": "marketing", "label": "Marketing skills (strategy, copy, psychology, analytics)", "kind": "skills", "repo": "coreyhaines31/marketingskills",
-     "skills": ["content-strategy", "copywriting", "copy-editing", "marketing-psychology", "social", "analytics", "ab-testing", "marketing-ideas", "competitor-profiling"]},
+     "skills": ["content-strategy", "copywriting", "copy-editing", "marketing-psychology", "social", "analytics", "ab-testing", "marketing-ideas", "competitor-profiling", "customer-research", "reverse-engineer-marketing"]},
     {"id": "skills-neesmo-rules", "group": "marketing", "label": "Neesmo's viral rules (what worked on our own channels)", "kind": "local-skill", "path": "studio/skills/neesmo-viral-rules"},
     {"id": "skills-neesmo-director", "group": "marketing", "label": "Neesmo's film director (script review + Hollywood-style shot lists that learn from views)", "kind": "local-skill", "path": "studio/skills/neesmo-director"},
     {"id": "skills-neesmo-automator", "group": "marketing", "label": "Neesmo's automator (turns your automatic tasks into scripts that run without AI)", "kind": "local-skill", "path": "studio/skills/neesmo-automator"},
@@ -43,8 +43,13 @@
     {"id": "skills-mpt", "group": "content", "label": "MoneyPrinterTurbo (topic to finished video, free stock footage)", "kind": "skills", "repo": "harry0703/MoneyPrinterTurbo", "skills": ["moneyprinterturbo-video"]},
     {"id": "skills-vox", "group": "content", "label": "Vox-style explainers (only runs if you add your own Atlas Cloud key)", "kind": "local-skill", "path": "studio/skills/vox-explainer-skill"},
 
+    {"id": "skills-lemo", "group": "content", "label": "Lemo-Opuscar (short films made entirely in code, many film styles)", "kind": "skills", "repo": "lemomo-ai/lemo-opuscar", "skills": ["lemo-opuscar"]},
+    {"id": "skills-video-editing", "group": "content", "label": "Video editing (cut and structure real footage)", "kind": "skills", "repo": "affaan-m/ECC", "skills": ["video-editing"]},
+    {"id": "skills-nano-banana", "group": "content", "label": "Nano Banana Pro (Gemini stills and anchor frames; uses your free Gemini key)", "kind": "skills", "repo": "steipete/agent-scripts", "skills": ["nano-banana-pro"]},
+
     {"id": "skills-analyse", "group": "analysis", "label": "Video analysis (frame-by-frame checks)", "kind": "skills", "repo": "fabriqaai/ffmpeg-analyse-video-skill", "skills": ["ffmpeg-analyse-video"]},
     {"id": "skills-watch", "group": "analysis", "label": "Watch videos (learn from top creators)", "kind": "skills", "repo": "bradautomates/claude-video", "skills": ["watch"]},
+    {"id": "skills-verify", "group": "analysis", "label": "Verify and stop (the checker proves the work is done, adds nothing)", "kind": "skills", "repo": "JuliusBrussee/caveman", "skills": ["verify-and-stop"]},
     {"id": "skills-observer", "group": "analysis", "label": "Task observer (learns from every run)", "kind": "skills", "repo": "rebelytics/one-skill-to-rule-them-all", "skills": ["task-observer"]},
 
     {"id": "github", "group": "connect", "label": "GitHub (private backup of every channel)", "kind": "connect", "check_cmd": "gh auth status",

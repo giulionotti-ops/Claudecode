@@ -17,6 +17,8 @@ You run in a fresh, short session. Keep it lean: read only the files named here.
 - `viral-short-form-ideas` (or `content-strategy` for long videos) - pick the topic.
 - `viral-captions-and-ctas` - title, description, pinned comment.
 - `copywriting` or `marketing-psychology` when a line feels flat.
+- Optional: `reverse-engineer-marketing` or `competitor-profiling` to see what a top channel in the niche did, `customer-research`
+  to mine comments for the words viewers really use.
 The supervisor checks your session log: a skipped skill means the run is sent back.
 
 ## Check facts
