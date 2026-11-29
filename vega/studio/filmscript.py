@@ -20,7 +20,7 @@ DASH = r"\s*[—–-]+\s*"
 SHOT = re.compile(rf"^[#\s*]*SHOT\s+(\d+[A-Za-z]?){DASH}(.+?)\s*\(\s*(\d+:\d\d(?:\.\d+)?){DASH}(\d+:\d\d(?:\.\d+)?)\s*\)[\s*]*$",
                   re.M)
 SCENE = re.compile(r"^[#\s*]*SCENE\s+(\d+)\b(.*)$", re.M)
-NOTES = re.compile(r"^[#\s*]*(VFX|ART DIRECTION|EXECUTION NOTES|PRODUCTION NOTES)\b.*$", re.M | re.I)
+NOTES = re.compile(r"^[#\s*]*(VFX|ART DIRECTION|EXECUTION NOTES|PRODUCTION NOTES)\b[^:\n]*$", re.M | re.I)  # a heading, not "VFX: ..." inside a shot
 EXIT = re.compile(r"\b(cut|cuts|smash|match cut|hard cut|fade|dissolve|black)\b", re.I)
 AT = re.compile(r"(?:at|around|approximately at)\s+(?:approximately\s+)?(\d+:\d\d(?:\.\d+)?)", re.I)
 DIALOGUE = re.compile(r"^\*{0,2}([A-Z][A-Z'’ .]+?)(?:\s*\(([^)]*)\))?:\*{0,2}\s*(?:\\)?\s*$|"

@@ -6750,9 +6750,9 @@
     "semantic_hash": ""
   },
   "vega/studio/audit.py": {
-    "mtime": 1795795110.362109,
-    "seen": 1795818519.9589984,
-    "ast_hash": "f5b163f62e9d97dc3382f1ee641a31a5",
+    "mtime": 1795907170.050485,
+    "seen": 1795950087.5726092,
+    "ast_hash": "686b6289d9c54b503a40e0f0a748d4de",
     "semantic_hash": ""
   },
   "vega/studio/channel.py": {
@@ -6762,9 +6762,9 @@
     "semantic_hash": ""
   },
   "vega/studio/gate.py": {
-    "mtime": 1795795131.456048,
-    "seen": 1795818519.9590116,
-    "ast_hash": "403d4968ae0afae04a11734eed660830",
+    "mtime": 1795870318.5429194,
+    "seen": 1795870412.7488344,
+    "ast_hash": "7e24a3c5a3af1e56107ef157911bc1e6",
     "semantic_hash": ""
   },
   "vega/studio/instagram.py": {
@@ -6780,15 +6780,15 @@
     "semantic_hash": ""
   },
   "vega/studio/manifest.json": {
-    "mtime": 1795795110.362109,
-    "seen": 1795818519.9590182,
-    "ast_hash": "47e3c786cf851959cfb8b216f5bff758",
+    "mtime": 1795947390.5315037,
+    "seen": 1795950087.5726361,
+    "ast_hash": "6c4f7981aad70ac642a4d7f7e70695cb",
     "semantic_hash": ""
   },
   "vega/studio/pipeline.py": {
-    "mtime": 1795858111.431952,
-    "seen": 1795858185.896744,
-    "ast_hash": "4b23dea4d8a37272e79365449ad958c1",
+    "mtime": 1795907170.0494847,
+    "seen": 1795950087.5726397,
+    "ast_hash": "eeaea36d7a8df10ba2d21c66b010295e",
     "semantic_hash": ""
   },
   "vega/studio/routes.py": {
@@ -6846,15 +6846,15 @@
     "semantic_hash": ""
   },
   "vega/studio/roles/producer.md": {
-    "mtime": 1795857964.3254097,
-    "seen": 1795858036.4881203,
-    "ast_hash": "7e917d21acf3dfc98a4eb89df1697194",
+    "mtime": 1795907363.7532334,
+    "seen": 1795950087.57472,
+    "ast_hash": "aaa11cf385cb0eaa799cb83f2536a18a",
     "semantic_hash": ""
   },
   "vega/studio/roles/supervisor.md": {
-    "mtime": 1795857964.3254097,
-    "seen": 1795858036.4881225,
-    "ast_hash": "70b7bea953acbe46758b28260e3a9739",
+    "mtime": 1795905356.7694187,
+    "seen": 1795950087.574722,
+    "ast_hash": "ddf431f49cd36796febd75ec11135cf8",
     "semantic_hash": ""
   },
   "vega/studio/skills/neesmo-viral-rules/SKILL.md": {
@@ -19686,21 +19686,21 @@
     "semantic_hash": ""
   },
   "vega/studio/shotlist.py": {
-    "mtime": 1795858111.435952,
-    "seen": 1795858185.8967497,
-    "ast_hash": "f83eaaeae64f53e4e541411c650dc6ea",
+    "mtime": 1795869979.5631578,
+    "seen": 1795870412.748851,
+    "ast_hash": "9795a3976f88bbed2e44bddf5a95dfa9",
     "semantic_hash": ""
   },
   "vega/studio/roles/director.md": {
-    "mtime": 1795859008.1411266,
-    "seen": 1795859138.5390189,
-    "ast_hash": "18c211b1575a1dd6ff147fadab092190",
+    "mtime": 1795947383.143527,
+    "seen": 1795950087.5747151,
+    "ast_hash": "9a26f668833f6563d97d60eb176b89e2",
     "semantic_hash": ""
   },
   "vega/studio/skills/neesmo-director/SKILL.md": {
-    "mtime": 1795857964.3374097,
-    "seen": 1795858036.488134,
-    "ast_hash": "4312a245a426ab99162e3e47cf117545",
+    "mtime": 1795947382.9965277,
+    "seen": 1795950087.5747328,
+    "ast_hash": "cea6877ac7feb5f4920a1d1181dd3ea6",
     "semantic_hash": ""
   },
   "vega/studio/skills/neesmo-director/references/faceless-viral.md": {
@@ -19746,9 +19746,9 @@
     "semantic_hash": ""
   },
   "vega/studio/skills/neesmo-3d/engine/render.js": {
-    "mtime": 1795795044.9192982,
-    "seen": 1795818519.959031,
-    "ast_hash": "d029506b2d3019ce1ffb842bfbf36878",
+    "mtime": 1795907210.7983253,
+    "seen": 1795950087.5726552,
+    "ast_hash": "37a2626d4391f1cb34065008fbd2a539",
     "semantic_hash": ""
   },
   "vega/studio/skills/video-director/scripts/check_timeline.py": {
@@ -19764,15 +19764,15 @@
     "semantic_hash": ""
   },
   "vega/studio/skills/neesmo-3d/SKILL.md": {
-    "mtime": 1795795092.8021598,
-    "seen": 1795818519.9616802,
-    "ast_hash": "56b504d386b4d3d99387225b0becc0d6",
+    "mtime": 1795870318.5689192,
+    "seen": 1795870412.7514563,
+    "ast_hash": "965dbb423a7d4cb084281c3b4ea96bf8",
     "semantic_hash": ""
   },
   "vega/studio/skills/neesmo-3d/engine/scene.html": {
-    "mtime": 1795795045.009298,
-    "seen": 1795818519.961683,
-    "ast_hash": "631990190c299055e9e89968845308c1",
+    "mtime": 1795870318.5429194,
+    "seen": 1795870412.7514586,
+    "ast_hash": "479a08d85276d18d4ada154378011306",
     "semantic_hash": ""
   },
   "vega/studio/skills/video-director/SKILL.md": {
@@ -19815,6 +19815,90 @@
     "mtime": 1795859058.0649686,
     "seen": 1795859138.5279987,
     "ast_hash": "a4611ef181fae97a1428cc2f3b0b9de2",
+    "semantic_hash": ""
+  },
+  "vega/studio/assets.py": {
+    "mtime": 1795870318.5429194,
+    "seen": 1795870412.7488167,
+    "ast_hash": "b83557eae28468e0a1c118b8fdcf8cd6",
+    "semantic_hash": ""
+  },
+  "vega/studio/looklint.py": {
+    "mtime": 1795870318.5429194,
+    "seen": 1795870412.7488408,
+    "ast_hash": "840a2446e564742341b013ac715bd6be",
+    "semantic_hash": ""
+  },
+  "vega/studio/shotrender.py": {
+    "mtime": 1795907210.7983253,
+    "seen": 1795950087.5726461,
+    "ast_hash": "2f8d6facdf6cad98992241c0d37761ba",
+    "semantic_hash": ""
+  },
+  "vega/studio/filmscript.py": {
+    "mtime": 1795948194.8168507,
+    "seen": 1795950087.5726225,
+    "ast_hash": "13b35b505adb6bec1837bd4958e4bb00",
+    "semantic_hash": ""
+  },
+  "vega/studio/skillpick.py": {
+    "mtime": 1795947390.5325036,
+    "seen": 1795950087.5726488,
+    "ast_hash": "529c229251a106ef5bd8894aff8b5a0f",
+    "semantic_hash": ""
+  },
+  "vega/studio/skills/neesmo-blender/examples/woods_blockout.py": {
+    "mtime": 1795949227.465336,
+    "seen": 1795950087.572657,
+    "ast_hash": "c14a37a35323611fbc3fdc2499ad0497",
+    "semantic_hash": ""
+  },
+  "vega/studio/skills/neesmo-blender/nzb.py": {
+    "mtime": 1795914311.292838,
+    "seen": 1795950087.5726593,
+    "ast_hash": "b6b7ea644c189122e0ea2eec660c1fc9",
+    "semantic_hash": ""
+  },
+  "vega/studio/skills/seedance-2-5-prompter/agents/openai.yaml": {
+    "mtime": 1795947329.593696,
+    "seen": 1795950087.5726612,
+    "ast_hash": "1b6476ac84cb0f2c997af633e50862aa",
+    "semantic_hash": ""
+  },
+  "vega/studio/skills/neesmo-director/references/blender-reference.md": {
+    "mtime": 1795947869.6579409,
+    "seen": 1795950087.5747368,
+    "ast_hash": "ef66f046eba31affac9a7dca0e565dd1",
+    "semantic_hash": ""
+  },
+  "vega/studio/skills/neesmo-director/references/examples/dont-answer-the-radio.md": {
+    "mtime": 1795948159.8229687,
+    "seen": 1795950087.5747404,
+    "ast_hash": "4cc4278542a2353d25547ba10831dff9",
+    "semantic_hash": ""
+  },
+  "vega/studio/skills/neesmo-director/references/examples/the-last-house.md": {
+    "mtime": 1795948159.8209686,
+    "seen": 1795950087.5747428,
+    "ast_hash": "e3069fbfc7f47bf4263d484ffeae23fe",
+    "semantic_hash": ""
+  },
+  "vega/studio/skills/neesmo-director/references/examples/the-thing-in-the-woods.md": {
+    "mtime": 1795948159.8199687,
+    "seen": 1795950087.5747454,
+    "ast_hash": "7be3944b76b4f03e7246da987bcda8ea",
+    "semantic_hash": ""
+  },
+  "vega/studio/skills/neesmo-director/references/film-script.md": {
+    "mtime": 1795948200.3588321,
+    "seen": 1795950087.574755,
+    "ast_hash": "8a0509639998bdb0cef6496ce4a4e1ed",
+    "semantic_hash": ""
+  },
+  "vega/studio/skills/seedance-2-5-prompter/SKILL.md": {
+    "mtime": 1795947329.593696,
+    "seen": 1795950087.574763,
+    "ast_hash": "694945e6c3529ac054523c3f0b7a7fb8",
     "semantic_hash": ""
   },
   "vega/studio/skills/neesmo-3d/engine/package-lock.json": {

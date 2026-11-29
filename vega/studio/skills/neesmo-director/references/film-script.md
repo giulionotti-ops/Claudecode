@@ -1,6 +1,8 @@
 # The film script (`film_script.md`): the level of detail every video is written at
 
-The owner's examples ("The Thing in the Woods", "The Last House", "Don't Answer the Radio") are the bar. A film
+The owner's examples are the bar. **Read at least one in full before writing:** `examples/the-thing-in-the-woods.md`,
+`examples/the-last-house.md`, `examples/dont-answer-the-radio.md` (in this folder). Match their density: every
+shot builds the set in metres and materials, names the light, the camera, the sound and the exact moments. A film
 script is not a list of beats: it is a shooting script a VFX team could build from without asking a question.
 The director writes it after the script review passes; the producer builds each shot from its block; the
 supervisor checks the render against it, shot by shot. `python3 -m studio.filmscript check videos/<NNN>` enforces
