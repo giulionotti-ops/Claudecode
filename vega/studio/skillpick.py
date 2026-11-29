@@ -42,6 +42,8 @@ CATALOG = {
     "claude-drawing-skill": ("hand-drawn: chalk, papercut, flat", r"chalk|hand-drawn|papercut|sketch|doodle|flat"),
     "vox-explainer-skill": ("maps, archive collage, data, diagrams", r"map|archive|collage|chart|data|diagram|"
                             r"timeline|newspaper|document"),
+    "seedance-2-5-prompter": ("reference-driven AI video prompt (Blender blockout, anchors)", r"seedance|blockout|"
+                              r"reference video|camera path|ai video|character sheet"),
     "short-editing": ("editing real clips into a short", r"clip|montage|b-roll|stock footage|edit"),
     "clips": ("cutting clips from real footage", r"clip|footage|stream|vod"),
     "voicestudio": ("spoken voice and character voices", r"voice-?over|narrat|speak|voice acting"),

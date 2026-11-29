@@ -28,6 +28,7 @@
     {"id": "skills-neesmo-rules", "group": "marketing", "label": "Neesmo's viral rules (what worked on our own channels)", "kind": "local-skill", "path": "studio/skills/neesmo-viral-rules"},
     {"id": "skills-neesmo-director", "group": "marketing", "label": "Neesmo's film director (script review + Hollywood-style shot lists that learn from views)", "kind": "local-skill", "path": "studio/skills/neesmo-director"},
     {"id": "skills-neesmo-automator", "group": "marketing", "label": "Neesmo's automator (turns your automatic tasks into scripts that run without AI)", "kind": "local-skill", "path": "studio/skills/neesmo-automator"},
+    {"id": "skills-seedance-prompter", "group": "content", "label": "Seedance 2.5 Prompter (tagged, timed video prompts from a Blender camera reference and still anchors)", "kind": "local-skill", "path": "studio/skills/seedance-2-5-prompter"},
     {"id": "skills-video-director", "group": "marketing", "label": "Video Director (film craft: hook in 3 s, one hero moment, reads, sound on the same clock, plus a video QA script)", "kind": "local-skill", "path": "studio/skills/video-director"},
 
     {"id": "skills-3d", "group": "content", "label": "Neesmo 3D engine (real 3D objects, real light, depth of field: videos that look like reality with a filter)", "kind": "local-skill", "path": "studio/skills/neesmo-3d", "required": true},

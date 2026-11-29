@@ -6,6 +6,27 @@ The director writes it after the script review passes; the producer builds each 
 supervisor checks the render against it, shot by shot. `python3 -m studio.filmscript check videos/<NNN>` enforces
 the shape below; the craft is yours.
 
+## The owner's brief (standing instruction for every film script)
+
+Write every film script as if the owner had sent you this, with `<video idea>` = this video's topic and angle
+from `script.json`:
+
+> write a script for a short like a minute of footage about '<video idea>', describe the scenes as if I was the
+> vfx artist that had to make it and you were the writer trying to really get me to create exactly what you
+> imagined, so animation style, details explained the fullest, lighting, camera angle, sfx. And make sure the
+> script follow the marketing rules and skills
+
+What that means in practice:
+- **You are the writer, the reader is the VFX artist.** Write to make them build exactly what you see: name the
+  animation style (3D realistic, stop-motion clay, painted 2D, x-ray HUD ...) in the header and keep it for the
+  whole film; every shot gives the camera angle and height, lens, move, the light, and the SFX with times.
+- **Details explained the fullest:** materials, scale in metres, wear, what moves and how fast, what is NOT there.
+- **Marketing rules and skills:** the hook is a picture in the first 1.5 s, stakes rise every 8-10 s, the payoff
+  answers the hook and loops into frame one, on-screen text follows `neesmo-viral-rules` and the viral skills
+  the marketer used (`skills_used` in `script.json`). The film script never breaks a rule the marketer followed.
+- Plan the shots so they can be blocked out in 3D first (`references/blender-reference.md`): one continuous
+  camera move per SHOT, exact camera heights and paths, sets big enough for the move.
+
 ## Shape (markdown, exactly these headings)
 
 ```

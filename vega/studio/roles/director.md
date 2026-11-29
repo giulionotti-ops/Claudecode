@@ -31,7 +31,9 @@ will build, shot by shot, as precisely as a Hollywood shooting script. The produ
    artists drew the wings, the feathers, the metal, the proportions, the light. Put them in the shots
    (`"refs": "griffin sheet 02 + 06: lion haunches, eagle crest, folded wings"`).
 3. **Film script first** (`film_script.md`, format in the `neesmo-director` skill's `references/film-script.md`):
-   the owner's bar is a shooting script a VFX team could build from - "The Thing in the Woods" level. Header
+   the owner's bar is a shooting script a VFX team could build from - "The Thing in the Woods" level. Start from
+   the owner's standing brief at the top of that file (you are the writer making the VFX artist build exactly
+   what you imagined: animation style, fullest detail, lighting, camera angle, SFX, marketing rules kept). Header
    (creative direction, premise, the most important thing), scenes, every `**SHOT n — SIZE (mm:ss–mm:ss)**` with
    40+ words of set and people, a Lighting block, Camera movement, Sound, timed moments ("At 00:21, her head moves
    15 degrees left"), dialogue with delivery notes, and an exit (`Cut.`). Close with the VFX execution notes
