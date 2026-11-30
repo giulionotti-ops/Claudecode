@@ -43,6 +43,7 @@
     {"id": "skills-mpt", "group": "content", "label": "MoneyPrinterTurbo (topic to finished video, free stock footage)", "kind": "skills", "repo": "harry0703/MoneyPrinterTurbo", "skills": ["moneyprinterturbo-video"]},
     {"id": "skills-vox", "group": "content", "label": "Vox-style explainers (only runs if you add your own Atlas Cloud key)", "kind": "local-skill", "path": "studio/skills/vox-explainer-skill"},
 
+    {"id": "skills-blocky-3d", "group": "content", "label": "Blocky 3D style (toy cartoon in Three.js, the reels look; preferred for 3D animation, with character/prop kit and design sheet)", "kind": "local-skill", "path": "studio/skills/neesmo-blocky-3d"},
     {"id": "skills-cel-cartoon", "group": "content", "label": "Cartoon style (old hand-inked cartoon cel drawn in code; preferred for stories about characters)", "kind": "local-skill", "path": "studio/skills/neesmo-cel-cartoon"},
     {"id": "skills-sfx", "group": "content", "label": "Sound effects (designed SFX from synthesis and CC0 recordings, peaks on the impact frame)", "kind": "local-skill", "path": "studio/skills/sound-effects"},
     {"id": "skills-lemo", "group": "content", "label": "Lemo-Opuscar (short films made entirely in code, many film styles)", "kind": "skills", "repo": "lemomo-ai/lemo-opuscar", "skills": ["lemo-opuscar"]},

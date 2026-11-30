@@ -44,6 +44,8 @@ CATALOG = {
                             r"timeline|newspaper|document"),
     "seedance-2-5-prompter": ("reference-driven AI video prompt (Blender blockout, anchors)", r"seedance|blockout|"
                               r"reference video|camera path|ai video|character sheet"),
+    "neesmo-blocky-3d": ("blocky 3D toy style (the reels look), preferred for any 3D animation",
+                         r"3d|three\.?js|animat|blocky|toy|low.?poly|reel|character|prop|cartoon|room|city|park|kid|dog|cat"),
     "neesmo-cel-cartoon": ("cartoon style: old hand-inked cel, preferred for stories about characters",
                            r"cartoon|cel|story|fable|legend|folk ?tale|tale|character|bishop|king|villain|hero|mice|mouse"),
     "sound-effects": ("designed sound effects on the impact frames", r"sfx|sound effect|whoosh|thud|splash|clang|squeak|"
@@ -58,7 +60,9 @@ CATALOG = {
     "voicestudio": ("spoken voice and character voices", r"voice-?over|narrat|speak|voice acting"),
     "moneyprinterturbo-video": ("stock-footage videos", r"stock footage|stock video"),
 }
-ALWAYS = ["neesmo-viral-rules", "neesmo-director"]   # the look and the shot grammar, every video
+ALWAYS = ["neesmo-viral-rules", "neesmo-director"]
+# 3D animation defaults to the blocky toy style; the photoreal engine only when the script asks for realism.
+PHOTOREAL = re.compile(r"photo.?real|realistic|real footage|live.?action|hyper.?real|documentary|cinematic realism", re.I)   # the look and the shot grammar, every video
 STOP = set("the a an and or of to in on for with from by is are be as at it its this that use when video videos "
            "make making create using into your you any all can not no more".split())
 
@@ -139,6 +143,12 @@ def plan(vdir: Path, skills_dir: Path, style: dict) -> dict:
         need = 6 if other_engine else 3
         if r["score"] >= need:
             use.append(sk)
+    all_text = " ".join(b for _, b in shots)
+    if "neesmo-blocky-3d" in available and engine != "neesmo-3d" and not PHOTOREAL.search(all_text):
+        if "neesmo-3d" in use and "neesmo-blocky-3d" not in use:
+            use[use.index("neesmo-3d")] = "neesmo-blocky-3d"
+        elif "neesmo-3d" in use:
+            use.remove("neesmo-3d")
     for r in rows:
         r["use"] = r["skill"] in use
     return {"source": src, "engine": engine, "use": use, "ranked": rows}

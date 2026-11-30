@@ -5,6 +5,9 @@ description: Neesmo's 3D engine for videos that should look like real footage wi
 
 # Neesmo 3D engine
 
+> **Style choice:** for 3D animation the preferred look is the blocky toy style (`neesmo-blocky-3d`, the reels look).
+> Use this photoreal engine only when the brief asks for realistic / real-footage / photoreal images.
+
 The look we are after: the viewer should feel they are watching **reality with a filter on it**. Real objects
 with weight, light that behaves like light, a camera that moves like a camera. Flat 2D motion graphics are
 not this engine.

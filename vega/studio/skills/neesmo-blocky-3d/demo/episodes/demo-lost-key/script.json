@@ -1,0 +1,12 @@
+{
+ "title": "The lost key (style demo, no voice)",
+ "cast": { "hero": { "shirt": "#22a597", "hair": "#5b3a22" }, "friend": { "shirt": "#f08a24", "cap": "#1f2a66" } },
+ "tail": 2.0,
+ "lines": [
+  { "text": "Late night. Locked out. Again.", "scene": { "type": "city", "billboard": { "title": "NO KEYS?", "sub": "again." }, "lightUp": 1.2 } },
+  { "text": "Sam searched every pocket twice.", "scene": { "type": "room", "cam": "wide", "camTo": "close", "faces": [{ "at": 0, "face": "bored" }, { "at": "@twice", "face": "surprised" }] } },
+  { "text": "Then Leo showed up with a spare.", "scene": { "type": "park", "give": "@spare", "cardText": "KEY", "cardSub": "spare", "faces": [{ "at": "@spare", "face": "stars" }],
+    "badges": [{ "text": "SAVED!", "kind": "green", "at": "@spare+0.3", "pos": [0, 6, 0] }] } },
+  { "text": "Moral: give a friend a spare key.", "scene": { "type": "end", "title": "SPARE KEY", "sub": "give one to a friend", "lines": ["blocky 3D style demo"] } }
+ ]
+}
