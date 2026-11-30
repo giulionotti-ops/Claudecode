@@ -12,6 +12,8 @@ import secrets
 import shutil
 import subprocess
 import sys
+import threading
+import time
 from pathlib import Path
 
 from fastapi import APIRouter, Form, HTTPException, UploadFile
@@ -742,11 +744,115 @@ def channel_make(aid: str):
     _channel_or_404(aid)
     if not state.warmup_done(aid):
         raise HTTPException(409, "Finish the 10-day warm-up first.")
+    if not state.kickoff_done(aid):
+        raise HTTPException(409, "Tell Neesmo what the channel is about and pick a style first.")
     if pipeline.busy(aid):
         return {"ok": False, "msg": "Already making a video."}
     channel.event(aid, "start", "You asked for a new video")
     tick.spawn("make", aid)
     return {"ok": True}
+
+
+# ---------------------------------------------------------------- kickoff: topic -> 3 styles -> pick
+
+class TopicIn(BaseModel):
+    topic: str
+
+
+class PickIn(BaseModel):
+    index: int
+
+
+def _kickoff_view(aid: str) -> dict:
+    from . import styles
+    k = styles.read(aid)
+    status = k.get("status") or "idle"
+    if status == "working" and time.time() - float(k.get("started") or 0) > 600:
+        status = "error"
+        k["error"] = "That took too long. Try again."
+    opts = [{**o, "preview": f"/api/studio/styles/preview/{o['id']}" if styles.preview_path(o["id"]) else None,
+             "video": bool(styles.preview_path(o["id"]) and styles.preview_path(o["id"]).suffix == ".mp4"),
+             "look": next((s["look"] for s in styles.catalog() if s["id"] == o["id"]), "")} for o in k.get("options") or []]
+    return {"done": state.kickoff_done(aid), "warmup_done": state.warmup_done(aid), "topic": styles.topic_of(aid), "status": status,
+            "error": k.get("error"), "options": opts, "youtube": styles.is_youtube(aid), "long": k.get("long"), "short": k.get("short")}
+
+
+_suggest_lock = threading.Lock()
+
+
+def _start_suggest(aid: str, others: bool, topic: str | None = None) -> bool:
+    """Check "already working", save the topic, mark working and spawn, all under one lock.
+    False (and nothing changed) when a run younger than 10 minutes is already going."""
+    from . import styles
+    with _suggest_lock:
+        k = styles.read(aid)
+        if k.get("status") == "working" and time.time() - float(k.get("started") or 0) < 600:
+            return False
+        if topic is not None:
+            if topic != styles.topic_of(aid):
+                styles.set_topic(aid, topic)   # edited: the new text becomes the brief
+            styles.write(aid, topic=topic, options=[], previous=[])
+        styles.write(aid, status="working", started=time.time(), error=None)
+        args = [sys.executable, "-m", "studio.styles", "suggest", aid] + (["--others"] if others else [])
+        tick.LOG.parent.mkdir(parents=True, exist_ok=True)
+        with open(tick.LOG, "a") as log:
+            subprocess.Popen(args, cwd=state.APP, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+    return True
+
+
+def _kickoff_open(aid: str) -> None:
+    _channel_or_404(aid)
+    if state.kickoff_done(aid):
+        raise HTTPException(409, "Kickoff is already done.")
+    if not state.warmup_done(aid):
+        raise HTTPException(409, "Finish the 10-day warm-up first.")
+
+
+@router.get("/channels/{aid}/kickoff")
+def kickoff_get(aid: str):
+    _channel_or_404(aid)
+    return _kickoff_view(aid)
+
+
+@router.post("/channels/{aid}/kickoff/topic")
+def kickoff_topic(aid: str, b: TopicIn):
+    from . import styles
+    _kickoff_open(aid)
+    topic = styles.clean_topic(b.topic)
+    if not topic:
+        raise HTTPException(400, "Write a few words about what it is about.")
+    if not _start_suggest(aid, False, topic):
+        raise HTTPException(409, "Neesmo is already working on styles. Wait a moment.")
+    return _kickoff_view(aid)
+
+
+@router.post("/channels/{aid}/kickoff/more")
+def kickoff_more(aid: str):
+    _kickoff_open(aid)
+    _start_suggest(aid, True)   # already working: no-op, the view says so
+    return _kickoff_view(aid)
+
+
+@router.post("/channels/{aid}/kickoff/pick")
+def kickoff_pick(aid: str, b: PickIn):
+    from . import styles
+    _kickoff_open(aid)
+    if _kickoff_view(aid)["status"] != "ready":
+        raise HTTPException(409, "There are no styles to pick from yet.")
+    try:
+        styles.pick(aid, b.index)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return _kickoff_view(aid)
+
+
+@router.get("/styles/preview/{style_id}")
+def style_preview(style_id: str):
+    from . import styles
+    p = styles.preview_path(style_id)
+    if not p:
+        raise HTTPException(404, "no preview")
+    return FileResponse(p)
 
 
 @router.post("/channels/{aid}/inspiration")

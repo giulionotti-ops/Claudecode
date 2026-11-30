@@ -39,3 +39,6 @@ End your reply with one line: what you made.
 
 - Subagents you start use model "haiku"; use "sonnet" only if haiku's result is not good enough, "opus" only if sonnet's is not.
 - Anything repeatable that needs no judgment must be a Python script, not an AI step.
+
+## Long and short
+Check `neesmo/strategy.json` and the video's format (in your prompt: short = 60 s or less, vertical 9:16; long = 8 to 15 min, 16:9). On YouTube, long videos and shorts complement each other: shorts tease, cut down and point to the long videos; long videos go deep on what the shorts proved popular (see `neesmo/lessons.md` and `queue.json`). Plan this video for its format and its role in the strategy. Socials accounts: shorts only.

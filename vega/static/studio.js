@@ -332,7 +332,7 @@ async function enhance() {
     let d = S.ch[id];
     if (!d || Date.now() - d._t > 14000) { try { d = S.ch[id] = { ...(await G(chp(id))), _t: Date.now() }; } catch { continue; } }
     const c = d.counts || {}, r = d.running || {};
-    const run = d.busy && r.role ? `${(d.roles.find(x => x.id === r.role) || {}).label || r.role} · video ${r.video || ''}` : d.warmup_left ? `Warm-up: ${d.warmup_left} days` : d.settings?.paused ? 'Paused' : 'Waiting for the next slot';
+    const run = d.busy && r.role ? `${(d.roles.find(x => x.id === r.role) || {}).label || r.role} · video ${r.video || ''}` : d.warmup_left ? `Warm-up: ${d.warmup_left} days` : d.kickoff ? 'Tell Neesmo what it is about' : d.settings?.paused ? 'Paused' : 'Waiting for the next slot';
     const pic = d.banner ? media(id, d.banner) + '&v=' + d.banner_v : d.last_poster ? media(id, d.last_poster) : '';
     if (d.avatar && el.querySelector('.mono-a')) el.querySelector('.mono-a').innerHTML = `<img src="${media(id, d.avatar)}&v=${d.avatar_v}" alt="">`;
     el.querySelector('small').insertAdjacentHTML('afterend', `<span class="more"><span class="more-in">${pic ? `<img class="pv${d.banner ? ' bn' : ''}" src="${pic}" alt="">` : ''}
@@ -347,7 +347,8 @@ loadAgents = async (...a) => { await _loadAgents(...a); await enhance(); };
 // a channel card opens its dashboard instead of the chat (the dashboard has a Chat button)
 document.addEventListener('click', e => {
   const b = e.target.closest('.agent.chan'); if (!b || dragOn) return;
-  e.stopImmediatePropagation(); e.preventDefault(); openDash(b.dataset.id);
+  e.stopImmediatePropagation(); e.preventDefault();
+  if (S.ch[b.dataset.id]?.kickoff) openChd(b.dataset.id); else openDash(b.dataset.id);   // kickoff first: the panel lives in the channel window
 }, true);
 
 const ROLE_ICON = { marketer: 'pen', producer: 'film', supervisor: 'check', main: 'check', analyst: 'chart' };
@@ -363,7 +364,7 @@ async function openChd(id, soft) {
   const c = d.counts || {}, s = d.settings || {}, r = d.running || {}, st = d.stats || {};
   const sub = d.warmup_left ? `Warm-up: ${d.warmup_left} days left` : d.in_trial ? `Trial week: every video waits for your OK` : s.auto_schedule ? 'Schedules by itself' : 'Every video waits for your OK';
   const vids = (d.videos || []).slice().reverse();
-  if (soft && document.activeElement?.closest?.('#chd form')) return;   // don't redraw under typing
+  if (soft && document.activeElement?.closest?.('#chd form, #chd-kick')) return;   // don't redraw under typing
   box.innerHTML = `<header><div><h2 id="chd-t">${esc(a.name)}</h2><small>${esc(sub)}${s.paused ? ' · paused' : ''}${d.warmup_left ? ' · <a href="#" id="chd-skipw">end warm-up</a>' : ''}</small></div>
     <div class="hb"><button type="button" id="chd-make" class="main">Make a video now</button><button type="button" id="chd-dash">Dashboard</button><button type="button" id="chd-set">Settings</button><button type="button" id="chd-full">${dlg.classList.contains('full') ? 'Exit full screen' : 'Full screen'}</button><button type="button" id="chd-x" aria-label="Close">✕</button></div></header>
     <div class="kp">
@@ -374,6 +375,7 @@ async function openChd(id, soft) {
       <div class="k${(c.ready_for_review || 0) + (c.needs_owner || 0) ? ' hot' : ''}"><i class="ri" data-i="inbox"></i><b>${(c.ready_for_review || 0) + (c.needs_owner || 0)}</b><small>waiting for you</small></div>
       <div class="k"><i class="ri" data-i="coin"></i><b>$${(d.cost_usd || 0).toFixed(2)}</b><small>Claude use (est.)</small></div>
     </div>
+    <section id="chd-kick"${d.kickoff ? '' : ' hidden'}></section>
     <nav class="roles" aria-label="Crew">${d.roles.map(x => `<span class="${d.busy && r.role === x.id ? 'on' : ''}"><i data-i="${ROLE_ICON[x.id] || 'spark'}"></i>${esc(x.label)}${d.busy && r.role === x.id ? ' · working' : ''}</span>`).join('')}</nav>
     <div class="cols">
       <section class="vlist"><h3>Videos</h3><div class="vids">${vids.map(v => vRow(id, v, d.platforms || ['youtube'])).join('') || '<small>No videos yet.</small>'}</div></section>
@@ -385,6 +387,7 @@ async function openChd(id, soft) {
     </div>`;
   window.paintIcons?.(box);
   const q = sel => box.querySelector(sel);
+  if (d.kickoff) kickoff(id, q('#chd-kick'), d);
   q('#chd-x').onclick = () => dlg.close();
   q('#chd-full').onclick = () => { dlg.classList.toggle('full'); openChd(id, true); };
   q('#chd-dash').onclick = () => openDash(id);
@@ -395,6 +398,38 @@ async function openChd(id, soft) {
     try { await J(chp(id) + `/inspiration`, fd); } catch (x) { say(x.message, 'vega'); } } say('Thanks, the team will use it.', 'vega'); openChd(id, true); };
   box.querySelector('.vids').onclick = e => { const b = e.target.closest('.vid'); if (b) openVideo(id, b.dataset.v); };
   if (!dlg.open) dlg.showModal();
+}
+
+// kickoff: after the warm-up the owner confirms what the channel is about, then picks one of 3 styles
+async function kickoff(id, el, d0) {
+  clearTimeout(S.kickT);
+  let k; try { k = await G(chp(id) + '/kickoff'); } catch { return; }
+  if (!el.isConnected) return;
+  if (k.done) { el.hidden = true; if (S.ch[id]) S.ch[id].kickoff = false; return openChd(id, true); }
+  const yt = k.youtube, again = async (path, body) => { try { await J(chp(id) + path, body); } catch (x) { say(x.message, 'vega'); } kickoff(id, el, d0); };
+  if (k.status === 'working') {
+    el.innerHTML = `<h3>Neesmo is thinking about styles for you…</h3><small>This takes about a minute.</small>`;
+    S.kickT = setTimeout(() => kickoff(id, el, d0), 3000); return;
+  }
+  if (k.status === 'ready' && k.options.length) {
+    el.innerHTML = `<h3>Pick a style</h3><div class="kcards" style="display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">${k.options.map((o, i) => `
+      <div class="kcard" style="border:1px solid var(--line,#444);border-radius:10px;padding:10px">
+        ${o.preview ? (o.video ? `<video src="${o.preview}" muted loop playsinline autoplay style="width:100%;border-radius:8px"></video>` : `<img src="${o.preview}" alt="" style="width:100%;border-radius:8px">`) : ''}
+        <b>${esc(o.name)}</b><br><small>${esc(o.look || '')}</small>
+        <p><small>${esc(o.why)}</small></p><p><i>"${esc(o.hook)}"</i></p>
+        <small>Voice: ${esc(o.tone)}</small><br><button type="button" class="main" data-i="${i}">Use this style</button></div>`).join('')}</div>
+      ${yt ? `<p><b>Long videos:</b> ${esc(k.long || '')}<br><b>Shorts:</b> ${esc(k.short || '')}</p>` : '<p><small>Shorts only on this account.</small></p>'}
+      <div class="btns"><button type="button" id="kk-more">Suggest 3 others</button></div>`;
+    el.querySelectorAll('.kcard .main').forEach(b => b.onclick = () => { b.disabled = true; again('/kickoff/pick', { index: +b.dataset.i }); });
+    el.querySelector('#kk-more').onclick = () => again('/kickoff/more', {});
+    return;
+  }
+  el.innerHTML = `<h3>Is this still what the ${yt ? 'channel' : 'account'} is about?</h3>
+    <small>The warm-up is over. Just to be sure: what is it about and who is it for? Change it if it is not right any more.</small>
+    <textarea id="kk-topic" rows="3" style="width:100%">${esc(k.topic === 'not set yet' ? '' : k.topic)}</textarea>
+    ${k.error ? `<p class="err">${esc(k.error)}</p>` : ''}
+    <div class="btns"><button type="button" class="main" id="kk-go">Suggest styles</button></div>`;
+  el.querySelector('#kk-go').onclick = () => { const topic = el.querySelector('#kk-topic').value.trim(); if (!topic) return say('Write a few words first.', 'vega'); again('/kickoff/topic', { topic }); };
 }
 
 // one row of the video list: poster, #number + title, status, a couple of numbers per platform
