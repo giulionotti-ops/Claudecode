@@ -31680,9 +31680,9 @@
     "semantic_hash": ""
   },
   "vega/studio/skills/neesmo-blocky-3d/demo/engine/sheet.js": {
-    "mtime": 1796051567.8970926,
-    "seen": 1796052470.7428012,
-    "ast_hash": "bc22fd666210ce930301a9ae1d98db6f",
+    "mtime": 1796062873.7745528,
+    "seen": 1796063157.939338,
+    "ast_hash": "caa5ebf2cf435c4a22db869d2c230dcb",
     "semantic_hash": ""
   },
   "vega/studio/skills/neesmo-blocky-3d/demo/engine/ui.js": {
@@ -31734,9 +31734,9 @@
     "semantic_hash": ""
   },
   "vega/studio/skills/neesmo-blocky-3d/demo/tools/sheet.mjs": {
-    "mtime": 1796051508.1981199,
-    "seen": 1796052470.7428367,
-    "ast_hash": "1c7c6173eb4423db592866d74f3d11d7",
+    "mtime": 1796062873.7745528,
+    "seen": 1796063157.9393814,
+    "ast_hash": "534e281673b482d4ad06d8b2427bbef6",
     "semantic_hash": ""
   },
   "vega/studio/skills/neesmo-blocky-3d/demo/tools/still.mjs": {
@@ -31758,9 +31758,9 @@
     "semantic_hash": ""
   },
   "vega/studio/skills/neesmo-blocky-3d/SKILL.md": {
-    "mtime": 1796051641.1030555,
-    "seen": 1796052470.7494323,
-    "ast_hash": "ffa0dcfcceaa480d1b421b212dd21b5b",
+    "mtime": 1796063031.5116894,
+    "seen": 1796063157.9446177,
+    "ast_hash": "8e18692a7f698a2d4baa5b5fb0dacc16",
     "semantic_hash": ""
   },
   "vega/studio/skills/neesmo-blocky-3d/STYLE.md": {
@@ -31803,6 +31803,36 @@
     "mtime": 1796052199.2716837,
     "seen": 1796052470.7550933,
     "ast_hash": "230efbc4a6c890192184c86b0fb5cb2b",
+    "semantic_hash": ""
+  },
+  "vega/studio/skills/neesmo-blocky-3d/demo/episodes/survivor-ruins/cast.js": {
+    "mtime": 1796062997.2359617,
+    "seen": 1796063157.9393516,
+    "ast_hash": "98edbcc9a6875d4bd37cf18c815a048e",
+    "semantic_hash": ""
+  },
+  "vega/studio/skills/neesmo-blocky-3d/demo/episodes/survivor-ruins/script.json": {
+    "mtime": 1796062804.6078842,
+    "seen": 1796063157.9393559,
+    "ast_hash": "482298d2ffbbd8c0b31a092a2c43f3be",
+    "semantic_hash": ""
+  },
+  "vega/studio/skills/neesmo-blocky-3d/demo/episodes/survivor-ruins/sheet.js": {
+    "mtime": 1796062804.602884,
+    "seen": 1796063157.9393594,
+    "ast_hash": "32d5de97569944c487da5e9af1d50f37",
+    "semantic_hash": ""
+  },
+  "vega/studio/skills/neesmo-blocky-3d/demo/episodes/survivor-ruins/scene.png": {
+    "mtime": 1796063004.968044,
+    "seen": 1796063157.949379,
+    "ast_hash": "b9200a4af89fbcb8092068c8d0e4bc1e",
+    "semantic_hash": ""
+  },
+  "vega/studio/skills/neesmo-blocky-3d/demo/episodes/survivor-ruins/sheet.png": {
+    "mtime": 1796062883.2005076,
+    "seen": 1796063157.949383,
+    "ast_hash": "a254179a9550d99fc399b5b949f0f831",
     "semantic_hash": ""
   },
   ".claude/skill-library/short-editing/engine/package-lock.json": {
