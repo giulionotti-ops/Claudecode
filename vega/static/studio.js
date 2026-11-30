@@ -418,6 +418,7 @@ async function kickoff(id, el, d0) {
         <b>${esc(o.name)}</b><br><small>${esc(o.look || '')}</small>
         <p><small>${esc(o.why)}</small></p><p><i>"${esc(o.hook)}"</i></p>
         <small>Voice: ${esc(o.tone)}</small><br><button type="button" class="main" data-i="${i}">Use this style</button></div>`).join('')}</div>
+    <small style="display:block;margin-top:8px;opacity:.7">Style pictures: <a href="/static/styles/CREDITS.md" target="_blank" rel="noopener">Lemo-Opuscar by Lemomo (CC BY 4.0)</a></small>
       ${yt ? `<p><b>Long videos:</b> ${esc(k.long || '')}<br><b>Shorts:</b> ${esc(k.short || '')}</p>` : '<p><small>Shorts only on this account.</small></p>'}
       <div class="btns"><button type="button" id="kk-more">Suggest 3 others</button></div>`;
     el.querySelectorAll('.kcard .main').forEach(b => b.onclick = () => { b.disabled = true; again('/kickoff/pick', { index: +b.dataset.i }); });
