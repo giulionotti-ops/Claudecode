@@ -1,29 +1,1149 @@
 {
- "_note": "Style catalog for the kickoff. Plain data: add a family by adding an object. skill = folder in studio/skills; preview = file relative to studio/skills (or null).",
+ "_note": "Style catalog for the kickoff. Plain data. skill = folder in studio/skills (own styles; Lemo-Opuscar styles have none and use the default engine); preview = file relative to vega/static (see static/styles/CREDITS.md).",
  "styles": [
-  {"id": "cel-cartoon", "name": "Cel cartoon", "skill": "neesmo-cel-cartoon",
+  {
+   "id": "cel-cartoon",
+   "name": "Cel cartoon",
+   "skill": "neesmo-cel-cartoon",
    "look": "Old hand-inked cartoon cel, drawn in code: bold outlines, flat colours, a cast of characters.",
    "best_for": "stories with characters: fables, legends, folk tales, funny or dark tales",
-   "preview": "neesmo-cel-cartoon/examples/styleframe.jpg", "formats": ["short", "long"]},
-  {"id": "blocky-3d", "name": "Blocky 3D", "skill": "neesmo-blocky-3d",
+   "preview": "styles/cel-cartoon.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo"
+  },
+  {
+   "id": "blocky-3d",
+   "name": "Blocky 3D",
+   "skill": "neesmo-blocky-3d",
    "look": "Soft toy cartoon in 3D: rounded-box people with big faces, bright flat colours, one-word pop captions, punch-in cuts.",
    "best_for": "funny or cute stories, games, everyday-life skits, the Instagram reel look",
-   "preview": "neesmo-blocky-3d/examples/style_frame.png", "formats": ["short", "long"]},
-  {"id": "real-3d", "name": "Real 3D", "skill": "neesmo-3d",
+   "preview": "styles/blocky-3d.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo"
+  },
+  {
+   "id": "real-3d",
+   "name": "Real 3D",
+   "skill": "neesmo-3d",
    "look": "Looks like real footage with a filter: real 3D objects, real lighting and shadows, depth of field, film grain.",
    "best_for": "machines, products, physics, x-ray and cutaway views, science and how-things-work",
-   "preview": null, "formats": ["short", "long"]},
-  {"id": "blender-blockout", "name": "Blender cinematic", "skill": "neesmo-blender",
+   "preview": null,
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo"
+  },
+  {
+   "id": "blender-blockout",
+   "name": "Blender cinematic",
+   "skill": "neesmo-blender",
    "look": "Moody cinematic 3D from Blender: dark scenes, camera moves, creatures and places.",
    "best_for": "horror, mystery, atmospheric stories and scenes",
-   "preview": "neesmo-blender/examples/the-thing-in-the-woods_blockout_sheet.jpg", "formats": ["short"]},
-  {"id": "vox-explainer", "name": "Vox-style explainer", "skill": "vox-explainer-skill",
+   "preview": "styles/blender-blockout.webp",
+   "formats": [
+    "short"
+   ],
+   "source": "neesmo"
+  },
+  {
+   "id": "vox-explainer",
+   "name": "Vox-style explainer",
+   "skill": "vox-explainer-skill",
    "look": "Clean documentary explainer: keyframe pictures, gentle animation, voiceover, music, maps and diagrams.",
    "best_for": "explaining a topic, news, history, business, how the world works",
-   "preview": null, "formats": ["short", "long"]},
-  {"id": "motion-graphics", "name": "Motion graphics", "skill": "video-director",
+   "preview": null,
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo"
+  },
+  {
+   "id": "motion-graphics",
+   "name": "Motion graphics",
+   "skill": "video-director",
    "look": "Typography and shapes in motion, written as code: kinetic text, charts, product films.",
    "best_for": "facts, lists, tips, data, promos, products and apps",
-   "preview": null, "formats": ["short", "long"]}
+   "preview": null,
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo"
+  },
+  {
+   "id": "archive-lighttable",
+   "name": "Archive lighttable",
+   "look": "Old archive photos and scans laid out on a glowing light table.",
+   "preview": "styles/archive-lighttable.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "art-deco",
+   "name": "Art deco",
+   "look": "Gold and black geometric glamour, 1920s poster lines and fans.",
+   "preview": "styles/art-deco.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "ascii-crt",
+   "name": "ASCII CRT",
+   "look": "Green text-character pictures on a glowing old computer screen.",
+   "preview": "styles/ascii-crt.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "assembly-line-diagram",
+   "name": "Assembly line diagram",
+   "look": "Parts and steps moving along a factory line, drawn as a clean diagram.",
+   "preview": "styles/assembly-line-diagram.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "backrooms",
+   "name": "Backrooms",
+   "look": "Empty yellow office halls, humming lights, uneasy found-footage feel.",
+   "preview": "styles/backrooms.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "bauhaus-shapes",
+   "name": "Bauhaus shapes",
+   "look": "Plain circles, squares and triangles in primary colours, Bauhaus poster style.",
+   "preview": "styles/bauhaus-shapes.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "blueprint",
+   "name": "Blueprint",
+   "look": "White technical line drawings on a blue engineering sheet.",
+   "preview": "styles/blueprint.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "brick-toy",
+   "name": "Brick toy",
+   "look": "Scenes built from plastic toy bricks, shot like a toy stop-motion.",
+   "preview": "styles/brick-toy.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "briefing-board",
+   "name": "Briefing board",
+   "look": "Photos, labels and arrows pinned on an engineering briefing board.",
+   "preview": "styles/briefing-board.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "caption-news",
+   "name": "Caption news",
+   "look": "News footage with big bold captions and map call-outs.",
+   "preview": "styles/caption-news.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "cel-anime-80s",
+   "name": "Cel anime 80s",
+   "look": "Retro 80s anime: hand-painted cels, soft grain, glowing skies.",
+   "preview": "styles/cel-anime-80s.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "chalkboard",
+   "name": "Chalkboard",
+   "look": "White chalk drawings and notes appearing on a dark blackboard.",
+   "preview": "styles/chalkboard.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "circuit-board",
+   "name": "Circuit board",
+   "look": "Glowing traces and chips on a green circuit board.",
+   "preview": "styles/circuit-board.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "city-symphony",
+   "name": "City symphony",
+   "look": "Fast city time-lapses cut to rhythm, a classic city-film look.",
+   "preview": "styles/city-symphony.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "colored-pencil",
+   "name": "Colored pencil",
+   "look": "Hand-drawn colored pencil sketches with a paper texture.",
+   "preview": "styles/colored-pencil.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "comic-history",
+   "name": "Comic history",
+   "look": "Comic-book panels with a cartoon map, made for history stories.",
+   "preview": "styles/comic-history.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "countdown",
+   "name": "Countdown",
+   "look": "Big live countdown numbers with a split screen of the action.",
+   "preview": "styles/countdown.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "crayon-book",
+   "name": "Crayon book",
+   "look": "Chunky crayon scribbles like a child's picture book.",
+   "preview": "styles/crayon-book.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "crayon-world",
+   "name": "Crayon world",
+   "look": "A whole world drawn in waxy crayon, bright and playful.",
+   "preview": "styles/crayon-world.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "dark-documentary",
+   "name": "Dark documentary",
+   "look": "Moody dark documentary: shadows, slow pushes, low-key light.",
+   "preview": "styles/dark-documentary.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "dark-keynote",
+   "name": "Dark keynote",
+   "look": "Sleek dark product-launch slides with big clean type.",
+   "preview": "styles/dark-keynote.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "data-physical",
+   "name": "Data physical",
+   "look": "Data shown as real physical objects, spirals and dials in wood.",
+   "preview": "styles/data-physical.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "dataviz",
+   "name": "Dataviz",
+   "look": "Animated charts and maps that tell a story from numbers.",
+   "preview": "styles/dataviz.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "desktop-flythrough",
+   "name": "Desktop flythrough",
+   "look": "A camera gliding over a desk of objects and screens.",
+   "preview": "styles/desktop-flythrough.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "double-exposure",
+   "name": "Double exposure",
+   "look": "Two images blended inside a silhouette, double-exposure photo look.",
+   "preview": "styles/double-exposure.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "engraving",
+   "name": "Engraving",
+   "look": "Fine cross-hatched line engraving like an old banknote or book plate.",
+   "preview": "styles/engraving.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "firefly-pointillism",
+   "name": "Firefly pointillism",
+   "look": "Glowing dots of light forming pictures in the dark.",
+   "preview": "styles/firefly-pointillism.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "flat-space-explainer",
+   "name": "Flat space explainer",
+   "look": "Flat, simple space and science graphics with clear labels.",
+   "preview": "styles/flat-space-explainer.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "game-show",
+   "name": "Game show",
+   "look": "Bright game-show stage, buzzers, scoreboards and big prizes.",
+   "preview": "styles/game-show.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "gilded-illumination",
+   "name": "Gilded illumination",
+   "look": "Medieval manuscript pages with gold leaf and tiny painted scenes.",
+   "preview": "styles/gilded-illumination.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "glass-product",
+   "name": "Glass product",
+   "look": "Glossy glass and light reflections around a product.",
+   "preview": "styles/glass-product.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "halftone-dossier",
+   "name": "Halftone dossier",
+   "look": "Dotted halftone print on a spy-file style dossier.",
+   "preview": "styles/halftone-dossier.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "hardcore-info",
+   "name": "Hardcore info",
+   "look": "Dense, loud info graphics packed with numbers and facts.",
+   "preview": "styles/hardcore-info.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "hd-2d",
+   "name": "HD-2D",
+   "look": "Pixel-art characters in a lit 3D diorama world, HD-2D game look.",
+   "preview": "styles/hd-2d.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "hologram-hud",
+   "name": "Hologram hud",
+   "look": "Blue holograms and heads-up display lines floating in the air.",
+   "preview": "styles/hologram-hud.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "impasto",
+   "name": "Impasto",
+   "look": "Thick oil-paint strokes you can almost feel.",
+   "preview": "styles/impasto.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "ink-wash",
+   "name": "Ink wash",
+   "look": "Black ink brush washes on rice paper, calm and misty.",
+   "preview": "styles/ink-wash.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "instruction-manual",
+   "name": "Instruction manual",
+   "look": "Step-by-step assembly-manual drawings with numbered arrows.",
+   "preview": "styles/instruction-manual.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "ipad-sketch",
+   "name": "iPad sketch",
+   "look": "Quick digital pencil sketches and handwritten notes on a tablet.",
+   "preview": "styles/ipad-sketch.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "iso-infographic",
+   "name": "Iso infographic",
+   "look": "Isometric little 3D scenes with labels and clean colours.",
+   "preview": "styles/iso-infographic.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "isometric-picture-book",
+   "name": "Isometric picture book",
+   "look": "A storybook world built from small isometric scenes.",
+   "preview": "styles/isometric-picture-book.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "kino-montage",
+   "name": "Kino montage",
+   "look": "Fast, bold montage cuts in early Soviet film style.",
+   "preview": "styles/kino-montage.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "lidar-survey",
+   "name": "Lidar survey",
+   "look": "A scanned point-cloud landscape in coloured dots.",
+   "preview": "styles/lidar-survey.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "lowpoly-island",
+   "name": "Lowpoly island",
+   "look": "A small floating island made of flat-shaded low-poly shapes.",
+   "preview": "styles/lowpoly-island.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "manga-panels",
+   "name": "Manga panels",
+   "look": "Black and white manga panels with speed lines and sound words.",
+   "preview": "styles/manga-panels.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "map-explainer",
+   "name": "Map explainer",
+   "look": "A 3D map with a flying camera, routes and labels.",
+   "preview": "styles/map-explainer.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "marker-paper",
+   "name": "Marker paper",
+   "look": "Felt-tip marker drawings on paper, bright and fast.",
+   "preview": "styles/marker-paper.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "memphis-diorama",
+   "name": "Memphis diorama",
+   "look": "Loud 80s Memphis shapes and colours built as a paper diorama.",
+   "preview": "styles/memphis-diorama.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "microgame",
+   "name": "Microgame",
+   "look": "Tiny bright mini-games, each played in a few seconds.",
+   "preview": "styles/microgame.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "microscope",
+   "name": "Microscope",
+   "look": "A zoom through a microscope slide into cells and fine texture.",
+   "preview": "styles/microscope.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "midcentury-toon",
+   "name": "Midcentury toon",
+   "look": "Flat mid-century cartoon design, retro shapes and limited colours.",
+   "preview": "styles/midcentury-toon.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "neon-tubes",
+   "name": "Neon tubes",
+   "look": "Glowing neon tube lettering and shapes on a dark wall.",
+   "preview": "styles/neon-tubes.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "news-package",
+   "name": "News package",
+   "look": "A TV news package: lower thirds, maps and bold graphics.",
+   "preview": "styles/news-package.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "newsreel",
+   "name": "Newsreel",
+   "look": "Black and white 1920s newsreel with scratches and title cards.",
+   "preview": "styles/newsreel.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "one-bit-dither",
+   "name": "One bit dither",
+   "look": "Pure black and white dotted dither, like an early Mac.",
+   "preview": "styles/one-bit-dither.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "one-line",
+   "name": "One line",
+   "look": "One single continuous line that draws the whole picture.",
+   "preview": "styles/one-line.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "oscilloscope-math",
+   "name": "Oscilloscope math",
+   "look": "Bright green wave lines on a lab screen, maths made visible.",
+   "preview": "styles/oscilloscope-math.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "paper-lantern",
+   "name": "Paper lantern",
+   "look": "Soft glowing paper lanterns and warm night scenes.",
+   "preview": "styles/paper-lantern.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "paper-popup",
+   "name": "Paper popup",
+   "look": "A pop-up book: paper scenes that fold up from the page.",
+   "preview": "styles/paper-popup.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "papercut-red",
+   "name": "Papercut red",
+   "look": "Red layered paper cut-outs, folk-art style.",
+   "preview": "styles/papercut-red.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "pen-plotter",
+   "name": "Pen plotter",
+   "look": "Fine ink lines drawn by a plotter pen on paper.",
+   "preview": "styles/pen-plotter.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "pictogram-motion",
+   "name": "Pictogram motion",
+   "look": "Simple pictogram people and icons moving cleanly.",
+   "preview": "styles/pictogram-motion.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "pip-simulation",
+   "name": "Pip simulation",
+   "look": "Small picture-in-picture windows showing a simulation of the idea.",
+   "preview": "styles/pip-simulation.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "pixel-rpg",
+   "name": "Pixel rpg",
+   "look": "Retro pixel-art role-playing game world with dialogue boxes.",
+   "preview": "styles/pixel-rpg.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "pop-art",
+   "name": "Pop art",
+   "look": "Bold pop-art colours, dots and comic punch lines.",
+   "preview": "styles/pop-art.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "precise-mechanism",
+   "name": "Precise mechanism",
+   "look": "Smooth, exact gears and mechanisms moving in clean light.",
+   "preview": "styles/precise-mechanism.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "printed-long-take",
+   "name": "Printed long take",
+   "look": "One long unbroken shot over a printed, illustrated scroll.",
+   "preview": "styles/printed-long-take.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "risograph",
+   "name": "Risograph",
+   "look": "Two or three bright ink layers with grain, risograph print look.",
+   "preview": "styles/risograph.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "rubber-hose",
+   "name": "Rubber hose",
+   "look": "1930s bouncy rubber-hose cartoon with black-and-white ink.",
+   "preview": "styles/rubber-hose.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "satellite-briefing",
+   "name": "Satellite briefing",
+   "look": "Satellite photos with zooms, outlines and briefing notes.",
+   "preview": "styles/satellite-briefing.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "scifi-toon",
+   "name": "Sci-fi toon",
+   "look": "Clean sci-fi cartoon with glowing gadgets and bright space colours.",
+   "preview": "styles/scifi-toon.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "scratch-film",
+   "name": "Scratch film",
+   "look": "Old film stock scratched and flickering, hand-made marks.",
+   "preview": "styles/scratch-film.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "security-xray",
+   "name": "Security xray",
+   "look": "X-ray scanner look, see-through objects in blue and orange.",
+   "preview": "styles/security-xray.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "shadow-puppet",
+   "name": "Shadow puppet",
+   "look": "Black cut-out puppets moving against a lit paper screen.",
+   "preview": "styles/shadow-puppet.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "silent-film",
+   "name": "Silent film",
+   "look": "Silent movie look: sepia, flicker, title cards and piano feel.",
+   "preview": "styles/silent-film.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "silhouette-rhythm",
+   "name": "Silhouette rhythm",
+   "look": "Dark silhouettes moving on a beat against bright colour.",
+   "preview": "styles/silhouette-rhythm.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "silkscreen-poster",
+   "name": "Silkscreen poster",
+   "look": "Flat screen-printed poster colours with a bold graphic punch.",
+   "preview": "styles/silkscreen-poster.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "sketchnote",
+   "name": "Sketchnote",
+   "look": "Hand-lettered sketchnotes with doodles and boxes.",
+   "preview": "styles/sketchnote.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "spreadsheet",
+   "name": "Spreadsheet",
+   "look": "Cells, formulas and charts animating inside a spreadsheet.",
+   "preview": "styles/spreadsheet.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "spy-titles",
+   "name": "Spy titles",
+   "look": "Cool spy-film title look: silhouettes, bold type and moving shapes.",
+   "preview": "styles/spy-titles.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "stained-glass",
+   "name": "Stained glass",
+   "look": "Coloured glass pieces with dark lead lines, lit from behind.",
+   "preview": "styles/stained-glass.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "stick-explainer",
+   "name": "Stick explainer",
+   "look": "Simple stick figures acting out an idea.",
+   "preview": "styles/stick-explainer.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "swiss-motion",
+   "name": "Swiss motion",
+   "look": "Clean Swiss-style type and grids in smooth motion.",
+   "preview": "styles/swiss-motion.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "teardown",
+   "name": "Teardown",
+   "look": "A gadget exploding apart into its parts, labelled one by one.",
+   "preview": "styles/teardown.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "telestrator",
+   "name": "Telestrator",
+   "look": "Sports replay with hand-drawn arrows and circles over the action.",
+   "preview": "styles/telestrator.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "text-flash-cuts",
+   "name": "Text flash cuts",
+   "look": "Rapid big-word flashes cut to the voice.",
+   "preview": "styles/text-flash-cuts.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "thermal-camera",
+   "name": "Thermal camera",
+   "look": "Heat-camera colours, hot reds against cool purples.",
+   "preview": "styles/thermal-camera.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "tilt-shift",
+   "name": "Tilt shift",
+   "look": "Real places that look like tiny toy models, blurred edges.",
+   "preview": "styles/tilt-shift.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "transit-map",
+   "name": "Transit map",
+   "look": "A subway-map look: coloured lines, stations and routes.",
+   "preview": "styles/transit-map.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "ukiyoe",
+   "name": "Ukiyo-e",
+   "look": "Japanese woodblock prints with flat colour and flowing waves.",
+   "preview": "styles/ukiyoe.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "urban-sketch",
+   "name": "Urban sketch",
+   "look": "Loose ink-and-wash sketches of streets and buildings.",
+   "preview": "styles/urban-sketch.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "vintage-collage",
+   "name": "Vintage collage",
+   "look": "Cut-out old photos and paper scraps layered into a collage.",
+   "preview": "styles/vintage-collage.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "visual-investigation",
+   "name": "Visual investigation",
+   "look": "Evidence-style breakdown: footage, maps and markers.",
+   "preview": "styles/visual-investigation.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "watercolor",
+   "name": "Watercolor",
+   "look": "Soft watercolor washes that bleed and dry on paper.",
+   "preview": "styles/watercolor.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "white-model",
+   "name": "White model",
+   "look": "A plain white architectural model lit by projected images.",
+   "preview": "styles/white-model.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "whiteboard",
+   "name": "Whiteboard",
+   "look": "A marker hand drawing on a whiteboard as the voice explains.",
+   "preview": "styles/whiteboard.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  },
+  {
+   "id": "woodcut",
+   "name": "Woodcut",
+   "look": "Bold carved woodblock prints, black ink with rough texture.",
+   "preview": "styles/woodcut.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "lemo-opuscar"
+  }
  ]
 }

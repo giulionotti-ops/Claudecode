@@ -20,6 +20,8 @@ from . import channel, state
 
 CATALOG = state.STUDIO / "styles.json"
 SKILLS = state.STUDIO / "skills"
+STATIC = state.STUDIO.parent / "static"
+DEFAULT_ENGINE = "vox-explainer-skill"   # engine skill for catalog styles that have no skill of their own (Lemo-Opuscar looks)
 LADDER = ("haiku", "sonnet")
 LONG_EVERY = 4          # one long video after this many shorts (YouTube jobs)
 SHORT_RULE = "60 seconds or less, vertical 9:16 (1080x1920)"
@@ -28,15 +30,15 @@ LONG_RULE = "8 to 15 minutes, horizontal 16:9 (1920x1080)"
 
 def catalog() -> list[dict]:
     try:
-        return [s for s in json.loads(CATALOG.read_text()).get("styles", []) if s.get("id") and s.get("skill")]
+        return [s for s in json.loads(CATALOG.read_text()).get("styles", []) if s.get("id")]
     except (OSError, ValueError):
         return []
 
 
 def preview_path(style_id: str) -> Path | None:
     s = next((x for x in catalog() if x["id"] == style_id), None)
-    p = (SKILLS / s["preview"]).resolve() if s and s.get("preview") else None
-    return p if p and p.is_file() and SKILLS.resolve() in p.parents else None
+    p = (STATIC / s["preview"]).resolve() if s and s.get("preview") else None
+    return p if p and p.is_file() and STATIC.resolve() in p.parents else None
 
 
 def is_youtube(aid: str) -> bool:
@@ -138,7 +140,7 @@ def format_line(aid: str, fmt: str) -> str:
 
 def _prompt(aid: str, k: dict) -> str:
     yt = is_youtube(aid)
-    cat = [{x: s.get(x) for x in ("id", "name", "look", "best_for")} for s in catalog()
+    cat = [{x: s[x] for x in ("id", "name", "look", "best_for") if s.get(x)} for s in catalog()
            if ({"short", "long"} if yt else {"short"}) <= set(s.get("formats") or ["short"])]
     tail = ('"long": "what the long-form videos (8-15 min) on this channel are", '
             '"short": "what the shorts are and how they feed the long videos"' if yt else "")
@@ -146,7 +148,8 @@ def _prompt(aid: str, k: dict) -> str:
     return ("You help a creator pick a video style. Reply with ONE JSON object only, no text around it.\n"
             f"Job: {'a YouTube channel that posts long videos AND shorts, complementary: shorts tease and point to long videos, long videos go deep on what the shorts proved popular' if yt else 'an Instagram/Facebook account that posts shorts only'}.\n"
             f"Topic and audience: {topic_of(aid)}\n"
-            f"Style catalog (JSON): {json.dumps(cat)}\n"
+            f"Style catalog, one per line (id, name, look{', best_for' if any('best_for' in c for c in cat) else ''}):\n"
+            + "\n".join(" | ".join(c[x] for x in ("id", "name", "look", "best_for") if x in c) for c in cat) + "\n"
             + (f"The owner saw these already, suggest different ones (other style ids if possible, else other angles): {json.dumps(prev)}\n" if prev else "")
             + 'Pick 3 DIFFERENT catalog ids that fit the topic best. Output: {"picks": [{"id": "<catalog id>", "name": "<short custom name for this channel\'s style>", '
               '"why": "<one sentence, why it fits the topic>", "hook": "<one example video hook, the first line spoken>", "tone": "<voice tone in a few words>"}, x3]'
@@ -242,7 +245,7 @@ def pick(aid: str, index: int) -> dict:
     topic = topic_of(aid)
     # style.json: skill (= engine), look, voice tone, style id
     st = channel.read_json(p["style"], {})
-    st.update(engine=s["skill"], skill=s["skill"], style_id=s["id"], style_name=o["name"], look=s["look"], voice_tone=o["tone"],
+    st.update(engine=s.get("skill") or DEFAULT_ENGINE, skill=s.get("skill") or DEFAULT_ENGINE, style_id=s["id"], style_name=o["name"], look=s["look"], voice_tone=o["tone"],
               art_style=s["id"])
     channel.write_json(p["style"], st)
     # strategy.json
@@ -254,12 +257,12 @@ def pick(aid: str, index: int) -> dict:
     # brief: topic, style, strategy
     text = p["brief"].read_text() if p["brief"].exists() else "# Channel\n"
     text = _set_section(text, "What the owner asked", topic)
-    text = _set_section(text, "Style", f"{o['name']} ({s['name']}, skill `{s['skill']}`). {s['look']}\nWhy: {o['why']}\nVoice tone: {o['tone']}\nExample hook: {o['hook']}")
+    text = _set_section(text, "Style", f"{o['name']} ({s['name']}, skill `{s.get('skill') or DEFAULT_ENGINE}`). {s['look']}\nWhy: {o['why']}\nVoice tone: {o['tone']}\nExample hook: {o['hook']}")
     body = strategy_text(yt)
     if yt:
         body += f"\nLong videos: {strat.get('long')}\nShorts: {strat.get('short')}"
     p["brief"].write_text(_set_section(text, "Strategy", body))
-    channel.board_post(aid, "owner", f"@all Kickoff done. Topic: {topic[:200]}. Style: {o['name']} ({s['skill']}), voice tone: {o['tone']}. "
+    channel.board_post(aid, "owner", f"@all Kickoff done. Topic: {topic[:200]}. Style: {o['name']} ({s.get('skill') or DEFAULT_ENGINE}), voice tone: {o['tone']}. "
                        + ("Strategy: long videos and shorts that complement each other (neesmo/strategy.json)." if yt else "Shorts only."))
     state.save_channel(aid, kickoff_done=True)
     write(aid, status="done", picked=index)
