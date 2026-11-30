@@ -72,7 +72,8 @@ def _start(aid: str, folder: Path, name: str) -> str:
     if not shutil.which("tmux"):
         raise RuntimeError("tmux is not installed on the server (needed to run agent sessions)")
     claude = shutil.which("claude") or str(Path.home() / ".local/bin/claude")
-    cmd = [claude] + (["--continue"] if agents._log_file(folder) else [])
+    log = agents._log_file(folder)  # the conversation Neesmo shows; --continue would skip ones the Claude app started
+    cmd = [claude] + (["--resume", log.stem] if log else [])
     if os.environ.get("NEESMO_RC") == "1":
         cmd += ["--remote-control", name]
     sess = f"neesmo-{aid}"
