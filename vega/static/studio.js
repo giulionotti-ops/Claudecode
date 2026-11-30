@@ -103,9 +103,9 @@ function guide(l, ok, start = 1) {
   if (ok) act = '<p>✓ Connected.</p>';
   else if (a === 'github') act = `<div class="btns"><button type="button" data-act="github">Connect GitHub</button></div><div data-out="github"></div>`;
   else if (a === 'youtube') act = `
-    <label>1. The OAuth client file (JSON). All your channels share it, so you upload it only once.</label><input type="file" accept=".json,application/json" data-act="yt-file">
-    <div class="btns"><button type="button" data-act="yt-url">2. Open Google sign-in</button></div>
-    <label>3. After you allow, the page will not load. That's fine: copy its full address and paste it here.</label>
+    <label>The OAuth client file (JSON). All your channels share it, so you upload it only once.</label><input type="file" accept=".json,application/json" data-act="yt-file">
+    <div class="btns"><button type="button" data-act="yt-url">Open Google sign-in</button></div>
+    <label>After you allow, the page will not load. That's fine: copy its full address and paste it here.</label>
     <input data-in="yt-back" placeholder="http://localhost:8765/?code=..." autocomplete="off">
     <div class="btns"><button type="button" data-act="yt-finish">Connect</button></div>`;
   else if (a === 'instagram') act = `<input data-in="ig" placeholder="Paste your access token" autocomplete="off">
@@ -195,7 +195,7 @@ async function renderWiz() {
   if (typing && box.dataset.wstep === d.step && d.step !== 'look') return;
   box.dataset.wstep = d.step; box.dataset.aid = d.aid || ''; $('#onb').hidden = false;
   ({ job: wJob, name: wName, look: wLook, voice: wVoice, connect: wConnect, snapchat: wSnap, warmup: wWarm, brief: wBrief }[d.step] || wJob)(box, d);
-  const close = box.querySelector('.btns'); if (close) close.insertAdjacentHTML('afterbegin', '<button type="button" id="w-close">Close</button>');
+  const close = box.querySelector(':scope > .btns'); if (close) close.insertAdjacentHTML('afterbegin', '<button type="button" id="w-close">Close</button>');
   const c = $('#w-close'); if (c) c.onclick = closeWizard;
 }
 
@@ -367,6 +367,7 @@ async function openChd(id, soft) {
   if (soft && document.activeElement?.closest?.('#chd form, #chd-kick')) return;   // don't redraw under typing
   box.innerHTML = `<header><div><h2 id="chd-t">${esc(a.name)}</h2><small>${esc(sub)}${s.paused ? ' · paused' : ''}${d.warmup_left ? ' · <a href="#" id="chd-skipw">end warm-up</a>' : ''}</small></div>
     <div class="hb"><button type="button" id="chd-make" class="main">Make a video now</button><button type="button" id="chd-dash">Dashboard</button><button type="button" id="chd-set">Settings</button><button type="button" id="chd-full">${dlg.classList.contains('full') ? 'Exit full screen' : 'Full screen'}</button><button type="button" id="chd-x" aria-label="Close">✕</button></div></header>
+    <section id="chd-kick"${d.kickoff ? '' : ' hidden'}></section>
     <div class="kp">
       <div class="k hero o"><span class="kh"><i class="ri" data-i="eye"></i><small>Views</small></span><b>${kfmt(st.views)}</b><small>across ${(d.platforms || ['youtube']).length} platform${(d.platforms || []).length > 1 ? 's' : ''}</small></div>
       <div class="k hero g"><div><span class="kh"><i class="ri" data-i="users"></i><small>${yt() ? 'Subscribers' : 'Followers'}</small></span><b>+${kfmt(st.subs)}</b><small>gained</small></div>${ring(c.posted || 0, (c.posted || 0) + (c.scheduled || 0) + (c.ready_for_review || 0) + (c.needs_owner || 0))}</div>
@@ -375,7 +376,6 @@ async function openChd(id, soft) {
       <div class="k${(c.ready_for_review || 0) + (c.needs_owner || 0) ? ' hot' : ''}"><i class="ri" data-i="inbox"></i><b>${(c.ready_for_review || 0) + (c.needs_owner || 0)}</b><small>waiting for you</small></div>
       <div class="k"><i class="ri" data-i="coin"></i><b>$${(d.cost_usd || 0).toFixed(2)}</b><small>Claude use (est.)</small></div>
     </div>
-    <section id="chd-kick"${d.kickoff ? '' : ' hidden'}></section>
     <nav class="roles" aria-label="Crew">${d.roles.map(x => `<span class="${d.busy && r.role === x.id ? 'on' : ''}"><i data-i="${ROLE_ICON[x.id] || 'spark'}"></i>${esc(x.label)}${d.busy && r.role === x.id ? ' · working' : ''}</span>`).join('')}</nav>
     <div class="cols">
       <section class="vlist"><h3>Videos</h3><div class="vids">${vids.map(v => vRow(id, v, d.platforms || ['youtube'])).join('') || '<small>No videos yet.</small>'}</div></section>

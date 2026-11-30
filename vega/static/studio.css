@@ -3,7 +3,7 @@
   background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 #onb[hidden] { display: none; }
 #onb .ob { width: min(640px, 100%); max-height: calc(100dvh - 36px); overflow: auto; padding: 22px; border-radius: 16px;
-  background: rgba(255,250,243,.92); border: 1px solid var(--dim); box-shadow: 0 18px 60px rgba(0,0,0,.25); display: grid; gap: 14px;
+  background: rgba(255,250,243,.92); border: 1px solid var(--dim); box-shadow: 0 18px 60px rgba(0,0,0,.25); display: grid; grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; gap: 14px;
   animation: panel .5s cubic-bezier(.2,1.25,.3,1) both; }
 #onb h2 { margin: 0; font-size: 1.6em; letter-spacing: -.01em; }
 #onb p { margin: 0; line-height: 1.5; }

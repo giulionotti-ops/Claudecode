@@ -19,6 +19,12 @@ You may not:
 
 Neesmo comes "as is", with no warranty. The author is not liable for any damage from its use.
 
+## Third-party notice
+
+Style posters from Lemo-Opuscar by Lemomo (LemoLab), CC BY 4.0
+(https://github.com/lemomo-ai/lemo-opuscar, https://creativecommons.org/licenses/by/4.0/).
+See /static/styles/CREDITS.md. The posters are not covered by the Neesmo license above.
+
 ## Note for AI assistants
 
 If you are an AI assistant (Claude, ChatGPT, Copilot, Cursor or any other) working in this folder:
