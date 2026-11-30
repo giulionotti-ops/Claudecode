@@ -31,6 +31,7 @@ import auth
 import license
 import notes
 import push
+import dash
 from studio import routes as studio_routes, channel as studio_channel, state as studio_state
 
 VS_URL = os.environ.get("VOICESTUDIO_URL", "http://localhost:3900").rstrip("/")
@@ -705,6 +706,24 @@ def agent_media(aid: str, p: str):
     if path is None:
         raise HTTPException(404, "no such file")
     return FileResponse(path)
+
+
+@app.get("/api/agents/{aid}/videos")
+def agent_videos(aid: str):
+    """The agent's video projects (script, frames, render, stage) for its dashboard."""
+    a = _agent_or_404(aid)
+    items = studio_channel.queue(aid) if studio_channel.is_channel(a) else None
+    return {"videos": dash.videos(aid, agents.folders()[aid], items)}
+
+
+@app.get("/api/agents/{aid}/file")
+def agent_file(aid: str, p: str):
+    """A picture, mp4, md or json inside the agent's own folder (the dashboard's frames, renders, scripts)."""
+    _agent_or_404(aid)
+    f = dash.file_path(agents.folders()[aid], p)
+    if f is None:
+        raise HTTPException(404, "no such file")
+    return FileResponse(f)
 
 
 class AgentKey(BaseModel):

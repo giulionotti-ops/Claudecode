@@ -249,7 +249,7 @@ loadAgents = async (...a) => { await _loadAgents(...a); await enhance(); };
 // a channel card opens its dashboard instead of the chat (the dashboard has a Chat button)
 document.addEventListener('click', e => {
   const b = e.target.closest('.agent.chan'); if (!b || dragOn) return;
-  e.stopImmediatePropagation(); e.preventDefault(); openChd(b.dataset.id);
+  e.stopImmediatePropagation(); e.preventDefault(); openDash(b.dataset.id);
 }, true);
 
 const ROLE_ICON = { marketer: 'pen', producer: 'film', supervisor: 'check', main: 'check', analyst: 'chart' };
@@ -268,7 +268,7 @@ async function openChd(id, soft) {
   const vids = (d.videos || []).slice().reverse();
   if (soft && document.activeElement?.closest?.('#chd form')) return;   // don't redraw under typing
   box.innerHTML = `<header><div><h2 id="chd-t">${esc(a.name)}</h2><small>${esc(sub)}${s.paused ? ' · paused' : ''}</small></div>
-    <div class="hb"><button type="button" id="chd-make" class="main">Make a video now</button><button type="button" id="chd-set">Settings</button><button type="button" id="chd-full">${dlg.classList.contains('full') ? 'Exit full screen' : 'Full screen'}</button><button type="button" id="chd-x" aria-label="Close">✕</button></div></header>
+    <div class="hb"><button type="button" id="chd-make" class="main">Make a video now</button><button type="button" id="chd-dash">Dashboard</button><button type="button" id="chd-set">Settings</button><button type="button" id="chd-full">${dlg.classList.contains('full') ? 'Exit full screen' : 'Full screen'}</button><button type="button" id="chd-x" aria-label="Close">✕</button></div></header>
     <div class="kp">
       <div class="k hero o"><span class="kh"><i class="ri" data-i="eye"></i><small>Views</small></span><b>${kfmt(st.views)}</b><small>across ${(d.platforms || ['youtube']).length} platform${(d.platforms || []).length > 1 ? 's' : ''}</small></div>
       <div class="k hero g"><div><span class="kh"><i class="ri" data-i="users"></i><small>${yt() ? 'Subscribers' : 'Followers'}</small></span><b>+${kfmt(st.subs)}</b><small>gained</small></div>${ring(c.posted || 0, (c.posted || 0) + (c.scheduled || 0) + (c.ready_for_review || 0) + (c.needs_owner || 0))}</div>
@@ -290,6 +290,7 @@ async function openChd(id, soft) {
   const q = sel => box.querySelector(sel);
   q('#chd-x').onclick = () => dlg.close();
   q('#chd-full').onclick = () => { dlg.classList.toggle('full'); openChd(id, true); };
+  q('#chd-dash').onclick = () => openDash(id);
   q('#chd-set').onclick = async () => { dlg.close(); await loadAgentCfg(); const i = agCfg.agents.findIndex(x => x.id === id); if (i >= 0) { openAgentEditor(i); showAgTab('channel'); } };
   q('#chd-make').onclick = async () => { try { const r = await J(`/channels/${encodeURIComponent(id)}/make`); say(r.ok ? `${a.name} started a new video.` : r.msg, 'vega'); openChd(id, true); } catch (x) { say(x.message, 'vega'); } };
   q('#chd-insp').onchange = async e => { for (const f of e.target.files) { const fd = new FormData(); fd.append('file', f);

@@ -75,7 +75,11 @@ def instructions(a: dict) -> str:
         f"You are {a['name']}, a dedicated Neesmo agent. Your job area: {a.get('role') or a['name']}. "
         "When given a task, finish it end to end on your own: work out the steps, do them, check the result works, "
         "and commit your work if this folder is a git repository. Ask the owner only for things that cost money, "
-        "publish something, or delete data. End with a 2-3 line report: what you did, what is left, and anything the owner must do.")
+        "publish something, or delete data. "
+        "When you are unsure what the owner wants, ask through a Neesmo review with pictures of the options (mockups, frames, test renders) "
+        "so the owner sees what you are asking about: run curl -s -X POST http://127.0.0.1:8080/api/reviews -H 'Content-Type: application/json' "
+        "-H \"X-Neesmo-Hook: $(cat ~/.config/neesmo/hook_token)\" -d '{\"title\":\"<short question>\",\"name\":\"<what it is about>\",\"details\":\"<options>\",\"media\":[\"/abs/path/a.png\"],\"agent\":\"<this folder>\"}'. "
+        "End with a 2-3 line report: what you did, what is left, and anything the owner must do.")
 
 
 def save(items: list[dict]) -> list[dict]:

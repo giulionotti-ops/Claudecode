@@ -739,8 +739,171 @@
     <div class="btns" id="ag-btns"><button type="button" id="ag-del">Delete</button><button type="submit" id="ag-save">Save</button></div>
   </form>
 </div></dialog>
+<style id="dash-css">
+  dialog#dash { --a: #EF8746; --ink: #2B1D14; --mut: rgba(43,29,20,.62); --gl: rgba(255,250,243,.62); --gl2: rgba(255,250,243,.82); --edge: rgba(255,255,255,.7); --sh: 0 14px 30px -14px rgba(43,29,20,.35);
+    position: fixed; inset: 0; margin: auto !important; width: min(1180px, calc(100vw - 32px)); height: min(860px, calc(100dvh - 32px)); max-height: none !important; padding: 0; overflow: hidden !important;
+    border: 1px solid var(--edge) !important; border-radius: 28px; color: var(--ink);
+    background: radial-gradient(60% 50% at 85% 0%, color-mix(in srgb, var(--a) 22%, transparent), transparent 70%), rgba(235,225,214,.78);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); box-shadow: 0 40px 90px -30px rgba(43,29,20,.55); }
+  dialog#dash::backdrop { background: rgba(214,203,192,.35); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  html.night dialog#dash { --ink: #F3E9DF; --mut: rgba(243,233,223,.62); --gl: rgba(255,255,255,.07); --gl2: rgba(255,255,255,.11); --edge: rgba(255,255,255,.12); --sh: 0 14px 30px -14px rgba(0,0,0,.7);
+    background: radial-gradient(60% 50% at 85% 0%, color-mix(in srgb, var(--a) 24%, transparent), transparent 70%), rgba(28,21,17,.9); }
+  html.night dialog#dash::backdrop { background: rgba(0,0,0,.45); }
+  #dash .dsh { display: flex; height: 100%; position: relative; font-family: var(--sans); }
+  #dash button { font: inherit; cursor: pointer; color: var(--ink); }
+  #dash svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  /* thin left rail */
+  #dash .drail { width: 64px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 0; border-right: 1px solid var(--edge); background: var(--gl); }
+  #dash .drail button { position: relative; width: 44px; height: 44px; border-radius: 14px; border: 0; background: transparent; display: grid; place-items: center; }
+  #dash .drail button:hover { background: color-mix(in srgb, var(--a) 22%, transparent); }
+  #dash .drail .bot { margin-top: auto; }
+  #dash .drail i { position: absolute; top: 4px; right: 4px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--a); color: #fff; font: 700 10px/16px var(--sans); text-align: center; font-style: normal; }
+  #dash .dmain { flex: 1; min-width: 0; overflow-y: auto; overscroll-behavior: contain; padding: 18px 22px 110px; scroll-behavior: smooth; }
+  /* header */
+  #dash .dhead { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: 14px; margin-bottom: 14px; }
+  #dash .dwho { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  #dash .dav { flex: none; width: 52px; height: 52px; border-radius: 18px; display: grid; place-items: center; background: var(--a); color: #fff; font: 900 italic 26px "Archivo", var(--sans); box-shadow: var(--sh); }
+  #dash .dwho > div { min-width: 0; }
+  #dash h2 { margin: 0; font: 900 italic 26px/1.05 "Archivo", var(--sans); color: var(--ink); letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #dash #d-sub { display: block; color: var(--mut); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #dash #d-sub .st { font-weight: 700; }
+  #dash .dpill { position: static; max-width: none; margin: 0; width: auto; inset: auto; display: flex; align-items: center; gap: 4px; height: 50px; padding: 0 6px 0 18px; border-radius: 26px; background: var(--gl2); border: 1px solid var(--edge); box-shadow: var(--sh); }
+  #dash .dpill input { flex: 1; min-width: 0; height: 100%; border: 0 !important; outline: 0; background: transparent !important; box-shadow: none !important; color: var(--ink); font: 500 16px var(--sans); padding: 0; }
+  #dash .dpill input::placeholder { color: var(--mut); }
+  #dash .dpill button { flex: none; width: 38px; height: 38px; border-radius: 50%; border: 0; background: transparent; display: grid; place-items: center; padding: 0; }
+  #dash .dpill #d-send { background: var(--a); color: #fff; } #dash .dpill #d-mic.on { background: var(--a); color: #fff; }
+  #dash #d-chan { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--edge); background: var(--gl2); color: var(--ink); display: grid; place-items: center; box-shadow: var(--sh); } #dash #d-chan[hidden] { display: none; } #dash .dbtns { justify-self: end; display: flex; gap: 8px; } #dash #d-close { justify-self: end; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--edge); background: var(--gl2); font-size: 16px; box-shadow: var(--sh); }
+  /* video picker */
+  #dash .dpick { display: flex; align-items: center; gap: 8px; overflow-x: auto; padding: 2px 2px 10px; margin-bottom: 4px; scrollbar-width: none; }
+  #dash .dpick::-webkit-scrollbar { display: none; }
+  #dash .dpick > span { flex: none; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--mut); font-weight: 600; }
+  #dash .dpick button { flex: none; max-width: 240px; padding: 9px 14px; border-radius: 18px; border: 1px solid var(--edge); background: var(--gl); font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #dash .dpick button[aria-selected=true] { background: var(--a); border-color: var(--a); color: #fff; box-shadow: var(--sh); }
+  /* bento grid */
+  #dash .dgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(104px, auto); gap: 14px; }
+  #dash .t { position: relative; min-width: 0; overflow: hidden; border-radius: 24px; padding: 16px; background: var(--gl); border: 1px solid var(--edge); box-shadow: var(--sh);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); transition: box-shadow .4s, transform .2s; }
+  #dash .t.flash { box-shadow: 0 0 0 3px var(--a), var(--sh); }
+  #dash .t h3 { margin: 0 0 8px; font: 900 italic 19px/1.1 "Archivo", var(--sans); color: var(--ink); letter-spacing: -.01em; }
+  #dash .t small, #dash .t .lab { color: var(--mut); font-size: 12px; }
+  #dash .t-play { grid-column: span 2; grid-row: span 3; padding: 0; background: #1d140f; color: #fff; display: flex; flex-direction: column; justify-content: flex-end; min-height: 300px; }
+  #dash .t-play .pic, #dash .t-play video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #dash .t-play::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(20,12,8,.88), rgba(20,12,8,.1) 55%); pointer-events: none; }
+  #dash .t-play.on::after { display: none; }
+  #dash .t-play .meta { position: relative; z-index: 1; padding: 18px; display: flex; align-items: center; gap: 12px; pointer-events: none; }
+  #dash .t-play .meta b { display: block; font: 900 italic 20px/1.1 "Archivo", var(--sans); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  #dash .t-play .meta small { color: rgba(255,255,255,.7); }
+  #dash .t-play .meta .txt { min-width: 0; flex: 1; }
+  #dash .t-play.on .meta { display: none; }
+  #dash .pbtn { position: absolute; z-index: 2; inset: 0; margin: auto; width: 68px; height: 68px; border-radius: 50%; border: 1px solid rgba(255,255,255,.5); background: rgba(255,255,255,.22); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #fff; display: grid; place-items: center; padding: 0; }
+  #dash .pbtn svg { width: 28px; height: 28px; fill: currentColor; stroke: none; }
+  #dash .t-play.on .pbtn { display: none; }
+  #dash .t-play .stg { position: absolute; z-index: 1; top: 14px; left: 14px; padding: 5px 12px; border-radius: 14px; background: rgba(255,255,255,.2); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+  #dash .t-play.on .stg { display: none; }
+  #dash .t-play.empty { background: var(--gl); color: var(--mut); align-items: center; justify-content: center; text-align: center; }
+  #dash .t-play.empty::after { display: none; }
+  #dash .t-stat { grid-row: span 2; background: color-mix(in srgb, var(--a) 78%, #fff 0%); color: #fff; border-color: transparent; display: flex; flex-direction: column; justify-content: space-between; }
+  #dash .t-stat h3, #dash .t-stat small { color: #fff; } #dash .t-stat small { opacity: .85; }
+  #dash .ring { position: relative; width: 104px; height: 104px; margin: 4px auto; }
+  #dash .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); stroke-width: 9; } #dash .ring circle { fill: none; }
+  #dash .ring .bg { stroke: rgba(255,255,255,.3); } #dash .ring .fg { stroke: #fff; transition: stroke-dashoffset .8s; }
+  #dash .ring b { position: absolute; inset: 0; display: grid; place-items: center; font: 900 italic 26px "Archivo", var(--sans); }
+  #dash .t-num { grid-row: span 2; background: #2B1D14; color: #fff; border-color: transparent; display: flex; flex-direction: column; justify-content: space-between; }
+  html.night #dash .t-num { background: rgba(255,255,255,.14); }
+  #dash .t-num h3 { color: #fff; } #dash .t-num small { color: rgba(255,255,255,.7); }
+  #dash .nums { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 10px; } #dash .nums b { display: block; font: 900 italic 26px/1 "Archivo", var(--sans); color: color-mix(in srgb, var(--a) 70%, #fff); }
+  #dash .t-script { grid-column: span 2; grid-row: span 2; cursor: pointer; display: flex; flex-direction: column; }
+  #dash .t-script .ex { flex: 1; min-height: 0; overflow: hidden; font-size: 14px; line-height: 1.55; white-space: pre-line; color: var(--ink); -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
+  #dash .t-script .more { margin-top: 8px; font-size: 13px; font-weight: 700; color: color-mix(in srgb, var(--a) 55%, var(--ink)); text-decoration: underline; }
+  #dash .t-frames { grid-column: span 2; grid-row: span 2; }
+  #dash .fgr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  #dash .fgr button { padding: 0; border: 0; border-radius: 14px; overflow: hidden; aspect-ratio: 1; background: rgba(0,0,0,.08); }
+  #dash .fgr img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #dash .t-reqs { grid-column: 1 / -1; background: color-mix(in srgb, var(--a) 14%, var(--gl)); }
+  #dash .t-reqs.none { background: var(--gl); }
+  #dash .rq-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+  #dash .rq { border-radius: 20px; padding: 12px; background: var(--gl2); border: 1px solid var(--edge); display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  #dash .rq .ims { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 6px; }
+  #dash .rq .ims img, #dash .rq .ims video { width: 100%; max-height: 220px; object-fit: cover; border-radius: 14px; display: block; background: rgba(0,0,0,.1); cursor: zoom-in; }
+  #dash .rq .ims video { cursor: auto; grid-column: 1 / -1; }
+  #dash .rq b { font: 900 italic 16px/1.2 "Archivo", var(--sans); } #dash .rq p { margin: 0; font-size: 13px; line-height: 1.45; color: var(--mut); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  #dash .rq .bt { display: flex; gap: 8px; } #dash .rq .bt button { flex: 1; padding: 11px 8px; border-radius: 14px; border: 1px solid var(--edge); background: var(--gl); font-weight: 700; font-size: 14px; }
+  #dash .rq .bt .ok { background: var(--a); border-color: var(--a); color: #fff; }
+  #dash .rq textarea { width: 100%; box-sizing: border-box; padding: 9px 11px; border-radius: 12px; border: 1px solid var(--edge); background: var(--gl); color: var(--ink); font: 16px var(--sans); resize: vertical; }
+  #dash .rq .err { color: var(--err); font-size: 12px; }
+  #dash .empty { color: var(--mut); font-size: 14px; }
+  /* floating tab bar */
+  #dash .dtabs { position: absolute; z-index: 5; left: 64px; right: 0; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); display: flex; justify-content: center; align-items: center; gap: 10px; pointer-events: none; }
+  #dash .dtabs > * { pointer-events: auto; }
+  #dash .seg { display: flex; gap: 2px; padding: 5px; border-radius: 28px; background: var(--gl2); border: 1px solid var(--edge); box-shadow: 0 16px 34px -12px rgba(43,29,20,.45);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); }
+  #dash .seg button { position: relative; padding: 11px 18px; border-radius: 22px; border: 0; background: transparent; font-weight: 700; font-size: 14px; white-space: nowrap; }
+  #dash .seg button[aria-selected=true] { background: var(--a); color: #fff; }
+  #dash .seg b { margin-left: 6px; min-width: 18px; padding: 1px 6px; border-radius: 9px; background: var(--a); color: #fff; font-size: 11px; display: inline-block; text-align: center; }
+  #dash .seg button[aria-selected=true] b { background: #fff; color: var(--a); }
+  #dash #d-chatbtn { width: 54px; height: 54px; border-radius: 50%; border: 0; background: var(--ink); color: var(--bg, #fff); display: grid; place-items: center; box-shadow: 0 14px 30px -10px rgba(43,29,20,.6); }
+  html.night #dash #d-chatbtn { background: #F3E9DF; color: #17110E; }
+  #dash #d-chatbtn { color: #fff !important; } html.night #dash #d-chatbtn { color: #17110E !important; }
+  /* expanded script / big frame */
+  #dash .dsheet { position: absolute; inset: 0; z-index: 8; background: rgba(20,12,8,.45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); display: grid; place-items: center; padding: 18px; }
+  #dash .dsheet[hidden] { display: none; }
+  #dash .dsheet-in { position: relative; width: min(760px, 100%); max-height: 100%; overflow: auto; border-radius: 26px; padding: 26px 24px 28px; background: rgba(250,244,237,.97); color: #2B1D14; box-shadow: 0 30px 70px -20px rgba(0,0,0,.6); }
+  html.night #dash .dsheet-in { background: rgba(34,26,21,.97); color: #F3E9DF; }
+  #dash .dsheet-in h3 { margin: 0 40px 12px 0; font: 900 italic 24px/1.1 "Archivo", var(--sans); }
+  #dash .dsheet-in pre { margin: 0; white-space: pre-wrap; word-wrap: break-word; font: 15px/1.6 var(--sans); color: inherit; }
+  #dash .dsheet-in img { width: 100%; display: block; border-radius: 16px; }
+  #dash #d-sheet-x { position: sticky; float: right; top: 0; z-index: 2; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(0,0,0,.12); color: inherit; margin: -10px -8px 0 0; }
+  #dash .dsheet.img .dsheet-in { background: transparent; box-shadow: none; padding: 0; width: min(900px, 100%); } #dash .dsheet.img #d-sheet-x { background: rgba(255,255,255,.85); color: #2B1D14; }
+  /* phone */
+  @media (max-width: 760px) {
+    dialog#dash { width: 100vw; max-width: 100vw; height: 100dvh; border-radius: 0; border: 0 !important; margin: 0 !important; }
+    #dash .drail { display: none; }
+    #dash .dmain { padding: calc(env(safe-area-inset-top, 0px) + 12px) 14px 170px; }
+    #dash .dhead { grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+    #dash .dpill { grid-column: 1 / -1; grid-row: 2; height: 48px; }
+    #dash .dav { width: 46px; height: 46px; font-size: 22px; border-radius: 16px; } #dash h2 { font-size: 22px; }
+    #dash .dgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; grid-auto-rows: auto; }
+    #dash .t { border-radius: 22px; padding: 14px; }
+    #dash .t-play { grid-column: 1 / -1; grid-row: auto; aspect-ratio: 4 / 3; min-height: 0; }
+    #dash .t-stat, #dash .t-num { grid-row: auto; min-height: 168px; }
+    #dash .t-script, #dash .t-frames { grid-column: 1 / -1; grid-row: auto; }
+    #dash .t-script .ex { max-height: 150px; font-size: 15px; }
+    #dash .fgr { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    #dash .dtabs { left: 0; padding: 0 12px; gap: 8px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+    #dash .seg { flex: 1; min-width: 0; } #dash .seg button { flex: 1; min-width: 0; padding: 10px 0; font-size: 12px; } #dash .seg button { padding-right: 8px; } #dash .seg b { position: absolute; top: 2px; right: -2px; margin: 0; min-width: 16px; padding: 0 4px; font-size: 10px; line-height: 16px; } #dash .dtabs { padding: 0 10px; gap: 8px; } #dash .seg { background: var(--gl2); } #dash #d-chatbtn { width: 46px; height: 46px; flex: none; }
+    #dash .rq-row { grid-template-columns: 1fr; }
+  }
+  /* chat back button */
+  #r-back { flex: none; min-width: 40px; min-height: 40px; padding: 4px 8px; font-size: 20px; line-height: 1; }
+  @media (prefers-reduced-motion: reduce) { #dash .dmain { scroll-behavior: auto; } }
+</style>
+<dialog id="dash" aria-label="Agent dashboard"><div class="dsh">
+  <nav class="drail" aria-label="Dashboard sections">
+    <button type="button" data-go="top" aria-label="Overview" title="Overview"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg></button>
+    <button type="button" data-go="script" aria-label="Script" title="Script"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg></button>
+    <button type="button" data-go="frames" aria-label="Frames" title="Frames"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg></button>
+    <button type="button" data-go="reqs" aria-label="Requests" title="Requests"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6zM10 19a2 2 0 0 0 4 0"/></svg><i id="d-rail-n" hidden></i></button>
+    <button type="button" id="d-gear" aria-label="Agent settings" title="Agent settings" class="bot"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
+  </nav>
+  <div class="dmain" id="d-main">
+    <header class="dhead">
+      <div class="dwho"><i class="dav" id="d-av">?</i><div><h2 id="d-name">Agent</h2><small id="d-sub"></small></div></div>
+      <form class="dpill" id="d-form" autocomplete="off"><input id="d-q" type="text" enterkeyhint="send" placeholder="Ask…" aria-label="Ask this agent">
+        <button type="button" id="d-mic" aria-label="Dictate" title="Dictate"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+        <button type="submit" id="d-send" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
+      <div class="dbtns"><button type="button" id="d-chan" aria-label="Channel settings" title="Channel details and settings" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></button>
+      <button type="button" id="d-close" aria-label="Close">✕</button></div>
+    </header>
+    <div class="dpick" id="d-pick" role="tablist" aria-label="Choose a video"></div>
+    <div class="dgrid" id="d-grid"></div>
+  </div>
+  <div class="dtabs" id="d-tabs"><div class="seg" role="tablist">
+    <button type="button" role="tab" data-go="top" aria-selected="true">Overview</button><button type="button" role="tab" data-go="script">Script</button><button type="button" role="tab" data-go="frames">Frames</button><button type="button" role="tab" data-go="reqs">Requests<b id="d-tab-n" hidden></b></button></div>
+    <button type="button" id="d-chatbtn" aria-label="Open chat" title="Open chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></button></div>
+  <div class="dsheet" id="d-sheet" hidden><div class="dsheet-in"><button type="button" id="d-sheet-x" aria-label="Close">✕</button><div id="d-sheet-b"></div></div></div>
+</div></dialog>
 <dialog id="report" aria-labelledby="r-name"><div class="rp">
-  <header><div><h2 id="r-name">Agent</h2><small id="r-sub"></small></div><button type="button" id="r-gear" aria-label="Agent settings" title="Agent settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button type="button" id="r-close" aria-label="Close">✕</button></header>
+  <header><button type="button" id="r-back" aria-label="Back to dashboard" title="Back to dashboard">‹</button><div><h2 id="r-name">Agent</h2><small id="r-sub"></small></div><button type="button" id="r-gear" aria-label="Agent settings" title="Agent settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button type="button" id="r-close" aria-label="Close">✕</button></header>
   <details id="r-more"><summary>Details</summary>
     <div class="strip" id="r-strip"></div>
     <div class="kpis" id="r-kpis"></div>
@@ -1153,7 +1316,7 @@ async function loadAgents() {
   } catch (e) { $('#agents-l').innerHTML = '<div class="card"><span>Agents</span><small>offline</small></div>'; }
 }
 document.addEventListener('click', e => { if (dragEnded()) { e.preventDefault(); e.stopPropagation(); return; } }, true);
-document.addEventListener('click', e => { const b = e.target.closest('.agent'); if (b) { rSeen = ''; rPending = []; renderRAtts(); openReport(b.dataset.id); loadThread(b.dataset.id, true); } });
+document.addEventListener('click', e => { const b = e.target.closest('.agent'); if (b) openDash(b.dataset.id); });
 let reportFor = null;
 async function openReport(id) {
   reportFor = id; const dlg = $('#report');
@@ -1240,7 +1403,8 @@ $('#r-form').onsubmit = async e => {
   loadThread(id, true);
 };
 $('#r-stop').onclick = () => reportFor && api(`/api/agents/${encodeURIComponent(reportFor)}/chat/stop`, { method: 'POST' }).then(() => loadThread(reportFor, true));
-$('#r-close').onclick = () => $('#report').close();
+$('#r-close').onclick = () => { $('#report').close(); $('#dash').close(); };
+$('#r-back').onclick = () => $('#report').close();   // the dashboard is still open underneath
 $('#r-gear').onclick = async () => {   // this agent's settings, over its chat
   if (!agCfg.agents.length) await loadAgentCfg();
   const i = (agCfg?.agents || []).findIndex(a => a.id === reportFor); if (i >= 0) openAgentEditor(i);
@@ -1810,8 +1974,9 @@ async function openNote(id) {
     : n.status === 'expired' ? 'No longer waiting here (over 2 days, or the chat moved on): answer it in the Claude app if it still needs you.' : `You ${n.status} this${n.decided_at ? ' at ' + n.decided_at : ''}.`;
   if (!dlg.open) dlg.showModal();
 }
+const postDecision = (id, d, note = '') => api('/api/approvals/' + id, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ decision: d, note }) });
 async function decide(d, note = '') {
-  try { await api('/api/approvals/' + apOpen, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ decision: d, note }) }); }
+  try { await postDecision(apOpen, d, note); }
   catch (e) { $('#ap-state').textContent = e.message; }
   openNote(apOpen);
 }
@@ -2089,6 +2254,146 @@ var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || PREFS.cal
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { e.stopPropagation(); close(); } }, true);
   $('#report').addEventListener('close', close);
 })();
+// ── agent dashboard: the view a card opens (bento tiles for one video); the chat opens from its bar ──
+let dashFor = null, dashAgent = null, dashVids = [], dashChan = null, dashKey = '';
+const D_STAGE = { scripting: [25, 'Scripting'], 'test render': [55, 'Test render'], final: [85, 'Final'], posted: [100, 'Posted'] };
+const dUrl = (id, p) => `/api/agents/${encodeURIComponent(id)}/file?p=${encodeURIComponent(p)}`;
+const dAgo = ts => { const m = Math.round((Date.now() / 1000 - ts) / 60); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
+const dSel = id => { try { return localStorage.getItem('neesmo-dash-' + id) || ''; } catch { return ''; } };
+const dReqs = () => notes.filter(n => asks(n) && n.agent === dashFor && n.status === 'pending');
+const dShort = t => { t = String(t || ''); const m = /^(?:[\w-]+:\s*)?["“]?([^"”(]+)/.exec(t.replace(/^\d+[-\s]*/, '')); return (m ? m[1] : t).trim().slice(0, 60) || t.slice(0, 60); };
+function dOpenChat(text) {
+  const id = dashFor; if (!id) return;
+  rSeen = ''; rPending = []; renderRAtts(); openReport(id); loadThread(id, true);
+  if (text) { rq.value = text; grow(); if (!rq.disabled) $('#r-form').requestSubmit(); }
+}
+async function openDash(id) {
+  dashFor = id; dashKey = ''; $('#d-chan').hidden = !document.querySelector(`.agent.chan[data-id="${id}"]`); dashVids = []; dashChan = null;
+  const dlg = $('#dash'); dlg.style.setProperty('--a', AGENT_COLORS[id] || '#EF8746');
+  const ink = inkFor(AGENT_COLORS[id]); $('#d-av').style.color = ink;
+  $('#d-av').textContent = (AGENT_SHORT[id] || id).trim()[0] || '?';
+  $('#d-name').textContent = AGENT_SHORT[id] || id; $('#d-q').placeholder = `Ask ${AGENT_SHORT[id] || id}…`;
+  $('#d-grid').innerHTML = '<div class="t"><small>Loading…</small></div>'; $('#d-pick').innerHTML = '';
+  if (!dlg.open) { dlg.showModal(); $('#d-main').scrollTop = 0; }
+  dashLoad(id);
+}
+async function dashLoad(id) {
+  const [r, v] = await Promise.all([api('/api/agents/' + encodeURIComponent(id)).then(x => x.json()).catch(() => null),
+    api(`/api/agents/${encodeURIComponent(id)}/videos`).then(x => x.json()).catch(() => ({ videos: [] }))]);
+  if (dashFor !== id) return;
+  dashAgent = r; dashVids = v.videos || [];
+  if (window.studioSt?.()?.channels?.includes(id)) dashChan = await api('/api/studio/channels/' + encodeURIComponent(id)).then(x => x.json()).catch(() => null);
+  if (r) {
+    $('#d-name').textContent = AGENT_DEV.has(id) ? `${AGENT_SHORT[id]} (in development)` : r.name;
+    $('#d-sub').innerHTML = `<span class="st ${esc(r.status)}">${esc(r.status)}</span> · ${esc(r.role)} · last active ${esc(r.last_active_ago || '—')}`;
+  }
+  dashRender();
+}
+function dashRender() {
+  const id = dashFor; if (!id || !$('#dash').open) return;
+  const reqs = dReqs(), vids = dashVids, sel = vids.find(x => x.id === dSel(id)) || vids[0];
+  const key = JSON.stringify([id, sel && [sel.id, sel.updated, sel.stage], vids.map(x => x.id), reqs.map(n => n.id), dashAgent?.today?.requests, dashChan?.stats]);
+  const nTxt = reqs.length ? String(reqs.length) : '';
+  for (const e of [$('#d-tab-n'), $('#d-rail-n')]) { e.hidden = !nTxt; e.textContent = nTxt; }
+  if (key === dashKey) return; dashKey = key;
+  $('#d-pick').innerHTML = vids.length ? '<span>Overviewing</span>' + vids.map(x => `<button type="button" role="tab" data-v="${esc(x.id)}" aria-selected="${x === sel}" title="${esc(x.title)}">${esc(x.title || x.id)}</button>`).join('') : '';
+  const t = dashAgent?.today || {}, g = dashAgent?.git || {};
+  const ctx = Math.min(100, Math.round((dashAgent?.context_tokens || 0) / 1e6 * 100));
+  let h = '';
+  if (sel) {
+    const [pct, label] = D_STAGE[sel.stage] || [10, sel.stage], C = 2 * Math.PI * 44;
+    const pic = sel.poster || sel.frames[0];
+    h += sel.video || pic ? `<section class="t t-play" id="d-t-top" data-vid="${esc(sel.video)}">${pic ? `<img class="pic" alt="" src="${esc(dUrl(id, pic))}">` : ''}
+        <span class="stg">${esc(label)}</span>${sel.video ? '<button type="button" class="pbtn" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>' : ''}
+        <div class="meta"><div class="txt"><b>${esc(sel.title)}</b><small>${esc(sel.slug)}${sel.size_mb ? ' · ' + sel.size_mb + ' MB' : ''} · ${dAgo(sel.updated)}</small></div></div></section>`
+      : `<section class="t t-play empty" id="d-t-top"><div><h3>No render yet</h3><small>It shows here once the agent makes one.</small></div></section>`;
+    h += `<section class="t t-stat"><h3>Status</h3><div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct / 100)}" stroke-linecap="round"/></svg><b>${pct}%</b></div><small><b style="font-size:15px">${esc(label)}</b><br>updated ${dAgo(sel.updated)}</small></section>`;
+  } else h += `<section class="t t-play empty" id="d-t-top"><div><h3>No videos yet</h3><small>Scripts and renders in this agent's folder show up here.</small></div></section>`;
+  const st = dashChan?.stats;
+  h += st ? `<section class="t t-num"><h3>Channel</h3><div class="nums"><div><b>${kfmt(st.views)}</b><small>views</small></div><div><b>${kfmt(st.likes)}</b><small>likes</small></div><div><b>${kfmt(st.subs)}</b><small>subs</small></div><div><b>${fmt(st.videos)}</b><small>videos</small></div></div></section>`
+    : `<section class="t t-num"><h3>Today</h3><div class="nums"><div><b>${fmt(t.requests || 0)}</b><small>requests</small></div><div><b>${ctx}%</b><small>context</small></div><div><b>${fmt(t.tool_calls || 0)}</b><small>tool calls</small></div><div><b>${fmt(g.uncommitted || 0)}</b><small>unsaved</small></div></div></section>`;
+  if (sel) {
+    h += `<section class="t t-script" id="d-t-script" tabindex="0" role="button" aria-label="Open the script"><h3>${esc(sel.title.slice(0, 70))}</h3>${sel.script_excerpt ? `<div class="ex">${esc(sel.script_excerpt)}</div><span class="more">Tap to read all</span>` : '<div class="empty">No script yet.</div>'}</section>`;
+    h += `<section class="t t-frames" id="d-t-frames"><h3>Frames</h3>${sel.frames.length ? `<div class="fgr">${sel.frames.map((f, i) => `<button type="button" data-f="${i}" aria-label="Open frame ${i + 1}"><img loading="lazy" alt="" src="${esc(dUrl(id, f))}"></button>`).join('')}</div>` : '<div class="empty">No frames yet.</div>'}</section>`;
+  }
+  h += `<section class="t t-reqs${reqs.length ? '' : ' none'}" id="d-t-reqs"><h3>Requests${reqs.length ? ' · ' + reqs.length : ''}</h3>${reqs.length ? `<div class="rq-row">${reqs.map(n => `<article class="rq" data-n="${n.id}">
+      ${(n.media || []).length ? `<div class="ims">${n.media.map((m, i) => { const s = `/api/approvals/${n.id}/media/${i}`; return m.video ? `<video src="${s}" controls playsinline preload="metadata"></video>` : `<img loading="lazy" alt="${esc(m.name)}" src="${s}" data-big="${s}">`; }).join('')}</div>` : ''}
+      <b>${esc(n.kind === 'approval' ? `${n.agent_name} wants to ${n.action}` : n.title)}</b><p>${esc(n.kind === 'review' ? n.body + (n.details ? ' · ' + n.details : '') : n.details || '')}</p>
+      <textarea hidden rows="2" placeholder="What should change?"></textarea><span class="err"></span>
+      <div class="bt"><button type="button" class="no">${n.kind === 'review' ? 'Ask for changes' : 'Deny'}</button><button type="button" class="ok">Approve</button></div></article>`).join('')}</div>`
+      : '<div class="empty">Nothing waiting. When the agent is unsure, its questions show up here with pictures.</div>'}</section>`;
+  const play = $('#d-grid .t-play.on video'), keep = play && !play.paused;
+  if (!keep) $('#d-grid').innerHTML = h;
+  else dashKey = '';
+}
+const dSheet = (html, img) => { $('#d-sheet').classList.toggle('img', !!img); $('#d-sheet-b').innerHTML = html; $('#d-sheet').hidden = false; $('#d-sheet .dsheet-in').scrollTop = 0; };
+async function dScript() {
+  const v = dashVids.find(x => x.id === (dSel(dashFor) || dashVids[0]?.id)) || dashVids[0]; if (!v?.script_path) return;
+  dSheet(`<h3>${esc(v.title)}</h3><pre>Loading…</pre>`);
+  try {
+    let txt = await (await api(dUrl(dashFor, v.script_path))).text();
+    if (v.script_path.endsWith('.json')) { try { txt = JSON.stringify(JSON.parse(txt), null, 2); } catch {} }
+    dSheet(`<h3>${esc(v.title)}</h3><pre>${esc(txt)}</pre>`);
+  } catch (e) { dSheet(`<h3>${esc(v.title)}</h3><pre>${esc(e.message)}</pre>`); }
+}
+function dGo(where) {
+  if (!$('#d-sheet').hidden) $('#d-sheet').hidden = true;
+  const el = $(where === 'top' ? '#d-main' : '#d-t-' + where); if (!el) return;
+  where === 'top' ? $('#d-main').scrollTo({ top: 0, behavior: 'smooth' }) : el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (where !== 'top') { el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1400); }
+  document.querySelectorAll('#d-tabs [role=tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.go === where));
+  if (where === 'script') dScript();
+}
+$('#dash').addEventListener('click', async e => {
+  const t = e.target;
+  if (t === $('#dash')) return $('#dash').close();
+  const go = t.closest('[data-go]'); if (go) return dGo(go.dataset.go);
+  const pk = t.closest('[data-v]'); if (pk) { try { localStorage.setItem('neesmo-dash-' + dashFor, pk.dataset.v); } catch {} dashKey = ''; return dashRender(); }
+  const pb = t.closest('.pbtn');
+  if (pb) { const box = pb.closest('.t-play'); box.classList.add('on'); box.insertAdjacentHTML('afterbegin', `<video controls autoplay playsinline src="${esc(dUrl(dashFor, box.dataset.vid))}"></video>`); return; }
+  if (t.closest('.t-script')) return dScript();
+  const fr = t.closest('[data-f]');
+  if (fr) { const v = dashVids.find(x => x.id === (dSel(dashFor) || dashVids[0]?.id)) || dashVids[0]; return dSheet(`<img alt="" src="${esc(dUrl(dashFor, v.frames[+fr.dataset.f]))}">`, true); }
+  const big = t.closest('[data-big]'); if (big) return dSheet(`<img alt="" src="${esc(big.dataset.big)}">`, true);
+  const rq = t.closest('.rq');
+  if (rq && t.closest('.bt button')) {
+    const n = notes.find(x => x.id === +rq.dataset.n), ta = rq.querySelector('textarea'), err = rq.querySelector('.err');
+    const yes = t.closest('.ok'), rv = n?.kind === 'review';
+    let d, note = '';
+    if (yes && rv && !ta.hidden) { if (!ta.value.trim()) { err.textContent = 'Write what to change first.'; return ta.focus(); } d = 'changes'; note = ta.value; }
+    else if (yes) d = 'allow';
+    else if (rv) { ta.hidden = !ta.hidden; rq.querySelector('.ok').textContent = ta.hidden ? 'Approve' : 'Send changes'; rq.querySelector('.no').textContent = ta.hidden ? 'Ask for changes' : 'Back'; if (!ta.hidden) ta.focus(); return; }
+    else d = 'deny';
+    rq.querySelectorAll('button').forEach(b => b.disabled = true);
+    try { await postDecision(+rq.dataset.n, d, note); } catch (x) { err.textContent = x.message; rq.querySelectorAll('button').forEach(b => b.disabled = false); return; }
+    await loadNotes(); dashKey = ''; dashRender();
+  }
+});
+$('#d-sheet-x').onclick = () => { $('#d-sheet').hidden = true; };
+$('#dash').addEventListener('close', () => { dashFor = null; $('#d-sheet').hidden = true; $('#d-grid').innerHTML = ''; });
+$('#dash').addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#d-sheet').hidden) { e.preventDefault(); $('#d-sheet').hidden = true; } });
+$('#d-close').onclick = () => $('#dash').close();
+$('#d-chan').onclick = () => { if (dashFor) openChd(dashFor); };
+$('#d-chatbtn').onclick = () => dOpenChat('');
+$('#d-gear').onclick = async () => {
+  if (!agCfg.agents.length) await loadAgentCfg();
+  const i = (agCfg?.agents || []).findIndex(a => a.id === dashFor); if (i >= 0) openAgentEditor(i);
+};
+$('#d-form').onsubmit = e => { e.preventDefault(); const q = $('#d-q'), text = q.value.trim(); if (!text) return q.focus(); q.value = ''; dOpenChat(text); };
+(() => {   // dictate into the pill (browsers without speech recognition: no mic button)
+  const mic = $('#d-mic'); if (!SR) { mic.hidden = true; return; }
+  let r = null;
+  mic.onclick = () => {
+    if (r) return r.stop();
+    r = new SR(); r.lang = navigator.language || 'en-US'; r.interimResults = true;
+    r.onresult = ev => { $('#d-q').value = [...ev.results].map(x => x[0].transcript).join(''); };
+    r.onend = () => { r = null; mic.classList.remove('on'); }; r.onerror = () => {};
+    mic.classList.add('on'); r.start();
+  };
+})();
+setInterval(() => { if (dashFor && !document.hidden) { dashRender(); } }, 4000);
+setInterval(() => { if (dashFor && !document.hidden && !$('#dash .t-play.on')) dashLoad(dashFor); }, 30000);
+document.querySelectorAll('#d-tabs [role=tab]').forEach(b => b.type = 'button');
 </script>
 <script src="/static/studio.js"></script>
 </body>
