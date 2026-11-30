@@ -1,17 +1,17 @@
-# Graph Report - neesmo-product  (2026-11-29)
+# Graph Report - neesmo-product  (2026-11-30)
 
 ## Corpus Check
-- 1770 files · ~2,629,421 words
+- 3311 files · ~5,140,791 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 200 file(s) not represented in the graph (top: .css 103, .woff 45, (none) 23)
+- Unclassified: 232 file(s) not represented in the graph (top: .css 103, .woff 45, (none) 30)
 
 ## Summary
-- 25921 nodes · 46317 edges · 1475 communities (936 shown, 539 thin omitted)
-- Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 3541 edges (avg confidence: 0.85)
+- 50231 nodes · 90659 edges · 2783 communities (2032 shown, 751 thin omitted)
+- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 4817 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `11034fdf`
+- Built from commit: `8dbd1076`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -19,13 +19,13 @@
 - re
 - lib
 - .agents/skills/caveman-compress/scripts/compress.py
-- json
-- noise
+- sys
+- numpy
 - agent/skills/caveman-compress/scripts/compress.py
 - .agents/skills/vercel-optimize/lib/verify-claim.mjs
 - W
 - ci
-- dn
+- qe
 - agent/skills/vercel-optimize/lib/render-report.mjs
 - .agents/skills/vercel-optimize/lib/extract-claims.mjs
 - mpt_agent.py
@@ -66,7 +66,7 @@
 - horus-heresy/story.js
 - effects.mjs
 - start.mjs
-- argparse
+- decision_matrix.py
 - print3d.js
 - StyleLock
 - Hr
@@ -77,7 +77,7 @@
 - React View Transitions
 - .agents/skills/vercel-optimize/references/playbooks/ai-application.md
 - React View Transitions
-- horus-heresy/win.js
+- blur
 - Code Review and Quality
 - Test-Driven Development
 - agent/skills/vercel-optimize/lib/sanitizers/index.mjs
@@ -101,8 +101,8 @@
 - bake.mjs
 - angron/story.js
 - brand.js
-- horus-heresy/glass.js
-- ref_node_fs
+- horus-heresy/film.js
+- ref_node_url
 - ref_node_fs
 - Git Workflow and Versioning
 - Optimization Patterns
@@ -111,7 +111,7 @@
 - Optimization Patterns
 - .agents/skills/vercel-optimize/lib/support-topics.mjs
 - Eo
-- angron/glass.js
+- shutil
 - fall-of-cadia/story.js
 - Shipping and Launch
 - agent/skills/vercel-optimize/lib/dedup-recs.mjs
@@ -119,7 +119,7 @@
 - Shipping and Launch
 - .agents/skills/vercel-optimize/lib/dedup-recs.mjs
 - .agents/skills/vercel-optimize/lib/throttle.mjs
-- tr
+- Fs
 - style-samples2/main.js
 - API and Interface Design
 - Browser Testing with DevTools
@@ -150,7 +150,7 @@
 - Incremental Implementation
 - .agents/skills/vercel-optimize/lib/sanitizers/index.mjs
 - un
-- It
+- 二、接口速查
 - layout/check.mjs
 - t
 - li
@@ -169,7 +169,7 @@
 - Be
 - spacex_lin/common.js
 - jn
-- qe
+- yn
 - style-samples2/cadia.js
 - agent/skills/vercel-optimize/lib/reconcile-candidates.mjs
 - .agents/skills/vercel-optimize/scripts/deep-dive.mjs
@@ -185,8 +185,8 @@
 - Rules
 - Rules
 - Recommended activation setup
-- frag
-- Ii
+- film-light-leak/effect.js
+- What it is
 - spacex/scenes/s12.js
 - Q2 2024 Financial Forecast Report
 - agent_visualizer.py
@@ -201,7 +201,7 @@
 - ReOrder: Keep Your Regulars Ordering Direct
 - Idea Refine
 - lineOf
-- Mi
+- sfxlib/render.py
 - Patterns
 - CSS Animation Recipes
 - CSS Animation Recipes
@@ -214,12 +214,12 @@
 - CSS Animation Recipes
 - draw
 - Explainer — cerita bergambar, bukan promo
-- split-reveal/object.js
-- ref
+- _scenes/kit.js
+- _o
 - In
 - Yn
 - fall-of-cadia/film.js
-- Ue
+- image
 - oe
 - React Composition Patterns
 - agent/skills/vercel-optimize/scripts/render-report.mjs
@@ -228,9 +228,9 @@
 - agent/skills/vercel-optimize/scripts/merge-signals.mjs
 - di
 - React Composition Patterns
-- .agents/skills/vercel-optimize/lib/display-labels.mjs
-- _scenes/kit.js
-- video_chat.py
+- .agents/skills/vercel-optimize/lib/budget-summary.mjs
+- JiangnanGarden
+- math
 - .agents/skills/vercel-optimize/scripts/merge-signals.mjs
 - loop
 - design-taste-frontend/assets/ui/ui.js
@@ -276,7 +276,7 @@
 - huashu-art-motion/README.md
 - spacex/scenes/s11.js
 - he
-- Pi
+- It
 - CLAUDE.md - Chief of Staff Context
 - style-samples2/angron.js
 - style-samples2/figures2.js
@@ -298,9 +298,9 @@
 - scripts/shoot.mjs
 - copy-lint.mjs
 - ImageTests
-- Rm
+- xv
 - Zt
-- mn
+- Dt
 - RE
 - fall-of-cadia/glass.js
 - storyboard_lint.py
@@ -308,23 +308,23 @@
 - Source-Driven Development
 - Rules
 - agent/skills/vercel-optimize/lib/scanners/edge-heavy-import.mjs
-- Cr
+- renders.py
 - Rules
 - Source-Driven Development
 - Rules
 - Nl
 - Data collection
 - so
-- sleep
+- chill-synth.js
 - 04_roman.js
 - spacex_lin/scenes/s11.js
-- xl
+- NewsCollage
 - design-taste-frontend/assets/system.js
 - Diagram
 - Any
-- brand/glass.js
+- PencilStorybook
 - It
-- filmscript.py
+- ComicCover
 - Caveman Compress
 - Refinement & Evaluation Criteria
 - Pi
@@ -357,7 +357,7 @@
 - caveman-commit
 - caveman-review
 - React Composition Patterns
-- .agents/skills/vercel-optimize/lib/impact-label.mjs
+- 画风与范例（质量基准）
 - 3. Server-Side Performance
 - React Best Practices
 - shutil
@@ -371,9 +371,9 @@
 - agent/skills/caveman-learn/package.json
 - film_gate.py
 - React Composition Patterns
-- xl
+- PastelVignette
 - 01_cave.js
-- Er
+- nE
 - Pipeline
 - React Best Practices
 - Sections
@@ -390,11 +390,12 @@
 - 9. User Interface
 - 51_persian_miniature.js
 - Skill Authoring — structure, taxonomy, licensing, confidentiality, editing rules
-- ca
+- Letterpress
 - spacex/scenes/s10.js
 - norm
-- ss
+- Illuminated
 - soft-light-bars/effect.js
+- ui.py
 - properties
 - Ideation Frameworks Reference
 - Js
@@ -402,13 +403,13 @@
 - 2. List Performance
 - agent/skills/vercel-react-view-transitions/AGENTS.md
 - Ideation Frameworks Reference
-- .agents/skills/vercel-optimize/lib/gates/scanner-driven.mjs
+- PenWash
 - is
 - 2. List Performance
 - .agents/skills/vercel-react-view-transitions/AGENTS.md
 - task-observer - One Skill to Rule Them All
-- Hr
-- lf
+- TombPainting
+- xl
 - Arsitektur — struktur proyek dan alasannya
 - properties
 - Pn
@@ -417,16 +418,16 @@
 - agent/skills/caveman-setup/SKILL.md
 - vT
 - hc
-- automations.py
+- short.mjs
 - agent/skills/vercel-optimize/references/docs-library.json
 - di
 - Pi
-- Cr
+- VHSCamcorder
 - backgrounds/check.mjs
 - Review Caveman evidence
 - Manage eval-gated experiments
 - .agents/skills/caveman-setup/SKILL.md
-- xv
+- SunlitGreen
 - Konsep opener — pilih kerangka, jangan warisi kerangka
 - .agents/skills/vercel-optimize/references/docs-library.json
 - Hardening Patterns
@@ -434,13 +435,13 @@
 - Hardening Patterns
 - Implementation Workflow
 - Bang Motion
-- Er
-- photoGL
+- BlueBook
+- GouachePortrait
 - huashu-art-motion · 艺术动画
 - huashu-art-motion · Animasi Seni
 - 05_gothic.js
 - 艺术动画
-- subprocess
+- json
 - Bang Motion — motion graphic web yang bukan PPT
 - mountProduct
 - product-render/auto.js
@@ -468,12 +469,12 @@
 - 1. Eliminating Waterfalls
 - 2. Bundle Size Optimization
 - Instructions for Claude
-- fa
+- perler.py
 - install.sh
 - Hr
 - Doctrine
-- stage
-- withLoop
+- ref_node_fs
+- ArtDeco
 - 07 · 正面经验：哪些做法被证明有效
 - financial-analyst.md
 - recruiter.md
@@ -481,7 +482,7 @@
 - Warhammer 40k Shorts: what gets views (research, Nov 2026)
 - agent/skills/caveman-discover/SKILL.md
 - Sections
-- youtube.py
+- .claude/skills/caveman-compress/scripts/compress.py
 - 火山豆包声音复刻 2.0 · 接口细节与实测记录
 - API service
 - Content site
@@ -494,7 +495,7 @@
 - React View Transitions Skill
 - .agents/skills/caveman-discover/SKILL.md
 - Sections
-- .getNodeType
+- lf
 - bs
 - .agents/skills/vercel-optimize/lib/gates/index.mjs
 - API service
@@ -510,13 +511,13 @@
 - 55_dunhuang.js
 - properties
 - segments/02_egypt.js
-- Rr
-- bakeDraw
+- synth.py
+- DelftTile
 - 4. Place
 - nn
 - System
 - site/assets/ui/ui.js
-- 54_ghibli_lab.js
+- draw
 - scenes/02_egypt.js
 - 41_michelangelo.js
 - register.ts
@@ -533,7 +534,7 @@
 - interface
 - Signals — what to watch for, in full
 - _R
-- extensions.py
+- skill-library/vercel-optimize/lib/verify-claim.mjs
 - agent/skills/vercel-optimize/references/support-topics/astro-edge-middleware-scope.md
 - agent/skills/vercel-optimize/references/support-topics/astro-output-mode-and-isr.md
 - agent/skills/vercel-optimize/references/support-topics/auth-preserving-parallelization.md
@@ -584,7 +585,7 @@
 - interface
 - interface
 - Hi
-- ss
+- LinePrinter
 - Task Observer — Continuous Skill Discovery & Improvement
 - Third-party software
 - .agents/skills/vercel-optimize/references/support-topics/astro-edge-middleware-scope.md
@@ -624,7 +625,7 @@
 - .agents/skills/vercel-optimize/references/support-topics/usage-spike-triage.md
 - .agents/skills/vercel-optimize/references/support-topics/use-cache-date-stamp-isr-write-amplifier.md
 - .agents/skills/vercel-optimize/references/support-topics/workflow-resumable-stream-routes.md
-- Rr
+- fsd50k.py
 - 8. Advanced Patterns
 - interface
 - Web Interface Guidelines
@@ -635,7 +636,7 @@
 - Y2 · Vox 式拼贴解说：视频动画语法卡
 - Y3 · 白板手绘解说（RSA Animate 型）：视频动画语法卡
 - y5 · 动态文字排版 / 信息图动效（kinetic typography）
-- t2_keynote_ui.js
+- PAINT
 - visualize_conversation_html
 - Glazier of Terra uploader
 - Neesmo
@@ -646,9 +647,9 @@
 - agent/skills/vercel-react-best-practices/rules/server-hoist-static-io.md
 - 3. Animation
 - 6. React State
-- numpy
+- samples.py
 - mountPrint
-- spacex_lin/scenes/s01.js
+- Mo
 - 03_greek.js
 - Support Topics
 - .agents/skills/vercel-react-best-practices/rules/async-cheap-condition-before-await.md
@@ -657,8 +658,8 @@
 - 3. Animation
 - 6. React State
 - draw
-- 17_ink.js
-- 18_klimt.js
+- kit
+- ShadowPuppet
 - MoneyPrinterTurbo Video Generation
 - executive.md
 - The Angel's Last Stand: treatment
@@ -671,9 +672,9 @@
 - 8. React Compiler
 - session-start.sh
 - plugin.json
-- 06_renaissance.js
+- svg-kit.js
 - fx-feature-card/component.js
-- test_clip_theme.py
+- Path
 - Copy moves
 - Chief of Staff Agent Architecture
 - agent_chat.py
@@ -921,13 +922,13 @@
 - .agents/skills/verify-and-stop/SKILL.md
 - .claude/CLAUDE.md
 - Effects beyond backgrounds
-- readHtml
-- J
+- Sketchbook
+- Notebook
 - 协议（按顺序，每一步有产物）
 - .agents/skills/vercel-optimize/scripts/scan-codebase.mjs
 - t2_keynote_ui · 发布会式界面与渐变动效
-- hf
-- k_
+- surge.py
+- skill-library/vercel-optimize/lib/gates/index.mjs
 - _R
 - y4 · 故事型简笔角色动画（YouTube storytime animation）
 - 38_giotto · 乔托：体块与叙事关系
@@ -940,6 +941,9 @@
 - horus-heresy/build.sh
 - horus-heresy/main.js
 - the-angel/build.sh
+- .claude/skills/cavecrew/SKILL.md
+- Synthwave
+- openai.ts
 - 44_cortona · 彼得罗·达·科尔托纳：巴洛克体量与流动群组
 - 45_renoir · 雷诺阿：暖冷交织与有温度的人物
 - 46_pissarro · 毕沙罗：生活流动与环境中的人物
@@ -954,7 +958,7 @@
 - dn
 - 52_south_park · 南方公园：数字剪纸与有限表演
 - site/assets/moments/lib.js
-- lp
+- additive
 - qa_video.py
 - Bn
 - ew
@@ -973,13 +977,13 @@
 - Film grammar (the director's vocabulary)
 - Contributor Covenant Code of Conduct
 - Scanning cheaply
-- aa
+- skill-library/vercel-optimize/lib/render-report.mjs
 - Film playbook: steal like a director
-- agent/skills/vercel-optimize/lib/display-labels.mjs
-- halftone-screen/effect.js
+- platform.mjs
+- license.py
 - orb-sphere/effect.js
 - ruled-grounds/effect.js
-- angron/angel.js
+- Codex
 - Motion
 - 18 · 媒介层：同一个场景换画法，角色也一起被重画
 - 39_piero · 皮耶罗：几何秩序与清明体积
@@ -987,11 +991,11 @@
 - 53_pixar · 皮克斯：形体、材质与表演的风格家族
 - 音轨方法 · 速通片的代码合成配乐（拆解方法＋原创示例）
 - segments/28_monet.js
-- engine/engine.js
+- Graphite
 - room.js
 - spacex_lin/scenes/s03.js
 - spacex/scenes/s03.js
-- yA
+- retro.py
 - Yc
 - 33_rubberhose.js
 - 50_ma_yuan.js
@@ -1000,33 +1004,34 @@
 - QA
 - Bn
 - Ti
+- fx.py
 - Anti-PPT — hukum desain adegan
 - gradient-mesh/effect.js
-- _scenes/lint-glsl.mjs
-- tr
+- Patch
+- skill-library/vercel-optimize/lib/scanners/index.mjs
 - Layout: one section per screen, equal edges, heroes, type
 - Photographs
 - sf
 - tasteskill 2.5
-- 口播整片与经验回流
-- film2.js
+- Ballpoint
+- scripts/main.ts
 - ln
-- aa
+- FlatVector
 - aset-svg.py
 - Selling Neesmo (owner notes)
 - 13_pop.js
 - scenes/14_8bit.js
 - Hi
-- 20_dunhuang.js
+- lib/scenes.js
 - hh
-- 39_piero.js
+- StainedGlass
 - bridge/package.json
-- angron/angron.js
-- product-turntable/object.js
-- WC
+- DryBrushBlocks
+- Petroglyph
+- boot
 - Faceless and voiceless shorts that go viral
-- angron/cadia.js
-- hh
+- Aurora
+- DreamHills
 - Copy voice
 - Effects usage
 - Features
@@ -1040,25 +1045,25 @@
 - I_
 - Comprehensive Review (scheduled or fallback)
 - Implementation Workflow
-- 38_giotto.js
-- BootFails
+- Linocut
+- test_clip_theme.py
 - Implementation Workflow
 - After Effects lewat bridge Higgsfield — membangun kartun panggung langsung di AE
 - Roadmap — dokumen pengembangan skill ini
 - edge-glow/effect.js
-- god-rays/effect.js
+- CanvasBoard
 - prism-dispersion/effect.js
 - Photo prints
 - _scenes/auto.js
-- agent/skills/vercel-optimize/lib/impact-label.mjs
+- Bauhaus
 - Diagrams
 - Moments
 - sections-library.md
 - Sections for a kind of content
 - Photographs, rooms, services and people
-- gy
+- remotion-markup/REFERENCE.md
 - 01 · 拆解：拿到一段动画，一小时内拆到能写成代码
-- drawFigure
+- Crayon
 - 镜头语言：镜头怎么用
 - 03_greek · 公元前530 阿提卡黑绘陶器 —— 代码画法笔记
 - 05_gothic · 1290 哥特泥金手抄本
@@ -1066,32 +1071,32 @@
 - 13_pop · 1962 波普（利希滕斯坦漫画格＋沃霍尔四宫格）
 - properties
 - segments/14_8bit.js
-- pageTitle
+- skill-library/vercel-optimize/lib/route-normalize.mjs
 - .agents/skills/vercel-optimize/scripts/gate-investigations.mjs
 - spacex/scenes/s05.js
-- draw
-- draw
+- skill-library/vercel-optimize/lib/sanitizers/index.mjs
+- export.py
 - 12_bauhaus.js
-- draw
-- $C
+- skill-library/vercel-optimize/lib/support-topics.mjs
+- Overlay
 - Part 2: Visual Grammar
 - 30_matisse.js
 - s
-- wa
+- Ue
 - ie
 - Rules
 - Open Skill Library
 - VoiceStudio
 - .getUniformFromNode
-- cw
-- .build
-- still
+- Leather
+- Paid Ads
+- fx-bars/component.js
 - install.py
 - Neesmo director
 - deal.mjs
 - Ip
-- silk-folds/effect.js
-- ref
+- XRay
+- Art
 - Copy tells
 - Icons
 - 08 · 风格作者规范（通用版，给写 scene 的人和派出去的 agent）
@@ -1103,19 +1108,19 @@
 - ze
 - ao
 - Cn
-- zM
+- scenes-faceless.js
 - 10_nouveau · 1896 新艺术运动（慕夏海报）
-- cv
+- sfxkit.py
 - bindings
 - volcengine
 - y4_storytime.js
-- y5_kinetic_type.js
+- dashscope.ts
 - spacex_lin/scenes/s04.js
-- spacex_lin/scenes/s05.js
+- LineArt
 - spacex_lin/scenes/s06.js
-- spacex_lin/scenes/s08.js
+- LowPoly
 - spacex_lin/scenes/s10.js
-- path
+- Ad Creative
 - 24_hopper.js
 - 45_renoir.js
 - 46_pissarro.js
@@ -1126,16 +1131,16 @@
 - Contributing
 - Data collection
 - wa
-- tE
+- Panel
 - t3_finance_chart · 财经数据图表动画
 - Y1 · Kurzgesagt 扁平科普：视频动画语法卡
-- contour-lines/effect.js
-- dot-terrain/effect.js
-- spotlight-cone/effect.js
+- skill-library/vercel-optimize/lib/vercel.mjs
+- Signup Flow CRO
+- Constructivism
 - _print-core/auto.js
 - Scene objects (`assets/objects/<id>`, runtime in `_scenes`)
 - ew
-- woods_blockout.py
+- Paper
 - Backgrounds
 - The finish gate
 - Page plans
@@ -1149,32 +1154,33 @@
 - 08_impressionism · 1874 印象派（莫奈）
 - 14_8bit · 1985 8-bit 像素游戏
 - 风格总索引（36种既有实做＋16种研究配方，2026-10-15更新）
-- spacex_lin/scenes/s02.js
-- spacex_lin/scenes/s07.js
-- spacex_lin/scenes/s09.js
+- Silhouette
+- Launch Strategy
+- Video Editing
 - Bs
-- draw
-- draw
+- Customer Research — Source Guides
+- Event Marketing
 - draw
 - 40_raphael.js
-- wi
+- The 139 Marketing Ideas
 - Nm
-- .getUniformFromNode
-- svg-kit.js
+- Schema Markup Examples
+- co-marketing/SKILL.md
+- Link Building
 - draw
-- init
+- skill-library/vercel-optimize/lib/workspace-resolver.mjs
 - contact_links
 - OPEN-SKILL-LIBRARY.md
 - Ot
 - xl
-- 参考实现：同一个房间，十六种画法（2026-11-09）
+- The Templates
 - yy
 - agent/skills/vercel-optimize/SKILL.md
 - bm
-- brand/figures.js
+- FFmpeg Captions and Subtitles (2025)
 - agent/skills/vercel-optimize/scripts/deep-dive.mjs
 - session-start-scan.sh
-- _N
+- skill-library/vercel-optimize/lib/investigation-brief.mjs
 - the-thing-in-the-woods.md
 - reduced
 - Changelog
@@ -1184,15 +1190,15 @@
 - Navigation
 - Pass
 - 06 · 口播驱动的艺术短片（方法草案，待第一支实片验证）
-- fM
+- BlackFigure
 - 11 · 长卷穿越片：一个人从左走到右，穿过一幅幅名画
 - shared.js
 - 镜头表模板：先镜头表，再动手
 - 09_postimp · 1889 梵高（标杆实现）
-- y1_kurzgesagt.js
-- y2_vox.js
+- replicate.ts
+- Mask
 - y3_whiteboard.js
-- .agents/skills/vercel-optimize/lib/sanitizers/count-correct.mjs
+- Client Types — Variations by Business Model
 - draw
 - Video Director
 - draw
@@ -1200,31 +1206,43 @@
 - build
 - Migrating a pre-3.0 single-file log
 - Skill families — the sibling check and the carrier pattern
-- WC
-- pipeline-board/fragment.js
+- Google Ads Setup
+- claude-drawing-skill/README.md
 - agent/skills/vercel-optimize/references/scoring.md
 - Role: Supervisor - director pass (pre-production, reports to the Director)
 - Transition Types
 - shotlist.json and script_review.json
-- poolCap
+- tpAdd
 - Transition Types
-- init
+- .state
 - Performance budget
 - Closes
 - 05 · 节奏与配乐
 - 25_ghibli · 吉卜力视觉家族：整体语言＋既有背景实做
+- scenes-story.js
+- Clay
 - finish.js
 - SpaceX口播动画参考代码
-- draw
+- Pricing Strategy
 - set-fields.sh
 - photo-chapters/moment.js
-- chat/fragment.js
+- compositions.md
 - Briefs and templates
-- Ye
+- project.py
+- Quick Reference
+- skill-library/vercel-optimize/SKILL.md
+- canvasboard.py
+- Roblox Camera: Full Reference
+- ellipse_pts
+- .tree
+- .rod
+- Voice & Audio Generation
+- Sheet
 - task-observer-flush (experimental)
 - bin-check.sh
 - diff-staged.sh
 - new-observation.sh
+- scenes-life.js
 - word-highlight/moment.js
 - voice-model-review.md
 - 17_ink.md
@@ -1245,170 +1263,1442 @@
 - 34_shadowpuppet.md
 - 35_shinkai.md
 - 36_picasso_blue.md
+- Stitch
+- squarespace-forms.js
+- Part B: diagnostic reference
+- jumpTo
+- Gemini API Development Skill
+- Scenes
+- Step 1.4 — Conduct structured intake
+- remotion-best-practices/SKILL.md
+- teardown.mjs
+- library.mjs
+- skill-library/vercel-optimize/scripts/render-report.mjs
 - LICENSES.md
+- images.mjs
+- demo/render.py
+- _c
+- PopSilkscreen
+- ink
+- seedream.ts
 - ae
+- paint_texture.py
 - pE
 - nE
 - pv
-- kw
+- Team and Agency Model — Hire for Strategy, Outsource Execution
+- Short-Form Video: Hooks, Scripts & Strategy
 - Vox-Style Explainer Video Pipeline
-- ia
-- $C
+- Social Content
+- skill-library/vercel-optimize/lib/extract-claims.mjs
 - skill-load.sh
-- k_
-- Sm
+- midifile.py
+- .ink
 - Po
 - I_
-- Vercel Optimize
-- brand/angel.js
+- ColorTown
+- Browser-side tracking: the complete free path
 - agent/skills/vercel-optimize/lib/scanners/turbo-force-bypass.mjs
-- jT
-- pN
-- pElbow
+- Copywriting
+- MapTiler maps in Remotion
+- MapTiler maps in Remotion
 - Nm
 - uh
 - tone
 - .getDataFromNode
 - $c
 - bm
-- mw
+- skill-library/vercel-optimize/references/playbooks/ai-application.md
 - yy
-- xN
-- Ip
+- React View Transitions
+- dsp.py
 - ka
 - { color, normalizePalette, readPalette, GLSL_LIB }
-- wM
-- Ar
+- google.ts
+- e
 - CameraRhythm
 - U_
+- Card
 - qc
 - .agents/skills/vercel-optimize/lib/scanners/turbo-force-bypass.mjs
-- hM
-- xv
-- bw
+- Isometric
+- .rrect
+- RubberHose
 - studio.js
 - agent/skills/vercel-optimize/lib/scanners/large-static-asset.mjs
-- Dt
-- cw
-- Verification
+- constructor
+- Sheet
+- Code Review and Quality
 - Neesmo automator: automations are scripts
-- F
-- fM
+- The 17 sections (scored 0–5 each)
+- Measurement Framework — KPIs, North Stars, Cadence
 - Xe
-- pE
-- nE
+- kM
+- mesh_pipeline.py
 - Sound: clock, grid, cues, silence, mix
 - fa
-- ia
-- 37_rick_morty · Rick & Morty扁平描边卡通
-- agent/skills/vercel-optimize/lib/gates/scanner-driven.mjs
+- Test-Driven Development
+- cast.py
+- Storybook
 - ffmpeg Assembly Recipes
-- Sm
-- brand/figures2.js
+- Context Engineering
+- Copy Frameworks Reference
 - Pass
-- gy
+- Offer Formats by Business Type
 - fx-dither-object/component.js
-- fh
-- nR
+- update
+- remotion-markup/remotion-maps/techniques/maptiler/assets/RiverReveal.tsx
 - Implementation Workflow
-- jT
-- pN
-- ground
+- measure
+- SMS Sequence Templates
+- Vercel CLI with Tokens
 - .agents/skills/vercel-optimize/lib/framework-support.mjs
-- spacex_wb/scenes/s01.js
-- Resolve
+- Analytics Tracking
+- zai.ts
 - Quality: checks, tells, critique, traps
-- .agents/skills/caveman-compress/scripts/benchmark.py
+- MacPaint
 - Neesmo viral rules
-- Blender as the reference for every shot (from Dan Kieft, "Claude + Blender Is The Best Way To Make AI Videos")
-- agent/skills/vercel-optimize/lib/gates/usage-spike-triage.mjs
-- mw
+- .shadow
+- Marketing Plan
+- transitions.md
 - Neesmo 3D engine
-- build
+- remotion-best-practices/remotion-maps/techniques/maptiler/assets/RiverReveal.tsx
 - ci
+- texture_bake.py
+- React View Transitions
 - print-globe/object.js
+- ads/SKILL.md
+- Card
 - Role: Marketer (hooks, topic, script, title)
 - Role: Producer (voice, picture, sound, render)
 - vox-explainer
+- ColorPencil
 - U_
 - engine/package.json
-- Observability Plus Stop-And-Ask
-- pw
+- Cyanotype
+- Grading
+- TwilightStorybook
+- Ukiyoe
+- Watercolor
+- Git Workflow and Versioning
 - Atlas Cloud API Reference
-- agent/skills/caveman-compress/scripts/benchmark.py
+- Optimization Patterns
+- skill-library/vercel-optimize/scripts/verify-and-regen.mjs
 - Role: Analyst (learn from the numbers)
 - Role: Supervisor (the main agent's check)
-- Voice
-- manifest.json
-- Cards
+- Designing a game's sounds
+- GA4 Implementation Reference
+- .resume
 - vu
-- hM
-- tE
-- .agents/skills/vercel-optimize/lib/gates/external-api-slow.mjs
-- .agents/skills/vercel-optimize/lib/gates/platform-bot-protection.mjs
-- scatter
-- lw
-- gA
-- ValidationResult
-- ValidationResult
-- render
+- Anime
+- .fill
+- _c
+- Constraint-Driven Development
+- Conversion Tracking
+- remotion-best-practices/remotion-maps/techniques/maptiler/scripts/prep-geo.mjs
+- Sales Enablement
+- Shipping and Launch
+- Three.js Geometry
+- skill-library/vercel-optimize/lib/dedup-recs.mjs
+- skill-library/vercel-optimize/lib/reconcile-candidates.mjs
+- skill-library/vercel-optimize/lib/throttle.mjs
+- API and Interface Design
+- Browser Testing with DevTools
+- Blueprint
 - sources.md
-- clamp
-- .constructor
-- .getStructTypeFromNode
-- 32_rembrandt.js
+- PastelUI
+- Thermal
+- Part A: setup from zero
+- Three.js Materials
 - interface
-- normalise
-- cam
+- FFmpeg Reference
+- Frontend UI Engineering
+- remotion-markup/remotion-maps/techniques/maptiler/scripts/prep-geo.mjs
+- Reverse Engineer Marketing
+- RevOps
+- Three.js Fundamentals
+- AI SEO
+- ASO Audit
+- CI/CD and Automation
+- flexoki.py
+- Mosaic
+- Why the numbers never match
+- Page CRO Experiment Ideas
+- Deprecation and Migration
+- Funding-Stage Capability Unlocks
+- remotion-captions/REFERENCE.md
+- Hardening Controls
+- orbs.js
+- SMS Marketing
+- Three.js Shaders
+- .claude/skills/caveman-compress/README.md
+- ad-creative/SKILL.md
+- CavePainting
+- Photo
+- FlexokiPaper
+- .fill
+- .glyph
+- Natural Transitions
+- Customer Research
+- Documentation and ADRs
+- Incremental Implementation
+- Understanding Buyers & Human Psychology
+- Sections to Capture
+- sheet.py
+- Platform Specs Reference
+- Part 2 — Creator Format Library
+- Ad Copy Templates Reference
+- Audience Targeting Reference
+- Pot
+- .card
+- ObsidianUI
+- .line
+- Code Simplification
+- Debugging and Error Recovery
+- Growth Patterns — The Real Shape of SaaS Growth
+- SEO Audit
+- SMS Compliance Reference
+- Listening Sources — Template
+- Three.js Lighting
+- Three.js Loaders
+- skill-library/vercel-optimize/lib/scanners/large-static-asset.mjs
+- Rules
+- denoise.py
+- Google Tag Manager Implementation Reference
+- ASO Benchmarks & Conversion Data
+- minimax.ts
+- Box
+- .add
+- .fill
+- Panel
+- Soft3D
+- ._r
+- Prospecting Data Sources
+- short-editing/engine/lib/kit.js
+- skill-library/vercel-optimize/scripts/deep-dive.mjs
+- MusicError
+- music.py
+- Event Library Reference
+- Pillar A — Interpretation
+- Complete Workflow
+- codex-cli.ts
+- Zone
+- .outline
+- ._dirty
+- .line
+- .rrect
+- .text
+- migrate-log.py
+- Competitor Profiling
+- AARRR Framework — Primer for Plan Sequencing
+- Marketing Operations Stack — Skills + MCPs per AARRR Stage
+- Worked Examples — Before/After Offers
+- Examples by business type
+- Honest scarcity formats
+- Pricing Page Teardown
+- Referral & Affiliate Programs
+- remotion-interactivity/REFERENCE.md
+- reverse-engineer-marketing/SKILL.md
+- PC and Console Games: Teardown Pack
+- Lead Scoring Models
+- fk_probe.py
+- Layout Guidance
+- Hardening Patterns
+- WhatsApp Business Platform Reference
+- Social Listening & Engagement Triage
+- Hook Formulas
+- Three.js Animation
+- Rules
+- kit.py
+- agent/skills/vercel-optimize/scripts/scan-codebase.mjs
+- Meta Decision System (B2B)
+- Knowledge Comic Creator
+- Image Generation (AI SDK)
+- isometric.py
+- .render
+- formidable-forms.js
+- Email Copy Guidelines
+- Interview Me
+- AARRR assignment for all 139 ideas
+- offers/SKILL.md
+- Offer Anatomy
+- The Value Equation
+- Planning and Task Breakdown
+- Pricing Research Methods
+- remotion-best-practices/remotion-maps/techniques/cesium/scripts/prep-cesium-path.mjs
+- kiln_to_roblox.mjs
+- First Demo Script
+- Detailed Objection Responses
+- Local SEO
+- studio.mjs
+- skill-library/vercel-optimize/scripts/scan-codebase.mjs
+- mi
+- AEO and GEO Content Patterns
+- First-Party Attribution — The Own-Your-Attribution Runbook
+- jimeng.ts
+- Cartoon
+- .fill
+- CRTTerminal
+- Editorial
+- OutputTests
+- .dish
+- op
+- ._mat
+- closed_spline
+- .shape
+- Community Marketing
+- gravity-forms.js
+- Conversion moments: how each tool signals success
+- Plain English Alternatives
+- Deploy to Vercel
+- Whisper AI Integration (FFmpeg 8.0+)
+- Migration Checklist
+- ReOrder: Keep Your Regulars Ordering Direct
+- Idea Refine
+- Prospecting Compliance Reference
+- Journalist Pitching — Proactive PR Workflow
+- remocn
+- Using audio in Remotion
+- remotion-markup/remotion-maps/techniques/cesium/scripts/prep-cesium-path.mjs
+- remotion-saas/REFERENCE.md
+- Roblox 3D models, headless
+- Navigation Patterns
+- Gates
+- Patterns
+- Pipeline
+- CSS Animation Recipes
+- CSS Animation Recipes
+- the-angel/angel.js
+- an
+- _real
+- stretch.py
+- Motion-Style Video Ads (Faceless, Fully Generated)
+- Dunning Playbook
+- ._box
+- hexc
+- Astrolabe
+- macpaint.py
+- OilPastel
+- ._r
+- .person
+- hexc
+- hexc
+- wix-forms.js
+- wpforms.js
+- Positioning Variations Library
+- FFmpeg Video Analysis
+- Lead Magnet Format Guide
+- Budget Planning — Scientific Methods for Setting the Marketing Budget
+- Onboarding Experiment Ideas
+- Onboarding CRO
+- Tier Structure and Packaging
+- Local SMB Prospecting Reference
+- Media Outlets — Where to Pitch
+- Press Request Platforms — Inbound PR
+- remotion-best-practices/remotion-maps/techniques/cesium/assets/CesiumFlythrough.tsx
+- remotion-markup/remotion-maps/techniques/cesium/assets/CesiumFlythrough.tsx
+- Traps
+- Roblox animation, headless
+- AI Writing Detection
+- Site Type Templates
+- React Composition Patterns
+- skill-library/vercel-optimize/scripts/merge-signals.mjs
+- Hook anti-patterns
+- A/B Test Setup
+- Creative Research Automation
+- ASO Audit Report Template
+- Churn Prevention
+- ._build
+- .fill
+- .dot
+- Domain-Level Intelligence
+- Part A: setup from zero
+- Form CRO
+- Doubt-Driven Development
+- Lead Magnet Benchmarks
+- Lead Magnets
+- setup.sh
+- Process
+- Prospecting
+- Affiliate Program Design
+- remotion-markup/remotion-maps/techniques/maplibre/TECHNIQUE.md
+- Lead Routing Rules
+- Short Editing
+- 5. Re-render Optimization
+- Sections
+- Pinned comments
+- iOS-Native Reveal Video Ads (iMessage, ChatGPT, Apple Notes, AirDrop)
+- Google Ads Audit Checklist (Ecommerce)
+- What the data hides
+- chalk
+- base-prompt.md
+- _ribbon
+- GrainBook
+- Light
+- Cold Email Copywriting Frameworks
+- Ubersuggest MCP Tools (alternative to DataForSEO)
+- Content Strategy
+- Conversion Rate Optimization (CRO)
+- Directory List — Full Reference
+- Email Types Reference
+- Market Sizing
+- Plan Template — The 13-Section Structure
+- Foundational Thinking Models
+- Bonus Stacking
+- Paywall Experiment Ideas
+- SaaS Prospecting Reference
+- Newsjacking — Reactive PR Workflow
+- remotion-create/REFERENCE.md
+- remotion-best-practices/remotion-maps/techniques/maplibre/TECHNIQUE.md
+- main
+- scenes-crash.js
+- scenes-meta.js
+- SMS Platform Reference
+- Three.js Post-Processing
+- Using Agent Skills
+- vercel-optimize
+- Recommendations
+- 7. JavaScript Performance
+- Quick Reference
+- React Native Skills
+- Quick Reference
+- scripts/setup.mjs
+- Anti-patterns
+- fall-of-cadia/figures.js
+- the-angel/film.js
+- matte.swift
+- Google Search Playbook (B2B)
+- Open Knowledge Format (OKF)
+- Unique Rules
+- Unique Rules
+- Unique Rules
+- Unique Rules
+- Unique Rules
+- action
+- Model Questions
+- Cancel Flow Patterns
+- Figure
+- _c
+- rot
+- ._sdf
+- .shape
+- Personalization at Scale
+- Cold Email Writing
+- Structural Patterns
+- Customer Research — Interviews & Surveys (Primary Research)
+- pick.mjs
+- oa
+- SEO & Content
+- Marketing Loops
+- Influencing Behavior & Persuasion
+- Paywall and Upgrade Screen CRO
+- The 12 Programmatic SEO Playbooks
+- B2B Prospecting Reference
+- Content Teardown, Channel by Channel
+- Lifecycle Stage Definitions
+- Anti-Patterns
+- Hreflang
+- social/SKILL.md
+- Spec-Driven Development
+- Patterns and Guidelines
+- View Transitions in Next.js
+- View Transitions in Next.js
+- Patterns and Guidelines
+- Hook tactics
+- The metrics that matter
+- Formats
+- Part 2: Visual Grammar
+- Caveman Help
+- the-angel/glass.js
+- Meta Creative Format Taxonomy — Which Format to Make Next
+- LinkedIn B2B Playbook
+- Google Play Store — Official Specs & Guidelines
+- merge-to-pdf.ts
+- Analysis Dimensions
+- ink-brush
+- manga
+- dramatic
+- energetic
+- vintage
+- warm
+- AI Tells: The Copy Blacklist
+- Directory Submissions
+- Influencer & Creator Marketing
+- Nano Banana 2 Image Generation & Editing
+- Mobile Subscription App Paywalls
+- prospecting/SKILL.md
+- cmdJobs
+- glb_tool.py
+- Win-Loss Analysis
+- Scene library
+- Source-Driven Development
+- Data collection
+- Make a video with remocn
+- Caption craft
+- CTAs that work
+- Anti-patterns
+- Frameworks
+- Viral Short-Form Content
+- TikTok-shaped hook archetypes
+- Shorts anti-patterns
+- Rules
+- Rules
+- Cartoon (cel cartoon) · 赛璐璐卡通
+- A/B Test Templates Reference
+- The Creative Review Page
+- B2B Paid Playbook
+- The anatomy
+- ASO Scoring Criteria
+- minimalist
+- realistic
+- First-Time Setup
+- Ohmsha Manga Guide Style
+- romantic
+- _Fig
+- .curtain
+- .window
+- SpotIllustration
+- Cold Email Deliverability
+- Profile Templates
+- MCP Tool Reference for Competitor Profiling
+- Content Distribution Spine
+- Headless CMS Guide
+- Ecommerce platforms: Shopify, WooCommerce, and the rest
+- Server-side conversion tracking: the real options
+- Copy Editing Checklist
+- Cards
+- hz
+- Refinement & Evaluation Criteria
+- Marketing Council
+- Offer Design
+- Crisis Communications
+- Viral Mechanisms
+- ref_react
+- The Kaggle mesh run: eight attempts, in order
+- uv_coverage
+- Traps
+- Step-by-step
+- Slide-by-Slide Template
+- Site Architecture
+- Three.js Performance
+- Doctrine
+- 6. Rendering Performance
+- On-screen text
+- Viral captions and CTAs
+- Viral hooks
+- Diagnose a flop
+- Viral Instagram Reels
+- Viral short-form ideas
+- Anti-patterns
+- Viral TikTok content
+- Viral YouTube Shorts
+- Vox-Style Explainer Video Pipeline
+- Caveman Compress
+- Sample Size Guide
+- ligne-claire
+- Preset Recommendation Rules
+- _horse
+- Group
+- .child
+- Region
+- .glyph
+- .gif
+- .poly
+- Benchmarks, Data & Expert Methods
+- tally.js
+- build_recipe.py
+- Content Refresh Editing
+- AI Image Prompting Guide
+- Release and Evaluation
+- Design & Delivery Models
+- Demand-Signal Discovery (Find Your First Customers)
+- referrals/SKILL.md
+- Referral Program Examples
+- 1. Strategy: template, compose, or new component
+- Delaying, trimming
+- Data Sources for a Teardown
+- Going Inside the Product
+- getJson
+- detectTools
+- revops/SKILL.md
+- Roblox sound, by id, verified
+- Platform Limits Reference
+- The 6-Step Framework
+- React Composition Patterns
+- 3. Server-Side Performance
+- React Best Practices
+- Hook archetypes
+- Script structure by length
+- YouTube Video Downloader
+- caveman-commit
+- caveman-review
+- Skills, plugins and agents
+- ABM Playbook (Paid)
+- How Each AI Platform Picks Sources
+- Positioning and Consensus in AI Answers
+- neutral
+- .person
+- .node
+- sweep_control.py
+- .cylinder
+- Patch
+- .hair
+- Clips
+- Multichannel Cadence
+- Phase 1: Site Scraping (Firecrawl or WebFetch)
+- Section Templates for Competitor Pages
+- Competitor & Alternative Pages
+- fluent-forms.js
+- Common Copy Problems & Fixes
+- Product render (`assets/objects/product-render`)
+- Tier 13 — Niche Vertical Directories
+- Email Sequence Templates
+- Email Sequence Design
+- ffmpeg-analyse-video-skill
+- Free Tool Strategy (Engineering as Marketing)
+- gemini-api-cli/SKILL.md
+- Performance-Paid Creator Programs for Paid Ads
+- Volume UGC Creator Programs ("Tech UGC")
+- Content Library to Agent Skill
+- Earned, Social & Partnerships
+- Loop Guardrails & Compliance
+- The SEO Operator
+- Section 12 — Tactical idea bank
+- Minimum Path to Value (MPTV)
+- The 5 activation models
+- Programmatic SEO
+- Signal Plays
+- Public Relations & Earned Media
+- 3D Flyover — architecture reference
+- Using videos in Remotion
+- Adaptive Silence Detection
+- 3D Flyover — architecture reference
+- Agencies and B2B Services: Teardown Pack
+- Automotive: Teardown Pack
+- Care Services: Teardown Pack
+- Consumer Hardware: Teardown Pack
+- CPG and Food and Beverage: Teardown Pack
+- Crypto and Web3: Teardown Pack
+- Ecommerce and DTC: Teardown Pack
+- Education: Teardown Pack
+- Events and Entertainment: Teardown Pack
+- Fitness and Wellness: Teardown Pack
+- Franchising: Teardown Pack
+- Gambling and Betting: Teardown Pack
+- Govtech and Public Sector: Teardown Pack
+- Healthcare: Teardown Pack
+- Hospitality and Travel: Teardown Pack
+- Legal and Professional Services: Teardown Pack
+- Local Services: Teardown Pack
+- Logistics and Transportation: Teardown Pack
+- Manufacturing and Industrial: Teardown Pack
+- Marketplaces: Teardown Pack
+- Media and Creators: Teardown Pack
+- Nonprofit: Teardown Pack
+- Real Estate: Teardown Pack
+- Regulated Goods: Teardown Pack
+- Retail: Teardown Pack
+- SaaS: Teardown Pack
+- Solar and Home Energy: Teardown Pack
+- toCsv
+- Traps found while building a kick (R15)
+- Rankings Push
+- Platforms and Migration
+- Carousel Frameworks
+- React Composition Patterns
+- skill-library/vercel-optimize/references/scoring.md
+- React Best Practices
+- Sections
+- 9. User Interface
+- CTA picker
+- Caption and search
+- Idea evaluation
+- Mining
+- Platforms
+- Shop and monetization
+- .claude/skills/caveman-explore/package.json
+- .claude/skills/caveman-learn/package.json
+- interface
+- The Hook System
+- Modern Meta Playbook (Andromeda Era)
+- Agent Readiness — Can an Agent Reach, Navigate, and Parse Your Site?
+- LinkedIn Content That Gets Cited by AI
+- Prompt Portfolio Design
+- Measurement Paradigms — MTA vs. MMM vs. Incrementality
+- baoyu-comic/SKILL.md
+- Preferences Schema
+- Storyboard Template
+- Sapiens AI Agnes Image
+- Spheres
+- _Canvas
+- _unit
+- _ell
+- Subject Line Optimization
+- The 4 Community Models
+- Content Architecture for Competitor Pages
+- cal-com.js
+- generic-ajax-form.js
+- typeform.js
+- Audit playbook: evidence procedure, scoring, and report
+- Copy Editing
+- Field-by-Field Optimization
+- 16_2026 · 2026 扁平矢量插画 ＋ 全片笑点收尾
+- Ideation Frameworks Reference
+- Ongoing Ops / Meta
+- The Outbound Operator
+- Growth & Scaling Models
+- Brand Voice
+- Crisis Statement Templates
+- Story Angles — What Earns Press
+- Common Workflows
+- Review Programs
+- Map Explainer — architecture reference
+- Audio Visualization in Remotion
+- Using Animated images in Remotion
+- Map Explainer — architecture reference
+- Funnel Hack
+- Finance: Teardown Pack
+- Insurance: Teardown Pack
+- profileDomain
+- HubSpot Workflow Recipes
+- R15 FK pose recipes — measured angles that work
+- roblox-animation/references/traps.md
+- The big one: IK was the wrong tool (found 2026-08-24)
+- Roblox Live Ops Roadmap
+- Title Tags
+- short-editing/SKILL.md
+- The edit style
+- Ship Post: Build-in-Public Posts From the Commit Log
+- 2. List Performance
+- skill-library/vercel-react-view-transitions/AGENTS.md
+- Pick one pattern
+- Hashtag reality
+- Originality and audio
+- Reels hook craft
+- Trial Reels
+- Idea tracker
+- Evergreen vs trend
+- Pillars
+- Repurposing
+- The TikTok algorithm
+- Sound strategy on TikTok
+- Shorts algorithm
+- Shorts monetization
+- Shorts to long-form funnel
+- ffmpeg Assembly Recipes
+- /watch
+- hand
+- .agents/skills/vercel-optimize/lib/scanners/large-static-asset.mjs
+- Core Principles
+- Watermark Guide
+- four-panel
+- DashScope (阿里通义万象)
+- _basis
+- .measure
+- calendly.js
+- forminator.js
+- hubspot-forms.js
+- ninja-forms.js
+- The Seven Sweeps Framework
+- CRO Analysis Framework
+- Listing Kit
+- Workflow
+- Retention Emails
+- Free Tool Case Examples
+- Free Tool Types Reference
+- 01_cave · 40,000 BC 洞穴岩画（纯代码）
+- 55_dunhuang · 敦煌壁画（北朝）：干泥壁上的矿物色与横飞的线
+- true_peak
+- Image
+- Alex Hormozi
+- Ann Handley
+- April Dunford
+- Byron Sharp
+- Claude Hopkins (1866–1932)
+- David Ogilvy (1911–1999)
+- Eugene Schwartz (1927–1995)
+- Gary Halbert (1938–2007)
+- Gary Vaynerchuk
+- Rory Sutherland
+- Russell Brunson (b. 1980)
+- Seth Godin
+- Marketing Loop Catalog
+- Paid
+- Loop State & Run Logging
+- 12. Tactical idea bank — 139-idea cross-reference
+- Section 3 — Current state
+- Story Angle Library
+- Operating an Affiliate Program
+- The 7 Viral Mechanisms
+- cli-tool-demo
+- interface
+- interface
+- interface
+- interface
+- interface
+- interface
+- interface
+- Map Explainer — basemap & geo prep
+- interface
+- Using `<HtmlInCanvas>` in Remotion
+- light-leaks.md
+- interface
+- Map Explainer — basemap & geo prep
+- interface
+- interface
+- interface
+- interface
+- interface
+- Landscape Mode
+- Team Voices
+- Stage Templates
+- Cold Call Scripts
+- On-Page SEO Audit
+- find-skills/source/spec.js
+- Design system: paper, one blue, Apple-calm motion
+- Shorts codes (Reels, TikTok, YouTube Shorts)
+- Mermaid Diagram Templates
+- United States — TCPA
+- SMS Sequence Types
+- Platform-Specific Strategy Guide
+- skill-library/vercel-optimize/references/docs-library.json
+- Implementation Workflow
+- Implementation Workflow
+- Hooks by platform
+- The three-layer hook
+- Edits app
+- Sends playbook
+- Mining checklist (weekly)
+- Retention & structure
+- Native features
+- Retention math by length
+- Shorts VVSA checklist
+- vox-explainer
+- Review Caveman evidence
+- Manage eval-gated experiments
+- .claude/skills/caveman-setup/SKILL.md
+- _chord
+- agent/skills/vercel-optimize/lib/framework-support.mjs
+- Growth Experimentation Program
+- Payback Period Budgeting
+- Google RSA Output Spec
+- Answer Accuracy: Auditing What AI Says About You
+- Citations vs. Recommendations: The AI Visibility Ladder
+- Answer Engine Optimization (AEO) Patterns
+- AI SEO by Content Type
+- Optimization Strategy
+- Attribution by Business Type
+- rig-tokoh.py
+- Character Definition Template
+- `codex-imagegen` Wrapper Invocation
+- webtoon
+- .shade
+- hexc
+- .fold
+- ._wobble
+- ._colour
+- Follow-Up Sequences
+- LinkedIn Outreach
+- Handling Replies
+- Essential Sections
+- Content Ideation Sources
+- Copywriting Principles
+- Email Types by Category
+- Email Copy Guidelines
+- Newsletter Sponsorships
+- Telegram Channel Ads
+- Corpus Design and Extraction
+- Revenue
+- 3. Current state
+- Section 11 — Marketing operations stack
+- Popup Types
+- Trigger Strategies
+- Implementation Platforms for Pages at Scale
+- Implementation Framework
+- Core Principles
+- Sourcing, Enrichment, and Verification
+- Pitch Templates by Angle
+- Podcast Guest Prep
+- Using Three.js and React Three Fiber in Remotion
+- Color correction
+- Measuring text in Remotion
+- timing.md
+- Hidden Signals
+- Finding What Moved the Curve
+- Where They're Weak
+- Zapier Cross-Tool Patterns
+- The hard-surface route: parametric GLB, not generated mesh
+- The hard-surface route, executed: Kiln
+- Getting it into Studio — verified end to end 2026-08-24
+- Discovery Call Script
+- Technical Deep-Dive Script
+- Content Quality Across Locales
+- URL Structure
+- Sub-agents: motion components in parallel
+- Core Principles
+- Short-Form Video (TikTok, Reels, Shorts)
+- skill-library/vercel-optimize/lib/framework-support.mjs
+- 1. Eliminating Waterfalls
+- 2. Bundle Size Optimization
+- Hook checklist
+- Trial Reels decision sheet
+- Viral moments
+- viral-short-form
+- Hooks
+- Metrics & honesty
+- Shorts retention
+- Atlas Cloud API Reference
+- Evaluate an optimization observation
+- caveman-stats
+- Retro, sci-fi, magic, impact and ambience recipes
+- The project file (schema `sound-effects/1`)
+- Common Sample Size Mistakes
+- Sample Size Quick Reference Tables
+- Metrics Selection
+- Format Volatility — Which Content Formats AI Cites (and How Fast That Changes)
+- AI shopping surfaces
+- Data Layer Patterns
+- Attribution Models — The Math, Worked
+- cinematic
+- dense
+- mixed
+- splash
+- standard
+- Cancel Flow Design
+- Involuntary Churn: Payment Recovery
+- _attr
+- .sign
+- Outbound Plays
+- Writing Principles
+- Core Principles
+- Prioritizing Content Ideas
+- acuity-scheduling.js
+- Page-Specific Guidance
+- Form Types: Specific Guidance
+- Page-Specific Frameworks
+- Tier 4 — AI Agent & MCP Server Registries
+- Destination Pages Strategy (What the Backlinks Point At)
+- Community & Ongoing Distribution
+- Campaign Emails
+- Tool Concept Examples by Industry
+- 15_raytrace · 1993 早期光线追踪 CGI
+- EndingAndEmpty
+- Style Keywords
+- Model-Specific Tips
+- Marketing Image Workflows
+- Output Format
+- Lead Magnet Principles
+- Promotion & Distribution
+- Retention
+- Loop Template
+- 11. Marketing operations stack
+- 4. Acquisition
+- 5. Activation
+- 7. Referral
+- 6. Retention
+- 8. Revenue
+- 2. Strategic frame
+- Section 4 — Acquisition
+- Section 2 — Strategic frame
+- Marketing Psychology & Mental Models
+- Pricing Psychology
+- Design Best Practices
+- Experiment Ideas
+- Account Research for Outreach
+- Shared Framework (all branches)
+- Review Program Operations
+- changelog
+- feature-announcement
+- logo-bumper
+- oss-showcase
+- pricing-reveal
+- product-demo
+- testimonial-reel
+- year-in-review
+- Map element data sources
+- Moving Map Render Stability
+- Map element data sources
+- Moving Map Render Stability
+- Licence audit
+- studio_import.lua
+- Core Principles
+- International SEO & Localization
+- Common Issues by Site Type
+- Styles: the look of every edit
+- Output Format
+- AudienceTap
+- Brevo (formerly Sendinblue)
+- Klaviyo SMS
+- SimpleTexting
+- Plivo
+- Customer.io
+- Postscript
+- Transactional / Account Notifications
+- Post-Purchase Flow
+- Per-Platform Notes
+- Content Repurposing System
+- Sections
+- API service
+- Content site
+- E-commerce
+- Marketing site
+- Playbooks
+- SaaS
+- SvelteKit
+- Use Native Navigators for Navigation
+- React View Transitions Skill
+- Bait check
+- Caption template
+- Reels Insights readout
+- Sound tracker
+- Shorts search and shelf
+- .claude/skills/caveman-discover/SKILL.md
+- Writing a set with a script (`scripts/sfxkit.py`)
+- cmd_music
+- Duration Calculator
+- Sequential Testing
+- Core Principles
+- Agent Defaults: When the Agent Picks the Vendor
+- Measuring AI Search Impact Past the Referral Click
+- How AI Search Works
+- Common Tag Configurations
+- UTM Parameter Strategy
+- MiniMax
+- Z.AI GLM-Image
+- Usage Examples
+- Changelog video
+- Save Offer Patterns
+- Pre-Dunning: Prevent Failures Before They Happen
+- Provider-Specific Setup
+- Dunning Email Sequence
+- ._stone
+- _c
+- Footer Navigation
+- Output Format
+- Page Formats
+- Platform Comparison
+- Integration with Marketing Skills
+- Before Planning
+- Keyword Research by Buyer Stage
+- elementor-forms.js
+- framer-forms.js
+- thank-you-page.js
+- wix-scheduling.js
+- Quick-Pass Editing Checks
+- Expert Panel Scoring
+- Pricing Page Experiments
+- Experiment Ideas
+- Form Layout Optimization
+- _print-core/demo.js
+- Agent Registry Files
+- Reviews Playbook (G2 / Capterra / TrustRadius)
+- Billing Emails
+- Onboarding Emails
+- Core Principles
+- Email Sequence Strategy
+- Sequence Types Overview
+- Core Principles
+- 兼容性与验证范围
+- FlatStyleCharacters
+- Run-of-Show Checklist
+- interface
+- Before Planning
+- interface
+- Activation
+- Outbound
+- Loop Orchestration & Rollout
+- 10. 12-month outlook
+- 13. Measurement, RACI, open decisions, appendix
+- 9. 90-day roadmap
+- Section 13 — Measurement, RACI, open decisions, appendix
+- Section 9 — 90-day roadmap
+- interface
+- Core Principles
+- Onboarding Flow Design
+- Core Principles
+- Paywall Trigger Points
+- Popup CRO
+- Common Popup Strategies
+- Copy Formulas
+- Voice and Structure
+- Before Starting
+- Referral Program Design
+- Flyover data sources
+- 3D Flyover — troubleshooting
+- remotion-best-practices/remotion-maps/techniques/maptiler/assets/MapTilerVectorElement.ts
+- Arabic and right-to-left text
+- local-fonts.md
+- Using Lottie Animations in Remotion
+- Flyover data sources
+- 3D Flyover — troubleshooting
+- remotion-markup/remotion-maps/techniques/maptiler/assets/MapTilerVectorElement.ts
+- extractHero
+- Calendly / SavvyCal Integration Patterns
+- Enrichment at Form Submission
+- Territory Routing
+- Core Principles
+- Data Hygiene & Enrichment
+- make_bake_material
+- studio-binder.lua
+- interface
+- Objection Handling Docs
+- Canonicalization & i18n
+- Sound effects
+- Before Planning
+- Page Hierarchy Design
+- URL Structure
+- Internal Linking Strategy
+- Before Starting
+- Before Creating Content
+- Remocn Studio hand-off
+- interface
+- skill-library/vercel-optimize/references/support-topics/astro-edge-middleware-scope.md
+- skill-library/vercel-optimize/references/support-topics/astro-output-mode-and-isr.md
+- skill-library/vercel-optimize/references/support-topics/auth-preserving-parallelization.md
+- skill-library/vercel-optimize/references/support-topics/bot-protection-product-guardrails.md
+- skill-library/vercel-optimize/references/support-topics/build-minutes-monorepo-fanout.md
+- skill-library/vercel-optimize/references/support-topics/cache-components-static-shell-boundaries.md
+- skill-library/vercel-optimize/references/support-topics/cache-components-suspense-dedupe-pitfall.md
+- skill-library/vercel-optimize/references/support-topics/cdn-cache-auth-safety.md
+- skill-library/vercel-optimize/references/support-topics/cold-start-initialization-bundle.md
+- skill-library/vercel-optimize/references/support-topics/core-web-vitals-client-bottlenecks.md
+- skill-library/vercel-optimize/references/support-topics/database-egress-pooling-region.md
+- skill-library/vercel-optimize/references/support-topics/dynamic-rendering-traps.md
+- skill-library/vercel-optimize/references/support-topics/external-api-critical-path-platform.md
+- skill-library/vercel-optimize/references/support-topics/fast-data-transfer-payloads.md
+- skill-library/vercel-optimize/references/support-topics/function-invocation-reduction.md
+- skill-library/vercel-optimize/references/support-topics/function-region-misconfiguration-ttfb.md
+- skill-library/vercel-optimize/references/support-topics/image-optimization-cost-control.md
+- skill-library/vercel-optimize/references/support-topics/isr-revalidation-static-generation.md
+- skill-library/vercel-optimize/references/support-topics/middleware-proxy-edge-cost.md
+- skill-library/vercel-optimize/references/support-topics/next-fetch-revalidate-floor.md
+- skill-library/vercel-optimize/references/support-topics/next-font-cls-self-hosting.md
+- skill-library/vercel-optimize/references/support-topics/next-heavy-ui-lazy-load-boundaries.md
+- skill-library/vercel-optimize/references/support-topics/next-image-lcp-preload-sizes.md
+- skill-library/vercel-optimize/references/support-topics/next-route-handler-get-cache-defaults.md
+- skill-library/vercel-optimize/references/support-topics/next-script-third-party-strategy.md
+- skill-library/vercel-optimize/references/support-topics/nextjs-version-cache-semantics.md
+- skill-library/vercel-optimize/references/support-topics/not-found-catchall-request-waste.md
+- skill-library/vercel-optimize/references/support-topics/nuxt-route-rules-cache-isr.md
+- skill-library/vercel-optimize/references/support-topics/post-response-work-waituntil.md
+- skill-library/vercel-optimize/references/support-topics/route-error-durable-offload.md
+- skill-library/vercel-optimize/references/support-topics/route-error-runtime-limits.md
+- skill-library/vercel-optimize/references/support-topics/runtime-cache-reusable-data.md
+- skill-library/vercel-optimize/references/support-topics/sveltekit-isr-prerender-safety.md
+- skill-library/vercel-optimize/references/support-topics/sveltekit-split-cold-start-tradeoff.md
+- skill-library/vercel-optimize/references/support-topics/usage-spike-triage.md
+- skill-library/vercel-optimize/references/support-topics/use-cache-date-stamp-isr-write-amplifier.md
+- skill-library/vercel-optimize/references/support-topics/workflow-resumable-stream-routes.md
+- 8. Advanced Patterns
+- interface
+- Three-layer hook worksheet
+- Reels hook checklist
+- Web Interface Guidelines
+- Writing Guidelines
+- skills/caveman-learn — the Caveman Learn editing skill (Apache-2.0, public)
+- caveman-learn skill
+- Cartoon style (cel cartoon)
+- Common Mistakes
+- Running the Test
+- B2B / SaaS Specific Events
+- Marketing Site Events
+- Funnel Event Sequences
+- Configuration
+- Debugging and Validation
+- Codex Image2 Fallback
+- OpenRouter
+- Replicate
+- Cancel Flow by Business Type
+- Implementation Checklist
+- Tool Integrations
+- Metrics & Measurement
+- Index Page Structure
+- Comparison Table Best Practices
+- SEO Considerations
+- Content Modeling for Marketing
+- Output Format
+- Content Types
+- contact-form-7.js
+- divi-forms.js
+- file-download.js
+- ws-form.js
+- Trust and Friction Reduction
+- Submit Button Optimization
+- Output Format
+- Multi-Step Forms
+- Tier 11 — Press Release, Article & Blog Directory Sites
+- Product Hunt Deep Dive (The Anchor Event)
+- The Three Hard Rules
+- Build vs. Buy
+- Before Starting
+- AI Image Generation
+- Design Tools
+- Image Optimization
+- Measuring Success
+- Quietude — Marketing Plan v1
+- Section 10 — 12-month outlook
+- Guided Experience Experiments
+- Flow Simplification Experiments
+- Quick Wins & Engagement Experiments
+- Copy & Messaging Experiments
+- Paywall Design Experiments
+- Trial & Conversion Experiments
+- Specific Paywall Types
+- Timing and Frequency
+- Core Principles
+- Compliance and Accessibility
+- Frequency and Rules
+- Measurement
+- Output Format
+- Program Optimization
+- Using fonts in Remotion
+- remotion-markup/images.md
+- CRM Automation Workflows
+- Lead Routing
+- LOCAL.md for roblox-3d-model
+- example-rifle.kiln.js
+- Found 2026-10-22 (animation tutorial capture)
+- Roblox Camera
+- ROI Calculators & Value Props
+- Demo Scripts & Talk Tracks
+- One-Pagers / Leave-Behinds
+- Sales Playbooks
+- insta-skills/source/spec.js
+- Music for shorts
+- Footer Navigation
+- E-Commerce
+- Small Business / Local
+- Support Topics
+- skill-library/vercel-react-best-practices/rules/async-cheap-condition-before-await.md
+- Prefer Statically Analyzable Paths
+- skill-library/vercel-react-best-practices/rules/server-hoist-static-io.md
+- 3. Animation
+- 6. React State
+- Transition Types
+- install_ito_production_v1.lua
+- install_ito_v28.lua
+- _pitched
+- Implementation
+- Hypothesis Framework
+- Codex OAuth vs OpenAI API key for baoyu-image-gen
+- Preferences Schema
+- _build_rom
+- .ang
+- phone-click.js
+- Ideation Framework
+- SEO Considerations
+- MVP Scope
+- Italian blocky-3D reels
+- marketing-council/SKILL.md
+- Measurement
+- Output Format
+- Choosing Your Playbook
+- Quality Checks
+- index.md
+- studio-wire.lua
+- claude-5x-value/source/spec.js
+- 11. Monorepo
+- 1. Core Rendering
+- 8. React Compiler
+- On-screen text spec
+- add/SKILL.md
+- 22_constructivism.md
+- skill-library/idea-refine/scripts/idea-refine.sh
+- skill-library/investigate-first/SKILL.md
+- skill-library/lean-build/SKILL.md
+- lemo-opuscar/SKILL.md
+- skill-library/migration/SKILL.md
+- roblox-animation/LOCAL.template.md
+- pose
+- roblox-sfx/LOCAL.template.md
+- roblox-texture-gen/LOCAL.template.md
+- skill-library/safe-refactor/SKILL.md
+- claude-5x-value/words.md
+- find-skills/words.md
+- insta-skills/words.md
+- kitchen-composants-premium/words.md
+- skills-montage/words.md
+- thinking-orbs/words.md
+- skill-library/surgical-patch/SKILL.md
+- skill-library/vercel-composition-patterns/rules/architecture-avoid-boolean-props.md
+- skill-library/vercel-composition-patterns/rules/architecture-compound-components.md
+- skill-library/vercel-composition-patterns/rules/patterns-children-over-render-props.md
+- skill-library/vercel-composition-patterns/rules/patterns-explicit-variants.md
+- skill-library/vercel-composition-patterns/rules/react19-no-forwardref.md
+- skill-library/vercel-composition-patterns/rules/state-context-interface.md
+- skill-library/vercel-composition-patterns/rules/state-decouple-implementation.md
+- skill-library/vercel-composition-patterns/rules/state-lift-state.md
+- skill-library/vercel-composition-patterns/rules/_template.md
+- skill-library/vercel-react-best-practices/rules/advanced-effect-event-deps.md
+- skill-library/vercel-react-best-practices/rules/advanced-event-handler-refs.md
+- skill-library/vercel-react-best-practices/rules/advanced-init-once.md
+- skill-library/vercel-react-best-practices/rules/advanced-use-latest.md
+- skill-library/vercel-react-best-practices/rules/async-api-routes.md
+- skill-library/vercel-react-best-practices/rules/async-dependencies.md
+- skill-library/vercel-react-best-practices/rules/async-parallel.md
+- skill-library/vercel-react-best-practices/rules/async-suspense-boundaries.md
+- skill-library/vercel-react-best-practices/rules/bundle-barrel-imports.md
+- skill-library/vercel-react-best-practices/rules/bundle-conditional.md
+- skill-library/vercel-react-best-practices/rules/bundle-defer-third-party.md
+- skill-library/vercel-react-best-practices/rules/bundle-dynamic-imports.md
+- skill-library/vercel-react-best-practices/rules/bundle-preload.md
+- skill-library/vercel-react-best-practices/rules/client-event-listeners.md
+- skill-library/vercel-react-best-practices/rules/client-localstorage-schema.md
+- skill-library/vercel-react-best-practices/rules/client-passive-event-listeners.md
+- skill-library/vercel-react-best-practices/rules/client-swr-dedup.md
+- skill-library/vercel-react-best-practices/rules/js-batch-dom-css.md
+- skill-library/vercel-react-best-practices/rules/js-cache-function-results.md
+- skill-library/vercel-react-best-practices/rules/js-cache-property-access.md
+- skill-library/vercel-react-best-practices/rules/js-cache-storage.md
+- skill-library/vercel-react-best-practices/rules/js-combine-iterations.md
+- skill-library/vercel-react-best-practices/rules/js-early-exit.md
+- skill-library/vercel-react-best-practices/rules/js-flatmap-filter.md
+- skill-library/vercel-react-best-practices/rules/js-hoist-regexp.md
+- skill-library/vercel-react-best-practices/rules/js-index-maps.md
+- skill-library/vercel-react-best-practices/rules/js-length-check-first.md
+- skill-library/vercel-react-best-practices/rules/js-min-max-loop.md
+- skill-library/vercel-react-best-practices/rules/js-request-idle-callback.md
+- skill-library/vercel-react-best-practices/rules/js-set-map-lookups.md
+- skill-library/vercel-react-best-practices/rules/js-tosorted-immutable.md
+- skill-library/vercel-react-best-practices/rules/rendering-activity.md
+- skill-library/vercel-react-best-practices/rules/rendering-animate-svg-wrapper.md
+- skill-library/vercel-react-best-practices/rules/rendering-conditional-render.md
+- skill-library/vercel-react-best-practices/rules/rendering-content-visibility.md
+- skill-library/vercel-react-best-practices/rules/rendering-hoist-jsx.md
+- skill-library/vercel-react-best-practices/rules/rendering-hydration-no-flicker.md
+- skill-library/vercel-react-best-practices/rules/rendering-hydration-suppress-warning.md
+- skill-library/vercel-react-best-practices/rules/rendering-resource-hints.md
+- skill-library/vercel-react-best-practices/rules/rendering-script-defer-async.md
+- skill-library/vercel-react-best-practices/rules/rendering-svg-precision.md
+- skill-library/vercel-react-best-practices/rules/rendering-usetransition-loading.md
+- skill-library/vercel-react-best-practices/rules/rerender-defer-reads.md
+- skill-library/vercel-react-best-practices/rules/rerender-dependencies.md
+- skill-library/vercel-react-best-practices/rules/rerender-derived-state.md
+- skill-library/vercel-react-best-practices/rules/rerender-derived-state-no-effect.md
+- skill-library/vercel-react-best-practices/rules/rerender-functional-setstate.md
+- skill-library/vercel-react-best-practices/rules/rerender-lazy-state-init.md
+- skill-library/vercel-react-best-practices/rules/rerender-memo.md
+- skill-library/vercel-react-best-practices/rules/rerender-memo-with-default-value.md
+- skill-library/vercel-react-best-practices/rules/rerender-move-effect-to-event.md
+- skill-library/vercel-react-best-practices/rules/rerender-no-inline-components.md
+- skill-library/vercel-react-best-practices/rules/rerender-simple-expression-in-memo.md
+- skill-library/vercel-react-best-practices/rules/rerender-split-combined-hooks.md
+- skill-library/vercel-react-best-practices/rules/rerender-transitions.md
+- skill-library/vercel-react-best-practices/rules/rerender-use-deferred-value.md
+- skill-library/vercel-react-best-practices/rules/rerender-use-ref-transient-values.md
+- skill-library/vercel-react-best-practices/rules/server-after-nonblocking.md
+- skill-library/vercel-react-best-practices/rules/server-auth-actions.md
+- skill-library/vercel-react-best-practices/rules/server-cache-lru.md
+- skill-library/vercel-react-best-practices/rules/server-dedup-props.md
+- skill-library/vercel-react-best-practices/rules/server-parallel-fetching.md
+- skill-library/vercel-react-best-practices/rules/server-parallel-nested-fetching.md
+- skill-library/vercel-react-best-practices/rules/server-serialization.md
+- skill-library/vercel-react-best-practices/rules/_template.md
+- 13. JavaScript
+- 5. Navigation
+- skill-library/vercel-react-native-skills/rules/animation-derived-value.md
+- skill-library/vercel-react-native-skills/rules/animation-gesture-detector-press.md
+- skill-library/vercel-react-native-skills/rules/animation-gpu-properties.md
+- skill-library/vercel-react-native-skills/rules/design-system-compound-components.md
+- skill-library/vercel-react-native-skills/rules/fonts-config-plugin.md
+- skill-library/vercel-react-native-skills/rules/imports-design-system-folder.md
+- skill-library/vercel-react-native-skills/rules/js-hoist-intl.md
+- skill-library/vercel-react-native-skills/rules/list-performance-callbacks.md
+- skill-library/vercel-react-native-skills/rules/list-performance-function-references.md
+- skill-library/vercel-react-native-skills/rules/list-performance-images.md
+- skill-library/vercel-react-native-skills/rules/list-performance-inline-objects.md
+- skill-library/vercel-react-native-skills/rules/list-performance-item-expensive.md
+- skill-library/vercel-react-native-skills/rules/list-performance-item-memo.md
+- skill-library/vercel-react-native-skills/rules/list-performance-item-types.md
+- skill-library/vercel-react-native-skills/rules/list-performance-virtualize.md
+- skill-library/vercel-react-native-skills/rules/monorepo-native-deps-in-app.md
+- skill-library/vercel-react-native-skills/rules/monorepo-single-dependency-versions.md
+- skill-library/vercel-react-native-skills/rules/react-compiler-destructure-functions.md
+- skill-library/vercel-react-native-skills/rules/react-compiler-reanimated-shared-values.md
+- skill-library/vercel-react-native-skills/rules/react-state-dispatcher.md
+- skill-library/vercel-react-native-skills/rules/react-state-fallback.md
+- skill-library/vercel-react-native-skills/rules/react-state-minimize.md
+- skill-library/vercel-react-native-skills/rules/rendering-no-falsy-and.md
+- skill-library/vercel-react-native-skills/rules/rendering-text-in-text-component.md
+- skill-library/vercel-react-native-skills/rules/scroll-position-no-state.md
+- skill-library/vercel-react-native-skills/rules/state-ground-truth.md
+- skill-library/vercel-react-native-skills/rules/_template.md
+- skill-library/vercel-react-native-skills/rules/ui-expo-image.md
+- skill-library/vercel-react-native-skills/rules/ui-image-gallery.md
+- skill-library/vercel-react-native-skills/rules/ui-measure-views.md
+- skill-library/vercel-react-native-skills/rules/ui-menus.md
+- skill-library/vercel-react-native-skills/rules/ui-native-modals.md
+- skill-library/vercel-react-native-skills/rules/ui-pressable.md
+- skill-library/vercel-react-native-skills/rules/ui-safe-area-scroll.md
+- skill-library/vercel-react-native-skills/rules/ui-scrollview-content-inset.md
+- skill-library/vercel-react-native-skills/rules/ui-styling.md
+- skill-library/verify-and-stop/SKILL.md
+- hook-batch-template.md
+- reels-script-template.md
+- carousel-outline.md
+- viral-short-form/assets/hook-checklist.md
+- script-template.md
+- content-matrix.md
+- pillar-worksheet.md
+- repurposing-plan.md
+- viral-tiktok-content/assets/hook-checklist.md
+- long-tiktok-template.md
+- shop-video-template.md
+- tiktok-script-template.md
+- shorts-script-template.md
+- shorts-to-longform-bridge.md
+- .claude/skills/megacave/README.md
+- .claude/skills/ultracave/README.md
 
 ## God Nodes (most connected - your core abstractions)
-1. `$_` - 568 edges
-2. `$_` - 568 edges
-3. `W()` - 162 edges
-4. `H()` - 157 edges
-5. `lib()` - 148 edges
-6. `oe` - 112 edges
-7. `un` - 110 edges
-8. `un` - 110 edges
-9. `Fw` - 109 edges
-10. `Fw` - 109 edges
+1. `$_` - 569 edges
+2. `$_` - 569 edges
+3. `blur()` - 522 edges
+4. `image` - 500 edges
+5. `smoothstep()` - 460 edges
+6. `noise2d()` - 375 edges
+7. `spline()` - 267 edges
+8. `二、接口速查` - 248 edges
+9. `Mo` - 217 edges
+10. `fbm1d()` - 210 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `Flags and their thresholds` --references--> `true_peak()`  [INFERRED]
+  vega/studio/skills/sound-effects/references/checks.md → .claude/skill-library/huashu-art-motion/scripts/audio/synth_艺术史速通.py
+- `Flags` --references--> `true_peak()`  [INFERRED]
+  vega/studio/skills/sound-effects/references/export.md → .claude/skill-library/huashu-art-motion/scripts/audio/synth_艺术史速通.py
 - `Personal or hard-coded (must change before selling)` --references--> `channel_stats()`  [INFERRED]
   docs/product/AUDIT.md → vega/server.py
-- `Reusable as is` --references--> `channel_jobs()`  [INFERRED]
-  docs/product/AUDIT.md → vega/server.py
-- `Reusable as is` --references--> `run_channel()`  [INFERRED]
-  docs/product/AUDIT.md → vega/server.py
-- `render()` --indirect_call--> `Tn()`  [INFERRED]
-  shorts/the-angel/comp.js → vega/static/vendor/motion.js
-- `render()` --indirect_call--> `Tn()`  [INFERRED]
-  shorts/brand/comp.js → vega/static/vendor/motion.js
+- `Choosing a model` --references--> `transcribe()`  [INFERRED]
+  .claude/skill-library/remotion-best-practices/remotion-captions/transcribe-captions.md → vega/server.py
+- `Install` --references--> `latin_font()`  [INFERRED]
+  .claude/skill-library/claude-drawing-skill/docs/USAGE.md → .claude/skill-library/claude-drawing-skill/lib/core.py
 
 ## Import Cycles
-- None detected.
+- 2-file cycle: `vega/studio/skills/sound-effects/scripts/sfxlib/fsd50k.py -> vega/studio/skills/sound-effects/scripts/sfxlib/samples.py -> vega/studio/skills/sound-effects/scripts/sfxlib/fsd50k.py`
+- 3-file cycle: `vega/studio/skills/sound-effects/scripts/sfxlib/audition.py -> vega/studio/skills/sound-effects/scripts/sfxlib/export.py -> vega/studio/skills/sound-effects/scripts/sfxlib/render.py -> vega/studio/skills/sound-effects/scripts/sfxlib/audition.py`
 
-## Communities (1475 total, 539 thin omitted)
+## Communities (2783 total, 751 thin omitted)
 
 ### Community 0 - "re"
-Cohesion: 0.03
-Nodes (87): absolutize(), en(), main(), run_audit(), bincheck_case(), blank_fenced_code(), check_bundle(), check_cited_path() (+79 more)
+Cohesion: 0.02
+Nodes (102): write_setting(), edge_frac(), img(), lum(), render(), setUpModule(), T2NumberOverShot, T3Theme (+94 more)
 
 ### Community 1 - "lib"
-Cohesion: 0.06
-Nodes (135): lib(), add(), arrive(), audit(), backdrop(), barRoot(), beneath(), bordered() (+127 more)
+Cohesion: 0.05
+Nodes (141): lib(), add(), arrive(), audit(), backdrop(), barRoot(), beneath(), bordered() (+133 more)
 
 ### Community 2 - ".agents/skills/caveman-compress/scripts/compress.py"
 Cohesion: 0.04
 Nodes (44): main(), AnthropicSdkUnavailable, backup_dir_for(), _body_candidate_error(), build_compress_prompt(), build_fix_prompt(), call_anthropic_sdk(), call_claude() (+36 more)
 
-### Community 3 - "json"
-Cohesion: 0.02
-Nodes (74): col(), rig(), add(), f(), get(), main(), report(), id_floor_from() (+66 more)
+### Community 3 - "sys"
+Cohesion: 0.01
+Nodes (120): per(), expected_html(), html_param(), main(), python, matrix, font(), main() (+112 more)
 
-### Community 4 - "noise"
-Cohesion: 0.09
-Nodes (47): bp(), hat(), hp(), kick(), noise(), swirl(), tick(), air() (+39 more)
+### Community 4 - "numpy"
+Cohesion: 0.01
+Nodes (157): _bilinear(), _cjk_font(), _find(), from_lab(), _latin_font(), _lin(), mix(), sdf_segment() (+149 more)
 
 ### Community 5 - "agent/skills/caveman-compress/scripts/compress.py"
 Cohesion: 0.04
@@ -1420,26 +2710,26 @@ Nodes (86): isKnownUrl(), findRecContradictions(), asArray(), buildScriptHasMigr
 
 ### Community 7 - "W"
 Cohesion: 0.03
-Nodes (97): 一、总览, 七、踩过的坑, ⑥ 代码实现要点, ⑥ 代码实现要点, ⑥ 代码实现要点, ⑥ 代码实现要点, ⑥ 代码实现要点, ⑥ 代码实现要点 (+89 more)
+Nodes (115): 一、总览, 七、踩过的坑, ⑥ 代码实现要点, ⑥ 代码实现要点, ⑥ 代码实现要点, ⑥ 代码实现要点, 转场 `transitions_b.js`, 转场（`transitions_c.js`） (+107 more)
 
 ### Community 8 - "ci"
-Cohesion: 0.03
-Nodes (24): ae(), ah, ch, ci, dh, di, fl, Ha (+16 more)
+Cohesion: 0.02
+Nodes (34): ae(), ba(), ci, constructor(), a(), o(), dh, di (+26 more)
 
-### Community 9 - "dn"
-Cohesion: 0.04
-Nodes (6): dn, Gh, gr, jh, ml, tl
+### Community 9 - "qe"
+Cohesion: 0.03
+Nodes (16): dn, Fo, getCenter(), getParameter(), Gh, ko, ml, pl() (+8 more)
 
 ### Community 10 - "agent/skills/vercel-optimize/lib/render-report.mjs"
-Cohesion: 0.08
-Nodes (62): classifyService(), computeCostCoverage(), escapeCell(), renderCostCoverageMarkdown(), SERVICE_DIMENSION, formatCandidateLabel(), formatCandidateLine(), formatKind() (+54 more)
+Cohesion: 0.06
+Nodes (76): classifyService(), computeCostCoverage(), escapeCell(), renderCostCoverageMarkdown(), SERVICE_DIMENSION, formatCandidateLabel(), formatCandidateLine(), formatKind() (+68 more)
 
 ### Community 11 - ".agents/skills/vercel-optimize/lib/extract-claims.mjs"
 Cohesion: 0.18
 Nodes (31): asArray(), cacheRecommendationFiles(), extractClaims(), isCacheCandidate(), mentionsAuthSensitiveParallelization(), mentionsCachedNotFoundOr404(), mentionsCacheLifeCdnHeaderClaim(), mentionsCacheLifetimeChange() (+23 more)
 
 ### Community 12 - "mpt_agent.py"
-Cohesion: 0.08
+Cohesion: 0.07
 Nodes (27): apply_environment_config(), ensure_config(), ensure_project(), generate_video(), has_cli_option(), _has_configured_value(), _last_cli_value(), log() (+19 more)
 
 ### Community 13 - "icons.mjs"
@@ -1447,12 +2737,12 @@ Cohesion: 0.08
 Nodes (54): ALIAS, argv, CACHE, checkCmd(), clean(), colours(), contentBox(), fetchCached() (+46 more)
 
 ### Community 14 - "agent/skills/vercel-optimize/lib/workspace-resolver.mjs"
-Cohesion: 0.07
-Nodes (54): buildPackageLookup(), buildResolver(), DEFAULT_RESOLVE_OPTIONS, detectMonorepoRoot(), escapeRegExp(), expandParts(), expandResolvedSpecifier(), expandPureBarrel() (+46 more)
+Cohesion: 0.09
+Nodes (40): buildPackageLookup(), DEFAULT_RESOLVE_OPTIONS, detectMonorepoRoot(), escapeRegExp(), expandParts(), expandResolvedSpecifier(), expandPureBarrel(), expandSuffixFanout() (+32 more)
 
 ### Community 15 - "We"
 Cohesion: 0.02
-Nodes (16): ba(), i(), gh(), ln(), lu, Na(), pc, ri (+8 more)
+Nodes (25): ac, gh(), Ii, kc, ln(), nc, a(), o() (+17 more)
 
 ### Community 16 - "agent/skills/vercel-optimize/lib/verify-claim.mjs"
 Cohesion: 0.06
@@ -1460,15 +2750,15 @@ Nodes (86): isKnownUrl(), findRecContradictions(), asArray(), buildScriptHasMigr
 
 ### Community 17 - ".constructor"
 Cohesion: 0.04
-Nodes (44): draw(), Ar(), $c, cr, Cr(), D(), eo, Ge (+36 more)
+Nodes (34): Ar(), $c, _e(), D(), eo, he(), ja(), Ka (+26 more)
 
 ### Community 18 - "gate.mjs"
-Cohesion: 0.03
-Nodes (90): activeIn(), allow(), applyFlags(), applyWaivers(), args, attrs(), base, below() (+82 more)
+Cohesion: 0.04
+Nodes (89): activeIn(), allow(), applyFlags(), applyWaivers(), args, attrs(), base, below() (+81 more)
 
 ### Community 19 - ".agents/skills/vercel-optimize/scripts/verify-and-regen.mjs"
-Cohesion: 0.18
-Nodes (22): summarizeClaimResults(), applyQualityFloor(), grade(), gradeRecommendation(), isAccountScope(), roundTo(), scoreActionability(), scoreEvidence() (+14 more)
+Cohesion: 0.17
+Nodes (23): summarizeClaimResults(), applyQualityFloor(), grade(), gradeRecommendation(), isAccountScope(), roundTo(), scoreActionability(), scoreEvidence() (+15 more)
 
 ### Community 20 - ".agents/skills/vercel-optimize/lib/vercel.mjs"
 Cohesion: 0.11
@@ -1476,23 +2766,23 @@ Nodes (47): isDailyQuotaExceeded(), aggregateServicesByName(), categorizeError()
 
 ### Community 21 - "me"
 Cohesion: 0.03
-Nodes (9): ec, ic, mc, me, moveTo(), Nl, Ol, tc (+1 more)
+Nodes (9): bo, ec, ic, me, moveTo(), Nl, Ol, setFromCenterAndSize() (+1 more)
 
 ### Community 22 - "consistency.mjs"
-Cohesion: 0.03
-Nodes (77): argv, asJson, AUDIENCE, auditFindings(), BANNED, BUSY_EDGE, BUSY_RNG, CATEGORY (+69 more)
+Cohesion: 0.04
+Nodes (95): argv, asJson, AUDIENCE, auditFindings(), BUSY_EDGE, BUSY_RNG, bySev(), CATEGORY (+87 more)
 
 ### Community 23 - "agent/skills/vercel-optimize/lib/gates/index.mjs"
 Cohesion: 0.04
-Nodes (51): gate(), metadata, unique(), extractColdStarts(), gate(), metadata, extractCallCounts(), extractExternalApis() (+43 more)
+Nodes (56): gate(), metadata, unique(), extractColdStarts(), gate(), metadata, extractCallCounts(), extractExternalApis() (+48 more)
 
 ### Community 24 - ".agents/skills/vercel-optimize/lib/render-report.mjs"
-Cohesion: 0.08
-Nodes (60): classifyService(), computeCostCoverage(), escapeCell(), renderCostCoverageMarkdown(), SERVICE_DIMENSION, formatCandidateLabel(), formatKind(), formatPublicText() (+52 more)
+Cohesion: 0.06
+Nodes (76): classifyService(), computeCostCoverage(), escapeCell(), renderCostCoverageMarkdown(), SERVICE_DIMENSION, formatCandidateLabel(), formatCandidateLine(), formatKind() (+68 more)
 
 ### Community 25 - "diagrams/diagram.js"
-Cohesion: 0.09
-Nodes (27): api, auto(), CAPS, cleanName(), fallbackList(), h(), iconCache, iconMeta (+19 more)
+Cohesion: 0.08
+Nodes (37): api, auto(), CAPS, clamp(), cleanName(), ease(), fallbackList(), h() (+29 more)
 
 ### Community 26 - "Budget Impact Analysis: Hiring 3 Senior Engineers"
 Cohesion: 0.04
@@ -1511,68 +2801,68 @@ Cohesion: 0.08
 Nodes (24): AI / LLM features, Always Do (No Exceptions), Ask First (Requires Human Approval), Authentication and sessions, Common Rationalizations, Dependencies and supply chain, Destructive operations on derived paths, Hardening Controls (+16 more)
 
 ### Community 30 - "cu"
-Cohesion: 0.05
-Nodes (16): au, clone(), cu, c(), l(), o(), t(), r() (+8 more)
+Cohesion: 0.04
+Nodes (34): au, ce(), clone(), cu, c(), l(), o(), t() (+26 more)
 
 ### Community 31 - "lib/three.min.js"
-Cohesion: 0.02
-Nodes (131): aa(), _activateAction(), _addInactiveAction(), _addInactiveBinding(), As(), at(), _bindAction(), bindSkeletons() (+123 more)
+Cohesion: 0.01
+Nodes (134): _activateAction(), _addInactiveAction(), _addInactiveBinding(), As(), at(), bind(), _bindAction(), bindSkeletons() (+126 more)
 
 ### Community 32 - ".agents/skills/vercel-optimize/lib/workspace-resolver.mjs"
 Cohesion: 0.09
 Nodes (40): buildPackageLookup(), DEFAULT_RESOLVE_OPTIONS, detectMonorepoRoot(), escapeRegExp(), expandParts(), expandResolvedSpecifier(), expandPureBarrel(), expandSuffixFanout() (+32 more)
 
 ### Community 33 - "dotted-globe/effect.js"
-Cohesion: 0.06
-Nodes (73): BAYER4, fallbackCSS(), hash2(), makeNoise(), mountAscii(), buildAtlas(), draw(), layout() (+65 more)
+Cohesion: 0.08
+Nodes (56): CITIES, earthSampler(), easeInOut(), easeOut(), fib(), hueIn(), LAKES, LAND (+48 more)
 
 ### Community 34 - "photos.mjs"
-Cohesion: 0.06
+Cohesion: 0.07
 Nodes (69): ALIAS, argv, byId, cmdPath(), craftFits(), craftOf(), CRAFTS, credit() (+61 more)
 
 ### Community 35 - "fall-of-cadia/figures.js"
-Cohesion: 0.07
-Nodes (34): ABADDON, band(), face(), fold(), A, band(), face(), FATHER2 (+26 more)
+Cohesion: 0.10
+Nodes (23): ABADDON, band(), face(), fold(), A, band(), face(), FATHER2 (+15 more)
 
 ### Community 36 - "agent/skills/vercel-optimize/scripts/gate-investigations.mjs"
-Cohesion: 0.09
-Nodes (32): applyAuthDisqualifier(), AUTH_ROUTE_REGEX, isAuthRoute(), CandidateContractError, candidateLabel(), nonEmptyString(), VALID_SCOPES, validateCandidate() (+24 more)
+Cohesion: 0.10
+Nodes (31): applyAuthDisqualifier(), AUTH_ROUTE_REGEX, isAuthRoute(), CandidateContractError, candidateLabel(), nonEmptyString(), VALID_SCOPES, validateCandidate() (+23 more)
 
 ### Community 37 - "Dl"
-Cohesion: 0.04
-Nodes (11): Dl, jl, kl(), Kl, $l, ql, Vl, Wl() (+3 more)
+Cohesion: 0.03
+Nodes (12): Dl, jl, kl(), Kl, $l, ql, tc, Vl (+4 more)
 
 ### Community 38 - "agent/skills/caveman-compress/scripts/validate.py"
-Cohesion: 0.14
-Nodes (16): count_bullets(), extract_code_blocks(), extract_fenced_spans(), extract_headings(), extract_indented_code_blocks(), extract_inline_codes(), extract_paths(), extract_urls() (+8 more)
+Cohesion: 0.11
+Nodes (21): benchmark_pair(), count_tokens(), main(), print_table(), count_bullets(), extract_code_blocks(), extract_fenced_spans(), extract_headings() (+13 more)
 
 ### Community 39 - "parseObject"
-Cohesion: 0.04
-Nodes (15): add(), Ao, El, $h, Il(), iu, nu, or (+7 more)
+Cohesion: 0.05
+Nodes (11): add(), Ao, El, $h, iu, or, parseObject(), Pl (+3 more)
 
 ### Community 40 - "fe"
-Cohesion: 0.03
-Nodes (20): box(), draw(), label(), be(), De, fe, Ie, Me() (+12 more)
+Cohesion: 0.08
+Nodes (5): be(), fe, Wa(), j(), q()
 
 ### Community 41 - "brush"
-Cohesion: 0.09
-Nodes (27): A, band(), face(), FATHER2_PAL, fold(), helm2(), laurel(), SON2 (+19 more)
+Cohesion: 0.04
+Nodes (98): ANGEL, ANGEL_PAL, chalice(), deck(), featherPaint(), feathers(), fold(), ground() (+90 more)
 
 ### Community 42 - "$_"
 Cohesion: 0.01
-Nodes (119): $_, al(), Ao(), Au(), bA(), bd(), bE(), bh() (+111 more)
+Nodes (133): $_, Ad(), al(), an, Ao(), Au(), bA(), bd() (+125 more)
 
 ### Community 43 - "build.js"
 Cohesion: 0.08
-Nodes (51): add(), AXES, axisAngle(), axisOf(), build(), BUILTIN, checkSpec(), colorOf() (+43 more)
+Nodes (52): add(), AXES, axisAngle(), axisOf(), build(), BUILTIN, checkSpec(), colorOf() (+44 more)
 
 ### Community 44 - "er"
 Cohesion: 0.18
 Nodes (12): $a(), i(), n(), er(), d(), f(), g(), u() (+4 more)
 
 ### Community 45 - "fx.js"
-Cohesion: 0.06
-Nodes (47): BASE_UNIFORMS, CALM_SPOTS, clamp(), compose(), cssToHex(), DEFAULT_PALETTE, enforceBudget(), FOCAL (+39 more)
+Cohesion: 0.05
+Nodes (72): BAYER4, fallbackCSS(), hash2(), makeNoise(), mountAscii(), buildAtlas(), draw(), layout() (+64 more)
 
 ### Community 46 - "_demo/shoot.mjs"
 Cohesion: 0.12
@@ -1580,27 +2870,27 @@ Nodes (31): argv, buildIndex(), chrome(), cmdMake(), cmdProbe(), cmdShoot(), COS
 
 ### Community 47 - "horus-heresy/story.js"
 Cohesion: 0.08
-Nodes (35): SON2_LOYAL, SON2_TURNED, lerpPose(), stepPose(), CAM, camAt(), chars(), CR1 (+27 more)
+Nodes (33): lerpPose(), stepPose(), CAM, camAt(), chars(), CR1, CR2, DAWN (+25 more)
 
 ### Community 48 - "effects.mjs"
 Cohesion: 0.07
-Nodes (47): clashes(), dealable(), filterEffects(), fitsKind(), kindOf(), KINDS, parseSlot(), pick() (+39 more)
+Nodes (49): clashes(), dealable(), filterEffects(), fitsKind(), kindOf(), KINDS, parseSlot(), pick() (+41 more)
 
 ### Community 49 - "start.mjs"
 Cohesion: 0.05
 Nodes (45): ALIAS, allTypes, args, axisOrder(), axisVal(), block(), buttonInk(), dealTypes() (+37 more)
 
-### Community 50 - "argparse"
-Cohesion: 0.05
-Nodes (36): ahash(), api(), get(), main(), palette(), search(), font(), main() (+28 more)
+### Community 50 - "decision_matrix.py"
+Cohesion: 0.24
+Nodes (6): Analysis, create_decision_matrix(), DecisionMatrix, generate_analysis(), main(), OptionScore
 
 ### Community 51 - "print3d.js"
-Cohesion: 0.06
-Nodes (53): EFFECT_LABEL, PAPERS, atlas, CELL, clamp(), colMajor(), COMMON_PARAMS, config (+45 more)
+Cohesion: 0.07
+Nodes (47): acquire(), atlas, CELL, clamp(), colMajor(), COMMON_PARAMS, config, cross() (+39 more)
 
 ### Community 53 - "Hr"
-Cohesion: 0.08
-Nodes (12): Hr, $i, ir, Ji, Ki(), kr(), Qi(), tr() (+4 more)
+Cohesion: 0.06
+Nodes (22): cr, Cr(), Ge, Hr, $i, ir, Ji, jr() (+14 more)
 
 ### Community 54 - "agent/skills/vercel-optimize/lib/extract-claims.mjs"
 Cohesion: 0.18
@@ -1608,7 +2898,7 @@ Nodes (31): asArray(), cacheRecommendationFiles(), extractClaims(), isCacheCandi
 
 ### Community 55 - "robot/three.min.js"
 Cohesion: 0.02
-Nodes (112): _activateAction(), _addInactiveAction(), _addInactiveBinding(), Ar(), At(), bind(), _bindAction(), bindSkeletons() (+104 more)
+Nodes (110): dl(), _a(), _activateAction(), _addInactiveAction(), _addInactiveBinding(), al(), Ar(), At() (+102 more)
 
 ### Community 56 - "agent/skills/vercel-optimize/lib/budget-summary.mjs"
 Cohesion: 0.33
@@ -1630,9 +2920,9 @@ Nodes (25): AI application, Cross-references, Frequent gotchas, Priority pattern
 Cohesion: 0.06
 Nodes (31): Accessibility, Animation Triggers, Availability, Choosing Animation Style, Common Patterns, Composing Shared Elements with List Identity, Core Concepts, Critical Placement Rule (+23 more)
 
-### Community 61 - "horus-heresy/win.js"
-Cohesion: 0.14
-Nodes (28): drawRig(), smooth(), softPoly(), camMatrix(), renderScene(), W, APEX, banner() (+20 more)
+### Community 61 - "blur"
+Cohesion: 0.01
+Nodes (110): _font(), _horse_tf(), tf(), _open(), _fangsong(), _gauss(), _glyph_polys(), _dilate() (+102 more)
 
 ### Community 62 - "Code Review and Quality"
 Cohesion: 0.07
@@ -1643,8 +2933,8 @@ Cohesion: 0.07
 Nodes (29): Browser Testing with DevTools, Common Rationalizations, DAMP Over DRY in Tests, Decision Guide, Discover the Stack First, Name Tests Descriptively, One Assertion Per Concept, Overview (+21 more)
 
 ### Community 64 - "agent/skills/vercel-optimize/lib/sanitizers/index.mjs"
-Cohesion: 0.07
-Nodes (27): sanitizeCitations(), applyDollarStrip(), stripDollarLiterals(), metadata, STRING_FIELDS, metadata, STRING_FIELDS, metadata (+19 more)
+Cohesion: 0.05
+Nodes (44): computeImpactLabel(), cwvIssue(), formatCwvIssue(), formatInteger(), joinEnglish(), parseSigNumber(), round1(), round2() (+36 more)
 
 ### Community 65 - "Code Review and Quality"
 Cohesion: 0.07
@@ -1656,7 +2946,7 @@ Nodes (29): Browser Testing with DevTools, Common Rationalizations, DAMP Over DR
 
 ### Community 67 - "tn"
 Cohesion: 0.02
-Nodes (17): an, Ax, dA, J_, Jt(), kr, kx, la (+9 more)
+Nodes (14): Ca(), u(), dA, Hr, Jt(), la, load(), Lr (+6 more)
 
 ### Community 68 - "Context Engineering"
 Cohesion: 0.07
@@ -1676,43 +2966,43 @@ Nodes (28): A) `VERCEL_TOKEN` is already set in the environment, About `.vercel/
 
 ### Community 72 - "un"
 Cohesion: 0.02
-Nodes (20): ap(), dp(), Dr, ep(), fr(), ip(), JN(), mp() (+12 more)
+Nodes (19): ap(), dp(), Dr, ep(), fr(), ia, JN(), mp() (+11 more)
 
 ### Community 73 - "photo.js"
-Cohesion: 0.06
-Nodes (43): FLAT, inks(), mount(), params, analyse(), analyses, BASE, bestSrc() (+35 more)
+Cohesion: 0.04
+Nodes (74): FLAT, inks(), mount(), params, mount(), params, mount(), params (+66 more)
 
 ### Community 74 - "sheet.js"
 Cohesion: 0.05
-Nodes (55): makeComp(), render(), A, band(), face(), FATHER2, FATHER2_PAL, fold() (+47 more)
+Nodes (77): A, band(), face(), FATHER2, FATHER2_PAL, fold(), HELM2, helm2() (+69 more)
 
 ### Community 75 - "withRouteShapeWarnings"
-Cohesion: 0.08
-Nodes (41): byRoute(), gate(), metadata, ratioOverThreshold(), round2(), sumRows(), extractErrors(), extractFromStatusRows() (+33 more)
+Cohesion: 0.07
+Nodes (40): byRoute(), gate(), metadata, ratioOverThreshold(), round2(), sumRows(), extractErrors(), extractFromStatusRows() (+32 more)
 
 ### Community 76 - "agent/skills/vercel-optimize/lib/vercel.mjs"
-Cohesion: 0.08
-Nodes (62): classifyFrameworkSupport(), CORE_SUPPORTED_FRAMEWORKS, frameworkLabel(), LABELS, LIMITED_FRAMEWORKS, normalizeFramework(), defaultNormalize(), normalizeColdStart() (+54 more)
+Cohesion: 0.11
+Nodes (47): isDailyQuotaExceeded(), aggregateServicesByName(), categorizeError(), checkAuth(), checkCliVersion(), checkObservabilityPlusConfiguration(), classifyObservabilityPlusConfiguration(), exec (+39 more)
 
 ### Community 77 - "React View Transitions"
 Cohesion: 0.07
 Nodes (28): Accessibility, Animation Triggers, Availability, Choosing Animation Style, Common Patterns, Composing Shared Elements with List Identity, Core Concepts, Critical Placement Rule (+20 more)
 
 ### Community 78 - "withRouteShapeWarnings"
-Cohesion: 0.08
-Nodes (41): byRoute(), gate(), metadata, ratioOverThreshold(), round2(), sumRows(), extractErrors(), extractFromStatusRows() (+33 more)
+Cohesion: 0.07
+Nodes (40): byRoute(), gate(), metadata, ratioOverThreshold(), round2(), sumRows(), extractErrors(), extractFromStatusRows() (+32 more)
 
 ### Community 79 - "React View Transitions"
 Cohesion: 0.07
 Nodes (28): Accessibility, Animation Triggers, Availability, Choosing Animation Style, Common Patterns, Composing Shared Elements with List Identity, Core Concepts, Critical Placement Rule (+20 more)
 
 ### Community 80 - "synth_艺术史速通.py"
-Cohesion: 0.12
-Nodes (42): 3. 结尾音效（按「停—悬—砸—反应—收」）, additive(), adsr(), aulos(), blip(), boing(), bone_flute(), brass() (+34 more)
+Cohesion: 0.15
+Nodes (32): 3. 结尾音效（按「停—悬—砸—反应—收」）, aulos(), boing(), bone_flute(), bp(), clap(), crash(), end_thump() (+24 more)
 
 ### Community 81 - "routes.py"
-Cohesion: 0.03
-Nodes (144): load(), studio_prompt(), add_request(), backup(), board_post(), _claude_settings(), create(), event() (+136 more)
+Cohesion: 0.02
+Nodes (191): load(), studio_prompt(), add(), check(), _dir(), due(), _exec(), load() (+183 more)
 
 ### Community 82 - "bake.mjs"
 Cohesion: 0.07
@@ -1723,20 +3013,20 @@ Cohesion: 0.10
 Nodes (24): lerpPose(), stepPose(), CAM, camAt(), chars(), CR, DAWN, DEEP (+16 more)
 
 ### Community 84 - "brand.js"
-Cohesion: 0.10
-Nodes (22): C, comp, cv, I, inside(), L, lozengeField(), P (+14 more)
+Cohesion: 0.04
+Nodes (81): ANGEL, ANGEL_PAL, chalice(), deck(), featherPaint(), feathers(), fold(), ground() (+73 more)
 
-### Community 85 - "horus-heresy/glass.js"
-Cohesion: 0.15
-Nodes (3): Pass, rgb(), vary()
+### Community 85 - "horus-heresy/film.js"
+Cohesion: 0.07
+Nodes (20): makeComp(), render(), comp, F(), L, Lc, lerpMap(), Q (+12 more)
 
-### Community 86 - "ref_node_fs"
-Cohesion: 0.05
-Nodes (35): md, skillFile, skill, [tool, file, ...extra], md, skillFile, skill, formatBytes() (+27 more)
+### Community 86 - "ref_node_url"
+Cohesion: 0.06
+Nodes (38): md, skillFile, skill, md, skillFile, skill, [outDir, ...times], buildContent() (+30 more)
 
 ### Community 87 - "ref_node_fs"
-Cohesion: 0.08
-Nodes (22): Adapting it, Contract, Floor guard: reference implementation, Reference (Node, ~stack-agnostic patterns), Common Rationalizations, Constraint-Driven Development, Escalation Path, Loading Constraints (+14 more)
+Cohesion: 0.06
+Nodes (39): Adapting it, Contract, Floor guard: reference implementation, Reference (Node, ~stack-agnostic patterns), [tool, file, ...extra], Common Rationalizations, Constraint-Driven Development, Escalation Path (+31 more)
 
 ### Community 88 - "Git Workflow and Versioning"
 Cohesion: 0.07
@@ -1747,8 +3037,8 @@ Cohesion: 0.07
 Nodes (25): Connection Pool Exhaustion, Large Bundle Size, Missing Caching (Backend), Missing Image Optimization (Frontend), N+1 Queries (Backend), Optimization Patterns, Queries That Ignore Their Index, Unbounded Data Fetching (+17 more)
 
 ### Community 90 - "agent/skills/vercel-optimize/lib/support-topics.mjs"
-Cohesion: 0.08
-Nodes (43): compareVersion(), HERE, LIBRARY_PATH, libraryForStack(), loadLibrary(), lookupSkillRule(), lookupUrl(), matchesFrameworkVersion() (+35 more)
+Cohesion: 0.07
+Nodes (52): compareVersion(), HERE, LIBRARY_PATH, libraryForStack(), loadLibrary(), lookupSkillRule(), lookupUrl(), matchesFrameworkVersion() (+44 more)
 
 ### Community 91 - "Git Workflow and Versioning"
 Cohesion: 0.07
@@ -1759,20 +3049,20 @@ Cohesion: 0.07
 Nodes (25): Connection Pool Exhaustion, Large Bundle Size, Missing Caching (Backend), Missing Image Optimization (Frontend), N+1 Queries (Backend), Optimization Patterns, Queries That Ignore Their Index, Unbounded Data Fetching (+17 more)
 
 ### Community 93 - ".agents/skills/vercel-optimize/lib/support-topics.mjs"
-Cohesion: 0.08
-Nodes (43): compareVersion(), HERE, LIBRARY_PATH, libraryForStack(), loadLibrary(), lookupSkillRule(), lookupUrl(), matchesFrameworkVersion() (+35 more)
+Cohesion: 0.07
+Nodes (52): compareVersion(), HERE, LIBRARY_PATH, libraryForStack(), loadLibrary(), lookupSkillRule(), lookupUrl(), matchesFrameworkVersion() (+44 more)
 
 ### Community 94 - "Eo"
-Cohesion: 0.09
-Nodes (5): co(), Eo, Go, Mo, toShapes()
+Cohesion: 0.06
+Nodes (8): Ki(), co(), Do, Eo, Go, parseShapes(), xl, Wi()
 
-### Community 95 - "angron/glass.js"
-Cohesion: 0.09
-Nodes (13): cache, COL, LEAD, line(), makeTex(), MAT, Pass, pat() (+5 more)
+### Community 95 - "shutil"
+Cohesion: 0.03
+Nodes (112): ConfigError, frame_cap(), get_config(), load_api_key(), load_gemini_key(), parse_env(), positive_number(), read_env_file() (+104 more)
 
 ### Community 96 - "fall-of-cadia/story.js"
-Cohesion: 0.09
-Nodes (25): GPOSE, lerpPose(), stepPose(), CAM, camAt(), chars(), CR, DAWN (+17 more)
+Cohesion: 0.10
+Nodes (23): GPOSE, CAM, camAt(), chars(), CR, DAWN, DEEP, DUR (+15 more)
 
 ### Community 97 - "Shipping and Launch"
 Cohesion: 0.08
@@ -1797,10 +3087,6 @@ Nodes (25): affectedFiles(), appliesAlsoEntry(), cacheLifeIntent(), dedupEditTar
 ### Community 102 - ".agents/skills/vercel-optimize/lib/throttle.mjs"
 Cohesion: 0.12
 Nodes (12): getMetricSemaphore, getMetricThrottle(), isRateLimited(), parsePositiveIntEnv(), resolveConcurrency(), resolveRateLimit(), retryOnRateLimit(), Semaphore (+4 more)
-
-### Community 103 - "tr"
-Cohesion: 0.05
-Nodes (13): bs, Fs, hl(), M(), S(), T(), jM, sw (+5 more)
 
 ### Community 104 - "style-samples2/main.js"
 Cohesion: 0.13
@@ -1832,15 +3118,15 @@ Nodes (24): Accessibility (WCAG 2.1 AA), ARIA Labels, Avoid the AI Aesthetic, Co
 
 ### Community 111 - "server.py"
 Cohesion: 0.02
-Nodes (121): Neesmo product audit (step a), No auth (blocker), Personal or hard-coded (must change before selling), Reusable as is, Single user by design, configured(), instructions(), add() (+113 more)
+Nodes (127): Choosing a model, Prerequisites, Transcribing, Transcribing audio, Transcribing in the browser, Neesmo product audit (step a), No auth (blocker), Personal or hard-coded (must change before selling) (+119 more)
 
 ### Community 112 - "angron/win.js"
-Cohesion: 0.13
-Nodes (23): SKY, INK, softPoly(), camMatrix(), H, renderScene(), W, APEX (+15 more)
+Cohesion: 0.06
+Nodes (30): comp, F(), L, Lc, lerpMap(), Q, R(), texts (+22 more)
 
 ### Community 114 - "the-angel/win.js"
-Cohesion: 0.07
-Nodes (33): SKY, makeComp(), render(), comp, F(), L, Lc, lerpMap() (+25 more)
+Cohesion: 0.14
+Nodes (22): SKY, softPoly(), camMatrix(), H, renderScene(), W, APEX, BOT (+14 more)
 
 ### Community 115 - "agent/skills/caveman-compress/README.md"
 Cohesion: 0.08
@@ -1855,8 +3141,8 @@ Cohesion: 0.08
 Nodes (23): Adapter Pattern, Code Is a Liability, Common Rationalizations, Compulsory vs Advisory Deprecation, Core Principles, Database Schema Migrations (Expand/Contract), Deprecation and Migration, Deprecation Planning Starts at Design Time (+15 more)
 
 ### Community 118 - "agent/skills/vercel-optimize/lib/investigation-brief.mjs"
-Cohesion: 0.11
-Nodes (39): absoluteBriefPath(), briefRoots(), buildBrief(), cachePolicyGuidance(), capBriefFiles(), citationSubset(), closestAncestorLayoutFiles(), inferFrameworkPlaybook() (+31 more)
+Cohesion: 0.12
+Nodes (38): absoluteBriefPath(), briefRoots(), buildBrief(), cachePolicyGuidance(), capBriefFiles(), citationSubset(), closestAncestorLayoutFiles(), inferFrameworkPlaybook() (+30 more)
 
 ### Community 119 - ".agents/skills/caveman-compress/README.md"
 Cohesion: 0.08
@@ -1871,24 +3157,24 @@ Cohesion: 0.08
 Nodes (23): Adapter Pattern, Code Is a Liability, Common Rationalizations, Compulsory vs Advisory Deprecation, Core Principles, Database Schema Migrations (Expand/Contract), Deprecation and Migration, Deprecation Planning Starts at Design Time (+15 more)
 
 ### Community 122 - ".agents/skills/vercel-optimize/lib/investigation-brief.mjs"
-Cohesion: 0.11
-Nodes (39): absoluteBriefPath(), briefRoots(), buildBrief(), cachePolicyGuidance(), capBriefFiles(), citationSubset(), closestAncestorLayoutFiles(), inferFrameworkPlaybook() (+31 more)
+Cohesion: 0.12
+Nodes (38): absoluteBriefPath(), briefRoots(), buildBrief(), cachePolicyGuidance(), capBriefFiles(), citationSubset(), closestAncestorLayoutFiles(), inferFrameworkPlaybook() (+30 more)
 
 ### Community 123 - "$_"
 Cohesion: 0.01
-Nodes (132): $_, Ad(), al(), Ao(), Au(), bA(), bd(), bE() (+124 more)
+Nodes (164): Ia(), _cleanup(), $_, Aa(), r(), Ad(), al(), an (+156 more)
 
 ### Community 124 - "moments.mjs"
 Cohesion: 0.09
-Nodes (35): auditPage(), buildIndex(), cmdCheck(), cmdGallery(), cmdList(), cmdPick(), cmdServe(), cmdSheet() (+27 more)
+Nodes (34): auditPage(), buildIndex(), cmdCheck(), cmdGallery(), cmdList(), cmdPick(), cmdServe(), cmdSheet() (+26 more)
 
 ### Community 125 - "duotone-grade/effect.js"
-Cohesion: 0.13
-Nodes (36): calmMax(), clamp01(), coverScale(), finish(), guard(), hueDist(), isMuddy(), isViolet() (+28 more)
+Cohesion: 0.14
+Nodes (35): calmMax(), clamp01(), coverScale(), finish(), guard(), hueDist(), isMuddy(), isViolet() (+27 more)
 
 ### Community 126 - "fall-of-cadia/win.js"
-Cohesion: 0.13
-Nodes (22): SKY, INK, softPoly(), camMatrix(), H, renderScene(), W, APEX (+14 more)
+Cohesion: 0.15
+Nodes (21): SKY, softPoly(), camMatrix(), renderScene(), W, APEX, BOT, drawStone() (+13 more)
 
 ### Community 127 - "Documentation and ADRs"
 Cohesion: 0.09
@@ -1899,8 +3185,8 @@ Cohesion: 0.09
 Nodes (22): Common Rationalizations, Contract-First Slicing, Implementation Rules, Increment Checklist, Incremental Implementation, Overview, Red Flags, Risk-First Slicing (+14 more)
 
 ### Community 129 - "vendor/motion.js"
-Cohesion: 0.02
-Nodes (128): makeComp(), render(), dl(), ml(), Ro(), wn(), xc(), yc() (+120 more)
+Cohesion: 0.03
+Nodes (92): nu, makeComp(), render(), yt(), dl(), ml(), raycast(), Ro() (+84 more)
 
 ### Community 130 - "Documentation and ADRs"
 Cohesion: 0.09
@@ -1911,16 +3197,16 @@ Cohesion: 0.09
 Nodes (22): Common Rationalizations, Contract-First Slicing, Implementation Rules, Increment Checklist, Incremental Implementation, Overview, Red Flags, Risk-First Slicing (+14 more)
 
 ### Community 132 - ".agents/skills/vercel-optimize/lib/sanitizers/index.mjs"
-Cohesion: 0.07
-Nodes (27): sanitizeCitations(), applyDollarStrip(), stripDollarLiterals(), metadata, STRING_FIELDS, metadata, STRING_FIELDS, metadata (+19 more)
+Cohesion: 0.05
+Nodes (44): computeImpactLabel(), cwvIssue(), formatCwvIssue(), formatInteger(), joinEnglish(), parseSigNumber(), round1(), round2() (+36 more)
 
 ### Community 133 - "un"
 Cohesion: 0.02
-Nodes (23): ap(), computeLineDistances(), dp(), Dr, ep(), fr(), ip(), JN() (+15 more)
+Nodes (16): ap(), dp(), Dr, ep(), fr(), ia, op(), pp() (+8 more)
 
-### Community 134 - "It"
+### Community 134 - "二、接口速查"
 Cohesion: 0.02
-Nodes (8): Ct(), Es, fromJSON(), It, QP, ra, tD, ZP
+Nodes (20): Painting, _equalise(), hexc(), hue_rotate(), _lookup(), Nocturne, canvas(), col() (+12 more)
 
 ### Community 135 - "layout/check.mjs"
 Cohesion: 0.05
@@ -1928,11 +3214,11 @@ Nodes (33): args, child, chrome, defaultProfile(), guard, here, { heroes }, kill
 
 ### Community 136 - "t"
 Cohesion: 0.02
-Nodes (118): _a(), r(), Aa(), r(), Ad(), T(), b(), l() (+110 more)
+Nodes (117): _a(), r(), T(), b(), bs, l(), o(), u() (+109 more)
 
 ### Community 137 - "li"
 Cohesion: 0.02
-Nodes (18): eh(), Fe(), Ge(), an, bc, Ca, Cc, Da (+10 more)
+Nodes (15): Fe(), Ge(), bc, Ca, Cc, Da, Ja, La (+7 more)
 
 ### Community 138 - "style-samples2/figures.js"
 Cohesion: 0.11
@@ -1959,12 +3245,12 @@ Cohesion: 0.09
 Nodes (21): Build Failure Triage, Common Rationalizations, Debugging and Error Recovery, Error-Specific Patterns, Instrumentation Guidelines, Overview, Red Flags, Runtime Error Triage (+13 more)
 
 ### Community 144 - "bag"
-Cohesion: 0.17
-Nodes (26): init(), PARAMS, FILL, init(), DATA, init(), init(), init() (+18 more)
+Cohesion: 0.20
+Nodes (20): init(), PARAMS, init(), PARAMS, FILL, init(), DATA, init() (+12 more)
 
 ### Community 145 - "lf"
-Cohesion: 0.04
-Nodes (11): ag, dv, Iy, lf, lg, Mb, Ng, og (+3 more)
+Cohesion: 0.02
+Nodes (18): ag, df, dv, _f, get(), hf, Iy, lf (+10 more)
 
 ### Community 146 - "Rules"
 Cohesion: 0.09
@@ -1979,20 +3265,24 @@ Cohesion: 0.09
 Nodes (21): Build Failure Triage, Common Rationalizations, Debugging and Error Recovery, Error-Specific Patterns, Instrumentation Guidelines, Overview, Red Flags, Runtime Error Triage (+13 more)
 
 ### Community 149 - "bh"
-Cohesion: 0.07
-Nodes (9): bh, _lendControlInterpolant(), mh(), Mh, ph(), qh, rh, xh (+1 more)
+Cohesion: 0.05
+Nodes (10): ah, bh, eh(), mh(), ph(), qh, rh, sh (+2 more)
+
+### Community 150 - "Be"
+Cohesion: 0.04
+Nodes (3): Be, te(), ze
 
 ### Community 151 - "spacex_lin/common.js"
-Cohesion: 0.08
-Nodes (14): arrow(), at(), bg(), earth(), jitter(), planet(), ring(), sat() (+6 more)
+Cohesion: 0.06
+Nodes (40): letter(), 参考实现, arrow(), at(), bg(), burstLines(), calPage(), card() (+32 more)
 
 ### Community 152 - "jn"
 Cohesion: 0.03
-Nodes (6): eu, jn, lr, Mn, rr, Vo
+Nodes (8): eu, jn, r(), lr, Mn, rr, Vo, Gn()
 
-### Community 153 - "qe"
+### Community 153 - "yn"
 Cohesion: 0.05
-Nodes (9): Fo, getParameter(), qe, ru, setFromObject(), setTime(), update(), updateMatrixWorld() (+1 more)
+Nodes (4): pr, Rr(), ru, yn
 
 ### Community 154 - "style-samples2/cadia.js"
 Cohesion: 0.16
@@ -2016,27 +3306,27 @@ Nodes (24): arrayAt(), deploymentRegressionDecision(), dropWithObservation(), fo
 
 ### Community 159 - "t"
 Cohesion: 0.02
-Nodes (103): _a(), r(), T(), b(), bs, l(), o(), u() (+95 more)
+Nodes (110): draw(), T(), b(), bs, l(), o(), u(), bu() (+102 more)
 
 ### Community 160 - "perf.mjs"
 Cohesion: 0.08
-Nodes (31): analyse(), args, B, child, count(), cpuSnap(), die(), exited (+23 more)
+Nodes (32): analyse(), args, B, child, count(), cpuSnap(), die(), exited (+24 more)
 
 ### Community 161 - "the-angel/angel.js"
-Cohesion: 0.06
-Nodes (59): ANGEL, ANGEL_PAL, chalice(), deck(), featherPaint(), feathers(), fold(), ground() (+51 more)
+Cohesion: 0.08
+Nodes (32): fold(), A, band(), face(), FATHER2, FATHER2_PAL, fold(), HELM2 (+24 more)
 
 ### Community 162 - "Hardening Controls"
-Cohesion: 0.08
-Nodes (24): AI / LLM features, Always Do (No Exceptions), Ask First (Requires Human Approval), Authentication and sessions, Common Rationalizations, Dependencies and supply chain, Destructive operations on derived paths, Hardening Controls (+16 more)
+Cohesion: 0.07
+Nodes (25): AI / LLM features, Always Do (No Exceptions), Ask First (Requires Human Approval), Authentication and sessions, Common Rationalizations, Dependencies and supply chain, Destructive operations on derived paths, Hardening Controls (+17 more)
 
 ### Community 163 - "time"
-Cohesion: 0.03
-Nodes (55): NoCacheHandler, page_of(), save(), sprites(), work(), Q, Srv, LocalServer (+47 more)
+Cohesion: 0.02
+Nodes (76): NoCacheHandler, ahash(), api(), get(), main(), palette(), search(), Q (+68 more)
 
 ### Community 164 - "ka"
 Cohesion: 0.05
-Nodes (17): build(), Da, _e(), Fs(), getBaseTargetFromProps(), getDefaultValue(), Hn(), ja (+9 more)
+Nodes (18): sa(), Xc, build(), _c(), Da, _e(), getBaseTargetFromProps(), getDefaultValue() (+10 more)
 
 ### Community 165 - "agent/skills/vercel-optimize/lib/throttle.mjs"
 Cohesion: 0.12
@@ -2054,29 +3344,29 @@ Nodes (19): Animation (HIGH), Core Rendering (CRITICAL), Creating a New Rule, De
 Cohesion: 0.06
 Nodes (34): A delegated setup step is not done until you have observed it, A mode that forbids every write by design, A pre-tool hook — the only write path as a barrier, A session-start hook (Claude Code and similar harnesses), A skill-file write gate — the skill-authoring load as a harness event, A stop hook — the per-task backstop as a harness event, A third denial class: an automated content classifier, Activation config — late, intermittent, and why the guard cannot live inside it (+26 more)
 
-### Community 169 - "frag"
-Cohesion: 0.11
-Nodes (29): at(), L(), mount(), params, tones(), uniforms(), mount(), params (+21 more)
+### Community 169 - "film-light-leak/effect.js"
+Cohesion: 0.50
+Nodes (7): guard(), isWarm(), mount(), params, pickEdge(), tones(), uniforms()
 
-### Community 170 - "Ii"
+### Community 170 - "What it is"
 Cohesion: 0.03
-Nodes (28): ac, constructor(), a(), o(), He, Ii, _initMemoryManager(), jc (+20 more)
+Nodes (18): What it is, 这是什么, _equalise(), _hash(), hexc(), hue_rotate(), _lookup(), _maple() (+10 more)
 
 ### Community 171 - "spacex/scenes/s12.js"
-Cohesion: 0.11
-Nodes (29): 22_constructivism · 1924 俄罗斯构成主义海报（罗德琴科 / 李西茨基）, draw(), drawDesk(), halftone(), snapshot(), alto(), armTheta(), belly() (+21 more)
+Cohesion: 0.16
+Nodes (24): alto(), armTheta(), belly(), birds(), camAt(), cel(), cirrus(), clouds() (+16 more)
 
 ### Community 172 - "Q2 2024 Financial Forecast Report"
 Cohesion: 0.10
 Nodes (19): Cash Flow Forecast, Cash & Runway, Current Financial Position (as of Q2 2024), European Expansion, Executive Summary, Financial Health Score: 8.5/10, High Priority Risks, Immediate Actions (Q2 2024) (+11 more)
 
 ### Community 173 - "agent_visualizer.py"
-Cohesion: 0.13
+Cohesion: 0.14
 Nodes (8): extract_model_from_messages(), _format_subagent_completion_line(), _format_tool_info(), _is_jupyter(), print_activity(), print_final_result(), reset_activity_context(), visualize_conversation()
 
 ### Community 174 - "fall-of-cadia/cadia.js"
-Cohesion: 0.21
-Nodes (19): ABADDON_PAL, eyeOfTerror(), fortress(), ground(), GS, GUARD, GUARD_PAL, medallion() (+11 more)
+Cohesion: 0.22
+Nodes (18): ABADDON_PAL, eyeOfTerror(), fortress(), ground(), GS, GUARD, GUARD_PAL, medallion() (+10 more)
 
 ### Community 175 - "style-samples/angron.js"
 Cohesion: 0.15
@@ -2115,12 +3405,12 @@ Cohesion: 0.11
 Nodes (17): Anti-patterns to Avoid, Common Rationalizations, Detailed Instructions, How It Works, Idea Refine, Output, Overview, Phase 1: Understand & Expand (Divergent) (+9 more)
 
 ### Community 184 - "lineOf"
-Cohesion: 0.06
-Nodes (47): apply(), COUNT_CLAIM_TYPES, metadata, rewriteCount(), apply(), metadata, apply(), metadata (+39 more)
-
-### Community 185 - "Mi"
 Cohesion: 0.07
-Nodes (25): ko, dl(), _a(), al(), cl(), dl(), el(), hl() (+17 more)
+Nodes (39): apply(), metadata, apply(), metadata, MODE_PATTERNS, countMatches(), findRepeated(), metadata (+31 more)
+
+### Community 185 - "sfxlib/render.py"
+Cohesion: 0.02
+Nodes (76): Per file (check.json, `files`), Readout, Sources, The level step, Traits, What `render` and `check` measure, _broadband(), clicks() (+68 more)
 
 ### Community 186 - "Patterns"
 Cohesion: 0.11
@@ -2163,36 +3453,36 @@ Cohesion: 0.11
 Nodes (18): Backdrop-Blur Workaround, CSS Animation Recipes, Directional Navigation, Fade, Floating Element Isolation (popovers, menus, tooltips, control clusters), Interactivity During Transitions, No Root Cross-Fade (Live Root), Persistent Element Isolation (+10 more)
 
 ### Community 196 - "draw"
-Cohesion: 0.10
-Nodes (27): C(), draw(), init(), palette(), tint(), base(), charStrokes(), draw() (+19 more)
+Cohesion: 0.08
+Nodes (34): C(), draw(), init(), palette(), tint(), draw(), draw(), invSmooth() (+26 more)
 
 ### Community 197 - "Explainer — cerita bergambar, bukan promo"
 Cohesion: 0.06
 Nodes (31): Aset harus terasa hidup, Default yang sering salah dikira, Entitas yang disebut WAJIB tampil (aturan krusial), Explainer — cerita bergambar, bukan promo, Fakta, Format sosial (IG Reels / TikTok / Shorts), Gaya keempat: "buku sketsa vintage" (ukiran sepia di kertas tua), Gaya kelima: "aksi kontinu" — satu subjek yang tidak pernah berhenti (+23 more)
 
-### Community 198 - "split-reveal/object.js"
-Cohesion: 0.19
-Nodes (28): DEFAULT_SEQUENCE, mount(), cutOut(), DEFAULT_PHOTO, lin(), LUT, mount(), build() (+20 more)
+### Community 198 - "_scenes/kit.js"
+Cohesion: 0.06
+Nodes (74): DEFAULT_SEQUENCE, mount(), cutOut(), DEFAULT_PHOTO, lin(), LUT, mount(), build() (+66 more)
 
-### Community 199 - "ref"
-Cohesion: 0.16
-Nodes (11): comp, F(), L, Lc, lerpMap(), Q, R(), texts (+3 more)
+### Community 199 - "_o"
+Cohesion: 0.14
+Nodes (9): drawBanderole(), wrap(), drawBanderole(), wrap(), drawBanderole(), wrap(), drawBanderole(), wrap() (+1 more)
 
 ### Community 200 - "In"
 Cohesion: 0.07
 Nodes (7): Aa, Ca(), In, Ja, qr(), Ra, Ya
 
 ### Community 202 - "fall-of-cadia/film.js"
-Cohesion: 0.14
-Nodes (12): makeComp(), render(), comp, F(), L, Lc, lerpMap(), Q (+4 more)
+Cohesion: 0.15
+Nodes (11): makeComp(), render(), comp, F(), L, Lc, lerpMap(), Q (+3 more)
 
-### Community 203 - "Ue"
-Cohesion: 0.06
-Nodes (29): we(), Aa(), r(), Oe(), Ue(), m(), eI(), gR (+21 more)
+### Community 203 - "image"
+Cohesion: 0.03
+Nodes (23): _aces(), _blur_axis(), Cyberpunk, _fbm(), _gblur(), _glyph(), _lin(), _sample() (+15 more)
 
 ### Community 204 - "oe"
-Cohesion: 0.02
-Nodes (13): Is(), Sc(), Ac, ds(), fo, _i, ls(), l() (+5 more)
+Cohesion: 0.03
+Nodes (13): Is(), va(), add(), ba, ds(), _i, ls(), oe (+5 more)
 
 ### Community 205 - "React Composition Patterns"
 Cohesion: 0.12
@@ -2201,6 +3491,10 @@ Nodes (16): 1.1 Avoid Boolean Prop Proliferation, 1.2 Use Compound Components, 1
 ### Community 206 - "agent/skills/vercel-optimize/scripts/render-report.mjs"
 Cohesion: 0.14
 Nodes (32): candidateTarget(), contradictsNoChangeReason(), evidenceText(), hasImplementationGradeObservationAction(), hasStaleNextCacheApiObservation(), hasUnsafeBotProtectionObservation(), hasUnsupportedCacheLifeCdnClaim(), hasUnsupportedCacheLifeCdnText() (+24 more)
+
+### Community 207 - "Me"
+Cohesion: 0.07
+Nodes (11): be(), di, Dn(), jn, kn(), Me, Ut(), vc() (+3 more)
 
 ### Community 208 - "agent/skills/vercel-optimize/scripts/collect-sub-agent-outputs.mjs"
 Cohesion: 0.24
@@ -2211,40 +3505,36 @@ Cohesion: 0.23
 Nodes (16): annotateCodebaseScan(), annotateFinding(), assertObject(), bestRouteSummary(), buildRouteMetricIndex(), exists(), formatRouteSignal(), hasTraffic() (+8 more)
 
 ### Community 210 - "di"
-Cohesion: 0.02
-Nodes (7): br, di, r(), ea, js, kn, Qs
+Cohesion: 0.03
+Nodes (8): br, di, r(), ea, kn, Qs, YM, ua()
 
 ### Community 211 - "React Composition Patterns"
 Cohesion: 0.12
 Nodes (16): 1.1 Avoid Boolean Prop Proliferation, 1.2 Use Compound Components, 1. Component Architecture, 2.1 Decouple State Management from UI, 2.2 Define Generic Context Interfaces for Dependency Injection, 2.3 Lift State into Provider Components, 2. State Management, 3.1 Create Explicit Component Variants (+8 more)
 
-### Community 212 - ".agents/skills/vercel-optimize/lib/display-labels.mjs"
-Cohesion: 0.12
-Nodes (25): buildBudgetSummary(), buildChatPreview(), buildExactChatMessage(), buildOptions(), buildPrintCheck(), buildQuestionPayload(), buildQuestionText(), renderBudgetSummaryMarkdown() (+17 more)
+### Community 212 - ".agents/skills/vercel-optimize/lib/budget-summary.mjs"
+Cohesion: 0.33
+Nodes (10): buildBudgetSummary(), buildChatPreview(), buildExactChatMessage(), buildOptions(), buildPrintCheck(), buildQuestionPayload(), buildQuestionText(), renderBudgetSummaryMarkdown() (+2 more)
 
-### Community 213 - "_scenes/kit.js"
-Cohesion: 0.08
-Nodes (27): demo(), esc(), q, creditsLine(), photoCredit(), demo(), esc(), PALETTES (+19 more)
+### Community 213 - "JiangnanGarden"
+Cohesion: 0.04
+Nodes (12): _blur1(), hexc(), JiangnanGarden, face(), pt(), q2(), surf(), mix() (+4 more)
 
-### Community 214 - "video_chat.py"
-Cohesion: 0.12
-Nodes (24): audit(), skills_used(), transcript(), Craft rules (from the examples), Shape (markdown, exactly these headings), The closing notes (after the last scene), The film script (`film_script.md`): the level of detail every video is written at, The owner's brief (standing instruction for every film script) (+16 more)
+### Community 214 - "math"
+Cohesion: 0.03
+Nodes (62): leg_angles(), mm(), mv(), rx(), ry(), rz(), tr(), transform() (+54 more)
 
 ### Community 215 - ".agents/skills/vercel-optimize/scripts/merge-signals.mjs"
 Cohesion: 0.23
 Nodes (16): annotateCodebaseScan(), annotateFinding(), assertObject(), bestRouteSummary(), buildRouteMetricIndex(), exists(), formatRouteSignal(), hasTraffic() (+8 more)
 
 ### Community 216 - "loop"
-Cohesion: 0.09
-Nodes (19): init(), init(), init(), reset(), init(), init(), init(), init() (+11 more)
+Cohesion: 0.07
+Nodes (29): init(), init(), words(), init(), init(), init(), init(), init() (+21 more)
 
 ### Community 217 - "design-taste-frontend/assets/ui/ui.js"
-Cohesion: 0.09
-Nodes (30): addPause(), AGAIN, bakeQueue, BASE, boxes, boxOf(), cache, css (+22 more)
-
-### Community 218 - "ou"
-Cohesion: 0.07
-Nodes (4): bind(), getValue(), ou, setValue()
+Cohesion: 0.08
+Nodes (44): addPause(), AGAIN, bakeDpr(), bakeDraw(), bakeOne(), bakeQueue, BASE, boxes (+36 more)
 
 ### Community 219 - "Format Template"
 Cohesion: 0.12
@@ -2268,7 +3558,7 @@ Nodes (13): cache, COL, INK, LEAD, line(), makeTex(), MAT, pat() (+5 more)
 
 ### Community 224 - "sf"
 Cohesion: 0.02
-Nodes (26): av, By, cv, ff, generate(), gf, gp(), gv (+18 more)
+Nodes (25): af, av, By, cv, Ev, fE, generate(), gf (+17 more)
 
 ### Community 225 - "Doubt-Driven Development"
 Cohesion: 0.12
@@ -2277,10 +3567,6 @@ Nodes (15): Common Rationalizations, Cross-model escalation, Doubt-Driven Develo
 ### Community 226 - "Process"
 Cohesion: 0.12
 Nodes (15): 1. Define "working" before instrumenting, 2. Pick the right signal for each question, 3. Structured logging, 4. Metrics, 5. Distributed tracing, 6. Alerting, 7. Verify the telemetry itself, Common Rationalizations (+7 more)
-
-### Community 227 - "Pu"
-Cohesion: 0.08
-Nodes (7): destroy(), destroy(), destroy(), lu(), Pu, Su(), yi
 
 ### Community 228 - "5. Re-render Optimization"
 Cohesion: 0.12
@@ -2299,8 +3585,8 @@ Cohesion: 0.12
 Nodes (15): 1. Define "working" before instrumenting, 2. Pick the right signal for each question, 3. Structured logging, 4. Metrics, 5. Distributed tracing, 6. Alerting, 7. Verify the telemetry itself, Common Rationalizations (+7 more)
 
 ### Community 232 - "_b"
-Cohesion: 0.02
-Nodes (22): _b, bb, Db, Ds, Fb, Gx, HT, jb (+14 more)
+Cohesion: 0.04
+Nodes (9): _b, Gx, Ip, pb, toJSON(), Ub, Ux, Vx (+1 more)
 
 ### Community 233 - "Contents"
 Cohesion: 0.06
@@ -2315,12 +3601,12 @@ Cohesion: 0.12
 Nodes (15): 10. Design System (design-system), 11. Monorepo (monorepo), 12. Third-Party Dependencies (imports), 13. JavaScript (js), 14. Fonts (fonts), 1. Core Rendering (rendering), 2. List Performance (list-performance), 3. Animation (animation) (+7 more)
 
 ### Community 236 - "16_2026.js"
-Cohesion: 0.10
-Nodes (30): 16_2026 · 2026 扁平矢量插画 ＋ 全片笑点收尾, 少女（RIG 基础上自写姿势）, 性能, 杯子与碎裂, 猫（姿势库 + 插值）, 环境二次动作, 画风（Dribbble 扁平＋颗粒）, 签名 (+22 more)
+Cohesion: 0.17
+Nodes (22): background(), catState(), cupState(), decos(), draw(), drawCat(), drawMug(), drips() (+14 more)
 
 ### Community 237 - "zM"
-Cohesion: 0.09
-Nodes (5): Ar, Cl, Ur, Wf(), zM
+Cohesion: 0.06
+Nodes (10): Ar, Cl, Er, sa, Wf(), C(), N(), R() (+2 more)
 
 ### Community 238 - "style-samples/figures2.js"
 Cohesion: 0.14
@@ -2335,8 +3621,8 @@ Cohesion: 0.13
 Nodes (13): Common changes, Contributing to `vercel-optimize`, Output contracts, Rules, Contributing, Install, License, Requirements (+5 more)
 
 ### Community 241 - "agent/skills/vercel-optimize/scripts/verify-and-regen.mjs"
-Cohesion: 0.18
-Nodes (22): summarizeClaimResults(), applyQualityFloor(), grade(), gradeRecommendation(), isAccountScope(), roundTo(), scoreActionability(), scoreEvidence() (+14 more)
+Cohesion: 0.17
+Nodes (23): summarizeClaimResults(), applyQualityFloor(), grade(), gradeRecommendation(), isAccountScope(), roundTo(), scoreActionability(), scoreEvidence() (+15 more)
 
 ### Community 243 - "Recommendations"
 Cohesion: 0.13
@@ -2388,19 +3674,19 @@ Nodes (14): 1. List Performance (CRITICAL), 2. Animation (HIGH), 3. Navigation (
 
 ### Community 257 - "huashu-art-motion/README.md"
 Cohesion: 0.11
-Nodes (19): Clawd 博物馆奇妙夜 · GIF片段, 片里用了什么, 版权, 花叔超级玛丽通关 · GIF片段, 发布检查, 图片工具桥接, 更新时保留用户配置, 本地检查 (+11 more)
+Nodes (20): Clawd 博物馆奇妙夜 · GIF片段, 片里用了什么, 版权, 花叔超级玛丽通关 · GIF片段, 发布检查, 图片工具桥接, 更新时保留用户配置, 本地检查 (+12 more)
 
 ### Community 258 - "spacex/scenes/s11.js"
 Cohesion: 0.17
 Nodes (27): at(), calendar(), calPage(), card(), chipIcon(), coin(), coins(), doodles() (+19 more)
 
 ### Community 259 - "he"
-Cohesion: 0.11
-Nodes (3): he, de(), he()
+Cohesion: 0.09
+Nodes (8): he, we(), de(), fe(), he(), me(), Oi(), pe()
 
-### Community 260 - "Pi"
-Cohesion: 0.02
-Nodes (20): as, Cs, Ds, Fr, ks, Li, ms, na (+12 more)
+### Community 260 - "It"
+Cohesion: 0.01
+Nodes (23): as, Cs, Ct(), Ds, Es, Fr, fromJSON(), It (+15 more)
 
 ### Community 261 - "CLAUDE.md - Chief of Staff Context"
 Cohesion: 0.13
@@ -2471,32 +3757,32 @@ Cohesion: 0.14
 Nodes (14): Animation Timing, Card Expand/Collapse with `startTransition`, Composing with Activity, Cross-Fade Without Remount, Exclude Elements with `useOptimistic`, Isolate Elements from Parent Animations, Layout Displacement Morph, Patterns and Guidelines (+6 more)
 
 ### Community 278 - "shader"
-Cohesion: 0.14
-Nodes (26): mount(), params, tones(), uniforms(), violet(), lit(), mount(), params (+18 more)
+Cohesion: 0.04
+Nodes (86): at(), L(), mount(), params, tones(), uniforms(), mount(), params (+78 more)
 
 ### Community 279 - "scripts/shoot.mjs"
 Cohesion: 0.09
-Nodes (22): tilesMod, args, call(), child, defaultProfile(), guard, HEIGHTS, jumpTo() (+14 more)
+Nodes (21): tilesMod, args, call(), child, defaultProfile(), guard, HEIGHTS, kill() (+13 more)
 
 ### Community 280 - "copy-lint.mjs"
 Cohesion: 0.07
-Nodes (35): APART, args, BLOCK, CAST, CAST_CO, COINED, cross, ENT (+27 more)
+Nodes (48): APART, args, attrOf(), BLOCK, brandsOf(), CAST, CAST_CO, clip() (+40 more)
 
-### Community 282 - "Rm"
-Cohesion: 0.08
-Nodes (3): iv, Rm, vv
+### Community 282 - "xv"
+Cohesion: 0.03
+Nodes (8): eE, ff, gy, iv, J_, Rm, vv, xv
 
 ### Community 284 - "Zt"
-Cohesion: 0.03
-Nodes (26): Wt(), $a, bi, bl, distanceToPoint(), Dl, Fl, Ga (+18 more)
+Cohesion: 0.02
+Nodes (41): Il(), Wt(), $a, Al, bl, Bs(), y(), distanceToPoint() (+33 more)
 
 ### Community 286 - "RE"
-Cohesion: 0.07
-Nodes (7): ku(), ma, RE, Tt, Ya(), Yl, yu()
+Cohesion: 0.05
+Nodes (6): ca, da(), gu, ha(), ma, RE
 
 ### Community 287 - "fall-of-cadia/glass.js"
-Cohesion: 0.18
-Nodes (12): cache, COL, LEAD, line(), makeTex(), MAT, pat(), rgb() (+4 more)
+Cohesion: 0.16
+Nodes (13): cache, COL, INK, LEAD, line(), makeTex(), MAT, pat() (+5 more)
 
 ### Community 288 - "storyboard_lint.py"
 Cohesion: 0.11
@@ -2518,9 +3804,9 @@ Nodes (12): 1. Fragments, 2. One word when one word is enough, 3. Each fact once
 Cohesion: 0.48
 Nodes (6): extractSpecifiers(), HEAVY_PATTERNS, isEdgeRuntimeFile(), isMiddleware(), metadata, scan()
 
-### Community 293 - "Cr"
-Cohesion: 0.08
-Nodes (6): Cb(), Cr, Na(), Nb(), Rb, wb
+### Community 293 - "renders.py"
+Cohesion: 0.03
+Nodes (58): build_parser(), _console_safe(), main(), _clean_downloads(), cmd_clean(), _ffmpeg(), _library(), _load_project() (+50 more)
 
 ### Community 294 - "Rules"
 Cohesion: 0.15
@@ -2535,52 +3821,56 @@ Cohesion: 0.15
 Nodes (12): 1. Fragments, 2. One word when one word is enough, 3. Each fact once, 4. Cut conjunctions only when order survives, 5. Tool runs, 6. Never perform, Floor, Persistence (+4 more)
 
 ### Community 297 - "Nl"
-Cohesion: 0.14
-Nodes (15): Cr(), el(), ha(), Ho(), jl(), Js(), Kl(), la() (+7 more)
+Cohesion: 0.16
+Nodes (12): Cr(), el(), ha(), jl(), Js(), Kl(), Nl, Ul() (+4 more)
 
 ### Community 298 - "Data collection"
 Cohesion: 0.15
 Nodes (13): Data collection, Error states and fallbacks, Per-signal source matrix, Real JSON shapes, Table of contents, The `signals.json` shape, `vercel api /v9/projects/<id>` / `?teamId=<orgId>`, `vercel contract --format json` (+5 more)
 
 ### Community 299 - "so"
-Cohesion: 0.08
-Nodes (6): bo, fh(), Ph, se(), so, wh
+Cohesion: 0.09
+Nodes (5): fh(), Ph, se(), so, wh
 
-### Community 300 - "sleep"
-Cohesion: 0.15
-Nodes (22): bySev(), clean(), cropTo(), deadIoPass(), glFallbackPass(), groupLike(), hiddenNow(), hiddenWalk() (+14 more)
+### Community 300 - "chill-synth.js"
+Cohesion: 0.06
+Nodes (107): buildAudio(), db(), trackBed(), render(), song(), finish(), parts(), STYLES (+99 more)
 
 ### Community 301 - "04_roman.js"
 Cohesion: 0.13
 Nodes (26): 04_roman · 公元79年 庞贝马赛克 —— 手法笔记, 复核返修（第二轮）, 审片返修（第三轮，v1 审片报告第 3、4 条）, 平涂底稿与配色, 性能与动态矩形, 核心思路：布局只算一次，颜色每帧流过石块, 母题动画（本段 lt 0–0.94s，T04 转场期间画到 1.29s）, 石块布局（andamento：沿轮廓排） (+18 more)
 
 ### Community 302 - "spacex_lin/scenes/s11.js"
-Cohesion: 0.19
-Nodes (25): at(), calendar(), calPage(), card(), chipIcon(), coin(), coins(), draw() (+17 more)
+Cohesion: 0.18
+Nodes (26): LIN, at(), calendar(), calPage(), card(), chipIcon(), coin(), coins() (+18 more)
 
-### Community 303 - "xl"
-Cohesion: 0.14
-Nodes (20): ga(), rn, xl(), b(), D(), f(), g(), I() (+12 more)
+### Community 303 - "NewsCollage"
+Cohesion: 0.03
+Nodes (18): _c(), _dp(), font(), Frame, _Gib, halftone(), _has(), hexc() (+10 more)
 
 ### Community 304 - "design-taste-frontend/assets/system.js"
 Cohesion: 0.14
 Nodes (26): actionbar(), DAY_NAMES, DAYS, daySet(), faq(), forms(), glowOnHover(), GROUNDS (+18 more)
 
-### Community 306 - "Any"
-Cohesion: 0.18
-Nodes (7): _extract_model_from_messages(), _is_dataframe(), _is_message_list(), _is_series(), render_content(), _render_dataframe(), _render_series()
+### Community 305 - "Diagram"
+Cohesion: 0.11
+Nodes (8): axesOf(), Diagram, geo(), kindOf(), kindOther(), normalise(), Program(), s()
 
-### Community 307 - "brand/glass.js"
-Cohesion: 0.19
-Nodes (11): cache, INK, LEAD, makeTex(), MAT, pat(), rgb(), sampleCurve() (+3 more)
+### Community 306 - "Any"
+Cohesion: 0.21
+Nodes (6): _extract_model_from_messages(), _is_dataframe(), _is_series(), render_content(), _render_dataframe(), _render_series()
+
+### Community 307 - "PencilStorybook"
+Cohesion: 0.04
+Nodes (10): _equalise(), hexc(), hue_rotate(), _lookup(), PencilStorybook, col(), ramp(), ramp_at() (+2 more)
 
 ### Community 308 - "It"
 Cohesion: 0.03
-Nodes (14): Co, s(), B(), F(), G(), k(), R(), z() (+6 more)
+Nodes (16): Co, s(), B(), F(), G(), k(), R(), z() (+8 more)
 
-### Community 309 - "filmscript.py"
-Cohesion: 0.16
-Nodes (16): adopt(), check(), checklist(), main(), parse(), _sec(), _sentence(), _vs_shotlist() (+8 more)
+### Community 309 - "ComicCover"
+Cohesion: 0.03
+Nodes (9): _closed_spline(), ComicCover, op(), _font(), _norm_noise(), _normals(), _outward(), _persp() (+1 more)
 
 ### Community 310 - "Caveman Compress"
 Cohesion: 0.17
@@ -2591,8 +3881,8 @@ Cohesion: 0.17
 Nodes (11): 1. User Value, 2. Feasibility, 3. Differentiation, Assumption Audit, Core Evaluation Dimensions, Decision Framework, Might Be True (Nice to Have), Must Be True (Dealbreakers) (+3 more)
 
 ### Community 312 - "Pi"
-Cohesion: 0.09
-Nodes (3): d, Pi, refresh()
+Cohesion: 0.06
+Nodes (12): ae(), d, ne(), oe(), Pi, Qt(), re(), refresh() (+4 more)
 
 ### Community 313 - "Gates"
 Cohesion: 0.11
@@ -2620,11 +3910,11 @@ Nodes (12): 6.10 Use React DOM Resource Hints, 6.11 Use useTransition Over Manua
 
 ### Community 319 - "with"
 Cohesion: 0.09
-Nodes (25): runs-on, steps, strategy, PYTHONUTF8, jobs, contracts, windows-render, python (+17 more)
+Nodes (23): runs-on, steps, strategy, PYTHONUTF8, jobs, contracts, windows-render, name (+15 more)
 
 ### Community 320 - "09 · 视频动画语法：YouTube 解说 / 科技 / AI / 财经片的 8 种画法"
-Cohesion: 0.08
-Nodes (21): 09 · 视频动画语法：YouTube 解说 / 科技 / AI / 财经片的 8 种画法, spec, t1_3b1b（3b1b / manim 讲解：公式、曲线、要点）, t2_keynote_ui（发布会界面：功能卡、截图卡、大数字）, t3_finance_chart（经济学人式数据图）, y1_kurzgesagt（扁平科普：中心物＋卫星节点＋尺度穿行）, y2_vox（拼贴桌面：截图、剪报、红线、荧光笔）, y3_whiteboard（白板手绘：说一句写一句、画图标、圈重点） (+13 more)
+Cohesion: 0.07
+Nodes (27): 09 · 视频动画语法：YouTube 解说 / 科技 / AI / 财经片的 8 种画法, spec, t1_3b1b（3b1b / manim 讲解：公式、曲线、要点）, t2_keynote_ui（发布会界面：功能卡、截图卡、大数字）, t3_finance_chart（经济学人式数据图）, y1_kurzgesagt（扁平科普：中心物＋卫星节点＋尺度穿行）, y2_vox（拼贴桌面：截图、剪报、红线、荧光笔）, y3_whiteboard（白板手绘：说一句写一句、画图标、圈重点） (+19 more)
 
 ### Community 321 - "The observation log — storage layout, scripts and rationale"
 Cohesion: 0.08
@@ -2640,23 +3930,23 @@ Nodes (20): 三层说明, 本版渠道, 能力边界 / Capability scope, 维护,
 
 ### Community 325 - "color"
 Cohesion: 0.18
-Nodes (23): color, makeLayer(), mount(), calmAt(), colours(), count(), draw(), drawGrid() (+15 more)
+Nodes (22): makeLayer(), mount(), calmAt(), colours(), count(), draw(), drawGrid(), drawPulse() (+14 more)
 
 ### Community 326 - "mount"
-Cohesion: 0.15
-Nodes (21): config, lifecycle(), loop(), sync(), makeGL(), makeNoise(), mount(), applyMask() (+13 more)
+Cohesion: 0.27
+Nodes (13): mount(), applyMask(), ctxLine(), draw(), dropSurface(), fit(), glFlush(), glLine() (+5 more)
 
 ### Community 327 - "15_raytrace.js"
-Cohesion: 0.16
-Nodes (21): 15_raytrace · 1993 早期光线追踪 CGI, 场景, 坑, 塑料着色（每个部件都过一遍）, 小循环（0.23s 内要看得见）, background(), cat(), chair() (+13 more)
+Cohesion: 0.26
+Nodes (16): background(), cat(), chair(), chromeSphere(), cone(), cyl(), draw(), flare() (+8 more)
 
 ### Community 328 - "The Horus Heresy in 60 seconds: treatment"
 Cohesion: 0.17
 Nodes (11): 10. Checked against the style's demo (read after this treatment was written), 1. Three candidate structures, 2. Logline and arc, 3. Benchmark, 4. Window design, 5. Shot list, 6. Beats (estimates; locked to the voice timings once recorded), 7. Cue map (+3 more)
 
 ### Community 332 - "pa"
-Cohesion: 0.03
-Nodes (3): IM, mM, pa
+Cohesion: 0.02
+Nodes (14): aa, dM(), eM, fM, hA, IM, jT, mM (+6 more)
 
 ### Community 333 - "caveman-commit"
 Cohesion: 0.18
@@ -2671,8 +3961,8 @@ Cohesion: 0.18
 Nodes (10): 1. Component Architecture (HIGH), 2. State Management (MEDIUM), 3. Implementation Patterns (MEDIUM), 4. React 19 APIs (MEDIUM), Full Compiled Document, How to Use, Quick Reference, React Composition Patterns (+2 more)
 
 ### Community 336 - "zi"
-Cohesion: 0.03
-Nodes (22): Fi(), Al, Ci, clampPoint(), Do, El, gl, Io (+14 more)
+Cohesion: 0.04
+Nodes (21): Ci, Dh(), El, gl, Io, v(), ko, lo (+13 more)
 
 ### Community 337 - "3. Server-Side Performance"
 Cohesion: 0.18
@@ -2694,9 +3984,9 @@ Nodes (9): caveman-review, Example output, How to invoke, See also, What it does
 Cohesion: 0.18
 Nodes (10): 1. Component Architecture (HIGH), 2. State Management (MEDIUM), 3. Implementation Patterns (MEDIUM), 4. React 19 APIs (MEDIUM), Full Compiled Document, How to Use, Quick Reference, React Composition Patterns (+2 more)
 
-### Community 342 - ".agents/skills/vercel-optimize/lib/impact-label.mjs"
-Cohesion: 0.38
-Nodes (10): computeImpactLabel(), cwvIssue(), formatCwvIssue(), formatInteger(), joinEnglish(), parseSigNumber(), round1(), round2() (+2 more)
+### Community 342 - "画风与范例（质量基准）"
+Cohesion: 0.03
+Nodes (26): _area(), _arm(), _c(), _circle(), _draw_prims(), _font(), _from_oklab(), hexc() (+18 more)
 
 ### Community 343 - "3. Server-Side Performance"
 Cohesion: 0.18
@@ -2707,31 +3997,31 @@ Cohesion: 0.18
 Nodes (10): Acknowledgments, Contributing, Creating a New Rule, File Naming Convention, Getting Started, Impact Levels, React Best Practices, Rule File Structure (+2 more)
 
 ### Community 345 - "shutil"
-Cohesion: 0.07
-Nodes (57): Banned, Contacts the brief does not give, Copy, Five rules, Headlines and text, Plain versions, The copy layer, What may be assumed (+49 more)
+Cohesion: 0.03
+Nodes (88): Banned, Contacts the brief does not give, Copy, Five rules, Headlines and text, Plain versions, The copy layer, What may be assumed (+80 more)
 
 ### Community 346 - "fi"
 Cohesion: 0.09
 Nodes (4): _a, fi, qa(), za()
 
 ### Community 347 - "nzb.py"
-Cohesion: 0.14
-Nodes (13): aim(), camera(), fog(), handheld(), hdri(), human(), key(), light() (+5 more)
+Cohesion: 0.05
+Nodes (38): apply_holds(), ball(), box(), cyl(), empty(), hold(), key(), mat() (+30 more)
 
 ### Community 348 - "Teknik — resep efek yang sudah teruji"
 Cohesion: 0.09
-Nodes (21): 10. Jebakan, 1. Tipografi hidup — resep yang berhasil vs yang gagal, 1b. Kontras: latar tunduk pada teks, 2. Motion blur berarah — `feGaussianBlur` SVG, 3. Kamera: push-through (opsional, termotivasi), 3b. Ukuran shot — kamera ke elemen (supaya tidak statis), 4. Pan 3D menyusur kalimat, 4b. Transisi antar adegan — hierarki yang benar (+13 more)
+Nodes (22): 10. Jebakan, 1. Tipografi hidup — resep yang berhasil vs yang gagal, 1b. Kontras: latar tunduk pada teks, 2. Motion blur berarah — `feGaussianBlur` SVG, 3. Kamera: push-through (opsional, termotivasi), 3b. Ukuran shot — kamera ke elemen (supaya tidak statis), 4. Pan 3D menyusur kalimat, 4b. Transisi antar adegan — hierarki yang benar (+14 more)
 
 ### Community 349 - "design-taste-frontend/assets/motion/motion.js"
 Cohesion: 0.19
 Nodes (19): boxOf(), counts(), enter(), enterSteps(), fontsIn(), hostOf(), init(), jump() (+11 more)
 
 ### Community 350 - "yn"
-Cohesion: 0.11
-Nodes (7): ls(), Ni(), q(), us, Wi(), wt(), yn
+Cohesion: 0.24
+Nodes (5): ls(), Ni(), q(), us, wt()
 
 ### Community 351 - "html_renderer.py"
-Cohesion: 0.15
+Cohesion: 0.17
 Nodes (3): _HTML, _image_to_base64(), _render_image()
 
 ### Community 352 - "agent/skills/caveman-explore/package.json"
@@ -2750,21 +4040,21 @@ Nodes (27): bez(), process(), facts_block(), main(), probe(), qa_facts(), review
 Cohesion: 0.20
 Nodes (9): Component Architecture (CRITICAL), Core Principles, Creating a New Rule, Impact Levels, Implementation Patterns (MEDIUM), React Composition Patterns, Rules, State Management (HIGH) (+1 more)
 
-### Community 356 - "xl"
-Cohesion: 0.18
-Nodes (20): kt(), qt(), xl(), b(), D(), f(), g(), I() (+12 more)
+### Community 356 - "PastelVignette"
+Cohesion: 0.04
+Nodes (10): _equalise(), hexc(), hue_rotate(), _lookup(), mix(), PastelVignette, ramp(), ramp_at() (+2 more)
 
 ### Community 357 - "01_cave.js"
-Cohesion: 0.14
-Nodes (16): 01_cave · 40,000 BC 洞穴岩画（纯代码）, 仍可改进, 少女的时代化, 母题动画, 管线, 色板, 运动量返修（复核口径：静止段帧 21–84，480×270 逐帧平均帧差）, animals() (+8 more)
+Cohesion: 0.26
+Nodes (9): animals(), cat(), draw(), girl(), inkLine(), shape(), spray(), stencil() (+1 more)
 
-### Community 358 - "Er"
-Cohesion: 0.05
-Nodes (19): _allocateTargets(), CE, Er, jE, PE(), rs, sa, wl() (+11 more)
+### Community 358 - "nE"
+Cohesion: 0.04
+Nodes (10): CE, jE, nE, PE(), QP, rs, tD, tE (+2 more)
 
 ### Community 359 - "Pipeline"
-Cohesion: 0.20
-Nodes (10): 1.1 Stop on blockers, 1. Collect, scan, and merge signals, 2.1 Ask about audit scope when needed, 2.2 Deep-dive and reconcile, 2.3 Generate briefs and investigate, 2.4 Collect outputs, 2. Gate candidates, 3. Verify recommendations (+2 more)
+Cohesion: 0.11
+Nodes (18): 1.1 Stop on blockers, 1. Collect, scan, and merge signals, 2.1 Ask about audit scope when needed, 2.2 Deep-dive and reconcile, 2.3 Generate briefs and investigate, 2.4 Collect outputs, 2. Gate candidates, 3. Verify recommendations (+10 more)
 
 ### Community 360 - "React Best Practices"
 Cohesion: 0.20
@@ -2795,8 +4085,8 @@ Cohesion: 0.07
 Nodes (27): Install, Procedure, Requirements, vercel-optimize, defaultNormalize(), normalizeColdStart(), normalizerFor(), QUERIES (+19 more)
 
 ### Community 367 - "lineOf"
-Cohesion: 0.06
-Nodes (44): apply(), metadata, apply(), metadata, MODE_PATTERNS, countMatches(), findRepeated(), metadata (+36 more)
+Cohesion: 0.07
+Nodes (39): apply(), metadata, apply(), metadata, MODE_PATTERNS, countMatches(), findRepeated(), metadata (+31 more)
 
 ### Community 368 - ".agents/skills/vercel-optimize/references/scoring.md"
 Cohesion: 0.20
@@ -2826,25 +4116,29 @@ Nodes (18): build(), draw(), gondola(), landPlate(), skyPlate(), waterPlate(), a
 Cohesion: 0.09
 Nodes (22): Author Attribution Template, Confidentiality layers, Configuration vs process — the three-container rule, Contents, Declaring a block's scope mechanically, Documenting an external tool surface, Editing skills — always start from the live file, Lean Content (+14 more)
 
-### Community 375 - "ca"
-Cohesion: 0.12
-Nodes (5): ca, da(), ha(), YM, ua()
+### Community 375 - "Letterpress"
+Cohesion: 0.04
+Nodes (14): _box3(), _c(), cap_ratio(), _closed_spline(), _dilate(), _erode(), _face(), font() (+6 more)
 
 ### Community 376 - "spacex/scenes/s10.js"
 Cohesion: 0.23
 Nodes (19): arm(), armTheta(), boosterY(), burst(), caption(), chopsticks(), draw(), flame() (+11 more)
 
 ### Community 377 - "norm"
-Cohesion: 0.15
-Nodes (18): addressMod, areaMod, basicsMod, CDP, copyChecks(), copyTerms(), holds(), holdsAny() (+10 more)
+Cohesion: 0.12
+Nodes (22): addressMod, areaMod, BANNED, basicsMod, CDP, copyChecks(), copyTerms(), holds() (+14 more)
 
-### Community 378 - "ss"
-Cohesion: 0.14
-Nodes (3): gs, ss, f()
+### Community 378 - "Illuminated"
+Cohesion: 0.04
+Nodes (14): _arch(), _bbox(), Block, Border, _c(), _gold_ramp(), hexc(), _hyphenate() (+6 more)
 
 ### Community 379 - "soft-light-bars/effect.js"
 Cohesion: 0.24
 Nodes (19): alpha(), banned(), blendsClean(), companion(), darkLight(), fallback(), guard(), hueGap() (+11 more)
+
+### Community 380 - "ui.py"
+Cohesion: 0.04
+Nodes (72): cmd_recipes(), _bed(), _breeze(), _rain_heavy(), _rain_light(), _wash(), _wind_gusty(), Param (+64 more)
 
 ### Community 381 - "properties"
 Cohesion: 0.10
@@ -2855,12 +4149,12 @@ Cohesion: 0.22
 Nodes (8): Analogous Inspiration, Constraint-Based Ideation, First Principles Thinking, How Might We (HMW), Ideation Frameworks Reference, Jobs to Be Done (JTBD), Pre-mortem, SCAMPER
 
 ### Community 383 - "Js"
-Cohesion: 0.04
-Nodes (59): An(), d(), f(), g(), u(), Bs(), x(), y() (+51 more)
+Cohesion: 0.06
+Nodes (41): An(), d(), f(), g(), u(), x(), Cn(), Ct() (+33 more)
 
 ### Community 384 - "du"
-Cohesion: 0.10
-Nodes (20): _u(), vu(), gu, Gu(), _u(), vu(), au(), cu() (+12 more)
+Cohesion: 0.13
+Nodes (22): _u(), vu(), Gu(), _u(), vu(), au(), cu(), du() (+14 more)
 
 ### Community 385 - "2. List Performance"
 Cohesion: 0.22
@@ -2870,13 +4164,13 @@ Nodes (9): 2.1 Avoid Inline Objects in renderItem, 2.2 Hoist callbacks to the ro
 Cohesion: 0.22
 Nodes (8): Analogous Inspiration, Constraint-Based Ideation, First Principles Thinking, How Might We (HMW), Ideation Frameworks Reference, Jobs to Be Done (JTBD), Pre-mortem, SCAMPER
 
-### Community 388 - ".agents/skills/vercel-optimize/lib/gates/scanner-driven.mjs"
-Cohesion: 0.36
-Nodes (8): candidateForGroup(), gate(), groupFindings(), metadata, observedCacheHitRate(), questionFor(), SCANNER_GATES, uniqueStrings()
+### Community 388 - "PenWash"
+Cohesion: 0.03
+Nodes (10): _bilinear(), _closed_spline(), _corners(), _extend(), hexc(), _inter(), PenWash, board() (+2 more)
 
 ### Community 389 - "is"
-Cohesion: 0.08
-Nodes (5): eb, FT, ib, is, Lb
+Cohesion: 0.05
+Nodes (25): eb, FT, ib, is, kt(), Kt, Lb, qt() (+17 more)
 
 ### Community 390 - "2. List Performance"
 Cohesion: 0.22
@@ -2886,13 +4180,17 @@ Nodes (9): 2.1 Avoid Inline Objects in renderItem, 2.2 Hoist callbacks to the ro
 Cohesion: 0.10
 Nodes (20): Claude environment notes, Compatibility, Contributing, Further reading, How it works, How this differs from Claude's built-in features, Installation, License (+12 more)
 
-### Community 394 - "lf"
-Cohesion: 0.02
-Nodes (23): ag, dv, eb, FT, ib, is, Iy, Jt() (+15 more)
+### Community 393 - "TombPainting"
+Cohesion: 0.04
+Nodes (14): _arc(), _c(), _closed_spline(), hexc(), _ik(), _limb(), _rot(), TombPainting (+6 more)
+
+### Community 394 - "xl"
+Cohesion: 0.05
+Nodes (26): eb, FT, ib, is, kt(), Kt, Lb, qt() (+18 more)
 
 ### Community 395 - "Arsitektur — struktur proyek dan alasannya"
-Cohesion: 0.11
-Nodes (16): Arsitektur — struktur proyek dan alasannya, Bentuk deliverable: satu berkas, tanpa server, Determinisme — daftar larangan, Dev server wajib no-cache, Export ke video, Panel kontrol developer — tersembunyi, Panggung: 1920×1080 dipatok, lalu di-scale, Rig kamera `#world` (+8 more)
+Cohesion: 0.13
+Nodes (14): Arsitektur — struktur proyek dan alasannya, Bentuk deliverable: satu berkas, tanpa server, Determinisme — daftar larangan, Dev server wajib no-cache, Export ke video, Panel kontrol developer — tersembunyi, Panggung: 1920×1080 dipatok, lalu di-scale, Rig kamera `#world` (+6 more)
 
 ### Community 396 - "properties"
 Cohesion: 0.11
@@ -2912,15 +4210,15 @@ Nodes (7): Failure templates (use verbatim, filled in — never soften), Rules (
 
 ### Community 401 - "vT"
 Cohesion: 0.04
-Nodes (26): _applyPMREM(), _blur(), compileEquirectangularShader(), _compileMaterial(), dispose(), Ea(), ET(), fromCubemap() (+18 more)
+Nodes (25): _applyPMREM(), _blur(), _compileMaterial(), dispose(), Ea(), ET(), fromCubemap(), fromEquirectangular() (+17 more)
 
 ### Community 402 - "hc"
-Cohesion: 0.04
-Nodes (17): clone(), dc, fc, hc, load(), loadAsync(), mc, c() (+9 more)
+Cohesion: 0.05
+Nodes (15): clone(), dc, hc, load(), loadAsync(), mc, c(), l() (+7 more)
 
-### Community 403 - "automations.py"
-Cohesion: 0.24
-Nodes (13): add(), check(), _dir(), due(), _exec(), load(), main(), on() (+5 more)
+### Community 403 - "short.mjs"
+Cohesion: 0.06
+Nodes (93): openChrome(), mapper(), mapSpec(), dependencies, @mediapipe/tasks-vision@^1.0.1, playwright-core@1.63.0, name, private (+85 more)
 
 ### Community 404 - "agent/skills/vercel-optimize/references/docs-library.json"
 Cohesion: 0.25
@@ -2928,11 +4226,15 @@ Nodes (7): applicableFrameworksSyntax, lastVerified, ruleSkillRefs, $schema, sch
 
 ### Community 405 - "di"
 Cohesion: 0.02
-Nodes (15): Gn(), Gs(), Ar, br, Cl, di, r(), ea (+7 more)
+Nodes (17): _a(), r(), br, di, r(), ea, Er, js (+9 more)
 
 ### Community 406 - "Pi"
-Cohesion: 0.02
-Nodes (15): as, Cs, Fr, Ii, Li, ms, Ni(), ns (+7 more)
+Cohesion: 0.01
+Nodes (32): as, bb, Cs, CT, Db, Ds, Fb, Fr (+24 more)
+
+### Community 407 - "VHSCamcorder"
+Cohesion: 0.06
+Nodes (4): _c(), VHSCamcorder, rosette(), dr()
 
 ### Community 408 - "backgrounds/check.mjs"
 Cohesion: 0.08
@@ -2949,6 +4251,10 @@ Nodes (7): Manage eval-gated experiments, Non-negotiable gates, Step 1 — Load 
 ### Community 411 - ".agents/skills/caveman-setup/SKILL.md"
 Cohesion: 0.25
 Nodes (7): Failure templates (use verbatim, filled in — never soften), Rules (non-negotiable), Step 1 — Find every live LLM callsite, Step 2 — Pick the app slug, Step 3 — Wire each callsite, Step 4 — Verify with one real request, Step 5 — Report
+
+### Community 412 - "SunlitGreen"
+Cohesion: 0.05
+Nodes (9): wpaint(), _hblur(), hexc(), _leaves(), mix(), _rot(), SunlitGreen, tr() (+1 more)
 
 ### Community 413 - "Konsep opener — pilih kerangka, jangan warisi kerangka"
 Cohesion: 0.11
@@ -2978,13 +4284,13 @@ Nodes (8): Implementation Workflow, Step 1: Audit the App, Step 2: Add CSS Recip
 Cohesion: 0.12
 Nodes (16): As a plugin (Claude Code), Bang Motion, Contributing, Example prompts, FAQ, How the rules work, Install, License (+8 more)
 
-### Community 420 - "Er"
-Cohesion: 0.13
-Nodes (5): Er, sa, C(), N(), R()
+### Community 420 - "BlueBook"
+Cohesion: 0.05
+Nodes (5): BlueBook, _closed_spline(), _equalise(), hexc(), _resample()
 
-### Community 421 - "photoGL"
-Cohesion: 0.20
-Nodes (18): mount(), params, makeTexture(), photoGL(), adapt(), bindTextures(), draw(), finish() (+10 more)
+### Community 421 - "GouachePortrait"
+Cohesion: 0.05
+Nodes (8): _closed_spline(), GouachePortrait, _hash(), hexc(), mix(), ramp(), _ramp_field(), _steps()
 
 ### Community 422 - "huashu-art-motion · 艺术动画"
 Cohesion: 0.12
@@ -2995,32 +4301,32 @@ Cohesion: 0.12
 Nodes (17): Bisa membuat apa, Cuplikan animasi, Gaya ke-36: Rick & Morty, Hasilnya, huashu-art-motion · Animasi Seni, Huashu menembus lukisan-lukisan terkenal, Isi repo, Kabar terbaru (+9 more)
 
 ### Community 424 - "05_gothic.js"
-Cohesion: 0.18
-Nodes (9): cat(), chalice(), draw(), girl(), glassTwinkle(), ivy(), runMouse(), snail() (+1 more)
+Cohesion: 0.17
+Nodes (10): cat(), chalice(), draw(), girl(), glassTwinkle(), goldSweep(), ivy(), runMouse() (+2 more)
 
 ### Community 425 - "艺术动画"
 Cohesion: 0.12
 Nodes (17): 你是谁, 先分档：你按哪一档读, 先判断任务, 关于作者, 可选口播：按需配置, 可选图片：当前工具与现有素材, 回流, 导演的要求：画风怎么选 (+9 more)
 
-### Community 426 - "subprocess"
-Cohesion: 0.05
-Nodes (33): frames(), probe(), grab(), write_setting(), BluePurpleGate, gate(), setUpModule(), main() (+25 more)
+### Community 426 - "json"
+Cohesion: 0.02
+Nodes (93): frames(), probe(), absolutize(), en(), main(), run_audit(), build_manifest(), check() (+85 more)
 
 ### Community 427 - "Bang Motion — motion graphic web yang bukan PPT"
-Cohesion: 0.13
-Nodes (14): After Effects — langsung lewat bridge Higgsfield, Alur kerja, Arah gaya (pilih satu; boleh memadukan dua dengan sadar), Bang Motion — motion graphic web yang bukan PPT, Explainer dan karakter: baca sebelum menentukan shot, Hukum #1 — Ini video, bukan slide, Hukum #2 — Deterministik atau mati, Hukum #3 — Gaya lahir dari tema, bukan dari starter, bukan dari referensi (+6 more)
+Cohesion: 0.12
+Nodes (16): After Effects — langsung lewat bridge Higgsfield, Alur kerja, Arah gaya (pilih satu; boleh memadukan dua dengan sadar), Bang Motion — motion graphic web yang bukan PPT, Checklist sebelum menyerahkan, Explainer dan karakter: baca sebelum menentukan shot, Hukum #1 — Ini video, bukan slide, Hukum #2 — Deterministik atau mati (+8 more)
 
 ### Community 428 - "mountProduct"
-Cohesion: 0.12
-Nodes (18): el(), mountProduct(), clearInner(), done(), layout(), measureStill(), mountLive(), palette() (+10 more)
+Cohesion: 0.33
+Nodes (15): el(), mountProduct(), clearInner(), done(), layout(), measureStill(), mountLive(), palette() (+7 more)
 
 ### Community 429 - "product-render/auto.js"
 Cohesion: 0.21
 Nodes (14): apply(), ATTRS, cache, claimed, json(), mountAll(), optsOf(), placeOf() (+6 more)
 
 ### Community 430 - "display_agent_response"
-Cohesion: 0.33
-Nodes (3): display(), display_agent_response(), display_card()
+Cohesion: 0.25
+Nodes (4): display(), display_agent_response(), display_card(), _is_message_list()
 
 ### Community 431 - "_render_message_list"
 Cohesion: 0.25
@@ -3046,13 +4352,21 @@ Nodes (15): 0. The model's default (the one to avoid), 10. Refusal and narrownes
 Cohesion: 0.24
 Nodes (16): collectInputFiles(), escapeRegExp(), extractFenceBlocks(), extractJsonValue(), findBalancedJsonSpans(), inferCandidateRefFromFile(), isRecordObject(), log() (+8 more)
 
+### Community 437 - "Fw"
+Cohesion: 0.04
+Nodes (3): Fw, gw, mw
+
 ### Community 438 - "It"
+Cohesion: 0.02
+Nodes (7): Ct(), Es, fromJSON(), gs, It, ra, ss
+
+### Community 439 - "nn"
 Cohesion: 0.03
-Nodes (7): Ct(), CT, Es, fromJSON(), It, ra, UT
+Nodes (5): ga(), nn, rn, $x, yT()
 
 ### Community 440 - "pa"
-Cohesion: 0.03
-Nodes (4): IM, mM, pa, sw
+Cohesion: 0.02
+Nodes (14): aa, dM(), eM, fM, hA, IM, jT, mM (+6 more)
 
 ### Community 441 - "1. Eliminating Waterfalls"
 Cohesion: 0.29
@@ -3070,21 +4384,25 @@ Nodes (6): 1. Read the exact observations, 2. Ask the operator to choose, 3. Des
 Cohesion: 0.29
 Nodes (5): caveman-stats, Example output, How to invoke, See also, What it does
 
+### Community 445 - "tu"
+Cohesion: 0.06
+Nodes (3): gr, jh, tu
+
 ### Community 446 - "huashu-art-motion · Art in Motion"
 Cohesion: 0.12
 Nodes (16): About the author, Acknowledgments, Animation showcase, Clawd: Night at the Museum, Featured demo: Huashu enters Super Mario, huashu-art-motion · Art in Motion, Huashu walks through famous paintings, License (+8 more)
 
 ### Community 447 - ".agents/skills/vercel-optimize/lib/scanners/edge-heavy-import.mjs"
-Cohesion: 0.25
-Nodes (9): extractSpecifiers(), HEAVY_PATTERNS, isEdgeRuntimeFile(), isMiddleware(), metadata, scan(), isApplicable(), metadata (+1 more)
+Cohesion: 0.48
+Nodes (6): extractSpecifiers(), HEAVY_PATTERNS, isEdgeRuntimeFile(), isMiddleware(), metadata, scan()
 
 ### Community 448 - "art.py"
-Cohesion: 0.16
-Nodes (23): img(), _as_img(), _canvas(), _circle_crop(), _drawing_lib(), _fit(), _font(), initials() (+15 more)
+Cohesion: 0.08
+Nodes (27): _c(), hexc(), PixelArt, img(), _as_img(), _canvas(), _circle_crop(), _drawing_lib() (+19 more)
 
 ### Community 449 - "image"
-Cohesion: 0.13
-Nodes (16): additionalProperties, enum, type, additionalProperties, properties, type, additionalProperties, properties (+8 more)
+Cohesion: 0.17
+Nodes (12): additionalProperties, properties, type, additionalProperties, properties, type, onboarding, preferences (+4 more)
 
 ### Community 450 - "steps"
 Cohesion: 0.12
@@ -3099,28 +4417,28 @@ Cohesion: 0.29
 Nodes (7): 2.1 Avoid Barrel File Imports, 2.2 Conditional Module Loading, 2.3 Defer Non-Critical Third-Party Libraries, 2.4 Dynamic Imports for Heavy Components, 2.5 Prefer Statically Analyzable Paths, 2.6 Preload Based on User Intent, 2. Bundle Size Optimization
 
 ### Community 453 - "Instructions for Claude"
-Cohesion: 0.25
-Nodes (7): Don't re-read history, graphify, Instructions for Claude, Load skills and plugins only on request, Replies, Skills and plugins always go in this repo, Use the cheapest model that can do the job
+Cohesion: 0.20
+Nodes (9): Don't re-read history, graphify, Instructions for Claude, Load skills and plugins only on request, Replies, Skills and plugins always go in this repo, Use the cheapest model that can do the job, Video and short scripts (+1 more)
+
+### Community 454 - "perler.py"
+Cohesion: 0.04
+Nodes (21): _Beads, _blur3(), Board, _c(), _Desk, _font(), hexc(), _lattice() (+13 more)
 
 ### Community 455 - "install.sh"
 Cohesion: 0.54
 Nodes (7): ask(), flush(), have(), run(), say(), install.sh script, warn()
 
-### Community 457 - "Hr"
-Cohesion: 0.08
-Nodes (9): Ca(), u(), Hr, br(), ca(), ir(), nr(), sr() (+1 more)
-
 ### Community 458 - "Doctrine"
 Cohesion: 0.17
 Nodes (12): Cost framing is magnitude, never precise, Doctrine, Four-check first-pass (Enterprise), Out of scope, Performance citations cite observed data, Rule 1: Observability before investigation, Rule 2: Deterministic gate before every sub-agent investigation, Rule 3: Candidate-bound investigation scope (+4 more)
 
-### Community 459 - "stage"
-Cohesion: 0.30
-Nodes (14): renderScale(), hasWebGL(), injectStyles(), reducedMotion(), stage(), draw(), fallBack(), fit() (+6 more)
+### Community 459 - "ref_node_fs"
+Cohesion: 0.05
+Nodes (62): CliArgs, findPromptFile(), main(), OutlineEntry, parseArgs(), parseOutline(), parsePromptReferences(), printUsage() (+54 more)
 
-### Community 460 - "withLoop"
-Cohesion: 0.20
-Nodes (10): init(), init(), DATA, init(), PREV, isStill(), withLoop(), init() (+2 more)
+### Community 460 - "ArtDeco"
+Cohesion: 0.04
+Nodes (13): ArtDeco, surface_a(), _bowl_right(), _c(), _diag(), _ext(), _glyph(), hexc() (+5 more)
 
 ### Community 461 - "07 · 正面经验：哪些做法被证明有效"
 Cohesion: 0.13
@@ -3150,9 +4468,9 @@ Nodes (5): Step 1 — Inventory the workflows, Step 2 — Name them, Step 3 — 
 Cohesion: 0.33
 Nodes (5): 1. Component Architecture (architecture), 2. State Management (state), 3. Implementation Patterns (patterns), 4. React 19 APIs (react19), Sections
 
-### Community 468 - "youtube.py"
-Cohesion: 0.17
-Nodes (11): auth_finish(), auth_url(), _creds(), detail(), _flow(), me(), next_slot(), set_banner() (+3 more)
+### Community 468 - ".claude/skills/caveman-compress/scripts/compress.py"
+Cohesion: 0.04
+Nodes (44): main(), AnthropicSdkUnavailable, backup_dir_for(), _body_candidate_error(), build_compress_prompt(), build_fix_prompt(), call_anthropic_sdk(), call_claude() (+36 more)
 
 ### Community 469 - "火山豆包声音复刻 2.0 · 接口细节与实测记录"
 Cohesion: 0.13
@@ -3202,13 +4520,13 @@ Nodes (5): Step 1 — Inventory the workflows, Step 2 — Name them, Step 3 — 
 Cohesion: 0.33
 Nodes (5): 1. Component Architecture (architecture), 2. State Management (state), 3. Implementation Patterns (patterns), 4. React 19 APIs (react19), Sections
 
-### Community 481 - ".getNodeType"
-Cohesion: 0.03
-Nodes (15): af, By, df, Ev, _f, generate(), get(), gf (+7 more)
+### Community 481 - "lf"
+Cohesion: 0.02
+Nodes (28): af, ag, By, cv, df, dv, Ev, _f (+20 more)
 
 ### Community 483 - ".agents/skills/vercel-optimize/lib/gates/index.mjs"
-Cohesion: 0.06
-Nodes (39): gate(), metadata, unique(), extractColdStarts(), gate(), metadata, GATE_VERSION, gates (+31 more)
+Cohesion: 0.04
+Nodes (56): gate(), metadata, unique(), extractColdStarts(), gate(), metadata, extractCallCounts(), extractExternalApis() (+48 more)
 
 ### Community 484 - "API service"
 Cohesion: 0.33
@@ -3251,8 +4569,8 @@ Cohesion: 0.21
 Nodes (13): 11_cubism · 1912 分析立体主义（毕加索／布拉克）, 仍可改进, 管线, 色板, 踩坑（重要）, cafe(), cat(), draw() (+5 more)
 
 ### Community 494 - "55_dunhuang.js"
-Cohesion: 0.15
-Nodes (21): 55_dunhuang · 敦煌壁画（北朝）：干泥壁上的矿物色与横飞的线, v1 实做（2026-10-16，自评 ~72，品味项待花叔）, 与近邻风格的区别, 使用后回流, 制作路线（v1 用的）, 稳定特征（原作观察）, 范围, 起手必查 (+13 more)
+Cohesion: 0.29
+Nodes (13): apsara(), band(), bloom(), build(), deer(), divider(), drapery(), draw() (+5 more)
 
 ### Community 495 - "properties"
 Cohesion: 0.13
@@ -3262,9 +4580,13 @@ Nodes (14): additionalProperties, additionalProperties, type, properties, policy
 Cohesion: 0.18
 Nodes (6): back(), disc(), nile(), papyrus(), scarab(), scarabWorld()
 
-### Community 498 - "bakeDraw"
-Cohesion: 0.22
-Nodes (14): bakeDpr(), bakeDraw(), bakeOne(), grounds(), groundSpec(), liveOn(), mountAt(), nextBake() (+6 more)
+### Community 497 - "synth.py"
+Cohesion: 0.04
+Nodes (42): f(), stepped(), envelope_points(), evaluate(), normalize(), samples(), _segment(), allowed() (+34 more)
+
+### Community 498 - "DelftTile"
+Cohesion: 0.05
+Nodes (6): arc(), DelftTile, ellipse_pts(), _lerp(), _normals(), _resample()
 
 ### Community 499 - "4. Place"
 Cohesion: 0.14
@@ -3272,7 +4594,7 @@ Nodes (13): 1. Plan in screens, 2. The deal, 3. The plans, 4. Place, 5. Visuals,
 
 ### Community 500 - "nn"
 Cohesion: 0.03
-Nodes (5): nn, rn, $x, yT(), Cn()
+Nodes (5): ga(), nn, rn, $x, yT()
 
 ### Community 501 - "System"
 Cohesion: 0.14
@@ -3282,20 +4604,20 @@ Nodes (13): Access, Base, Cards, lists and forms, Colour, Footer, Forms, Head, M
 Cohesion: 0.06
 Nodes (61): collage(), film(), init(), letters(), liveWord(), lockLines(), other(), phone() (+53 more)
 
-### Community 503 - "54_ghibli_lab.js"
-Cohesion: 0.37
-Nodes (12): draw(), draw(), E(), L(), make(), P(), pigment(), plant() (+4 more)
+### Community 503 - "draw"
+Cohesion: 0.20
+Nodes (21): draw(), back(), draw(), el(), finish(), grad(), layer(), line() (+13 more)
 
 ### Community 504 - "scenes/02_egypt.js"
-Cohesion: 0.29
-Nodes (11): blocks(), cat(), chair(), draw(), girl(), handAt(), jar(), rays() (+3 more)
+Cohesion: 0.27
+Nodes (12): blocks(), cat(), chair(), draw(), girl(), handAt(), init(), jar() (+4 more)
 
 ### Community 505 - "41_michelangelo.js"
 Cohesion: 0.30
 Nodes (12): build(), draw(), formMap(), hatch(), paperPlate(), renderChalk(), warp(), circle() (+4 more)
 
 ### Community 506 - "register.ts"
-Cohesion: 0.53
+Cohesion: 0.60
 Nodes (3): isLogWrite(), register(), WRITE_SIGNS
 
 ### Community 508 - "strategic-brief.md"
@@ -3343,12 +4665,12 @@ Cohesion: 0.14
 Nodes (13): A command's risk is what it does, not what it was reached for, An unresolved defect is an observation, at a bounded point, Contents, Deferral disguised as diligence, Do NOT log, Instructions handed across a boundary, Second violation — why a barrier, not a rewording, Signals for a NEW skill (+5 more)
 
 ### Community 519 - "_R"
-Cohesion: 0.04
-Nodes (3): iR, nR, _R
+Cohesion: 0.02
+Nodes (13): Cb(), Cr, iR, MN, Na(), Nb(), nR, _R (+5 more)
 
-### Community 520 - "extensions.py"
-Cohesion: 0.20
-Nodes (11): agent_job(), agent_plugins(), _claude(), _describe(), _license_for(), notices(), _pack(), plugins() (+3 more)
+### Community 520 - "skill-library/vercel-optimize/lib/verify-claim.mjs"
+Cohesion: 0.06
+Nodes (86): isKnownUrl(), findRecContradictions(), asArray(), buildScriptHasMigrationSideEffect(), cacheInvalidationFileCache, cacheLifeNeedsContentFreshnessProof(), cleanHeaderValue(), compilePattern() (+78 more)
 
 ### Community 521 - "agent/skills/vercel-optimize/references/support-topics/astro-edge-middleware-scope.md"
 Cohesion: 0.40
@@ -3499,8 +4821,8 @@ Cohesion: 0.40
 Nodes (4): Do Not Recommend When, Evidence To Check, Investigation Brief, Verification
 
 ### Community 558 - "vT"
-Cohesion: 0.03
-Nodes (30): _allocateTargets(), _applyPMREM(), _blur(), compileEquirectangularShader(), _compileMaterial(), dispose(), Ea(), ET() (+22 more)
+Cohesion: 0.02
+Nodes (33): _allocateTargets(), _applyPMREM(), Ar, _blur(), Cl, _compileMaterial(), dispose(), Ea() (+25 more)
 
 ### Community 559 - "8. Advanced Patterns"
 Cohesion: 0.40
@@ -3547,8 +4869,12 @@ Cohesion: 0.40
 Nodes (4): interface, default_prompt, display_name, short_description
 
 ### Community 570 - "Hi"
-Cohesion: 0.04
-Nodes (8): Bi(), Dt(), Hi, ji, ki(), Or, Ut(), Xi
+Cohesion: 0.03
+Nodes (17): Yr(), Ax, Bi(), computeLineDistances(), Dt(), Hi, ji, ki() (+9 more)
+
+### Community 571 - "LinePrinter"
+Cohesion: 0.03
+Nodes (5): _c(), gauss(), hexc(), LinePrinter, _style()
 
 ### Community 572 - "Task Observer — Continuous Skill Discovery & Improvement"
 Cohesion: 0.14
@@ -3706,6 +5032,10 @@ Nodes (4): Do Not Recommend When, Evidence To Check, Investigation Brief, Verifi
 Cohesion: 0.40
 Nodes (4): Do Not Recommend When, Evidence To Check, Investigation Brief, Verification
 
+### Community 611 - "fsd50k.py"
+Cohesion: 0.04
+Nodes (38): read_png(), add(), _add_locked(), add_packs(), author_note(), _check_md5(), content_reasons(), credited_author() (+30 more)
+
 ### Community 612 - "8. Advanced Patterns"
 Cohesion: 0.40
 Nodes (5): 8.1 Do Not Put Effect Events in Dependency Arrays, 8.2 Initialize App Once, Not Per Mount, 8.3 Store Event Handlers in Refs, 8.4 useEffectEvent for Stable Callback Refs, 8. Advanced Patterns
@@ -3723,16 +5053,16 @@ Cohesion: 0.40
 Nodes (4): Guidelines Source, How It Works, Usage, Writing Guidelines
 
 ### Community 616 - "line-engraving/effect.js"
-Cohesion: 0.32
-Nodes (12): resolveParams(), clamp(), f1(), fallback(), holdStill(), inkOf(), layout(), lin() (+4 more)
+Cohesion: 0.35
+Nodes (11): clamp(), f1(), fallback(), holdStill(), inkOf(), layout(), lin(), mount() (+3 more)
 
 ### Community 617 - "design-taste-frontend/assets/layout/layout.js"
 Cohesion: 0.37
 Nodes (12): collage(), film(), init(), letters(), liveWord(), lockLines(), other(), phone() (+4 more)
 
 ### Community 618 - "_print-core/lint-glsl.mjs"
-Cohesion: 0.22
-Nodes (8): glslProblems(), A new object, Do and don't, It always shows a picture, Light on a laptop GPU, Objects (`assets/objects/print-*`), Posters, Put one on a page
+Cohesion: 0.14
+Nodes (11): files, here, GLSL_ES1, glslProblems(), A new object, Do and don't, It always shows a picture, Light on a laptop GPU (+3 more)
 
 ### Community 619 - "Y2 · Vox 式拼贴解说：视频动画语法卡"
 Cohesion: 0.15
@@ -3743,12 +5073,12 @@ Cohesion: 0.15
 Nodes (12): ① 适用场景, ② 画面构成, ③ 运动轨迹, ④ 转场（常用 5 种）, ⑤ 节奏与文字, ⑥ 代码实现要点, ⑦ 代表作品与一手参考, ⑧ 最容易做错的 3 件事 (+4 more)
 
 ### Community 621 - "y5 · 动态文字排版 / 信息图动效（kinetic typography）"
-Cohesion: 0.15
-Nodes (12): ① 适用场景, ② 画面构成, ③ 运动轨迹, ④ 转场（示范片 3 种＋常用 2 种）, ⑤ 节奏与文字, ⑦ 代表作品与一手参考, ⑧ 最容易做错的 3 件事, qa.py 数字（返修后，`uv run scripts/qa.py --project scripts/engine --film demos/y5_kinetic_type`） (+4 more)
+Cohesion: 0.09
+Nodes (22): ① 适用场景, ② 画面构成, ③ 运动轨迹, ④ 转场（示范片 3 种＋常用 2 种）, ⑤ 节奏与文字, ⑥ 代码实现要点, ⑦ 代表作品与一手参考, ⑧ 最容易做错的 3 件事 (+14 more)
 
-### Community 622 - "t2_keynote_ui.js"
-Cohesion: 0.29
-Nodes (11): badge(), cardGeoImg(), draw(), drawCard(), drawFull(), drawNumber(), featContent(), hlOn() (+3 more)
+### Community 622 - "PAINT"
+Cohesion: 0.06
+Nodes (29): fp, badge(), cardGeoImg(), draw(), drawCard(), drawFull(), drawNumber(), featContent() (+21 more)
 
 ### Community 624 - "Glazier of Terra uploader"
 Cohesion: 0.40
@@ -3774,17 +5104,17 @@ Nodes (4): 3.1 Animate Transform and Opacity Instead of Layout Properties, 3.2 P
 Cohesion: 0.50
 Nodes (4): 6.1 Minimize State Variables and Derive Values, 6.2 Use fallback state instead of initialState, 6.3 useState Dispatch updaters for State That Depends on Current Value, 6. React State
 
-### Community 633 - "numpy"
-Cohesion: 0.07
-Nodes (28): crop(), key(), measure(), cut(), stem(), air(), clash(), flutter() (+20 more)
+### Community 633 - "samples.py"
+Cohesion: 0.04
+Nodes (42): _add_packs_locked(), _cc_id(), clash(), conditions(), credit(), detect(), doubts(), _is_legal_code() (+34 more)
 
 ### Community 634 - "mountPrint"
-Cohesion: 0.19
-Nodes (25): isDarkPaper(), mountPrint(), adapt(), advance(), applyNarrow(), ensureGlyphs(), fit(), frameEmpty() (+17 more)
+Cohesion: 0.11
+Nodes (37): ease(), finishProgram(), formShader(), glyphAtlas(), hexRgb(), injectStyles(), isDarkPaper(), monoFamily() (+29 more)
 
-### Community 635 - "spacex_lin/scenes/s01.js"
-Cohesion: 0.28
-Nodes (11): beat1(), beat2(), beat3(), beat4(), beat5(), beat6(), draw(), failCard() (+3 more)
+### Community 635 - "Mo"
+Cohesion: 0.02
+Nodes (99): hero, box(), draw(), label(), camAt(), draw(), drawLevel(), dots() (+91 more)
 
 ### Community 636 - "03_greek.js"
 Cohesion: 0.27
@@ -3810,13 +5140,13 @@ Nodes (4): 6.1 Minimize State Variables and Derive Values, 6.2 Use fallback stat
 Cohesion: 0.29
 Nodes (12): catHalo(), chair(), crownCurls(), draw(), drawHair(), flowers(), girlHalo(), hairMass() (+4 more)
 
-### Community 644 - "17_ink.js"
-Cohesion: 0.29
-Nodes (11): bamboo(), catInk(), catWash(), draw(), girlArm(), girlInk(), girlWash(), mountains() (+3 more)
+### Community 644 - "kit"
+Cohesion: 0.07
+Nodes (48): draw(), bamboo(), catInk(), catWash(), draw(), girlArm(), girlInk(), girlWash() (+40 more)
 
-### Community 645 - "18_klimt.js"
-Cohesion: 0.32
-Nodes (11): bangs(), cat(), draw(), eye(), face(), hair(), meadow(), robePattern() (+3 more)
+### Community 645 - "ShadowPuppet"
+Cohesion: 0.04
+Nodes (15): _figure(), fore(), hand(), head(), shin(), thigh(), Lantern, lines() (+7 more)
 
 ### Community 646 - "MoneyPrinterTurbo Video Generation"
 Cohesion: 0.15
@@ -3843,8 +5173,8 @@ Cohesion: 0.67
 Nodes (3): 8.1 Destructure Functions Early in Render (React Compiler), 8.2 Use .get() and .set() for Reanimated Shared Values (not .value), 8. React Compiler
 
 ### Community 652 - ".agents/skills/caveman-compress/scripts/validate.py"
-Cohesion: 0.14
-Nodes (16): count_bullets(), extract_code_blocks(), extract_fenced_spans(), extract_headings(), extract_indented_code_blocks(), extract_inline_codes(), extract_paths(), extract_urls() (+8 more)
+Cohesion: 0.05
+Nodes (42): benchmark_pair(), count_tokens(), main(), print_table(), count_bullets(), extract_code_blocks(), extract_fenced_spans(), extract_headings() (+34 more)
 
 ### Community 653 - "11. Monorepo"
 Cohesion: 0.67
@@ -3862,17 +5192,17 @@ Nodes (3): 8.1 Destructure Functions Early in Render (React Compiler), 8.2 Use .
 Cohesion: 0.15
 Nodes (12): author, name, url, description, displayName, homepage, keywords, license (+4 more)
 
-### Community 658 - "06_renaissance.js"
-Cohesion: 0.26
-Nodes (11): SK(), beamAndDust(), birds(), cat(), draw(), girl(), goblet(), landscape() (+3 more)
+### Community 658 - "svg-kit.js"
+Cohesion: 0.11
+Nodes (15): mottlePattern(), mottleURL(), mulberry32(), SK(), beamAndDust(), birds(), cat(), draw() (+7 more)
 
 ### Community 659 - "fx-feature-card/component.js"
-Cohesion: 0.26
-Nodes (10): demo(), grainGround(), groundPalette(), GROUNDS, init(), lum(), ok(), read() (+2 more)
+Cohesion: 0.18
+Nodes (16): demo(), grainGround(), groundPalette(), GROUNDS, init(), lum(), ok(), read() (+8 more)
 
-### Community 660 - "test_clip_theme.py"
-Cohesion: 0.05
-Nodes (23): absolutize(), ex(), render(), setUpModule(), uv(), edge_frac(), img(), lum() (+15 more)
+### Community 660 - "Path"
+Cohesion: 0.03
+Nodes (81): Path, DeliverTests, FilmGateTests, gate(), QaCameraEventTests, run(), setUpModule(), tools_ready() (+73 more)
 
 ### Community 661 - "Copy moves"
 Cohesion: 0.17
@@ -3883,16 +5213,16 @@ Cohesion: 0.05
 Nodes (48): get_activity_text(), print_activity(), send_query(), _app_worker(), AppWorker, _choices(), _claude_ttys(), key() (+40 more)
 
 ### Community 911 - "Effects beyond backgrounds"
-Cohesion: 0.17
-Nodes (11): A photograph with copy (`fx-photo`), Cost: light enough for a laptop's integrated GPU, Effects beyond backgrounds, Feature cards with inset panels (`fx-feature-card`), Objects in dither (`fx-dither-object`), Picking the effect, Street map of the place (`fx-map`), The techniques (`components/shared.js`) (+3 more)
+Cohesion: 0.13
+Nodes (14): inkPalette(), safe(), A photograph with copy (`fx-photo`), Colour, Cost: light enough for a laptop's integrated GPU, Effects beyond backgrounds, Feature cards with inset panels (`fx-feature-card`), Objects in dither (`fx-dither-object`) (+6 more)
 
-### Community 912 - "readHtml"
-Cohesion: 0.31
-Nodes (11): attrOf(), brandsOf(), declaredKind(), decode(), hasAttr(), hiddenOrMock(), lint(), readHtml() (+3 more)
+### Community 912 - "Sketchbook"
+Cohesion: 0.05
+Nodes (5): _closed(), hexc(), _normals(), _resample(), Sketchbook
 
-### Community 913 - "J"
-Cohesion: 0.19
-Nodes (20): Isi paket, ce(), Xa(), et(), f(), g(), J(), K() (+12 more)
+### Community 913 - "Notebook"
+Cohesion: 0.05
+Nodes (7): _c(), Frame, hexc(), _is_cjk(), Notebook, _periodic(), _resample()
 
 ### Community 914 - "协议（按顺序，每一步有产物）"
 Cohesion: 0.17
@@ -3906,13 +5236,21 @@ Nodes (18): baselineStack(), detectNextCacheComponents(), detectStack(), pathExi
 Cohesion: 0.17
 Nodes (11): ① 适用场景, ② 画面构成, ③ 运动轨迹, ④ 转场（常用 5 种）, ⑤ 节奏与文字, ⑦ 代表作品与一手参考, ⑧ 最容易做错的 3 件事, qa 数字（skill `scripts/qa.py`，2026-10-04，审片前） (+3 more)
 
-### Community 917 - "hf"
-Cohesion: 0.07
-Nodes (6): df, _f, get(), hf, Nf, pf
+### Community 917 - "surge.py"
+Cohesion: 0.05
+Nodes (31): cmd_surge(), find(), _forms(), matched_tags(), _only_music(), searchable(), _words(), at_tempo() (+23 more)
+
+### Community 918 - "skill-library/vercel-optimize/lib/gates/index.mjs"
+Cohesion: 0.04
+Nodes (64): applyAuthDisqualifier(), AUTH_ROUTE_REGEX, isAuthRoute(), gate(), metadata, unique(), extractColdStarts(), gate() (+56 more)
+
+### Community 919 - "_R"
+Cohesion: 0.03
+Nodes (8): Cr, hM, iR, MN, nR, _R, Rr, sR
 
 ### Community 920 - "y4 · 故事型简笔角色动画（YouTube storytime animation）"
-Cohesion: 0.17
-Nodes (11): ① 适用场景, ② 画面构成, ③ 运动轨迹, ④ 转场（常用 5 种）, ⑤ 节奏与文字, ⑦ 代表作品与一手参考, ⑧ 最容易做错的 3 件事, qa.py 数字（返修后，`uv run scripts/qa.py --project scripts/engine --film demos/y4_storytime`） (+3 more)
+Cohesion: 0.15
+Nodes (12): ① 适用场景, ② 画面构成, ③ 运动轨迹, ④ 转场（常用 5 种）, ⑤ 节奏与文字, ⑥ 代码实现要点, ⑦ 代表作品与一手参考, ⑧ 最容易做错的 3 件事 (+4 more)
 
 ### Community 921 - "38_giotto · 乔托：体块与叙事关系"
 Cohesion: 0.17
@@ -3933,6 +5271,18 @@ Nodes (12): 2026-10-15 · 单场景试作回流, 42_guardi · 瓜尔迪：空气
 ### Community 925 - "43_lorenzetti · 安布罗焦·洛伦采蒂：可阅读的社会空间"
 Cohesion: 0.17
 Nodes (12): 2026-10-15 · 单场景试作回流, 43_lorenzetti · 安布罗焦·洛伦采蒂：可阅读的社会空间, v2 实做（2026-10-16，自评 ~72，不登记为实做）, 与近邻风格的区别, 使用后回流, 制作起点（待验证）, 参考与证据边界, 可迁移的视觉语言 (+4 more)
+
+### Community 936 - ".claude/skills/cavecrew/SKILL.md"
+Cohesion: 0.12
+Nodes (12): cavecrew, Example chaining, How to invoke, Model overrides, See also, What it does, Auto-clarity (inherited), Chaining patterns (+4 more)
+
+### Community 937 - "Synthwave"
+Cohesion: 0.05
+Nodes (11): _blur_axis(), _c(), _dilate(), _fbm(), _gblur(), hexc(), _sample(), _stops() (+3 more)
+
+### Community 938 - "openai.ts"
+Cohesion: 0.06
+Nodes (61): AgnesResponse, buildRequestBody(), extractImageFromResponse(), generateImage(), getApiKey(), getBaseUrl(), isRemoteUrl(), parseAspectRatio() (+53 more)
 
 ### Community 941 - "44_cortona · 彼得罗·达·科尔托纳：巴洛克体量与流动群组"
 Cohesion: 0.17
@@ -3963,20 +5313,24 @@ Cohesion: 0.17
 Nodes (12): 2026-10-15 · 单场景试作回流, 51_persian_miniature · 波斯细密画：层叠空间与精密叙事, v2 实做（2026-10-16，自评 ~80，品味项待花叔）, 与近邻风格的区别, 使用后回流, 制作起点（待验证）, 参考与证据边界, 可迁移的视觉语言 (+4 more)
 
 ### Community 951 - "test_portrait_stage_centers.cjs"
-Cohesion: 0.11
-Nodes (15): assert, context, DOMMatrixStub, freshLog(), fs, makeCanvas(), PAINT, path (+7 more)
+Cohesion: 0.12
+Nodes (14): assert, context, DOMMatrixStub, freshLog(), fs, makeCanvas(), path, Path2DStub (+6 more)
 
 ### Community 952 - "Rm"
-Cohesion: 0.04
-Nodes (7): ff, iv, J_, Lr, Rm, Rt(), vv
+Cohesion: 0.05
+Nodes (5): ff, iv, J_, Rm, vv
 
 ### Community 953 - "site/assets/system.js"
 Cohesion: 0.14
 Nodes (26): actionbar(), DAY_NAMES, DAYS, daySet(), faq(), forms(), glowOnHover(), GROUNDS (+18 more)
 
+### Community 954 - "Fw"
+Cohesion: 0.02
+Nodes (17): Aw, cw, dw, Fw, GC, gw, hw, jA (+9 more)
+
 ### Community 955 - "dn"
 Cohesion: 0.05
-Nodes (4): dn, eN, fn(), gn()
+Nodes (4): dn, eN, _n(), fn()
 
 ### Community 956 - "52_south_park · 南方公园：数字剪纸与有限表演"
 Cohesion: 0.17
@@ -3986,25 +5340,25 @@ Nodes (12): 2026-10-15 · 单场景试作回流, 52_south_park · 南方公园�
 Cohesion: 0.12
 Nodes (15): clamp(), ease, inCard(), phone(), reduced(), scrub(), still(), stillWhy() (+7 more)
 
-### Community 958 - "lp"
-Cohesion: 0.18
-Nodes (11): frame_drum(), kweight(), lp(), lufs(), reverb(), taiko(), true_peak(), war_drum() (+3 more)
+### Community 958 - "additive"
+Cohesion: 0.28
+Nodes (13): additive(), adsr(), brass(), chip(), lp(), meow(), organ(), pad() (+5 more)
 
 ### Community 959 - "qa_video.py"
 Cohesion: 0.09
 Nodes (26): analyse_audio(), analyse_picture(), beat_times(), cjk_char(), compare_cuts(), entries(), finite(), font() (+18 more)
 
 ### Community 960 - "Bn"
-Cohesion: 0.05
-Nodes (4): Bn, outputColorSpace(), vN, Ln()
+Cohesion: 0.03
+Nodes (8): Bn, $C, hM, _N, outputColorSpace(), pN, vN, WC
 
 ### Community 961 - "ew"
 Cohesion: 0.03
-Nodes (14): Aw, CE, ew, jE, jw, nw, PE(), qw (+6 more)
+Nodes (13): CE, ew, jE, jw, nw, PE(), qw, SE() (+5 more)
 
 ### Community 962 - "engine/render.js"
-Cohesion: 0.09
-Nodes (16): fs, path, puppeteer, a, fs, http, MODS, out (+8 more)
+Cohesion: 0.12
+Nodes (12): a, fs, http, MODS, out, path, root, SC (+4 more)
 
 ### Community 963 - "properties"
 Cohesion: 0.18
@@ -4017,6 +5371,14 @@ Nodes (10): camAt(), checkbox(), draw(), endCard(), label(), stop1(), stop2(), s
 ### Community 965 - "Seedance 2.5 Prompt Builder"
 Cohesion: 0.10
 Nodes (19): Advanced workflows, Audio and constraints, Audio & text syntax, Avoiding IP and likeness flags, Camera & cinematography quick reference, Closing line (required), Master template, Official guidance and editorial scope (+11 more)
+
+### Community 966 - "ln"
+Cohesion: 0.05
+Nodes (10): gp(), hp(), jp(), kP, ln, lp(), Ux, VP() (+2 more)
+
+### Community 967 - "dn"
+Cohesion: 0.02
+Nodes (6): computeLineDistances(), dn, eN, gA, yA, er()
 
 ### Community 968 - "rockets.js"
 Cohesion: 0.23
@@ -4031,8 +5393,8 @@ Cohesion: 0.36
 Nodes (11): caption(), catPanel(), chars(), draw(), gutters(), krackle(), room(), sfx() (+3 more)
 
 ### Community 972 - "Kl"
-Cohesion: 0.04
-Nodes (15): ac(), ec, Gl(), ic, jl(), Jl, kl(), Kl (+7 more)
+Cohesion: 0.06
+Nodes (12): ac(), Gl(), jl(), Jl, kl(), Kl, Ql, sc (+4 more)
 
 ### Community 973 - "site/assets/motion/motion.js"
 Cohesion: 0.19
@@ -4050,21 +5412,21 @@ Nodes (12): 1. Correction, 2. Warning, 3. Temporary Ban, 4. Permanent Ban, Attri
 Cohesion: 0.17
 Nodes (11): A refused print is not an empty log, A refused snippet is a degraded path, never a skipped step, An empty scan over a non-empty log is a broken command, Contents, Every instrument gets the same guard, Scanning cheaply, The scan ends in a write, not only a print, The session-start scan — the scan, its guards and the checkpoint pairing (+3 more)
 
-### Community 978 - "aa"
-Cohesion: 0.07
-Nodes (5): aa, eM, hA, oa(), uA
+### Community 978 - "skill-library/vercel-optimize/lib/render-report.mjs"
+Cohesion: 0.06
+Nodes (74): classifyService(), computeCostCoverage(), escapeCell(), renderCostCoverageMarkdown(), SERVICE_DIMENSION, formatCandidateLabel(), formatKind(), formatNumberLike() (+66 more)
 
 ### Community 979 - "Film playbook: steal like a director"
 Cohesion: 0.17
 Nodes (11): Comedy, charm, curiosity, Emotion, loss, the human beat, Endings and loops, Film playbook: steal like a director, Hook (first 1.5 s): stop the thumb, Mechanism and explanation (engineering, science), Mystery, history, dark stories, Scale and awe (+3 more)
 
-### Community 980 - "agent/skills/vercel-optimize/lib/display-labels.mjs"
-Cohesion: 0.19
-Nodes (13): formatNumberLike(), formatSignalPart(), formatSignalValue(), humanizeKey(), KIND_LABELS, normalizeObservedWindowUnits(), PUBLIC_ASSIGNMENT_LABELS, REQUEST_COUNT_KINDS (+5 more)
+### Community 980 - "platform.mjs"
+Cohesion: 0.04
+Nodes (60): execFileAsync, repoRoot, runBuildBatch(), scriptPath, detectCamera(), even(), framing(), median() (+52 more)
 
-### Community 981 - "halftone-screen/effect.js"
-Cohesion: 0.38
-Nodes (10): clamp(), f1(), fallback(), inks(), layout(), lin(), mount(), params (+2 more)
+### Community 981 - "license.py"
+Cohesion: 0.05
+Nodes (44): page_of(), save(), sprites(), work(), main(), activate(), _activate(), _age() (+36 more)
 
 ### Community 982 - "orb-sphere/effect.js"
 Cohesion: 0.38
@@ -4073,10 +5435,6 @@ Nodes (10): clamp(), fallback(), lc(), lin(), mount(), noLavender(), params, pla
 ### Community 983 - "ruled-grounds/effect.js"
 Cohesion: 0.38
 Nodes (10): clean(), fallback(), geometry(), inBand(), lightAt(), mount(), params, step() (+2 more)
-
-### Community 984 - "angron/angel.js"
-Cohesion: 0.14
-Nodes (17): ANGEL, ANGEL_PAL, chalice(), deck(), featherPaint(), feathers(), fold(), ground() (+9 more)
 
 ### Community 985 - "Motion"
 Cohesion: 0.18
@@ -4103,12 +5461,12 @@ Cohesion: 0.18
 Nodes (9): 0. 一句话结论, 1. 怎么拆一条参考配乐, 2. 原创示例乐谱（脚本里的 `era()` 块）, 4. 混音做法（脚本后半段，原样可用）, 5. 可复用规律：给任何动画做代码合成配乐, 音轨方法 · 速通片的代码合成配乐（拆解方法＋原创示例）, add(), era() (+1 more)
 
 ### Community 991 - "segments/28_monet.js"
-Cohesion: 0.25
-Nodes (7): back(), bloomImg(), dragonflies(), front(), stone(), wisteria(), pl()
+Cohesion: 0.39
+Nodes (6): back(), bloomImg(), dragonflies(), front(), stone(), wisteria()
 
-### Community 992 - "engine/engine.js"
-Cohesion: 0.33
-Nodes (8): boot(), checkCounterGlyphs(), clipFrameUrl(), drawCounter(), drawEra(), load(), loop(), renderFrame()
+### Community 992 - "Graphite"
+Cohesion: 0.05
+Nodes (5): _gblur(), Graphite, draw(), hexc(), _resample()
 
 ### Community 993 - "room.js"
 Cohesion: 0.33
@@ -4122,9 +5480,13 @@ Nodes (9): attempt(), board(), chipIcon(), draw(), fund(), hero(), medal(), pad(
 Cohesion: 0.33
 Nodes (9): attempt(), draw(), earth(), islandBg(), islandLive(), lowText(), palm(), rocketSprite() (+1 more)
 
+### Community 996 - "retro.py"
+Cohesion: 0.05
+Nodes (38): lfsr_sequence(), _noise(), quantize_levels(), quantize_pitch(), snap_duty(), _triangle(), _triangle_coefficients(), wave() (+30 more)
+
 ### Community 997 - "Yc"
-Cohesion: 0.18
-Nodes (4): Uc(), Kc(), Yc, zc()
+Cohesion: 0.11
+Nodes (3): mn(), Yc, yn
 
 ### Community 998 - "33_rubberhose.js"
 Cohesion: 0.45
@@ -4138,29 +5500,37 @@ Nodes (10): bird(), boat(), build(), draw(), mountains(), ripples(), rock(), sch
 Cohesion: 0.35
 Nodes (10): box(), cylinder(), draw(), fabricGeometry(), fabricMat(), init(), mat(), rounded() (+2 more)
 
+### Community 1002 - "QA"
+Cohesion: 0.03
+Nodes (4): gR, QA, Vt(), xN
+
 ### Community 1003 - "Bn"
-Cohesion: 0.04
-Nodes (6): Bn, _N, outputColorSpace(), vN, xN, Ln()
+Cohesion: 0.03
+Nodes (9): _allocateTargets(), Bn, $C, _N, outputColorSpace(), pN, vN, WC (+1 more)
 
 ### Community 1004 - "Ti"
-Cohesion: 0.04
-Nodes (9): Ai, Ei, Lt(), na, Rt(), Ti, n(), Ut() (+1 more)
+Cohesion: 0.05
+Nodes (7): Si, Ai, Ei, Lt(), na, Rt(), Ti
+
+### Community 1005 - "fx.py"
+Cohesion: 0.05
+Nodes (39): console(), apply(), apply_circular(), biquad(), causal(), _decay_samples(), filter(), first_order() (+31 more)
 
 ### Community 1006 - "Anti-PPT — hukum desain adegan"
-Cohesion: 0.20
-Nodes (9): Anti-PPT — hukum desain adegan, Kalibrasi rasa (heuristik cepat), Kenapa model selalu jatuh ke pola slide, Pola gagal yang umum pada explainer, Prinsip yang bisa dibawa ke proyek mana pun, Tabel pelanggaran → perbaikan, 9b. Video sebagai layer footage, Checklist sebelum menyerahkan (+1 more)
+Cohesion: 0.29
+Nodes (6): Anti-PPT — hukum desain adegan, Kalibrasi rasa (heuristik cepat), Kenapa model selalu jatuh ke pola slide, Pola gagal yang umum pada explainer, Prinsip yang bisa dibawa ke proyek mana pun, Tabel pelanggaran → perbaikan
 
 ### Community 1007 - "gradient-mesh/effect.js"
 Cohesion: 0.33
 Nodes (9): ADD, at(), DEAL, L(), mount(), params, sat(), tones() (+1 more)
 
-### Community 1008 - "_scenes/lint-glsl.mjs"
-Cohesion: 0.20
-Nodes (6): GLSL_PRINT, files, here, MUST_CATCH, MUST_PASS, OBJECTS
+### Community 1008 - "Patch"
+Cohesion: 0.05
+Nodes (10): Blank, _c(), _h01(), hexc(), Patch, ev(), ev(), prof() (+2 more)
 
-### Community 1009 - "tr"
-Cohesion: 0.08
-Nodes (7): jM, tr, e(), vs, ys, er(), Zi()
+### Community 1009 - "skill-library/vercel-optimize/lib/scanners/index.mjs"
+Cohesion: 0.05
+Nodes (53): apply(), metadata, apply(), metadata, MODE_PATTERNS, countMatches(), findRepeated(), metadata (+45 more)
 
 ### Community 1010 - "Layout: one section per screen, equal edges, heroes, type"
 Cohesion: 0.20
@@ -4172,30 +5542,30 @@ Nodes (9): A product without photographs (PH-04), Credits and words (PH-38, CO-2
 
 ### Community 1012 - "sf"
 Cohesion: 0.02
-Nodes (15): av, Ax, kp(), Lx, Nf, of, ov, pf (+7 more)
+Nodes (16): av, eE, gy, k_, kp(), Lx, of, ov (+8 more)
 
 ### Community 1013 - "tasteskill 2.5"
 Cohesion: 0.20
 Nodes (9): 1. The kind of business decides everything, 2. The page plan by kind, 3. What serves which page, 4. The run, 5. Checklist, 6. Never, House rules, References (+1 more)
 
-### Community 1014 - "口播整片与经验回流"
-Cohesion: 0.20
-Nodes (7): 从口播到画面, 口播整片与经验回流, 经验如何回到skill, 验收与冻结, Y6 · 讲解员式财经科普, 帧与动作, 起手必查
+### Community 1014 - "Ballpoint"
+Cohesion: 0.05
+Nodes (6): Ballpoint, draw(), T(), _closed_spline(), hexc(), _resample()
 
-### Community 1015 - "film2.js"
-Cohesion: 0.40
-Nodes (7): camera(), compose(), envAt(), eraCanvas(), frame(), heroAt(), still()
+### Community 1015 - "scripts/main.ts"
+Cohesion: 0.06
+Nodes (62): Codex CLI (`--provider codex-cli`), Environment variables, Error model, Notes, Prerequisites, See also, Selection, Supported flags (+54 more)
 
 ### Community 1016 - "ln"
-Cohesion: 0.05
-Nodes (10): gp(), hp(), jp(), kP, ln, lp(), Ux, VP() (+2 more)
+Cohesion: 0.04
+Nodes (11): fa, gp(), hp(), jp(), kP, ln, lp(), VP() (+3 more)
 
-### Community 1017 - "aa"
+### Community 1017 - "FlatVector"
 Cohesion: 0.06
-Nodes (7): aa, eM, hA, lw, oa(), ow, uA
+Nodes (4): _c(), FlatVector, mix(), tone()
 
 ### Community 1018 - "aset-svg.py"
-Cohesion: 0.12
+Cohesion: 0.13
 Nodes (3): api_layers(), asset(), Shapes
 
 ### Community 1019 - "Selling Neesmo (owner notes)"
@@ -4212,51 +5582,55 @@ Nodes (9): background(), catLayers(), cupPx(), draw(), girlLayers(), hud(), laye
 
 ### Community 1022 - "Hi"
 Cohesion: 0.04
-Nodes (16): Yr(), ts(), Bi(), computeLineDistances(), Dt(), Hi, ji, ki() (+8 more)
+Nodes (9): Bi(), Dt(), Hi, ji, ki(), Or, e(), Ut() (+1 more)
 
-### Community 1023 - "20_dunhuang.js"
-Cohesion: 0.36
-Nodes (8): apsara(), cat(), cloud(), draw(), girl(), shawl(), table(), windowPanel()
+### Community 1023 - "lib/scenes.js"
+Cohesion: 0.05
+Nodes (63): checkIcon(), cover(), seg(), alpha(), article, bars, bill, card() (+55 more)
 
 ### Community 1024 - "hh"
-Cohesion: 0.06
-Nodes (5): add(), ba, hh, setValue(), subscribe_()
+Cohesion: 0.07
+Nodes (3): hh, setValue(), subscribe_()
 
-### Community 1025 - "39_piero.js"
-Cohesion: 0.49
-Nodes (9): back(), draw(), el(), finish(), grad(), layer(), line(), poly() (+1 more)
+### Community 1025 - "StainedGlass"
+Cohesion: 0.05
+Nodes (4): _hash(), hexc(), lin(), StainedGlass
 
 ### Community 1026 - "bridge/package.json"
 Cohesion: 0.12
 Nodes (15): author, dependencies, puppeteer@^25.10.0, description, keywords, license, main, name (+7 more)
 
-### Community 1027 - "angron/angron.js"
-Cohesion: 0.15
-Nodes (18): ANGRON, AXE, batPaint(), BATWING, chain(), DAEMON, GLADIATOR, ground() (+10 more)
+### Community 1027 - "DryBrushBlocks"
+Cohesion: 0.07
+Nodes (5): DryBrushBlocks, fan(), P(), hexc(), _resample()
 
-### Community 1028 - "product-turntable/object.js"
-Cohesion: 0.21
-Nodes (11): CAM, cross(), dot(), fitCamera(), FORMS, LABELS, NAMES, norm() (+3 more)
+### Community 1028 - "Petroglyph"
+Cohesion: 0.05
+Nodes (7): _c(), _closed_spline(), Draft, hexc(), Petroglyph, T(), _resample()
+
+### Community 1029 - "boot"
+Cohesion: 0.07
+Nodes (60): installEncoder(), depth(), drop(), famCss(), noise1(), setDisplay(), setTheme(), boot() (+52 more)
 
 ### Community 1030 - "Faceless and voiceless shorts that go viral"
 Cohesion: 0.14
 Nodes (13): A. "How does X work?" x-ray explainer (engineeredwithin1: drill, hair clipper), A new picture every 1-2 seconds, B. Editorial paper-cutout explainer (belltakesocial: war money, drones), Captions are the voice, Code-rendered cartoons, Endings that bring people back, Faceless and voiceless shorts that go viral, Sound sells it (+5 more)
 
-### Community 1031 - "angron/cadia.js"
-Cohesion: 0.16
-Nodes (22): ABADDON, ABADDON_PAL, band(), eyeOfTerror(), face(), fold(), fortress(), ground() (+14 more)
+### Community 1031 - "Aurora"
+Cohesion: 0.07
+Nodes (9): Aurora, _c(), Card, _cov(), _font(), hexc(), _is_cjk(), ramp() (+1 more)
 
-### Community 1032 - "hh"
-Cohesion: 0.23
-Nodes (13): hh(), a(), e(), i(), n(), o(), r(), s() (+5 more)
+### Community 1032 - "DreamHills"
+Cohesion: 0.06
+Nodes (9): DreamHills, ell(), limb(), poly(), hexc(), lin(), _norm(), Ridge (+1 more)
 
 ### Community 1033 - "Copy voice"
 Cohesion: 0.22
 Nodes (8): 1. The fact sheet, from the brief, 2. The voice card, 3. Shape from the reader's questions, 4. Draft, 5. The device budget, per page, 6. Check, Copy voice, Why model copy reads as model copy
 
 ### Community 1035 - "Effects usage"
-Cohesion: 0.22
-Nodes (8): Deal the effect, never by taste, Deal the moments and the scene, Effects usage, Never, Tech budget, The gate (house rule 8), What each kind gets, Where things sit
+Cohesion: 0.20
+Nodes (9): Deal the effect, never by taste, Deal the moments and the scene, Effects usage, Motion and cost, Never, Tech budget, The gate (house rule 8), What each kind gets (+1 more)
 
 ### Community 1036 - "Features"
 Cohesion: 0.22
@@ -4283,7 +5657,7 @@ Cohesion: 0.42
 Nodes (8): cat(), curtain(), daisies(), draw(), girl(), grass(), komorebi(), tablecloth()
 
 ### Community 1043 - "artrefs.py"
-Cohesion: 0.22
+Cohesion: 0.23
 Nodes (11): artic(), cleveland(), commons(), _commons(), fetch(), _get(), _json(), main() (+3 more)
 
 ### Community 1044 - "26_vaporwave.js"
@@ -4298,13 +5672,13 @@ Nodes (8): Approval policy, Bounded slice, Comprehensive Review (scheduled or fa
 Cohesion: 0.25
 Nodes (8): Implementation Workflow, Step 1: Audit the App, Step 2: Add CSS Recipes, Step 3: Isolate Persistent Elements, Step 4: Add Directional Page Transitions, Step 5: Add Suspense Reveals, Step 6: Add Shared Element Transitions, Step 7: Verify Each Navigation Path
 
-### Community 1048 - "38_giotto.js"
-Cohesion: 0.46
-Nodes (7): build(), building(), crate(), draw(), ground(), rocks(), sky()
+### Community 1048 - "Linocut"
+Cohesion: 0.07
+Nodes (5): _blob(), Block, Linocut, grow(), _resample()
 
-### Community 1049 - "BootFails"
-Cohesion: 0.21
-Nodes (4): BootFails, Deterministic, img(), OnScreen
+### Community 1049 - "test_clip_theme.py"
+Cohesion: 0.06
+Nodes (21): absolutize(), BootFails, Deterministic, ex(), img(), OnScreen, render(), Resolve (+13 more)
 
 ### Community 1050 - "Implementation Workflow"
 Cohesion: 0.25
@@ -4322,9 +5696,9 @@ Nodes (7): Antipola yang menggoda tapi jangan, Arah pengembangan (urut prioritas
 Cohesion: 0.46
 Nodes (7): clearOfViolet(), crossesViolet(), mount(), neighbour(), params, tones(), uniforms()
 
-### Community 1054 - "god-rays/effect.js"
-Cohesion: 0.50
-Nodes (7): aim(), fits(), mount(), params, tones(), uniforms(), warm()
+### Community 1054 - "CanvasBoard"
+Cohesion: 0.07
+Nodes (8): CanvasBoard, fn(), fn(), _cov(), hexc(), sdf_rrect(), sdf_segment(), _Target
 
 ### Community 1055 - "prism-dispersion/effect.js"
 Cohesion: 0.50
@@ -4335,12 +5709,12 @@ Cohesion: 0.25
 Nodes (7): Cost, Credit, Mount, Photo prints, The photograph, When it cannot draw, Where a print goes, and where not
 
 ### Community 1057 - "_scenes/auto.js"
-Cohesion: 0.36
+Cohesion: 0.39
 Nodes (7): claimed, IDS, json(), LOOPING, mountAll(), scenes, srcOf()
 
-### Community 1058 - "agent/skills/vercel-optimize/lib/impact-label.mjs"
-Cohesion: 0.38
-Nodes (10): computeImpactLabel(), cwvIssue(), formatCwvIssue(), formatInteger(), joinEnglish(), parseSigNumber(), round1(), round2() (+2 more)
+### Community 1058 - "Bauhaus"
+Cohesion: 0.06
+Nodes (10): Bauhaus, _box3(), _c(), _face_of(), _find(), _font(), _has(), hexc() (+2 more)
 
 ### Community 1059 - "Diagrams"
 Cohesion: 0.25
@@ -4362,13 +5736,17 @@ Nodes (8): booking-form, calendar-frame, client-slots, integrations-grid, menu-i
 Cohesion: 0.25
 Nodes (8): line-up, peek-list, people-row, photo-band, photo-pair, Photographs, rooms, services and people, rooms-list, services-list
 
+### Community 1064 - "remotion-markup/REFERENCE.md"
+Cohesion: 0.04
+Nodes (49): Usage, Measuring DOM nodes in Remotion, Measuring element dimensions, `<HtmlInCanvasMotionBlur>`, Motion blur, Color picker, 3D content, Advanced Images (+41 more)
+
 ### Community 1065 - "01 · 拆解：拿到一段动画，一小时内拆到能写成代码"
 Cohesion: 0.25
 Nodes (7): 01 · 拆解：拿到一段动画，一小时内拆到能写成代码, 一、先摸物理参数（5 分钟）, 三、量出转场与节奏（15 分钟）, 二、全貌三张图（10 分钟）, 五、分工给 agent 时的写法, 六、产物清单（拆完应该有）, 四、镜内运动：每段里到底什么在动（15 分钟）
 
-### Community 1066 - "drawFigure"
-Cohesion: 0.36
-Nodes (8): 参考实现, drawBust(), drawFigure(), drawPresenter(), presenterFrame(), presenterState(), shadowOf(), speakingAt()
+### Community 1066 - "Crayon"
+Cohesion: 0.06
+Nodes (5): _c(), Crayon, hexc(), _thin(), _thin_font()
 
 ### Community 1067 - "镜头语言：镜头怎么用"
 Cohesion: 0.25
@@ -4398,33 +5776,37 @@ Nodes (8): additionalProperties, properties, type, entry, registry_file, speaker
 Cohesion: 0.43
 Nodes (5): back(), build(), coin(), hud(), qblock()
 
-### Community 1074 - "pageTitle"
-Cohesion: 0.36
-Nodes (8): calPage(), card(), hud(), kw(), pageTitle(), pushK(), txt(), yearAt()
+### Community 1074 - "skill-library/vercel-optimize/lib/route-normalize.mjs"
+Cohesion: 0.06
+Nodes (50): byRoute(), gate(), metadata, ratioOverThreshold(), round2(), sumRows(), applyHardGates(), FLAGS_ENDPOINT (+42 more)
 
 ### Community 1075 - ".agents/skills/vercel-optimize/scripts/gate-investigations.mjs"
-Cohesion: 0.09
-Nodes (32): applyAuthDisqualifier(), AUTH_ROUTE_REGEX, isAuthRoute(), CandidateContractError, candidateLabel(), nonEmptyString(), VALID_SCOPES, validateCandidate() (+24 more)
+Cohesion: 0.10
+Nodes (31): applyAuthDisqualifier(), AUTH_ROUTE_REGEX, isAuthRoute(), CandidateContractError, candidateLabel(), nonEmptyString(), VALID_SCOPES, validateCandidate() (+23 more)
 
 ### Community 1076 - "spacex/scenes/s05.js"
 Cohesion: 0.43
 Nodes (6): arrow(), booster(), boosterPaths(), draw(), plume(), rocket()
 
-### Community 1077 - "draw"
-Cohesion: 0.43
-Nodes (6): chip(), draw(), drawCrewWindow(), drawDragon(), drawISS(), drawShuttle()
+### Community 1077 - "skill-library/vercel-optimize/lib/sanitizers/index.mjs"
+Cohesion: 0.05
+Nodes (44): computeImpactLabel(), cwvIssue(), formatCwvIssue(), formatInteger(), joinEnglish(), parseSigNumber(), round1(), round2() (+36 more)
 
-### Community 1078 - "draw"
-Cohesion: 0.43
-Nodes (6): bar(), booster(), draw(), header(), mark(), note()
+### Community 1078 - "export.py"
+Cohesion: 0.06
+Nodes (28): build(), flac(), _page_audio(), seed_for(), decode(), encode(), _engine(), export() (+20 more)
 
 ### Community 1079 - "12_bauhaus.js"
 Cohesion: 0.46
 Nodes (7): arcs(), cat(), doll(), draw(), grid(), mug(), rod()
 
-### Community 1080 - "draw"
-Cohesion: 0.43
-Nodes (6): chars(), draw(), mirrorRoom(), pumpkin(), room(), table()
+### Community 1080 - "skill-library/vercel-optimize/lib/support-topics.mjs"
+Cohesion: 0.07
+Nodes (52): compareVersion(), HERE, LIBRARY_PATH, libraryForStack(), loadLibrary(), lookupSkillRule(), lookupUrl(), matchesFrameworkVersion() (+44 more)
+
+### Community 1081 - "Overlay"
+Cohesion: 0.06
+Nodes (5): _c(), _closed_spline(), hexc(), _level(), Overlay
 
 ### Community 1082 - "Part 2: Visual Grammar"
 Cohesion: 0.14
@@ -4434,9 +5816,13 @@ Nodes (13): Beat budgeting, Core elements, Cultural adaptation, Motion grammar (
 Cohesion: 0.43
 Nodes (7): algaeShape(), capsule(), chars(), draw(), fallingPaper(), icarus(), wallLife()
 
-### Community 1085 - "wa"
-Cohesion: 0.24
-Nodes (6): wa(), d(), g(), h(), m(), o()
+### Community 1085 - "Ue"
+Cohesion: 0.06
+Nodes (29): Aa(), r(), Bt(), Ue(), m(), eI(), Jl(), Ka() (+21 more)
+
+### Community 1086 - "ie"
+Cohesion: 0.03
+Nodes (11): ie, ne, Vs, vt, xn(), i(), r(), Xs (+3 more)
 
 ### Community 1088 - "Open Skill Library"
 Cohesion: 0.25
@@ -4450,33 +5836,37 @@ Nodes (7): Cloning, design, dubbing, and longer workflows, Connect and discover,
 Cohesion: 0.08
 Nodes (7): GC, jA, kA, OA, Rw, VA, xw
 
-### Community 1092 - ".build"
-Cohesion: 0.17
-Nodes (6): axesOf(), geo(), kindOf(), kindOther(), Program(), s()
+### Community 1091 - "Leather"
+Cohesion: 0.07
+Nodes (9): _cloud(), _dens(), arm(), _grow(), _hex(), Leather, _rgb(), _scales() (+1 more)
 
-### Community 1093 - "still"
-Cohesion: 0.20
-Nodes (14): DATA, FULL, init(), MONTHS, TICKS, init(), PARAMS, init() (+6 more)
+### Community 1092 - "Paid Ads"
+Cohesion: 0.04
+Nodes (54): 1. Campaign Goals, 2. Product & Offer, 3. Audience, 4. Current State, Account Organization, Ad Copy Frameworks, Applying audience knowledge to creative, Attribution Considerations (+46 more)
+
+### Community 1093 - "fx-bars/component.js"
+Cohesion: 0.47
+Nodes (5): DATA, FULL, init(), MONTHS, TICKS
 
 ### Community 1094 - "install.py"
-Cohesion: 0.06
-Nodes (20): BulletWall, EndingAndEmpty, FlatStyleCharacters, NumberCardRule, ScriptNumbers, tags(), TagsColumn, TemplateExample (+12 more)
+Cohesion: 0.26
+Nodes (12): do(), extra_skills(), have(), items(), main(), present(), run(), Runner (+4 more)
 
 ### Community 1095 - "Neesmo director"
 Cohesion: 0.25
 Nodes (7): Neesmo director, Step 1 - Review the script (before anyone renders anything), Step 2 - Break it down like a shooting script, Step 3 - Rhythm pass, Step 4 - Write the files, then run the check, When you are the producer, When you are the supervisor checking the render
 
 ### Community 1096 - "deal.mjs"
-Cohesion: 0.15
-Nodes (16): args, darkIds(), dealOnce(), draw(), fits(), HAS, here, hero (+8 more)
-
-### Community 1098 - "silk-folds/effect.js"
-Cohesion: 0.52
-Nodes (6): cool(), mount(), params, sheenTurn(), tones(), uniforms()
-
-### Community 1099 - "ref"
 Cohesion: 0.17
-Nodes (10): comp, F(), L, Lc, lerpMap(), Q, R(), texts (+2 more)
+Nodes (15): args, darkIds(), dealOnce(), draw(), fits(), HAS, here, { heroes } (+7 more)
+
+### Community 1098 - "XRay"
+Cohesion: 0.06
+Nodes (7): blur(), hexc(), lut(), _Reading, _rgb8(), XRay, __missing__()
+
+### Community 1099 - "Art"
+Cohesion: 0.06
+Nodes (9): Art, fn(), _font(), _glyph(), _is_cjk(), measure(), Receipt, _runs() (+1 more)
 
 ### Community 1100 - "Copy tells"
 Cohesion: 0.29
@@ -4502,21 +5892,33 @@ Nodes (6): 06_renaissance · 1503 文艺复兴盛期（达芬奇式）, v2 返�
 Cohesion: 0.12
 Nodes (16): 10. Acting (characters), 11. Data, explainers, honesty in graphics, 12. Engineering: determinism, capture, blur, encode, 13. Multi-format and parallel builds, 14. Live pages, 1. Register presets, 2. Reading time and holds, 3. Pace and density (+8 more)
 
+### Community 1107 - "QA"
+Cohesion: 0.03
+Nodes (4): gR, QA, Vt(), xN
+
 ### Community 1108 - "ze"
-Cohesion: 0.06
-Nodes (4): Ce, ro(), vn, ze
+Cohesion: 0.03
+Nodes (7): bo, Ce, clampPoint(), ic, ro(), vn, ze
 
 ### Community 1109 - "ao"
-Cohesion: 0.05
-Nodes (9): ao, bo, _o, oo, so, vo(), wo, xo() (+1 more)
+Cohesion: 0.07
+Nodes (6): ao, fo, so, vo(), wo, yo
 
 ### Community 1110 - "Cn"
+Cohesion: 0.11
+Nodes (4): mc(), Cn, fc, Se
+
+### Community 1111 - "scenes-faceless.js"
 Cohesion: 0.05
-Nodes (9): mc(), be(), Cn, fc, jn, mi, Se, vi (+1 more)
+Nodes (43): destroy(), destroy(), destroy(), hash(), leave(), S(), vis(), alpha() (+35 more)
 
 ### Community 1112 - "10_nouveau · 1896 新艺术运动（慕夏海报）"
 Cohesion: 0.29
 Nodes (6): 10_nouveau · 1896 新艺术运动（慕夏海报）, 仍可改进, 母题动画（0.7s 内都要看得见）, 管线, 色板, 踩坑
+
+### Community 1113 - "sfxkit.py"
+Cohesion: 0.06
+Nodes (26): Starting stacks, chip(), clip(), crack(), decay(), _Default, equal_power(), fm() (+18 more)
 
 ### Community 1114 - "bindings"
 Cohesion: 0.29
@@ -4530,33 +5932,29 @@ Nodes (7): provider_options, volcengine, additionalProperties, properties, type,
 Cohesion: 0.48
 Nodes (5): desk(), draw(), frameChar(), insert(), room()
 
-### Community 1117 - "y5_kinetic_type.js"
-Cohesion: 0.48
-Nodes (5): dots(), draw(), drawPage(), ghost(), track()
+### Community 1117 - "dashscope.ts"
+Cohesion: 0.08
+Nodes (48): buildParameters(), clampWan27DerivedSizeToRatioBounds(), DashScopeModelFamily, DashScopeModelSpec, DashScopeResponse, extractImageFromResponse(), findKnownRatioKey(), fitToPixelBudget() (+40 more)
 
 ### Community 1118 - "spacex_lin/scenes/s04.js"
 Cohesion: 0.48
 Nodes (5): cargo(), draw(), moneyBag(), pageA(), pageB()
 
-### Community 1119 - "spacex_lin/scenes/s05.js"
-Cohesion: 0.48
-Nodes (5): boosterAt(), draw(), pageA(), pageB(), recycle()
-
 ### Community 1120 - "spacex_lin/scenes/s06.js"
 Cohesion: 0.48
 Nodes (5): car(), draw(), heavyLaunch(), landing(), orbit()
 
-### Community 1121 - "spacex_lin/scenes/s08.js"
-Cohesion: 0.48
-Nodes (5): calendar(), draw(), pageA(), pageC(), scale()
+### Community 1121 - "LowPoly"
+Cohesion: 0.07
+Nodes (3): hexc(), LowPoly, wing()
 
 ### Community 1122 - "spacex_lin/scenes/s10.js"
 Cohesion: 0.52
 Nodes (5): chopsticks(), draw(), ground(), pageA(), pageB()
 
-### Community 1123 - "path"
-Cohesion: 0.29
-Nodes (4): draw(), draw(), draw(), path()
+### Community 1123 - "Ad Creative"
+Cohesion: 0.04
+Nodes (49): 1. Break into sub-tasks, 1. Platform & Format, 2. Generate in waves, 2. Product & Offer, 3. Audience & Intent, 3. Quality filter, 4. Performance Data (if iterating), 5. Constraints (+41 more)
 
 ### Community 1124 - "24_hopper.js"
 Cohesion: 0.48
@@ -4598,6 +5996,10 @@ Nodes (13): Data collection, Error states and fallbacks, Per-signal source matri
 Cohesion: 0.24
 Nodes (6): wa(), d(), g(), h(), m(), o()
 
+### Community 1134 - "Panel"
+Cohesion: 0.10
+Nodes (3): _c(), hexc(), Panel
+
 ### Community 1135 - "t3_finance_chart · 财经数据图表动画"
 Cohesion: 0.17
 Nodes (11): ① 适用场景, ② 画面构成, ③ 运动轨迹, ④ 转场（常用 5 种）, ⑤ 节奏与文字, ⑦ 代表作品与一手参考, ⑧ 最容易做错的 3 件事, qa 数字（skill `scripts/qa.py`，2026-10-04，审片前） (+3 more)
@@ -4606,17 +6008,17 @@ Nodes (11): ① 适用场景, ② 画面构成, ③ 运动轨迹, ④ 转场（�
 Cohesion: 0.17
 Nodes (11): ① 适用场景, ② 画面构成, ③ 运动轨迹, ④ 转场（常用 6 种）, ⑤ 节奏与文字, ⑦ 代表作品与一手参考, ⑧ 最容易做错的 3 件事, QA（skill `scripts/qa.py`，2026-10-04，修订后终版） (+3 more)
 
-### Community 1137 - "contour-lines/effect.js"
-Cohesion: 0.60
-Nodes (5): fallback(), mount(), params, tones(), uniforms()
+### Community 1137 - "skill-library/vercel-optimize/lib/vercel.mjs"
+Cohesion: 0.11
+Nodes (47): isDailyQuotaExceeded(), aggregateServicesByName(), categorizeError(), checkAuth(), checkCliVersion(), checkObservabilityPlusConfiguration(), classifyObservabilityPlusConfiguration(), exec (+39 more)
 
-### Community 1138 - "dot-terrain/effect.js"
-Cohesion: 0.60
-Nodes (5): fallback(), mount(), params, tones(), uniforms()
+### Community 1138 - "Signup Flow CRO"
+Cohesion: 0.04
+Nodes (47): 1. Minimize Required Fields, 2. Show Value Before Asking for Commitment, 3. Reduce Perceived Effort, 4. Remove Uncertainty, At the Form Level, Audit Findings, B2B SaaS Trial, B2C App (+39 more)
 
-### Community 1139 - "spotlight-cone/effect.js"
-Cohesion: 0.67
-Nodes (5): mount(), params, poolX(), tones(), uniforms()
+### Community 1139 - "Constructivism"
+Cohesion: 0.06
+Nodes (8): _c(), Constructivism, font(), _font_of(), _has(), hexc(), _rotate(), _warp()
 
 ### Community 1140 - "_print-core/auto.js"
 Cohesion: 0.47
@@ -4629,10 +6031,6 @@ Nodes (5): Behaviour, Light on a laptop GPU, Put one on a page, Scene objects (`
 ### Community 1142 - "ew"
 Cohesion: 0.04
 Nodes (11): Aw, ew, jw, nw, qw, SE(), vw, w() (+3 more)
-
-### Community 1143 - "woods_blockout.py"
-Cohesion: 0.26
-Nodes (7): ball(), box(), cyl(), empty(), hold(), mat(), person()
 
 ### Community 1144 - "Backgrounds"
 Cohesion: 0.33
@@ -4686,29 +6084,29 @@ Nodes (5): 14_8bit · 1985 8-bit 像素游戏, 小循环（片中只停约 0.23s
 Cohesion: 0.33
 Nodes (6): 先看状态与迁移范围, 新增研究配方（17种；2026-10-16 起按 16 号协议逐个重做）, 既有36种实做的质量分布与下一步, 时代标本（适合速通、穿越、致敬类）, 材料层（可盖在任何题材上）, 风格总索引（36种既有实做＋16种研究配方，2026-10-15更新）
 
-### Community 1158 - "spacex_lin/scenes/s02.js"
-Cohesion: 0.53
-Nodes (4): building(), draw(), goal(), row()
+### Community 1158 - "Silhouette"
+Cohesion: 0.07
+Nodes (6): _box3(), _c(), Frame, hexc(), Silhouette, _strip()
 
-### Community 1159 - "spacex_lin/scenes/s07.js"
-Cohesion: 0.53
-Nodes (4): draw(), pageA(), pageB(), pageC()
+### Community 1159 - "Launch Strategy"
+Cohesion: 0.04
+Nodes (42): From Shipped Code to Marketing, Ground every claim in the change, Inputs, Translate before you write, Watch for marketing that just became wrong, Weekly digest format, Writing the drafts, At the switch (+34 more)
 
-### Community 1160 - "spacex_lin/scenes/s09.js"
-Cohesion: 0.53
-Nodes (4): draw(), pageA(), pageB(), pageC()
+### Community 1160 - "Video Editing"
+Cohesion: 0.05
+Nodes (42): Import and connect, Install, ITO Production v1 native Fusion presets, Presets, Import and wire, Install on macOS, ITO V28 Fusion compatibility examples, Scope and correction (+34 more)
 
 ### Community 1161 - "Bs"
-Cohesion: 0.06
-Nodes (19): ct(), ml(), wn(), en(), fl(), Hn(), Ji, kn (+11 more)
+Cohesion: 0.07
+Nodes (19): ct(), Fi(), ml(), wn(), bi, en(), fl(), Hn() (+11 more)
 
-### Community 1162 - "draw"
-Cohesion: 0.53
-Nodes (4): coralLayer(), draw(), navyLayer(), yellowLayer()
+### Community 1162 - "Customer Research — Source Guides"
+Cohesion: 0.05
+Nodes (43): Amazon Reviews (for physical products or software with Amazon presence), App Store Reviews (iOS App Store / Google Play), B2C and Consumer App Research, Blog Post and Forum Research, Comparison Content, Competitor Reviews on G2, Confidence Labels in Practice, Consumer Community Platforms (+35 more)
 
-### Community 1163 - "draw"
-Cohesion: 0.60
-Nodes (4): draw(), drawGlobe(), globeAt(), proj()
+### Community 1163 - "Event Marketing"
+Cohesion: 0.05
+Nodes (39): 1. Owned events — maximum control, maximum risk, 2. Trade shows & conferences — someone else's arena, 3. Community events — the compound interest of event marketing, Bigger isn't better (size ↔ ROI is often inverse), Economics — real cost benchmarks, Event Portfolio Strategy — Which Events, Why, and the Economics, Is in-person even necessary? (segment fit first), The 80/20 of event selection (+31 more)
 
 ### Community 1164 - "draw"
 Cohesion: 0.67
@@ -4718,21 +6116,29 @@ Nodes (5): action(), dancer(), draw(), heart(), radiantBaby()
 Cohesion: 0.60
 Nodes (5): astrolabe(), book(), build(), draw(), fig()
 
-### Community 1169 - ".getUniformFromNode"
-Cohesion: 0.06
-Nodes (8): GC, jA, kA, OA, Rw, uw, VA, xw
+### Community 1166 - "The 139 Marketing Ideas"
+Cohesion: 0.05
+Nodes (41): Case Library (inspiration fuel), Corey's Unicorn Floatie Campaign, Direct Mail: The 3-Rule Framework, Guerrilla Marketing (#121), How to Use This With a Client, The ROI discipline, Audience-Specific (137-139), Competitor & Comparison (11-13) (+33 more)
 
-### Community 1170 - "svg-kit.js"
-Cohesion: 0.15
-Nodes (6): formShader(), sources(), def(), mottlePattern(), mottleURL(), mulberry32()
+### Community 1168 - "Schema Markup Examples"
+Cohesion: 0.05
+Nodes (42): Article / BlogPosting, BreadcrumbList, Contents, Event, FAQPage, HowTo, Implementation Example (Next.js), LocalBusiness (+34 more)
+
+### Community 1169 - "co-marketing/SKILL.md"
+Cohesion: 0.05
+Nodes (41): 1. Integrations, 2. Reseller programs, 3. Affiliate programs, 4. Co-marketing, 5. App Store / Marketplace, Choosing where to start, Partnership Types, 1. Audience Overlap Analysis (+33 more)
+
+### Community 1170 - "Link Building"
+Cohesion: 0.05
+Nodes (39): "Best X" evaluation, Broken link, Building the List, Prospecting and Outreach, Qualifying, Resource page, Tracking, Unlinked mention (+31 more)
 
 ### Community 1171 - "draw"
 Cohesion: 0.60
 Nodes (5): boyGoat(), build(), draw(), leaves(), woman()
 
-### Community 1172 - "init"
-Cohesion: 0.60
-Nodes (5): draw(), house(), init(), paint(), pos()
+### Community 1172 - "skill-library/vercel-optimize/lib/workspace-resolver.mjs"
+Cohesion: 0.09
+Nodes (40): buildPackageLookup(), DEFAULT_RESOLVE_OPTIONS, detectMonorepoRoot(), escapeRegExp(), expandParts(), expandResolvedSpecifier(), expandPureBarrel(), expandSuffixFanout() (+32 more)
 
 ### Community 1173 - "contact_links"
 Cohesion: 0.33
@@ -4740,31 +6146,31 @@ Nodes (5): blank_issues_enabled, contact_links, about, name, url
 
 ### Community 1175 - "Ot"
 Cohesion: 0.03
-Nodes (11): an, dA, kx, la, load(), on, Ot, Qt (+3 more)
+Nodes (12): Ax, dA, kr, la, load(), Lr, on, Ot (+4 more)
 
 ### Community 1176 - "xl"
 Cohesion: 0.05
-Nodes (7): gu, ku(), ma, RE, Tt, Ya(), Yl
+Nodes (6): ca, da(), gu, ha(), ma, RE
 
-### Community 1177 - "参考实现：同一个房间，十六种画法（2026-11-09）"
-Cohesion: 0.40
-Nodes (4): 参考实现：同一个房间，十六种画法（2026-11-09）, 改成自己的片子, 角色帧, 跑起来
+### Community 1177 - "The Templates"
+Cohesion: 0.05
+Nodes (41): 10. Press Mention, 11. Lifestyle Hero, 12. Numbered List, 13. FAQ Card, 14. Competitor Callout, 15. Origin Story, 16. Grid Static (Multi-SKU / Bundle), 17. Callout (+33 more)
 
 ### Community 1178 - "yy"
-Cohesion: 0.14
-Nodes (3): Sy, Y_, yy
+Cohesion: 0.10
+Nodes (4): Sy, vy, Y_, yy
 
 ### Community 1179 - "agent/skills/vercel-optimize/SKILL.md"
-Cohesion: 0.27
-Nodes (4): Install, Procedure, Requirements, vercel-optimize
+Cohesion: 0.07
+Nodes (27): Install, Procedure, Requirements, vercel-optimize, defaultNormalize(), normalizeColdStart(), normalizerFor(), QUERIES (+19 more)
 
 ### Community 1180 - "bm"
-Cohesion: 0.14
-Nodes (3): bm, _M, xM
+Cohesion: 0.12
+Nodes (5): bm, gM, _M, vM, xM
 
-### Community 1181 - "brand/figures.js"
-Cohesion: 0.11
-Nodes (21): featherPaint(), fold(), fold(), laurel(), face(), FATHER, FATHER_PAL, fold() (+13 more)
+### Community 1181 - "FFmpeg Captions and Subtitles (2025)"
+Cohesion: 0.05
+Nodes (40): Accessibility, Add CEA-608 Captions, Adding Subtitle Tracks (Soft Subs), ASS Alignment Values, ASS Style Parameters, Basic Subtitle Burn-in, Batch Processing, Best Practices (+32 more)
 
 ### Community 1182 - "agent/skills/vercel-optimize/scripts/deep-dive.mjs"
 Cohesion: 0.17
@@ -4774,13 +6180,17 @@ Nodes (17): escapeODataString(), mergeIntoEvidence(), odataEq(), SCANNER_KINDS, 
 Cohesion: 0.60
 Nodes (5): cut_short(), finding(), print_entries(), print_headers(), session-start-scan.sh script
 
+### Community 1184 - "skill-library/vercel-optimize/lib/investigation-brief.mjs"
+Cohesion: 0.12
+Nodes (38): absoluteBriefPath(), briefRoots(), buildBrief(), cachePolicyGuidance(), capBriefFiles(), citationSubset(), closestAncestorLayoutFiles(), inferFrameworkPlaybook() (+30 more)
+
 ### Community 1185 - "the-thing-in-the-woods.md"
 Cohesion: 0.18
 Nodes (10): **Colour grading**, **Creature design**, **Editing rhythm**, **Environmental VFX**, **SCENE 01 — SOMETHING IS WATCHING**, **SCENE 02 — THE VOICE**, **SCENE 03 — THE REVEAL**, **SCENE 04 — THE END** (+2 more)
 
 ### Community 1186 - "reduced"
-Cohesion: 0.24
-Nodes (12): init(), STILL, init(), PARAMS, draw(), init(), PARAMS, fill() (+4 more)
+Cohesion: 0.28
+Nodes (10): init(), STILL, init(), PARAMS, init(), PARAMS, fill(), isDark() (+2 more)
 
 ### Community 1187 - "Changelog"
 Cohesion: 0.40
@@ -4798,13 +6208,13 @@ Nodes (5): footer-columns, footer-dark, footer-statement, footer-visit, Footers
 Cohesion: 0.40
 Nodes (5): nav-cards, nav-centre, nav-mega, nav-split, Navigation
 
-### Community 1192 - "Pass"
-Cohesion: 0.15
-Nodes (3): makeTex(), Pass, pat()
-
 ### Community 1193 - "06 · 口播驱动的艺术短片（方法草案，待第一支实片验证）"
 Cohesion: 0.40
 Nodes (4): 06 · 口播驱动的艺术短片（方法草案，待第一支实片验证）, 与视频管线的分工, 和速通片的区别, 流程
+
+### Community 1194 - "BlackFigure"
+Cohesion: 0.09
+Nodes (11): _bilinear(), BlackFigure, draw(), draw(), draw(), box(), env(), blur_h() (+3 more)
 
 ### Community 1195 - "11 · 长卷穿越片：一个人从左走到右，穿过一幅幅名画"
 Cohesion: 0.40
@@ -4812,7 +6222,7 @@ Nodes (4): 11 · 长卷穿越片：一个人从左走到右，穿过一幅幅名
 
 ### Community 1196 - "shared.js"
 Cohesion: 0.16
-Nodes (14): grab(), inkPalette(), mqHover, mqReduce, nextFrame(), pendingStills, roundRect(), safe() (+6 more)
+Nodes (20): init(), PARAMS, init(), grab(), hoverable(), markPending(), mqHover, mqReduce (+12 more)
 
 ### Community 1197 - "镜头表模板：先镜头表，再动手"
 Cohesion: 0.40
@@ -4822,21 +6232,21 @@ Nodes (4): 怎么写, 检查, 示例：为什么面包会发霉（54 秒，横�
 Cohesion: 0.40
 Nodes (4): 09_postimp · 1889 梵高（标杆实现）, 关键参数, 坑, 管线
 
-### Community 1199 - "y1_kurzgesagt.js"
-Cohesion: 0.60
-Nodes (3): camAt(), draw(), drawLevel()
+### Community 1199 - "replicate.ts"
+Cohesion: 0.12
+Nodes (36): buildInput(), buildNanoBananaInput(), buildSeedreamInput(), buildWanInput(), createPrediction(), DOCUMENTED_REPLICATE_ASPECT_RATIOS, downloadImage(), extractOutputUrl() (+28 more)
 
-### Community 1200 - "y2_vox.js"
-Cohesion: 0.70
-Nodes (4): draw(), drawItem(), imgBox(), init()
+### Community 1200 - "Mask"
+Cohesion: 0.10
+Nodes (13): fn(), fn(), fn(), fn(), fn(), fn(), fn(), _vspec() (+5 more)
 
 ### Community 1201 - "y3_whiteboard.js"
 Cohesion: 0.60
 Nodes (4): draw(), init(), layout(), penAt()
 
-### Community 1203 - ".agents/skills/vercel-optimize/lib/sanitizers/count-correct.mjs"
-Cohesion: 0.27
-Nodes (8): apply(), COUNT_CLAIM_TYPES, metadata, rewriteCount(), apply(), metadata, STRIP_DIRECTIVES, escapeRegex()
+### Community 1203 - "Client Types — Variations by Business Model"
+Cohesion: 0.05
+Nodes (38): AARRR emphasis, AARRR emphasis, AARRR emphasis, AARRR emphasis, AARRR emphasis, AARRR emphasis, AARRR emphasis, Archetype 1 — B2B SaaS (+30 more)
 
 ### Community 1204 - "draw"
 Cohesion: 0.70
@@ -4862,6 +6272,14 @@ Nodes (4): Migrating a pre-3.0 single-file log, Procedure, Rollback, What the sc
 Cohesion: 0.40
 Nodes (4): Contents, Partially actioning a multi-skill observation — the carrier pattern, Skill families and the sibling check, Skill families — the sibling check and the carrier pattern
 
+### Community 1211 - "Google Ads Setup"
+Cohesion: 0.05
+Nodes (37): Account Foundation, Account Foundation, Account Foundation, Ad Extensions, Analytics Integration, Audience Setup, Audience Setup, Audience Setup (+29 more)
+
+### Community 1212 - "claude-drawing-skill/README.md"
+Cohesion: 0.08
+Nodes (30): Claude Drawing · gallery · 画廊, Gallery · 画廊, Claude Drawing · draw-on GIFs · 作画动图, Claude Drawing · principles, Claude 绘图 · 作画要点, Claude Drawing · styles in depth, Why code instead of an image model?, Claude 绘图 · 画风详解 (+22 more)
+
 ### Community 1213 - "agent/skills/vercel-optimize/references/scoring.md"
 Cohesion: 0.20
 Nodes (9): Discountable vs non-discountable SKUs, Impact framing — the magnitude rule, `impactLabel` schema, Playbook selection matrix, Quality floor and prune rules, Sort order and platform-rec cap, Step 4 — Score and report, Table of contents (+1 more)
@@ -4878,13 +6296,13 @@ Nodes (4): `router.back()` and Browser Back Button, Shared Element Readiness, Tr
 Cohesion: 0.40
 Nodes (4): Rules the check enforces, script_review.json, shotlist.json, shotlist.json and script_review.json
 
-### Community 1217 - "poolCap"
-Cohesion: 0.24
-Nodes (7): acquire(), LiveSet, poolCap(), tpAdd(), tpHeld(), tpMax(), unwait()
-
 ### Community 1218 - "Transition Types"
 Cohesion: 0.50
 Nodes (4): `router.back()` and Browser Back Button, Shared Element Readiness, Transition Types, Types and Suspense
+
+### Community 1219 - ".state"
+Cohesion: 0.15
+Nodes (6): init(), init(), done(), reset(), init(), POINTER_SVG
 
 ### Community 1220 - "Performance budget"
 Cohesion: 0.50
@@ -4902,169 +6320,377 @@ Nodes (3): 05 · 节奏与配乐, 和画面的对位, 要点
 Cohesion: 0.50
 Nodes (4): 2026-10-15 · 整体语言研究（尚待跨场景验证）, 2026-10-15 · 新场景工程试作, 25_ghibli · 吉卜力视觉家族：整体语言＋既有背景实做, 既有水彩背景示例（历史实现，不是风格定义）
 
+### Community 1224 - "scenes-story.js"
+Cohesion: 0.08
+Nodes (30): chip(), cursor(), embossed(), shadow(), sheet(), sheetFill(), text(), stamp() (+22 more)
+
+### Community 1225 - "Clay"
+Cohesion: 0.08
+Nodes (3): _c(), Clay, hexc()
+
 ### Community 1227 - "SpaceX口播动画参考代码"
 Cohesion: 0.50
 Nodes (3): SpaceX口播动画参考代码, 使用边界, 第三方笔顺数据
 
-### Community 1228 - "draw"
-Cohesion: 0.83
-Nodes (3): build(), draw(), init()
+### Community 1228 - "Pricing Strategy"
+Cohesion: 0.05
+Nodes (37): 1. Business Context, 2. Value & Competition, 3. Current Performance, 4. Goals, Above the Fold, Avoid the $9 trap, Before Setting Prices, Before Starting (+29 more)
 
 ### Community 1229 - "set-fields.sh"
 Cohesion: 0.83
 Nodes (3): cut_short(), no(), set-fields.sh script
 
+### Community 1231 - "compositions.md"
+Cohesion: 0.06
+Nodes (31): Matching dimensions of a video, Return value, Setting a default outName, Setting duration based on a video, Setting duration based on multiple videos, Transforming props, Using calculateMetadata, Default Props and scaffold metadata (+23 more)
+
 ### Community 1232 - "Briefs and templates"
 Cohesion: 0.17
 Nodes (11): 1. TREATMENT.md, 2. timeline.json, 3. FACTS.md, 4. Shot spec (for complex shots), 5. Style spec (when a look should be reusable), 6. Prompt for another agent, 7. Parallel build brief, 8. Delivery report (+3 more)
 
-### Community 1310 - "kw"
-Cohesion: 0.20
-Nodes (3): jC, kw, ta
+### Community 1233 - "project.py"
+Cohesion: 0.11
+Nodes (19): _check_chain(), _check_denoise(), _check_doubled_takes(), _check_instrument(), _check_layer(), _check_loop_layer(), _check_notes(), _check_sample() (+11 more)
+
+### Community 1234 - "Quick Reference"
+Cohesion: 0.06
+Nodes (35): Add Fade In/Out, Audio out of sync after speed change, Batch Convert GIFs, Batch Export for All Platforms, Common Issues, Compress Video, Concatenate Videos, Convert Audio Formats (+27 more)
+
+### Community 1235 - "skill-library/vercel-optimize/SKILL.md"
+Cohesion: 0.07
+Nodes (27): Install, Procedure, Requirements, vercel-optimize, defaultNormalize(), normalizeColdStart(), normalizerFor(), QUERIES (+19 more)
+
+### Community 1236 - "canvasboard.py"
+Cohesion: 0.09
+Nodes (17): _arc_pts(), _arclen(), bezier(), fn(), _cjk(), _cut(), _dashes(), _env() (+9 more)
+
+### Community 1237 - "Roblox Camera: Full Reference"
+Cohesion: 0.06
+Nodes (30): Camera, Basic tween, Camera in Studio MCP, Camera Methods (full), Camera Properties (full), CameraSubject, CameraType Enum, CFrame Math (+22 more)
+
+### Community 1241 - "Voice & Audio Generation"
+Cohesion: 0.06
+Nodes (34): Ad Creative Use Cases, Cartesia Sonic, Choosing the Right Tool, Code-Based Video, Code-Based Workflow for Ad Creative, Cost Comparison for 100 Ad Variations, ElevenLabs, Flux (Black Forest Labs) (+26 more)
+
+### Community 1247 - "scenes-life.js"
+Cohesion: 0.07
+Nodes (40): destroy(), clamp(), D, deepness(), E, gloss(), groove(), lerp() (+32 more)
+
+### Community 1279 - "squarespace-forms.js"
+Cohesion: 0.14
+Nodes (29): allSaveEntries(), blockFor(), createWatcher(), check(), cleanup(), domConfirmsSuccess(), fire(), markers() (+21 more)
+
+### Community 1280 - "Part B: diagnostic reference"
+Cohesion: 0.06
+Nodes (33): 1.1 Conversion action status - Goals > Conversions > Summary, 1.2 Built-in Troubleshoot flow / Tag Assistant, 1.3 Diagnostics tab (enhanced conversions), 1.4 Auto-tagging setting, 1.5 Other account-level surfaces, 2.1 Google tag (gtag.js), 2.2 Event snippet, 2.3 GTM pattern (+25 more)
+
+### Community 1282 - "jumpTo"
+Cohesion: 0.07
+Nodes (30): jumpTo(), Moving Map Render Stability, Plate sizing and sharpness, Required pattern: fixed map plate, Symptom and cause, Verification, Animated flight route example, Basic map example (+22 more)
+
+### Community 1283 - "Gemini API Development Skill"
+Cohesion: 0.06
+Nodes (33): Antigravity Agent, Content types (inside `content` array on `model_output` and `user_input` steps), Critical Rules (Always Apply), Current Agents, Current Models (Use These), Current SDKs, Custom Agents, Data Model (+25 more)
+
+### Community 1284 - "Scenes"
+Cohesion: 0.06
+Nodes (34): pushAt(), article, Audio ceiling, bars, camSplit (over), camTile (over), capStyles (over), chat (+26 more)
+
+### Community 1285 - "Step 1.4 — Conduct structured intake"
+Cohesion: 0.06
+Nodes (33): Failure modes to watch for, Intake 10 — Strategic posture, Intake 1 — Client overview, Intake 2 — ICP, Intake 3 — Funnel state today, Intake 4 — Funding state, Intake 5 — Team, Intake 6 — Budget (+25 more)
+
+### Community 1286 - "remotion-best-practices/SKILL.md"
+Cohesion: 0.06
+Nodes (28): Fetching a page as Markdown, Searching the docs, Workflow, Remotion License, General rendering strategy, Transparent videos, Rendering Transparent Videos, Transparent ProRes (+20 more)
+
+### Community 1287 - "teardown.mjs"
+Cohesion: 0.10
+Nodes (32): adLibraryLinks(), analyzeMoves(), ATS_PATTERNS, cell(), CLUSTER_DAYS, cmdFilings(), cmdScAds(), cmdSubdomains() (+24 more)
+
+### Community 1288 - "library.mjs"
+Cohesion: 0.12
+Nodes (29): argv, expand(), HOME(), importProject(), libOf(), link(), linkTo(), load() (+21 more)
+
+### Community 1289 - "skill-library/vercel-optimize/scripts/render-report.mjs"
+Cohesion: 0.14
+Nodes (32): candidateTarget(), contradictsNoChangeReason(), evidenceText(), hasImplementationGradeObservationAction(), hasStaleNextCacheApiObservation(), hasUnsafeBotProtectionObservation(), hasUnsupportedCacheLifeCdnClaim(), hasUnsupportedCacheLifeCdnText() (+24 more)
+
+### Community 1294 - "images.mjs"
+Cohesion: 0.08
+Nodes (33): resolve(), argv, codex(), [CODEX, CODEX_ARGS], CODEX_HOME, codexReady(), conc, DEFAULT_MODEL (+25 more)
+
+### Community 1300 - "demo/render.py"
+Cohesion: 0.12
+Nodes (26): caption(), boat(), cap_at(), clamp_cam(), compose(), contact(), ease(), frame() (+18 more)
+
+### Community 1301 - "_c"
+Cohesion: 0.10
+Nodes (5): _c(), dpaint(), seg(), paint(), seg()
+
+### Community 1302 - "PopSilkscreen"
+Cohesion: 0.10
+Nodes (5): _c(), hexc(), PopSilkscreen, streaks(), _sample()
+
+### Community 1303 - "ink"
+Cohesion: 0.16
+Nodes (23): mouse(), wendel_body(), crack(), dash_rows(), grain(), ink(), masonry(), path_d() (+15 more)
+
+### Community 1304 - "seedream.ts"
+Cohesion: 0.14
+Nodes (26): assertSupportedModel(), buildImageInput(), buildRequestBody(), downloadImage(), extractImageFromResponse(), generateImage(), getApiKey(), getBaseUrl() (+18 more)
+
+### Community 1305 - "ae"
+Cohesion: 0.08
+Nodes (3): workingColorSpace(), ae, Et()
+
+### Community 1306 - "paint_texture.py"
+Cohesion: 0.10
+Nodes (20): args(), check_mask(), describe(), dilate(), evaluate(), hex_to_linear(), linear_to_hex(), linear_to_srgb() (+12 more)
+
+### Community 1310 - "Team and Agency Model — Hire for Strategy, Outsource Execution"
+Cohesion: 0.06
+Nodes (31): Before starting, Content Marketing — the trust engine, During engagement, Early stage (pre-product-market-fit), Growth Marketing — the demand engine, Growth stage (post-PMF, scaling what works), High-leverage combinations, How this informs the plan (+23 more)
+
+### Community 1311 - "Short-Form Video: Hooks, Scripts & Strategy"
+Cohesion: 0.06
+Nodes (32): Additional Video Structures, Analytics & Iteration, Audio Strategy, B-Roll Heavy, Batch Creation Workflow, Contrast Hooks (Best for educational content and decisions), Controversial Hooks (Best for comments), Curiosity Hooks (Best for engagement) (+24 more)
 
 ### Community 1312 - "Vox-Style Explainer Video Pipeline"
 Cohesion: 0.17
 Nodes (11): Orchestration notes, Prerequisites, Project structure, References, Stage 1 — Script, Stage 2 — Voiceover (xAI TTS v1), Stage 3 — Keyframes (Seedream 5.0 Pro), Stage 4 — Animation (Gemini Omni Flash) (+3 more)
 
+### Community 1313 - "Social Content"
+Cohesion: 0.06
+Nodes (32): Analytics & Optimization, Batching Strategy (2-3 hours weekly), Building Relationships, Content Calendar Structure, Content Ideas by Situation, Content Pillars Framework, Contrarian Hooks, Curiosity Hooks (+24 more)
+
+### Community 1314 - "skill-library/vercel-optimize/lib/extract-claims.mjs"
+Cohesion: 0.18
+Nodes (31): asArray(), cacheRecommendationFiles(), extractClaims(), isCacheCandidate(), mentionsAuthSensitiveParallelization(), mentionsCachedNotFoundOr404(), mentionsCacheLifeCdnHeaderClaim(), mentionsCacheLifetimeChange() (+23 more)
+
+### Community 1316 - "midifile.py"
+Cohesion: 0.10
+Nodes (16): _music_midi(), bar_of(), _bars(), _decoded(), describe(), _in_effect(), load(), _note_name() (+8 more)
+
+### Community 1317 - ".ink"
+Cohesion: 0.13
+Nodes (3): arch(), deepen(), rect()
+
 ### Community 1318 - "Po"
 Cohesion: 0.20
 Nodes (3): Po, Qs(), xo()
 
-### Community 1320 - "Vercel Optimize"
-Cohesion: 0.25
-Nodes (8): Failure Copy, Final Customer Terms, Framework Support, Prerequisites, Recommendation Rules, Run Directory, Scanner Rules, Vercel Optimize
-
-### Community 1323 - "brand/angel.js"
-Cohesion: 0.16
-Nodes (18): ANGEL, ANGEL_PAL, chalice(), deck(), feathers(), ground(), iT, medallion() (+10 more)
+### Community 1323 - "Browser-side tracking: the complete free path"
+Cohesion: 0.06
+Nodes (30): Advanced Matching, Aggregated Event Measurement (historical note), Browser-side tracking: the complete free path, Common failures, Conversion tracking, Conversions API (CAPI), Debugging tools, Enhanced Conversions (+22 more)
 
 ### Community 1324 - "agent/skills/vercel-optimize/lib/scanners/turbo-force-bypass.mjs"
 Cohesion: 0.48
 Nodes (6): detectBuildCacheDisabled(), lineOfMatch(), metadata, safeScripts(), scan(), truncate()
 
-### Community 1327 - "pElbow"
-Cohesion: 0.62
-Nodes (7): joint(), outline(), P(), pCurve(), pElbow(), pLine(), r1()
+### Community 1325 - "Copywriting"
+Cohesion: 0.06
+Nodes (31): 1. Page Purpose, 2. Audience, 3. Product/Offer, 4. Context, Above the Fold, Alternatives, Annotations, Be Direct (+23 more)
+
+### Community 1326 - "MapTiler maps in Remotion"
+Cohesion: 0.06
+Nodes (27): [CesiumJS](techniques/cesium/TECHNIQUE.md), [Mapbox](techniques/mapbox/TECHNIQUE.md), [MapLibre](techniques/maplibre/TECHNIQUE.md), [MapTiler](techniques/maptiler/TECHNIQUE.md), Remotion Maps, [Static map](techniques/static-map/TECHNIQUE.md), Build the flight, Camera behavior (+19 more)
+
+### Community 1327 - "MapTiler maps in Remotion"
+Cohesion: 0.06
+Nodes (27): [CesiumJS](techniques/cesium/TECHNIQUE.md), [Mapbox](techniques/mapbox/TECHNIQUE.md), [MapLibre](techniques/maplibre/TECHNIQUE.md), [MapTiler](techniques/maptiler/TECHNIQUE.md), Remotion Maps, [Static map](techniques/static-map/TECHNIQUE.md), Build the flight, Camera behavior (+19 more)
 
 ### Community 1330 - "tone"
-Cohesion: 0.25
-Nodes (9): init(), PARAMS, init(), fallback(), LAYERS, NICE, PARAMS, readData() (+1 more)
+Cohesion: 0.32
+Nodes (7): init(), draw(), fallback(), LAYERS, NICE, PARAMS, readData()
 
 ### Community 1331 - ".getDataFromNode"
-Cohesion: 0.10
-Nodes (3): pw, Tw, uw
+Cohesion: 0.07
+Nodes (4): cw, pw, Tw, uw
 
 ### Community 1333 - "bm"
-Cohesion: 0.13
-Nodes (3): bm, _M, xM
+Cohesion: 0.12
+Nodes (5): bm, gM, _M, vM, xM
+
+### Community 1334 - "skill-library/vercel-optimize/references/playbooks/ai-application.md"
+Cohesion: 0.06
+Nodes (25): AI application, Cross-references, Frequent gotchas, Priority patterns, Typical billing shape, Do Not Recommend When, Evidence To Check, Investigation Brief (+17 more)
 
 ### Community 1335 - "yy"
-Cohesion: 0.05
-Nodes (8): af, Ev, Sy, Tv, vy, wv, Y_, yy
+Cohesion: 0.14
+Nodes (3): Sy, Y_, yy
+
+### Community 1336 - "React View Transitions"
+Cohesion: 0.06
+Nodes (31): Accessibility, Animation Triggers, Availability, Choosing Animation Style, Common Patterns, Composing Shared Elements with List Identity, Core Concepts, Critical Placement Rule (+23 more)
+
+### Community 1337 - "dsp.py"
+Cohesion: 0.09
+Nodes (14): downsample(), fft_convolve(), fir_lowpass(), upsample(), _coefficient(), compress(), limit(), _limit_gain() (+6 more)
 
 ### Community 1338 - "ka"
-Cohesion: 0.11
+Cohesion: 0.12
 Nodes (3): Hs, js, ka
+
+### Community 1341 - "google.ts"
+Cohesion: 0.16
+Nodes (25): addAspectRatioToPrompt(), buildGoogleUrl(), buildPromptWithAspect(), extractInlineImageData(), extractPredictedImageData(), generateImage(), generateWithGemini(), generateWithImagen() (+17 more)
+
+### Community 1344 - "e"
+Cohesion: 0.06
+Nodes (41): Uc(), xc(), yc(), Ai(), animateValues(), ao(), Ar, As() (+33 more)
+
+### Community 1348 - "Card"
+Cohesion: 0.10
+Nodes (4): Principles (the checklist Claude uses), 作画要点（Claude 交图前逐条自查）, Card, _geo_fill()
 
 ### Community 1350 - ".agents/skills/vercel-optimize/lib/scanners/turbo-force-bypass.mjs"
 Cohesion: 0.48
 Nodes (6): detectBuildCacheDisabled(), lineOfMatch(), metadata, safeScripts(), scan(), truncate()
 
 ### Community 1354 - "studio.js"
-Cohesion: 0.16
-Nodes (24): chart(), chatHtml(), enhance(), guide(), onboarding(), openChd(), openVideo(), paintNt() (+16 more)
+Cohesion: 0.12
+Nodes (31): emit(), isForm(), notify(), submit(), check(), stop(), visible(), chart() (+23 more)
 
 ### Community 1356 - "agent/skills/vercel-optimize/lib/scanners/large-static-asset.mjs"
 Cohesion: 0.36
 Nodes (7): formatBytes(), metadata, scan(), shouldSkip(), SKIP_EXTENSIONS, SKIP_PATH_PREFIXES, walk()
 
-### Community 1357 - "Dt"
-Cohesion: 0.04
-Nodes (15): bt(), Dt, ea, ee, fs(), G(), j(), V() (+7 more)
+### Community 1357 - "constructor"
+Cohesion: 0.03
+Nodes (37): bindSkeletons(), bt(), cn, constructor(), a(), o(), ea, ee (+29 more)
 
-### Community 1359 - "Verification"
-Cohesion: 0.25
-Nodes (7): Claim types, Dispositions, Re-gen trigger and accept criteria, Table of contents, Verification, Verifier implementation, Why mechanical verification
+### Community 1359 - "Code Review and Quality"
+Cohesion: 0.07
+Nodes (29): 1. Correctness, 2. Readability & Simplicity, 3. Architecture, 4. Security, 5. Performance, Change Descriptions, Change Sizing, Code Review and Quality (+21 more)
 
 ### Community 1360 - "Neesmo automator: automations are scripts"
 Cohesion: 0.40
 Nodes (4): Manage, Neesmo automator: automations are scripts, Spot new ones, Steps
 
-### Community 1361 - "F"
-Cohesion: 0.29
-Nodes (5): apply_holds(), key(), shot(), bone(), F()
+### Community 1361 - "The 17 sections (scored 0–5 each)"
+Cohesion: 0.07
+Nodes (29): 10. Sales material, 11. Messaging, 12. Pricing, 13. CRO (conversion rate optimization), 14. GTM launches, 15. Ads (paid), 16. SEO, 17. Internationalization (+21 more)
+
+### Community 1362 - "Measurement Framework — KPIs, North Stars, Cadence"
+Cohesion: 0.07
+Nodes (29): Acquisition leading indicators, Activation leading indicators, Anchoring against the VC growth path, B2B SaaS (subscription), Commerce (DTC, non-subscription), Content / media business, D2C consumer app (subscription), Data sources mapping (+21 more)
+
+### Community 1365 - "mesh_pipeline.py"
+Cohesion: 0.14
+Nodes (16): apply_all_transforms(), bake_normal(), decimate(), drop_specks(), import_any(), join_meshes(), main(), normalise_scale() (+8 more)
 
 ### Community 1368 - "Sound: clock, grid, cues, silence, mix"
 Cohesion: 0.20
 Nodes (9): 1. Choose the clock, 2. Music-led: picking the track and fitting the grid, 3. Voice-led: script, VO, word timing, 4. SFX: vocabulary and placement, 5. Silence and the payoff, 6. Mix and loudness, 7. Verification, Contents (+1 more)
 
-### Community 1373 - "37_rick_morty · Rick & Morty扁平描边卡通"
-Cohesion: 0.33
-Nodes (6): 37_rick_morty · Rick & Morty扁平描边卡通, 从参考帧迁移到其他场景, 可运行起点, 画法与运动, 起手必查, 验证与后续回流
+### Community 1372 - "Test-Driven Development"
+Cohesion: 0.07
+Nodes (29): Browser Testing with DevTools, Common Rationalizations, DAMP Over DRY in Tests, Decision Guide, Discover the Stack First, Name Tests Descriptively, One Assertion Per Concept, Overview (+21 more)
 
-### Community 1375 - "agent/skills/vercel-optimize/lib/gates/scanner-driven.mjs"
-Cohesion: 0.36
-Nodes (8): candidateForGroup(), gate(), groupFindings(), metadata, observedCacheHitRate(), questionFor(), SCANNER_GATES, uniqueStrings()
+### Community 1373 - "cast.py"
+Cohesion: 0.14
+Nodes (19): hatto_body(), hatto_head(), hatto_mouth(), jaw(), lantern(), mitre(), pip_head(), smooth01() (+11 more)
 
 ### Community 1376 - "ffmpeg Assembly Recipes"
 Cohesion: 0.22
 Nodes (8): 1. Conform each clip to its beat duration, 2. Concatenate video, 3. Build the VO track, 4. Music: loop/trim + duck under narration, 5. Subtitles (.ass), 6. Final mux: burn subs + encode, 7. QC checklist, ffmpeg Assembly Recipes
 
-### Community 1378 - "brand/figures2.js"
-Cohesion: 0.16
-Nodes (11): A, band(), face(), FATHER2, FATHER2_PAL, helm2(), SON2, SON2_LOYAL (+3 more)
+### Community 1377 - "Context Engineering"
+Cohesion: 0.07
+Nodes (28): Anti-Patterns, Common Rationalizations, Compress before dropping, Confusion Management, Context Budget Management, Context Engineering, Context Packing Strategies, Level 1: Rules Files (+20 more)
+
+### Community 1378 - "Copy Frameworks Reference"
+Cohesion: 0.07
+Nodes (29): Additional Formulas, Audience-Focused, Benefits Section, Clarity Beats Cleverness (the metrics), Clarity & Message-Market Fit, Compact Landing Page, Contents, Copy Frameworks Reference (+21 more)
+
+### Community 1379 - "Pass"
+Cohesion: 0.15
+Nodes (3): makeTex(), Pass, pat()
+
+### Community 1380 - "Offer Formats by Business Type"
+Cohesion: 0.07
+Nodes (29): 1:1 vs group, Agency retainer, Async vs cohort-based, Choosing your format, Coaching (1:1, group, mastermind), Course (async, cohort-based, live), Default format, Default format (+21 more)
 
 ### Community 1381 - "fx-dither-object/component.js"
-Cohesion: 0.33
-Nodes (8): DRAW, drawing(), init(), objectEffect(), OBJECTS, SCHEMA, tones(), fx
+Cohesion: 0.27
+Nodes (12): DRAW, drawing(), init(), objectEffect(), OBJECTS, SCHEMA, tones(), init() (+4 more)
 
-### Community 1382 - "fh"
-Cohesion: 0.70
-Nodes (5): fh(), f(), g(), m(), p()
+### Community 1382 - "update"
+Cohesion: 0.07
+Nodes (18): Eh, _lendControlInterpolant(), Mh, bh(), Ch(), fh(), f(), g() (+10 more)
+
+### Community 1383 - "remotion-markup/remotion-maps/techniques/maptiler/assets/RiverReveal.tsx"
+Cohesion: 0.10
+Nodes (22): CountryLabel(), clamp01(), Country, countryPolygons, DRAW, EMPTY, END, lerp() (+14 more)
 
 ### Community 1384 - "Implementation Workflow"
 Cohesion: 0.25
 Nodes (8): Implementation Workflow, Step 1: Audit the App, Step 2: Add CSS Recipes, Step 3: Isolate Persistent Elements, Step 4: Add Directional Page Transitions, Step 5: Add Suspense Reveals, Step 6: Add Shared Element Transitions, Step 7: Verify Each Navigation Path
 
-### Community 1387 - "ground"
-Cohesion: 0.33
-Nodes (3): ground(), pbr(), _plain()
+### Community 1385 - "measure"
+Cohesion: 0.14
+Nodes (27): edgeRGB(), font(), measure(), midBase(), wrap(), zoomAt(), bandCaption(), blockCaption() (+19 more)
+
+### Community 1386 - "SMS Sequence Templates"
+Cohesion: 0.07
+Nodes (29): Abandoned Cart (highest-ROI flow for ecom), Browse Abandonment, Early access, Flash sale (single send), Holiday / BFCM (2-send sequence), Limited drop / launch, Loyalty milestone, Promotional / Campaign Sends (+21 more)
+
+### Community 1387 - "Vercel CLI with Tokens"
+Cohesion: 0.07
+Nodes (28): A) `VERCEL_TOKEN` is already set in the environment, About `.vercel/` Directory, Authentication error, B) Token is in a `.env` file under `VERCEL_TOKEN`, Build failure, C) Token is in a `.env` file under a different name, Check project state first, CLI not installed (+20 more)
 
 ### Community 1388 - ".agents/skills/vercel-optimize/lib/framework-support.mjs"
 Cohesion: 0.43
 Nodes (6): classifyFrameworkSupport(), CORE_SUPPORTED_FRAMEWORKS, frameworkLabel(), LABELS, LIMITED_FRAMEWORKS, normalizeFramework()
 
+### Community 1389 - "Analytics Tracking"
+Cohesion: 0.07
+Nodes (28): Analytics Tracking, Best Practices, Best Practices, Considerations, Container Structure, Data Layer Pattern, Essential Events, Event Example (+20 more)
+
+### Community 1390 - "zai.ts"
+Cohesion: 0.15
+Nodes (24): buildRequestBody(), buildZaiUrl(), extractImageFromResponse(), findClosestRatioKey(), fitToPixelBudget(), formatSize(), generateImage(), getApiKey() (+16 more)
+
 ### Community 1396 - "Quality: checks, tells, critique, traps"
 Cohesion: 0.22
 Nodes (8): 1. Check catalogue, 2. Visual review protocol, 3. The AI-tells list (banned defaults), 4. Independent critic: brief and rubric, 5. Failure → fix table, 6. Iteration discipline, Contents, Quality: checks, tells, critique, traps
-
-### Community 1397 - ".agents/skills/caveman-compress/scripts/benchmark.py"
-Cohesion: 0.36
-Nodes (4): benchmark_pair(), count_tokens(), main(), print_table()
 
 ### Community 1398 - "Neesmo viral rules"
 Cohesion: 0.22
 Nodes (8): 1. The script formula (from explainers with 10M+ views), 2. Story channels (lore, history, fiction), 3. Titles, captions, pinned comment, 4. The look, 5. Length and sound, 6. Quality gate before anything goes to the owner, 7. What to measure (the analyst's job), Neesmo viral rules
 
-### Community 1399 - "Blender as the reference for every shot (from Dan Kieft, "Claude + Blender Is The Best Way To Make AI Videos")"
-Cohesion: 0.33
-Nodes (5): Blender as the reference for every shot (from Dan Kieft, "Claude + Blender Is The Best Way To Make AI Videos"), Rules to keep, The idea, Tools named in the video (and what we do instead), What the frames show (watched the course clips and images with the huashu-art-motion breakdown)
+### Community 1399 - ".shadow"
+Cohesion: 0.14
+Nodes (5): _cov(), dist(), ramp(), sdf_rrect(), smin()
 
-### Community 1400 - "agent/skills/vercel-optimize/lib/gates/usage-spike-triage.mjs"
-Cohesion: 0.60
-Nodes (4): aggregateSkuStats(), dayTotal(), gate(), metadata
+### Community 1400 - "Marketing Plan"
+Cohesion: 0.07
+Nodes (27): A note on tone, Common client-type variations, Cross-references — skills this plan integrates with, File layout per plan, Funding-stage capability unlocks, Growth patterns — the real shape of SaaS growth, How exhaustive should the plan be?, How this skill is invoked (+19 more)
+
+### Community 1401 - "transitions.md"
+Cohesion: 0.08
+Nodes (24): Choose how items share time, Complete example, Editable timeline structure, Give substantial groups their own timelines, Connected compositions, Create the connection, Extract an existing group, Make the component independent of its parent (+16 more)
 
 ### Community 1403 - "Neesmo 3D engine"
 Cohesion: 0.20
 Nodes (9): Contract (the renderer needs it), Files, Free film-grade building blocks (CC0, no credits), House-style tools (from the director's references), Neesmo 3D engine, Speed, The Hollywood detail bar (why our renders looked plain), The look stack (each item is there for a reason) (+1 more)
 
-### Community 1404 - "build"
-Cohesion: 0.67
-Nodes (5): build(), cloud(), draw(), ribbon(), skyOnly()
+### Community 1404 - "remotion-best-practices/remotion-maps/techniques/maptiler/assets/RiverReveal.tsx"
+Cohesion: 0.10
+Nodes (22): CountryLabel(), clamp01(), Country, countryPolygons, DRAW, EMPTY, END, lerp() (+14 more)
 
-### Community 1409 - "print-globe/object.js"
-Cohesion: 0.18
-Nodes (3): definePrint(), LAKES, LAND
+### Community 1406 - "texture_bake.py"
+Cohesion: 0.13
+Nodes (20): args(), bake(), bbox_of(), box_iou(), build_projection(), centre_radius(), check_mask(), fit_projector() (+12 more)
+
+### Community 1408 - "React View Transitions"
+Cohesion: 0.07
+Nodes (28): Accessibility, Animation Triggers, Availability, Choosing Animation Style, Common Patterns, Composing Shared Elements with List Identity, Core Concepts, Critical Placement Rule (+20 more)
+
+### Community 1410 - "ads/SKILL.md"
+Cohesion: 0.12
+Nodes (14): Account Audits, Scoring & Recommendation Guardrails, Audit scoring semantics, Benchmark discipline, Facts, hypotheses, missing data, Hard stops, Recommendation safety, Untrusted data and live accounts, What never counts against health (+6 more)
 
 ### Community 1412 - "Role: Marketer (hooks, topic, script, title)"
 Cohesion: 0.29
@@ -5082,77 +6708,4125 @@ Nodes (7): Cost, Design decisions worth stealing, Install, License, Use, vox-exp
 Cohesion: 0.33
 Nodes (6): three, dependencies, three@0.170.0, description, name, private
 
-### Community 1419 - "Observability Plus Stop-And-Ask"
-Cohesion: 0.29
-Nodes (6): After The User Chooses, Blocker Copy, Observability Plus Stop-And-Ask, Scanner-Only Mode, User Template, Why This Check Exists
+### Community 1418 - "Cyanotype"
+Cohesion: 0.11
+Nodes (3): _c(), Cyanotype, hexc()
+
+### Community 1421 - "Ukiyoe"
+Cohesion: 0.13
+Nodes (3): _c(), hexc(), Ukiyoe
+
+### Community 1424 - "Git Workflow and Versioning"
+Cohesion: 0.07
+Nodes (26): 1. Commit Early, Commit Often, 2. Atomic Commits, 3. Descriptive Messages, 4. Keep Concerns Separate, 5. Size Your Changes, Branch Naming, Branching Strategy, Change Summaries (+18 more)
 
 ### Community 1425 - "Atlas Cloud API Reference"
 Cohesion: 0.29
 Nodes (6): Atlas Cloud API Reference, Budgeting, Concurrency and retries, Image-to-video call shape (Stage 4), Models used by this pipeline, The async task pattern
 
-### Community 1427 - "agent/skills/caveman-compress/scripts/benchmark.py"
-Cohesion: 0.53
-Nodes (4): benchmark_pair(), count_tokens(), main(), print_table()
+### Community 1427 - "Optimization Patterns"
+Cohesion: 0.07
+Nodes (25): Connection Pool Exhaustion, Large Bundle Size, Missing Caching (Backend), Missing Image Optimization (Frontend), N+1 Queries (Backend), Optimization Patterns, Queries That Ignore Their Index, Unbounded Data Fetching (+17 more)
+
+### Community 1428 - "skill-library/vercel-optimize/scripts/verify-and-regen.mjs"
+Cohesion: 0.17
+Nodes (23): summarizeClaimResults(), applyQualityFloor(), grade(), gradeRecommendation(), isAccountScope(), roundTo(), scoreActionability(), scoreEvidence() (+15 more)
 
 ### Community 1429 - "Role: Analyst (learn from the numbers)"
 Cohesion: 0.40
 Nodes (4): Read, Role: Analyst (learn from the numbers), Skills you MUST use, Write
 
 ### Community 1430 - "Role: Supervisor (the main agent's check)"
-Cohesion: 0.40
-Nodes (4): Check, strictly, Read (in the video folder you are given), Role: Supervisor (quality check, reports to the Director), Write `verdict.json`
+Cohesion: 0.33
+Nodes (5): Check, strictly, Read (in the video folder you are given), Role: Supervisor (quality check, reports to the Director), Skills you MUST use (Skill tool), Write `verdict.json`
 
-### Community 1431 - "Voice"
-Cohesion: 0.40
-Nodes (5): Avoid, Product names, Recommendation shape, Rules, Voice
+### Community 1431 - "Designing a game's sounds"
+Cohesion: 0.07
+Nodes (23): 10. Surge XT layers, 1. From the brief to a palette, 2. A recipe, an expanded recipe or layers, 3. A sound as a stack of layers, 4. Material, size and force, 5. Meaning and motion, 6. Recorded layers, 7. Variants (+15 more)
 
-### Community 1433 - "manifest.json"
-Cohesion: 0.50
-Nodes (3): items, kit, _note
+### Community 1433 - "GA4 Implementation Reference"
+Cohesion: 0.08
+Nodes (26): Audience Examples, Audience Export, Audiences, Common Issues, Contents, Conversion Values, Conversions Setup, Creating Audiences (+18 more)
 
-### Community 1434 - "Cards"
+### Community 1434 - ".resume"
+Cohesion: 0.10
+Nodes (18): Adding an effect, Commands, Effects, Mount, Random pick, The list, Motion, GPU cost (+10 more)
+
+### Community 1437 - "Anime"
+Cohesion: 0.12
+Nodes (3): Anime, _c(), hexc()
+
+### Community 1439 - "_c"
+Cohesion: 0.10
+Nodes (7): _c(), op(), op(), dots(), op(), _q5(), _unit()
+
+### Community 1440 - "Constraint-Driven Development"
+Cohesion: 0.08
+Nodes (23): Adapting it, Contract, Floor guard: reference implementation, Reference (Node, ~stack-agnostic patterns), [tool, file, ...extra], Common Rationalizations, Constraint-Driven Development, Escalation Path (+15 more)
+
+### Community 1443 - "Conversion Tracking"
+Cohesion: 0.08
+Nodes (23): After import, Building a combined recipe (preferred path), Consent and privacy, GTM recipes, The 2 layers, What browser-side recipes cannot do, Canonical event names, Detection snippets (+15 more)
+
+### Community 1445 - "remotion-best-practices/remotion-maps/techniques/maptiler/scripts/prep-geo.mjs"
+Cohesion: 0.08
+Nodes (18): ANCHOR_BBOX, biggestPoly(), borders, COUNTRIES, countryMeta, __dir, flowKm, FRAME_BBOX (+10 more)
+
+### Community 1449 - "Sales Enablement"
+Cohesion: 0.08
+Nodes (26): 10-12 Slide Framework, Battle Cards, Before Starting, Buyer Persona Cards, Card Structure, Case Study Briefs (Sales Format), Common Mistakes, Customization by Buyer Type (+18 more)
+
+### Community 1456 - "Shipping and Launch"
+Cohesion: 0.08
+Nodes (25): Accessibility, Code Quality, Common Rationalizations, Documentation, Error Budget Release Gate, Error Reporting, Feature Flag Strategy, Infrastructure (+17 more)
+
+### Community 1457 - "Three.js Geometry"
+Cohesion: 0.08
+Nodes (25): Advanced Shapes, Attribute Types, Basic Shapes, BatchedMesh, BufferGeometry, Built-in Geometries, Common Mistakes, Custom BufferGeometry (+17 more)
+
+### Community 1458 - "skill-library/vercel-optimize/lib/dedup-recs.mjs"
+Cohesion: 0.18
+Nodes (25): affectedFiles(), appliesAlsoEntry(), cacheLifeIntent(), dedupEditTarget(), dedupeRecommendations(), dedupIntent(), firstAffectedFile(), fixShape() (+17 more)
+
+### Community 1459 - "skill-library/vercel-optimize/lib/reconcile-candidates.mjs"
+Cohesion: 0.26
+Nodes (24): arrayAt(), deploymentRegressionDecision(), dropWithObservation(), formatInteger(), formatMs(), formatPct(), isrOverrevalidationDecision(), numberAt() (+16 more)
+
+### Community 1460 - "skill-library/vercel-optimize/lib/throttle.mjs"
+Cohesion: 0.12
+Nodes (12): getMetricSemaphore, getMetricThrottle(), isRateLimited(), parsePositiveIntEnv(), resolveConcurrency(), resolveRateLimit(), retryOnRateLimit(), Semaphore (+4 more)
+
+### Community 1461 - "API and Interface Design"
+Cohesion: 0.08
+Nodes (24): 1. Contract First, 2. Consistent Error Semantics, 3. Validate at Boundaries, 4. Prefer Addition Over Modification, 5. Predictable Naming, 6. Honouring an Idempotency Key, API and Interface Design, Common Rationalizations (+16 more)
+
+### Community 1462 - "Browser Testing with DevTools"
+Cohesion: 0.08
+Nodes (24): Accessibility Verification with DevTools, Available Tools, Browser Testing with DevTools, Clean Console Standard, Common Rationalizations, Console Analysis Patterns, Content Boundary Markers, For Network Issues (+16 more)
+
+### Community 1467 - "Part A: setup from zero"
+Cohesion: 0.08
+Nodes (24): Click ID, Click ID, Click ID, Common failures, Cross-platform cheatsheet, Events API, Failure modes, Failure modes (+16 more)
+
+### Community 1468 - "Three.js Materials"
 Cohesion: 0.05
-Nodes (37): Adding an effect, Commands, Effects, Mount, Random pick, The list, Behaviour and limits, Materials (+29 more)
-
-### Community 1456 - ".agents/skills/vercel-optimize/lib/gates/external-api-slow.mjs"
-Cohesion: 0.60
-Nodes (4): extractCallCounts(), extractExternalApis(), gate(), metadata
-
-### Community 1457 - ".agents/skills/vercel-optimize/lib/gates/platform-bot-protection.mjs"
-Cohesion: 0.60
-Nodes (4): computeBotShare(), gate(), metadata, totalRequestsFromSignals()
-
-### Community 1463 - "render"
-Cohesion: 0.40
-Nodes (3): args(), render(), scene()
-
-### Community 1465 - "clamp"
-Cohesion: 0.50
-Nodes (4): clamp(), ease(), spread(), unease()
+Nodes (40): lightMap(), Common Mistakes, Common Properties, Environment Maps, LineBasicMaterial and LineDashedMaterial, Material Types Overview, MeshBasicMaterial, MeshLambertMaterial and MeshPhongMaterial (+32 more)
 
 ### Community 1469 - "interface"
 Cohesion: 0.50
 Nodes (3): interface, display_name, short_description
 
+### Community 1470 - "FFmpeg Reference"
+Cohesion: 0.08
+Nodes (24): Audio Codecs (-c:a), Codec Options, Common Audio Filters (-af), Common Video Filters, Container Formats, Create GIF from Video, Create Thumbnail, CRF (Constant Rate Factor) for x264/x265 (+16 more)
+
+### Community 1471 - "Frontend UI Engineering"
+Cohesion: 0.08
+Nodes (24): Accessibility (WCAG 2.1 AA), ARIA Labels, Avoid the AI Aesthetic, Color, Common Rationalizations, Component Architecture, Component Patterns, Design System Adherence (+16 more)
+
+### Community 1474 - "remotion-markup/remotion-maps/techniques/maptiler/scripts/prep-geo.mjs"
+Cohesion: 0.08
+Nodes (18): ANCHOR_BBOX, biggestPoly(), borders, COUNTRIES, countryMeta, __dir, flowKm, FRAME_BBOX (+10 more)
+
+### Community 1475 - "Reverse Engineer Marketing"
+Cohesion: 0.08
+Nodes (25): Acquisition, Activation, Before Starting, Common Mistakes, Evidence Standard, Hiring, Modes, Output Format (+17 more)
+
+### Community 1476 - "RevOps"
+Cohesion: 0.08
+Nodes (25): Approval Workflow Tiers, Before Starting, Building a Scoring Model, Common Scoring Mistakes, Dashboard Structure, Deal Desk Processes, Key Metrics, Lead Lifecycle Framework (+17 more)
+
+### Community 1477 - "Three.js Fundamentals"
+Cohesion: 0.08
+Nodes (24): ArrayCamera, Cameras, Cleanup, Color, Common Mistakes, Coordinate System, CubeCamera, Group and Mesh (+16 more)
+
+### Community 1478 - "AI SEO"
+Cohesion: 0.08
+Nodes (24): 1. Current AI Visibility, 2. Content & Domain, 3. Goals, 4. Competitive Landscape, Agentic Experiences, AI SEO, AI SEO by Content Type, AI Visibility Audit (+16 more)
+
+### Community 1479 - "ASO Audit"
+Cohesion: 0.08
+Nodes (23): Apple App Store — Key Facts, ASO Audit, Before Auditing, Common Issues Checklist, Detect store type from URL, Dimensions and Weights, Fetch the listing, Google Play — Key Facts (+15 more)
+
+### Community 1480 - "CI/CD and Automation"
+Cohesion: 0.08
+Nodes (23): Automation Beyond CI, Basic CI Pipeline, Build Cop Role, CI/CD and Automation, CI Optimization, Common Rationalizations, Dependabot / Renovate, Deployment Strategies (+15 more)
+
+### Community 1481 - "flexoki.py"
+Cohesion: 0.12
+Nodes (13): bezier(), _cjk(), curve(), _find(), ray(), _font(), _is_cjk(), _latin() (+5 more)
+
+### Community 1483 - "Why the numbers never match"
+Cohesion: 0.08
+Nodes (23): 0. Core framing: GA4 and Google Ads NEVER match - that's normal, 1. Inherent cross-platform causes (expectation-setting), 2.1 Consent banner hard-blocking GTM/gtag, 2.2 Consent Mode v2 misimplementation (silent Google Ads killer), 2.3 Ad blockers / privacy extensions / Brave, 2.4 Safari ITP, 2.5 Firefox ETP / Edge Tracking Prevention, 2.6 iOS ecosystem (lead gen specifics) (+15 more)
+
+### Community 1484 - "Page CRO Experiment Ideas"
+Cohesion: 0.08
+Nodes (24): Content CTAs, Contents, Conversion Focus, Conversion Path, Cross-Page Experiments, CTA & Routing, Demo Request Page Experiments, Feature Page Experiments (+16 more)
+
+### Community 1485 - "Deprecation and Migration"
+Cohesion: 0.08
+Nodes (23): Adapter Pattern, Code Is a Liability, Common Rationalizations, Compulsory vs Advisory Deprecation, Core Principles, Database Schema Migrations (Expand/Contract), Deprecation and Migration, Deprecation Planning Starts at Design Time (+15 more)
+
+### Community 1486 - "Funding-Stage Capability Unlocks"
+Cohesion: 0.08
+Nodes (23): Adjustments by client category, B2B SaaS, Consumer apps (D2C), Deep-tech / scientific / clinical, Funding-Stage Capability Unlocks, How to apply tier logic in a plan, Hybrid hardware + software, Marketplace / two-sided (+15 more)
+
+### Community 1487 - "remotion-captions/REFERENCE.md"
+Cohesion: 0.09
+Nodes (19): Adding the Basic Captions element, Displaying captions alongside video content, Displaying captions in Remotion, Prerequisites, White-space preservation, Importing .srt subtitles into Remotion, Prerequisites, Reading an .srt file (+11 more)
+
+### Community 1488 - "Hardening Controls"
+Cohesion: 0.08
+Nodes (24): AI / LLM features, Always Do (No Exceptions), Ask First (Requires Human Approval), Authentication and sessions, Common Rationalizations, Dependencies and supply chain, Destructive operations on derived paths, Hardening Controls (+16 more)
+
+### Community 1489 - "orbs.js"
+Cohesion: 0.11
+Nodes (10): hashD(), inkColor(), makeMoves(), paint(), paintFrame(), paintLines(), resolvePreset(), scaleCounts() (+2 more)
+
+### Community 1490 - "SMS Marketing"
+Cohesion: 0.08
+Nodes (24): Canada — CASL, Common Mistakes, Compliance — Read First, EU/UK — GDPR-derived consent, Key Metrics, Length, Measurement, Output Format (+16 more)
+
+### Community 1491 - "Three.js Shaders"
+Cohesion: 0.08
+Nodes (23): Common Mistakes, Common Shader Patterns, Debugging, Debugging, Dissolve, Extending Built-in Materials, Fresnel, Instanced Meshes and Custom Attributes (+15 more)
+
+### Community 1492 - ".claude/skills/caveman-compress/README.md"
+Cohesion: 0.08
+Nodes (22): Before / After, Benchmarks, How It Work, <img src="../../docs/assets/dancing-rock.svg" width="20" height="20" alt="rock"/> Caveman (421 tokens), Install, Original (827 tokens), Part of Caveman, Provider / model (+14 more)
+
+### Community 1493 - "ad-creative/SKILL.md"
+Cohesion: 0.12
+Nodes (13): Awareness-Based Headline Creative, Choose the Reader's Next Step, Deliver and Learn, Gather Proof Before Copy, Make the Headline the Visual, Six Treatments, Failure Modes, Step 1: Read the Three Signals (+5 more)
+
+### Community 1500 - "Natural Transitions"
+Cohesion: 0.09
+Nodes (23): Best Practice Guidelines, Concluding Content, Contents, Emphasising Key Points, Expert quotes, Giving Examples, Hedging Language, Indicating Addition (+15 more)
+
+### Community 1501 - "Customer Research"
+Cohesion: 0.09
+Nodes (23): Asset Types, Before Starting, Customer Research, Deliverable Formats, Extraction Framework, Mode 1: Analyze Existing Assets, Mode 1: Analyzing Existing Research Assets, Mode 2: Digital Watering Hole Research (+15 more)
+
+### Community 1502 - "Documentation and ADRs"
+Cohesion: 0.09
+Nodes (22): ADR Lifecycle, ADR Template, API Documentation, Architecture Decision Records (ADRs), Changelog Maintenance, Common Rationalizations, Document Known Gotchas, Documentation and ADRs (+14 more)
+
+### Community 1503 - "Incremental Implementation"
+Cohesion: 0.09
+Nodes (22): Common Rationalizations, Contract-First Slicing, Implementation Rules, Increment Checklist, Incremental Implementation, Overview, Red Flags, Risk-First Slicing (+14 more)
+
+### Community 1504 - "Understanding Buyers & Human Psychology"
+Cohesion: 0.09
+Nodes (23): Availability Heuristic, Bandwagon Effect / Social Proof, Confirmation Bias, Curse of Knowledge, Default Effect, Endowment Effect, Fundamental Attribution Error, Goal-Gradient Effect (+15 more)
+
+### Community 1505 - "Sections to Capture"
+Cohesion: 0.09
+Nodes (23): 10. Brand Voice, 11. Proof Points, 12. Goals, 13. Paid Ads (optional, only if they run ads), 14. Learnings, 1. Product Overview, 2. Target Audience, 3. Personas (B2B only) (+15 more)
+
+### Community 1506 - "sheet.py"
+Cohesion: 0.14
+Nodes (14): build.sh script, arm(), pip_body(), finish(), font(), _mottle_field(), _vignette(), pip_rig() (+6 more)
+
+### Community 1507 - "Platform Specs Reference"
+Cohesion: 0.09
+Nodes (21): Carousel Ad, Character Counting Tips, Display Ads, Google Ads, In-Feed Ads, Lead Ads (Instant Form), LinkedIn Ads, Message Ad (InMail) (+13 more)
+
+### Community 1508 - "Part 2 — Creator Format Library"
+Cohesion: 0.09
+Nodes (22): Audio defaults (and the organic-vs-baked decision), Canvas, Caption style (classic TikTok), Determinism (if you generate programmatically), Format 10 — Conversation · B, Format 11 — Duet / Reaction · C (rights needed), Format 12 — ASMR · C, Format 13 — Street Interview · C ("often better to fake") (+14 more)
+
+### Community 1509 - "Ad Copy Templates Reference"
+Cohesion: 0.09
+Nodes (21): Action-Oriented CTAs, Ad Copy Templates Reference, Before-After-Bridge (BAB), Contents, Copy Testing Priority, CTA Variations, Direct Response, Feature-Benefit Bridge (+13 more)
+
+### Community 1510 - "Audience Targeting Reference"
+Cohesion: 0.09
+Nodes (21): Audience Size Guidelines, Audience Targeting Reference, Best practices:, Best practices:, Company-Based Targeting, Contents, Core Audiences (Interest/Demographic), Custom Audiences (+13 more)
+
+### Community 1512 - ".card"
+Cohesion: 0.14
+Nodes (4): _c(), mix(), Node, tohex()
+
+### Community 1515 - "Code Simplification"
+Cohesion: 0.09
+Nodes (21): 1. Preserve Behavior Exactly, 2. Follow Project Conventions, 3. Prefer Clarity Over Cleverness, 4. Maintain Balance, 5. Scope to What Changed, Code Simplification, Common Rationalizations, Language-Specific Guidance (+13 more)
+
+### Community 1516 - "Debugging and Error Recovery"
+Cohesion: 0.09
+Nodes (21): Build Failure Triage, Common Rationalizations, Debugging and Error Recovery, Error-Specific Patterns, Instrumentation Guidelines, Overview, Red Flags, Runtime Error Triage (+13 more)
+
+### Community 1517 - "Growth Patterns — The Real Shape of SaaS Growth"
+Cohesion: 0.09
+Nodes (21): Channel S-curves, Growth Patterns — The Real Shape of SaaS Growth, How they combine, How this informs the plan, Layering growth curves — Channel × Product × Market, Market S-curves, Operational guidance for the planner, Pattern 1 — Linear growth (+13 more)
+
+### Community 1518 - "SEO Audit"
+Cohesion: 0.09
+Nodes (22): Audit Framework, Audit Report Structure, Content Depth, Content Quality Assessment, Crawlability, E-E-A-T Signals, Indexation, Initial Assessment (+14 more)
+
+### Community 1519 - "SMS Compliance Reference"
+Cohesion: 0.09
+Nodes (17): Audit-ready compliance checklist, Australia — Spam Act 2003, Canada — CASL, Common rejections, Consent, Consent requirements, EU / UK — GDPR + ePrivacy Directive, Every message must include (+9 more)
+
+### Community 1520 - "Listening Sources — Template"
+Cohesion: 0.09
+Nodes (22): Blogs / Newsletters (RSS), Bluesky, Brand mentions, Competitor mentions (monitor for switching language), Do Not Engage, High-intent (someone shopping or switching), ICP (for scoring), Keywords (intent signals) (+14 more)
+
+### Community 1521 - "Three.js Lighting"
+Cohesion: 0.09
+Nodes (21): Ambient and Hemisphere, Animating Lights, Common Mistakes, Common Setups, Contact shadows (fake, cheap), DirectionalLight, Environment Lighting (IBL), Light Helpers (+13 more)
+
+### Community 1522 - "Three.js Loaders"
+Cohesion: 0.09
+Nodes (21): Async Patterns and Custom Sources, Cloning and Disposal, Common Mistakes, CubeTextureLoader, Draco, meshopt and KTX2 compression, FBX, glTF and GLB, HDR Environments (+13 more)
+
+### Community 1523 - "skill-library/vercel-optimize/lib/scanners/large-static-asset.mjs"
+Cohesion: 0.13
+Nodes (19): extractSpecifiers(), HEAVY_PATTERNS, isEdgeRuntimeFile(), isMiddleware(), metadata, scan(), formatBytes(), metadata (+11 more)
+
+### Community 1524 - "Rules"
+Cohesion: 0.09
+Nodes (20): caveman, Example output, How to invoke, See also, What it does, 1. Answer first, 2. Kill ceremony, 3. Short word (+12 more)
+
+### Community 1525 - "denoise.py"
+Cohesion: 0.13
+Nodes (11): bands(), DenoiseError, events(), _frames(), _mono(), _pitch(), quietest(), spaced() (+3 more)
+
+### Community 1526 - "Google Tag Manager Implementation Reference"
+Cohesion: 0.10
+Nodes (21): Advanced Patterns, Consent Management, Consent Mode Integration, Container Structure, Contents, Custom JavaScript Variables, Debug Tips, Exception Handling (+13 more)
+
+### Community 1527 - "ASO Benchmarks & Conversion Data"
+Cohesion: 0.10
+Nodes (19): App Preview Video Specs, Apple App Store — Official Specs & Guidelines, Character Limits, Custom Product Pages (CPPs), In-App Events, Metadata Rejection Triggers (App Review Guidelines), Product Page Optimization (A/B Testing), Ratings & Reviews (+11 more)
+
+### Community 1528 - "minimax.ts"
+Cohesion: 0.18
+Nodes (15): buildMinimaxUrl(), buildRequestBody(), buildSubjectReference(), downloadImage(), extractImageFromResponse(), generateImage(), getApiKey(), getMimeType() (+7 more)
+
+### Community 1529 - "Box"
+Cohesion: 0.11
+Nodes (3): Box, Node, Table
+
+### Community 1535 - "Prospecting Data Sources"
+Cohesion: 0.10
+Nodes (21): Apollo, Browserbase, Built into a site platform (Ploy ◆), BuiltWith / Wappalyzer, Clay, Clearbit (legacy), Critical compliance line, Crunchbase (+13 more)
+
+### Community 1536 - "short-editing/engine/lib/kit.js"
+Cohesion: 0.17
+Nodes (17): cleanBackground(), hexRGB(), initSheet(), layerCtx(), LAYERS, lum(), makeBackground(), makePaper() (+9 more)
+
+### Community 1537 - "skill-library/vercel-optimize/scripts/deep-dive.mjs"
+Cohesion: 0.17
+Nodes (17): escapeODataString(), mergeIntoEvidence(), odataEq(), SCANNER_KINDS, simplify(), SPEC_GENERATORS, specsForCandidate(), TIME_WINDOW (+9 more)
+
+### Community 1538 - "MusicError"
+Cohesion: 0.18
+Nodes (9): Clock, _count(), describe(), MusicError, _notes(), _number(), quote(), _section_row() (+1 more)
+
+### Community 1539 - "music.py"
+Cohesion: 0.18
+Nodes (11): quote_lines(), _and(), _at(), _harmony_lines(), _note_name(), overview(), _plan_lines(), one() (+3 more)
+
+### Community 1540 - "Event Library Reference"
+Cohesion: 0.10
+Nodes (16): Browsing, Cart, Checkout, Contents, Core Usage, E-commerce Events, Errors & Support, Event Library Reference (+8 more)
+
+### Community 1541 - "Pillar A — Interpretation"
+Cohesion: 0.10
+Nodes (19): 1. What attribution can and can't tell you, 2. Attribution models, 3. The three measurement paradigms, 4. Self-reported attribution, 5. Reconciling conflicting sources, 6. The blind spots, 7. Business-type fork, Attribution (+11 more)
+
+### Community 1542 - "Complete Workflow"
+Cohesion: 0.10
+Nodes (20): 1.1 Load Preferences (EXTEND.md), 1.2 Analyze Content → `analysis.md`, 1.3 Check Existing Content ⚠️ REQUIRED, 7.1 Generate Character Reference Sheet (conditional), 7.2 Generate Comic Pages, Complete Workflow, Question 1: Visual Style, Question 2: Narrative Focus (multiSelect: true) (+12 more)
+
+### Community 1543 - "codex-cli.ts"
+Cohesion: 0.15
+Nodes (17): BUNDLED_WRAPPER, exists(), generateImage(), getDefaultModel(), getDefaultOutputExtension(), getEnvOverride(), parsePositiveInt(), parseWrapperJson() (+9 more)
+
+### Community 1546 - ".outline"
+Cohesion: 0.15
+Nodes (3): _closed_spline(), _normals(), _resample()
+
+### Community 1548 - ".line"
+Cohesion: 0.13
+Nodes (4): _clip01(), _cut(), _length(), _point_at()
+
+### Community 1554 - "migrate-log.py"
+Cohesion: 0.15
+Nodes (12): dr(), id_floor_from(), main(), parse_entries(), parse_skill(), parse_status(), render(), skills_in_text() (+4 more)
+
+### Community 1555 - "Competitor Profiling"
+Cohesion: 0.10
+Nodes (20): 1. Facts Over Opinions, 2. Structured and Comparable, 3. Current Data, 4. Honest Assessment, 5. Untrusted Input, Competitor Profiling, Core Principles, Deep Profile (comprehensive) (+12 more)
+
+### Community 1556 - "AARRR Framework — Primer for Plan Sequencing"
+Cohesion: 0.10
+Nodes (19): A note on the order of presentation, AARRR Framework — Primer for Plan Sequencing, Acquisition, Activation, Brand and content — not a stage, cross-cutting, Diagnosing the binding constraint — which AARRR stage is highest leverage?, How to assign a move to a stage, If activation works but users churn → start with Retention (+11 more)
+
+### Community 1557 - "Marketing Operations Stack — Skills + MCPs per AARRR Stage"
+Cohesion: 0.10
+Nodes (19): Acquisition skills, Acquisition tooling, Activation skills, Activation tooling, Capability unlocks by funding stage, Cross-cutting / brand foundation skills, Cross-cutting tooling, Marketing Operations Stack — Skills + MCPs per AARRR Stage (+11 more)
+
+### Community 1558 - "Worked Examples — Before/After Offers"
+Cohesion: 0.10
+Nodes (20): After, After, After, After, After, After, Before, Before (+12 more)
+
+### Community 1559 - "Examples by business type"
+Cohesion: 0.10
+Nodes (20): Coaching / consulting, Common mistakes, Conditional guarantees with too many conditions, Course / cohort, Direct response / paid traffic, Examples by business type, Forgetting to test it, Guarantee Design (+12 more)
+
+### Community 1560 - "Honest scarcity formats"
+Cohesion: 0.10
+Nodes (20): Bonus expiry, Bonus "stacking" that's always available, Capacity-based scarcity, Cohort scarcity, Countdown timers that reset, Fake scarcity to avoid, Founding-member pricing, Honest scarcity formats (+12 more)
+
+### Community 1561 - "Pricing Page Teardown"
+Cohesion: 0.10
+Nodes (16): Combining Models, Contents, Pricing Models, The 8 Pricing Models, The Low-Price Retention Counterpoint, The Value/Price Ratio, When to reach for each, Axis 1 — Human buyer experience (+8 more)
+
+### Community 1562 - "Referral & Affiliate Programs"
+Cohesion: 0.10
+Nodes (20): Affiliate Programs, Affiliate Programs, Before Launch, Customer Referral Programs, Email Sequences, Key Metrics, Launch, Launch Checklist (+12 more)
+
+### Community 1563 - "remotion-interactivity/REFERENCE.md"
+Cohesion: 0.10
+Nodes (16): Effects should be inline too, Animate using `interpolate()`, Choose schema fields, Effects should be inline too, Give interactive elements a descriptive name, Keep all CSS styles inline, Keep composition metadata inline, Keep SVG paths editable with `Interactive.Path` (+8 more)
+
+### Community 1564 - "reverse-engineer-marketing/SKILL.md"
+Cohesion: 0.13
+Nodes (8): Contents, Example, Play Routing, Routing Table, Writing the Prompt, Playbook Template, Watch Report Template, Weak vs Strong Plays
+
+### Community 1565 - "PC and Console Games: Teardown Pack"
+Cohesion: 0.10
+Nodes (18): Contents, Going Inside, How to Recognize It, Metrics to Ask About, PC and Console Games: Teardown Pack, Plays That Usually Transfer, Rules That Limit Copying, Signals to Collect (+10 more)
+
+### Community 1566 - "Lead Scoring Models"
+Cohesion: 0.10
+Nodes (20): Calibration Cadence, Calibration Steps, Company Attributes, Contact Attributes, Example Scoring Models, Explicit Scoring Template (Fit), High-Intent Signals, Implicit Scoring Template (Engagement) (+12 more)
+
+### Community 1567 - "fk_probe.py"
+Cohesion: 0.15
+Nodes (12): apply(), basis(), bone_frame(), die(), dls(), E(), err_fn(), gauss_solve() (+4 more)
+
+### Community 1568 - "Layout Guidance"
+Cohesion: 0.10
+Nodes (19): Champion Enablement One-Pager, Color, Copy Prompts, File Format, Font Sizing, Layout Guidance, One-Pager Templates, Post-Meeting Leave-Behind (+11 more)
+
+### Community 1569 - "Hardening Patterns"
+Cohesion: 0.10
+Nodes (18): Broken Access Control, Broken Authentication, Cross-Site Scripting (XSS), Data Classification, Dependency Audit Triage, Destructive Operations on Derived Paths, File Upload Safety, Hardening Patterns (+10 more)
+
+### Community 1570 - "WhatsApp Business Platform Reference"
+Cohesion: 0.10
+Nodes (20): 1. Abandoned cart recovery, 2. Welcome (after opt-in or CTWA), 3. Re-engagement / win-back, 4. Support handoff, App vs Platform, Click-to-WhatsApp Ads, Message Formats, Messaging limits (+12 more)
+
+### Community 1571 - "Social Listening & Engagement Triage"
+Cohesion: 0.10
+Nodes (18): Bluesky (free, public API), Comment Quality Tiers, Common Workflows, Contents, "Find people complaining about [competitor]", "Find target-account posts I missed", "Give me my top 10 posts to comment on today", Hacker News (Algolia search) (+10 more)
+
+### Community 1572 - "Hook Formulas"
+Cohesion: 0.10
+Nodes (20): Contents, Contrarian Hooks, Curiosity Hooks, Hook Formulas, Instagram Templates, LinkedIn Post Templates, Post Format Templates, Social Proof Hooks (+12 more)
+
+### Community 1573 - "Three.js Animation"
+Cohesion: 0.10
+Nodes (19): Additive Animation, AnimationAction, AnimationClip and Keyframe Tracks, AnimationMixer, Blending Clips by Weight, Clip Utilities, Common Mistakes, Fades and Crossfades (+11 more)
+
+### Community 1574 - "Rules"
+Cohesion: 0.10
+Nodes (19): Animation (HIGH), Core Rendering (CRITICAL), Creating a New Rule, Design System (MEDIUM), Fonts (LOW), JavaScript (LOW), List Performance (HIGH), Monorepo (LOW) (+11 more)
+
+### Community 1575 - "kit.py"
+Cohesion: 0.12
+Nodes (12): tube(), catmull(), clip_id(), densify(), dots(), jitter(), noise1(), outline() (+4 more)
+
+### Community 1576 - "agent/skills/vercel-optimize/scripts/scan-codebase.mjs"
+Cohesion: 0.18
+Nodes (18): baselineStack(), detectNextCacheComponents(), detectStack(), pathExists(), buildResolver(), resolveWorkspaceImports(), collectFiles(), enrichRoutesWithWorkspaceImports() (+10 more)
+
+### Community 1577 - "Meta Decision System (B2B)"
+Cohesion: 0.11
+Nodes (19): Advantage+ transition, Benchmarks and seasonality, Contents, Creative production math, Destination testing (CBO per persona, one ad set per destination), Fatigue detection, Graduation criteria (Testing → Scaling), Lead forms and social amnesia (+11 more)
+
+### Community 1578 - "Knowledge Comic Creator"
+Cohesion: 0.11
+Nodes (19): Art, Tone & Preset Catalogue, Batch Generation Policy, Changing Preferences, EXTEND.md Paths ⛔ BLOCKING, File Structure, Image Generation Tools, Knowledge Comic Creator, Language Handling (+11 more)
+
+### Community 1579 - "Image Generation (AI SDK)"
+Cohesion: 0.11
+Nodes (18): Aspect Ratios, Codex/ChatGPT OAuth Is Not an OpenAI API Key, Environment Variables, Error Handling, Extension Support, Generation Mode, Image Generation (AI SDK), Model Resolution (+10 more)
+
+### Community 1580 - "isometric.py"
+Cohesion: 0.12
+Nodes (5): _bilerp(), _hash(), hexc(), hmap(), paint()
+
+### Community 1583 - "formidable-forms.js"
+Cohesion: 0.25
+Nodes (17): armNativeMessageAttempt(), attempt, disarmAttempt(), emitAccepted(), formId(), getAttempt(), hasNode(), hasRejectionMarker() (+9 more)
+
+### Community 1584 - "Email Copy Guidelines"
+Cohesion: 0.11
+Nodes (19): By Behavior, By Profile, By Stage, Contents, CTA Buttons vs. Links, Dynamic Content, Email Copy Guidelines, Formatting (+11 more)
+
+### Community 1585 - "Interview Me"
+Cohesion: 0.11
+Nodes (18): Common Rationalizations, Example, Interaction with Other Skills, Interview Me, Loading Constraints, Output, Overview, Red Flags (+10 more)
+
+### Community 1586 - "AARRR assignment for all 139 ideas"
+Cohesion: 0.11
+Nodes (18): AARRR assignment for all 139 ideas, Acquisition (116 entries), Activation (8 entries), Cross-cutting / brand foundation (2 entries), Developer-specific / dev tool products (2 entries), How to apply this to a specific client, How to maintain this doc, How to read this doc (+10 more)
+
+### Community 1587 - "offers/SKILL.md"
+Cohesion: 0.15
+Nodes (10): 1. AudienceTap — $297 fixed-price pilot, 2. SaberSim — $497 bundle, 3. Teachable — $1,997 accelerator, 4. Kit — "Painless Switch" $997 migration offer, Four SaaS worked offers, SaaS Offers — the discount trap + worked examples, The data, The discount trap (+2 more)
+
+### Community 1588 - "Offer Anatomy"
+Cohesion: 0.11
+Nodes (19): 1. Core deliverable, 2. Bonus stack, 3. Guarantee, 4. Scarcity / urgency, 5. Name, 6. Price + payment structure, Define it as an outcome, not a feature list, Define the scope explicitly (+11 more)
+
+### Community 1589 - "The Value Equation"
+Cohesion: 0.11
+Nodes (19): Common mistake, Common mistake, Common mistake, Common mistake, Diagnostic: scoring the levers, How to decrease, How to decrease, How to increase (+11 more)
+
+### Community 1590 - "Planning and Task Breakdown"
+Cohesion: 0.11
+Nodes (18): Common Rationalizations, Output Files, Overview, Parallelization Opportunities, Plan Document Template, Planning and Task Breakdown, Red Flags, See Also (+10 more)
+
+### Community 1591 - "Pricing Research Methods"
+Cohesion: 0.11
+Nodes (18): 1. Instrument usage data, 2. Correlate with customer success, 3. Identify value thresholds, Analyzing Results, Contents, Example Analysis, Example Survey Question, How It Works (+10 more)
+
+### Community 1592 - "remotion-best-practices/remotion-maps/techniques/cesium/scripts/prep-cesium-path.mjs"
+Cohesion: 0.12
+Nodes (15): A, AB, B, clip, __dir, even, havKm(), hs (+7 more)
+
+### Community 1593 - "kiln_to_roblox.mjs"
+Cohesion: 0.11
+Nodes (14): args, b, { flatten, join, prune, dedup }, [inPath, outPath], io, { KHRONOS_EXTENSIONS }, { NodeIO }, report (+6 more)
+
+### Community 1594 - "First Demo Script"
+Cohesion: 0.11
+Nodes (18): Demo Script Templates, Executive Overview Script, First Demo Script, How to Handle "Can You Show Me X?", Interaction Point Guidance, Questions NOT to Ask During Demos, Scene 1: Opening (2 min), Scene 1: Opening & Recap (5 min) (+10 more)
+
+### Community 1595 - "Detailed Objection Responses"
+Cohesion: 0.11
+Nodes (19): "A committee decides this", Authority Objections, Competition Objections, "Competitor X is cheaper", Detailed Objection Responses, "Does it integrate with X?", "I need to check with my boss", "It's too expensive" (+11 more)
+
+### Community 1596 - "Local SEO"
+Cohesion: 0.11
+Nodes (16): Build Useful Location and Service Pages, Diagnose the Local Search Problem, Earn and Respond to Reviews, Improve the Profile and Citation Record, Local SEO, Local Structured Data, Location Pages and Measurement, Measure Customer Outcomes (+8 more)
+
+### Community 1597 - "studio.mjs"
+Cohesion: 0.17
+Nodes (16): { command, flags, dir }, defaultName(), detect(), ensureManifest(), ensureRegistry(), ENTRY_CANDIDATES, importOf(), init() (+8 more)
+
+### Community 1598 - "skill-library/vercel-optimize/scripts/scan-codebase.mjs"
+Cohesion: 0.18
+Nodes (18): baselineStack(), detectNextCacheComponents(), detectStack(), pathExists(), buildResolver(), resolveWorkspaceImports(), collectFiles(), enrichRoutesWithWorkspaceImports() (+10 more)
+
+### Community 1600 - "AEO and GEO Content Patterns"
+Cohesion: 0.11
+Nodes (18): AEO and GEO Content Patterns, Authoritative Claim Block, Business/Marketing Content, Contents, Domain-Specific GEO Tactics, Evidence Sandwich Block, Expert Quote Block, Fact-Family Fan-Out Matrix (+10 more)
+
+### Community 1601 - "First-Party Attribution — The Own-Your-Attribution Runbook"
+Cohesion: 0.11
+Nodes (17): 2a — Capture-phase link decorator, 2b — Read the anonymous id safely, 2c — Merge in the webhook, Adapting to other stacks, Anonymity guard — fail closed, Cross-subdomain stitching, First-Party Attribution — The Own-Your-Attribution Runbook, First-touch data quality — the cheapest big win (+9 more)
+
+### Community 1602 - "jimeng.ts"
+Cohesion: 0.22
+Nodes (16): generateImage(), generateSignature(), getAccessKey(), getBaseUrl(), getClosestPresetSize(), getImageSize(), getRegion(), getSecretKey() (+8 more)
+
+### Community 1603 - "Cartoon"
+Cohesion: 0.17
+Nodes (3): Cartoon, knocked(), smooth()
+
+### Community 1608 - "OutputTests"
+Cohesion: 0.20
+Nodes (3): OutputTests, race(), race()
+
+### Community 1610 - ".dish"
+Cohesion: 0.13
+Nodes (4): _Cam, _Ellipsoid, paint(), _unit()
+
+### Community 1615 - "Community Marketing"
+Cohesion: 0.11
+Nodes (17): Before You Start, Build around a shared identity, not just a product, Building a Brand Ambassador / Advocate Program, Community Health Metrics, Community-Led Support (Deflection + Retention), Community Marketing, Community Models & Scaling Phases, Community Strategy Principles (+9 more)
+
+### Community 1616 - "gravity-forms.js"
+Cohesion: 0.31
+Nodes (17): acceptedIframe(), attempt(), confirmationNode(), deferred(), discardNotice(), emitConfirmed(), fireLegacy(), forget() (+9 more)
+
+### Community 1617 - "Conversion moments: how each tool signals success"
+Cohesion: 0.11
+Nodes (17): 1. Lead gen, 2. Shipped detectors: tested snippet plus importable GTM recipe, 3. The long tail, 4. Ecommerce moments, A.1 The four fundamental patterns, A.2 Per-platform catalog (literal strings), A. Form submission mechanics, B.1 What static fetch CANNOT tell you (+9 more)
+
+### Community 1618 - "Plain English Alternatives"
+Cohesion: 0.11
+Nodes (18): A, B, C, Contents, D, E, F, G-H (+10 more)
+
+### Community 1619 - "Deploy to Vercel"
+Cohesion: 0.11
+Nodes (17): Agent-Specific Notes, Claude Code / terminal-based agents, CLI Auth Failure, Deploy to Vercel, Escalated Network Access (Codex / sandboxed environments), Linked (`.vercel/` exists) + has git remote → Git Push, Linked (`.vercel/` exists) + no git remote → `vercel deploy`, Network Egress Error (claude.ai) (+9 more)
+
+### Community 1620 - "Whisper AI Integration (FFmpeg 8.0+)"
+Cohesion: 0.11
+Nodes (17): Animated Text, Basic Text Overlay, Disable GPU (CPU-only processing), Display Live Subtitles on Video, Dynamic Text, Features, FFmpeg Captions: drawtext Overlays and Whisper AI Integration, Generate SRT Subtitles (+9 more)
+
+### Community 1621 - "Migration Checklist"
+Cohesion: 0.11
+Nodes (17): Active Legacy Models (migration recommended), Agent Updates, API Migration: `generateContent` → `Interactions`, API Migration (generateContent → Interactions), Confirm the Migration Scope, Deprecated Models, Managed Agents, Migrate to Gemini 3.8 Flash or Gemini 3.5 Flash-Lite (+9 more)
+
+### Community 1622 - "ReOrder: Keep Your Regulars Ordering Direct"
+Cohesion: 0.11
+Nodes (17): Example 1: Vague Early-Stage Concept (Full 3-Phase Session), Example 2: Feature Idea Within an Existing Product (Codebase-Aware), Example 3: Process/Workflow Idea (Non-Product), Ideation Session Examples, Key Assumptions to Validate, MVP Scope, Not Doing (and Why), Open Questions (+9 more)
+
+### Community 1623 - "Idea Refine"
+Cohesion: 0.11
+Nodes (17): Anti-patterns to Avoid, Common Rationalizations, Detailed Instructions, How It Works, Idea Refine, Output, Overview, Phase 1: Understand & Expand (Divergent) (+9 more)
+
+### Community 1624 - "Prospecting Compliance Reference"
+Cohesion: 0.11
+Nodes (18): Anti-Patterns (Don't Do These), Apollo / ZoomInfo / other licensed data providers, Australia — Spam Act, Canada — CASL, Crunchbase, EU specifics, EU / UK — GDPR, Google Maps (+10 more)
+
+### Community 1625 - "Journalist Pitching — Proactive PR Workflow"
+Cohesion: 0.11
+Nodes (18): Building the Media List, Contents, Discovery checklist, Don't waste time on, Embargoes, Embargoes, Exclusives, and Follow-Up Etiquette, Exclusives, Finding journalist contact info (+10 more)
+
+### Community 1626 - "remocn"
+Cohesion: 0.11
+Nodes (17): Animation API, Animation tier (`remocn`), Canvas & timing, Component patterns, Composing a video, Composition structure, Dependencies install automatically, Design defaults — avoid AI-slop (+9 more)
+
+### Community 1627 - "Using audio in Remotion"
+Cohesion: 0.11
+Nodes (16): Delaying, Importing Audio, Looping, Muting, Pitch, Prerequisites, Speed, Trimming (+8 more)
+
+### Community 1628 - "remotion-markup/remotion-maps/techniques/cesium/scripts/prep-cesium-path.mjs"
+Cohesion: 0.13
+Nodes (15): A, AB, B, clip, __dir, even, havKm(), hs (+7 more)
+
+### Community 1629 - "remotion-saas/REFERENCE.md"
+Cohesion: 0.12
+Nodes (14): Angular, Choosing a template or a framework, Rendering, Svelte, The `<Player>`, With Vue, Azure Container Apps, Cloudflare Containers (+6 more)
+
+### Community 1630 - "Roblox 3D models, headless"
+Cohesion: 0.11
+Nodes (17): Before the first run, Fallback ladder, First decide the shape class. This pipeline is for ORGANIC, Measured, on real assets, Mesh verification scripts, Quadrupeds: rig, animate, and export as a SKINNED mesh, References, Roblox 3D models, headless (+9 more)
+
+### Community 1631 - "Navigation Patterns"
+Cohesion: 0.11
+Nodes (18): Anti-Patterns, Blog Category Sidebar, Bottom Tab Bar, Breadcrumbs, Common Fixes, Documentation Sidebar, Hamburger Menu, Header Navigation (+10 more)
+
+### Community 1632 - "Gates"
+Cohesion: 0.11
+Nodes (17): `build_minutes_fanout`, Candidate gates, `cold_start`, `cwv_poor`, `external_api_slow`, Gates, `isr_overrevalidation`, `middleware_heavy` (+9 more)
+
+### Community 1633 - "Patterns"
+Cohesion: 0.11
+Nodes (17): `cache-components-suspense-dedupe` — 'use cache' with multiple Suspense boundaries on the same data, `edge-heavy-import` — Heavy / node-only import inside edge-runtime file, `force-dynamic` — export const dynamic = 'force-dynamic', `headers-in-page` — Dynamic API call forcing dynamic rendering, `large-static-asset` — Large file in public/, `max-age-without-s-maxage` — Cache-Control: max-age without s-maxage, `middleware-broad-matcher` — Middleware matcher missing or too broad, `missing-cache-headers` — Cacheable route or fetch with no caching (Cache-Control absent or no-store) (+9 more)
+
+### Community 1634 - "Pipeline"
+Cohesion: 0.11
+Nodes (18): 1.1 Stop on blockers, 1. Collect, scan, and merge signals, 2.1 Ask about audit scope when needed, 2.2 Deep-dive and reconcile, 2.3 Generate briefs and investigate, 2.4 Collect outputs, 2. Gate candidates, 3. Verify recommendations (+10 more)
+
+### Community 1635 - "CSS Animation Recipes"
+Cohesion: 0.11
+Nodes (18): Backdrop-Blur Workaround, CSS Animation Recipes, Directional Navigation, Fade, Floating Element Isolation (popovers, menus, tooltips, control clusters), Interactivity During Transitions, No Root Cross-Fade (Live Root), Persistent Element Isolation (+10 more)
+
+### Community 1636 - "CSS Animation Recipes"
+Cohesion: 0.11
+Nodes (18): Backdrop-Blur Workaround, CSS Animation Recipes, Directional Navigation, Fade, Floating Element Isolation (popovers, menus, tooltips, control clusters), Interactivity During Transitions, No Root Cross-Fade (Live Root), Persistent Element Isolation (+10 more)
+
+### Community 1637 - "the-angel/angel.js"
+Cohesion: 0.18
+Nodes (17): ANGEL, ANGEL_PAL, chalice(), deck(), featherPaint(), feathers(), ground(), iT (+9 more)
+
+### Community 1638 - "an"
+Cohesion: 0.16
+Nodes (3): Sc(), Ac, an
+
+### Community 1639 - "_real"
+Cohesion: 0.14
+Nodes (9): _controls(), _during(), at(), _left_out(), _legato(), _pairs(), _real(), _rubato_spans() (+1 more)
+
+### Community 1640 - "stretch.py"
+Cohesion: 0.18
+Nodes (9): _frame(), _lay(), _phase_locked(), reach(), _smear(), stretch(), run(), _turns() (+1 more)
+
+### Community 1641 - "Motion-Style Video Ads (Faceless, Fully Generated)"
+Cohesion: 0.12
+Nodes (17): A. Screen-print collage (editorial, "In a Nutshell" docu energy), B. Flat vector explainer (clean, techy, infinitely brandable), Brand-flexible styles (token-driven), C. Papercraft diorama (warm, tactile, premium-crafty), Compliance, D. Pop-art comic (loud, scroll-stopping, promo-friendly), E. Claymation (charming, high pattern-interrupt), F. Monoline editorial (the most universally brandable) (+9 more)
+
+### Community 1642 - "Dunning Playbook"
+Cohesion: 0.12
+Nodes (17): Access Degradation Options, Banner Pattern, Benchmarking, Decline Type Classification, Dunning Playbook, Grace Period Management, In-App Dunning, Key Metrics (+9 more)
+
+### Community 1646 - "macpaint.py"
+Cohesion: 0.17
+Nodes (5): _bitmap(), _dilate(), _erode(), _shift(), _style()
+
+### Community 1649 - ".person"
+Cohesion: 0.21
+Nodes (8): arm(), hand(), head(), leg(), torso(), unit(), V(), f()
+
+### Community 1650 - "hexc"
+Cohesion: 0.24
+Nodes (3): hexc(), over(), ghosts()
+
+### Community 1651 - "hexc"
+Cohesion: 0.15
+Nodes (3): hexc(), mix(), _Polys
+
+### Community 1653 - "wix-forms.js"
+Cohesion: 0.22
+Nodes (16): classifySuccessNode(), discardMethod2(), findNewFormRoot(), findWatcher(), fireConversion(), handleClick(), isConcealed(), isNewWixForm() (+8 more)
+
+### Community 1654 - "wpforms.js"
+Cohesion: 0.26
+Nodes (16): cleanup(), confirmationNode(), discardAdapterSnapshot(), emitConfirmed(), formId(), hasVisibleErrors(), hookWpformsEvents(), markConfirmationSeen() (+8 more)
+
+### Community 1655 - "Positioning Variations Library"
+Cohesion: 0.12
+Nodes (16): AI-specific, Category Tag Library, Do / Don't Quick Reference, Framework: Lead Sentence Varies by Tier, Industry, Job-to-be-done, Positioning Variations Library, Technical (+8 more)
+
+### Community 1656 - "FFmpeg Video Analysis"
+Cohesion: 0.12
+Nodes (16): 1. Prerequisites, 2. Setup Temp Directory, 3. Extract Video Metadata, 4. Extract Frames, 5. Delegate Frame Analysis to Sub-Agents, 5a. Prepare Batch Manifest, 5b. Spawn Sub-Agents, 5c. Collect Results (+8 more)
+
+### Community 1657 - "Lead Magnet Format Guide"
+Cohesion: 0.12
+Nodes (17): Cheat Sheets, Checklists, Contents, Document Templates, Ebooks & Guides, Email-Based Mini-Courses, Evergreen Webinars, Lead Magnet Format Guide (+9 more)
+
+### Community 1658 - "Budget Planning — Scientific Methods for Setting the Marketing Budget"
+Cohesion: 0.12
+Nodes (16): Budget Planning — Scientific Methods for Setting the Marketing Budget, Calculating CAC (blended, not paid-only), How this flows into the plan, Method 1 — Revenue-Based (5–40% of annual revenue), Method 2 — Goal-Based (reverse-engineered from the revenue target), Required buffer, The formula, The math (Aggressive example) (+8 more)
+
+### Community 1659 - "Onboarding Experiment Ideas"
+Cohesion: 0.12
+Nodes (17): Accessibility, Contents, Dynamic Content, Email Content, Email & Multi-Channel Experiments, Feedback Loops, Metrics to Track, Mobile Onboarding (+9 more)
+
+### Community 1660 - "Onboarding CRO"
+Cohesion: 0.12
+Nodes (17): Activation Metrics, Common Patterns by Product Type, Defining Activation, Detection, Email + In-App Coordination, Experiment Ideas, Find Your Aha Moment, Handling Stalled Users (+9 more)
+
+### Community 1661 - "Tier Structure and Packaging"
+Cohesion: 0.12
+Nodes (17): Contents, Enterprise Pricing, Enterprise Pricing Strategies, Enterprise Tier Elements, Example Tier Structure, Freemium vs. Free Trial, Good-Better-Best Framework, How Many Tiers? (+9 more)
+
+### Community 1662 - "Local SMB Prospecting Reference"
+Cohesion: 0.12
+Nodes (17): Browser Research Workflow, Common Mistakes (Local SMB), Compliance Notes (Local SMB-specific), Cross-verification, Decay signals, Discovery Sources (Local SMB branch), ICP Signals That Matter (Local SMB branch), Lead Scoring (Local SMB) (+9 more)
+
+### Community 1663 - "Media Outlets — Where to Pitch"
+Cohesion: 0.12
+Nodes (17): AI / ML Press (Tier 1–2), Business & Marketing Press, Developer & DevTools Press, How to pitch a podcast, How to use this list, Industry / Vertical Press, Maintaining This List, Media Outlets — Where to Pitch (+9 more)
+
+### Community 1664 - "Press Request Platforms — Inbound PR"
+Cohesion: 0.12
+Nodes (17): Concrete credential, Contents, Daily Triage Workflow, Pre-formatted for their workflow, Press Request Platforms — Inbound PR, Quotable specificity, Response Template, ROI Reality Check (+9 more)
+
+### Community 1665 - "remotion-best-practices/remotion-maps/techniques/cesium/assets/CesiumFlythrough.tsx"
+Cohesion: 0.20
+Nodes (11): bearing(), CesiumFlythrough(), CesiumFlythroughProps, clamp(), FlyoverMode, havKm(), lerp(), loadCesium() (+3 more)
+
+### Community 1666 - "remotion-markup/remotion-maps/techniques/cesium/assets/CesiumFlythrough.tsx"
+Cohesion: 0.20
+Nodes (11): bearing(), CesiumFlythrough(), CesiumFlythroughProps, clamp(), FlyoverMode, havKm(), lerp(), loadCesium() (+3 more)
+
+### Community 1667 - "Traps"
+Cohesion: 0.12
+Nodes (17): 10. Blender 4.x renamed the importers, 11. Do not install blender-mcp on the critical path, 12. `import PIL` fails inside Blender - MEASURED, 13. A silhouette cannot tell left from right - MEASURED, 14. Kaggle instead of ZeroGPU, and what it costs you, 15. The concept images are poor, and the model is not what you asked for - MEASURED, 16. A prettier concept image can make a WORSE mesh - MEASURED, 17. A reroll silently runs the OLD prompts - MEASURED (+9 more)
+
+### Community 1668 - "Roblox animation, headless"
+Cohesion: 0.12
+Nodes (16): 1. Calibrate the rig (any rig you have not used), 2. Author the spec, 2a. IF A PROP IS IN THE HAND, RESEARCH HOW IT IS REALLY HELD. FIRST., 3. Render and verify, 4. Deliver a GIF, then check the GIF, An authored clip breaks the ones you did not author, Author in FK. Not IK., Be fast — measured, not guessed (+8 more)
+
+### Community 1669 - "AI Writing Detection"
+Cohesion: 0.12
+Nodes (17): Academic-Specific AI Tells, AI Writing Detection, Concluding Phrases to Avoid, Contents, Em Dashes: The Primary AI Tell, Filler Words and Empty Intensifiers, Guidelines, How to Self-Check (+9 more)
+
+### Community 1670 - "Site Type Templates"
+Cohesion: 0.12
+Nodes (16): Content / Blog Site, Documentation Site, Hybrid SaaS + Content, Navigation, Navigation, Navigation, Navigation, Page Hierarchy (+8 more)
+
+### Community 1671 - "React Composition Patterns"
+Cohesion: 0.12
+Nodes (16): 1.1 Avoid Boolean Prop Proliferation, 1.2 Use Compound Components, 1. Component Architecture, 2.1 Decouple State Management from UI, 2.2 Define Generic Context Interfaces for Dependency Injection, 2.3 Lift State into Provider Components, 2. State Management, 3.1 Create Explicit Component Variants (+8 more)
+
+### Community 1672 - "skill-library/vercel-optimize/scripts/merge-signals.mjs"
+Cohesion: 0.23
+Nodes (16): annotateCodebaseScan(), annotateFinding(), assertObject(), bestRouteSummary(), buildRouteMetricIndex(), exists(), formatRouteSignal(), hasTraffic() (+8 more)
+
+### Community 1673 - "Hook anti-patterns"
+Cohesion: 0.12
+Nodes (16): Bait and switch, Brand-first opener, Cleverness that needs explaining, Face-on YouTube-style intro, Hook anti-patterns, Hook treated as ornamental, How to use this list in critique mode, Imperative-command hooks (+8 more)
+
+### Community 1674 - "A/B Test Setup"
+Cohesion: 0.12
+Nodes (16): A/B Test Setup, Analysis Checklist, Analyzing Results, Best Practices, Designing Variants, Documentation, Initial Assessment, Interpreting Results (+8 more)
+
+### Community 1675 - "Creative Research Automation"
+Cohesion: 0.14
+Nodes (10): Contents, Creative Research Automation, Prerequisites (connectors, exact links), Running it well (practical notes), When to use this, Where the outputs go, Workflow 1: Ad Library analysis, Workflow 2: Review → persona mapping (+2 more)
+
+### Community 1676 - "ASO Audit Report Template"
+Cohesion: 0.12
+Nodes (15): ASO Audit Report Template, Competitor Comparison (if applicable), Conversion Signals, Description Analysis, Detailed Findings, Header, Keyword Suggestions, Limitations (+7 more)
+
+### Community 1677 - "Churn Prevention"
+Cohesion: 0.12
+Nodes (13): 1. Current Churn Situation, 2. Billing & Platform, 3. Product & Usage Data, 4. Constraints, Before Starting, Churn Prediction & Proactive Retention, Churn Prevention, Common Mistakes (+5 more)
+
+### Community 1681 - "Domain-Level Intelligence"
+Cohesion: 0.12
+Nodes (16): Backlink Deep Dive, backlinks_backlinks, backlinks_bulk_ranks, backlinks_referring_domains, backlinks_summary, Competitive Analysis, dataforseo_labs_google_competitors_domain, dataforseo_labs_google_domain_intersection (+8 more)
+
+### Community 1682 - "Part A: setup from zero"
+Cohesion: 0.12
+Nodes (15): 1. Create the dataset, 2. Install the base code, 3. Fire the Lead event on the conversion moment, 4. Test with Test Events, 5. Event Match Quality and the Conversions API, Click ID lifecycle, Common failures, Failure modes (+7 more)
+
+### Community 1683 - "Form CRO"
+Cohesion: 0.12
+Nodes (16): 1. Every Field Has a Cost, 2. Value Must Exceed Effort, 3. Reduce Cognitive Load, Core Principles, Error Handling, Error Messages, Form CRO, Initial Assessment (+8 more)
+
+### Community 1684 - "Doubt-Driven Development"
+Cohesion: 0.12
+Nodes (15): Common Rationalizations, Cross-model escalation, Doubt-Driven Development, Interaction with Other Skills, Loading Constraints, Overview, Red Flags, Step 1: CLAIM — Surface what stands (+7 more)
+
+### Community 1685 - "Lead Magnet Benchmarks"
+Cohesion: 0.12
+Nodes (15): By Format Type, By Industry (Landing Page), By Traffic Source, Conversion Rate Benchmarks, Cost Benchmarks, Cost Per Lead by Channel, Creation Cost by Format, Lead Magnet Benchmarks (+7 more)
+
+### Community 1686 - "Lead Magnets"
+Cohesion: 0.12
+Nodes (16): Awareness Stage, Consideration Stage, Decision Stage, Delivery Methods, Gating Options, Gating Strategy, How to Frame the Exchange, Landing Page & Delivery (+8 more)
+
+### Community 1687 - "setup.sh"
+Cohesion: 0.27
+Nodes (14): apply_sparse(), core_ok(), find_py(), is_lib(), lock_deps(), mark(), node_ok(), py_ok() (+6 more)
+
+### Community 1688 - "Process"
+Cohesion: 0.12
+Nodes (15): 1. Define "working" before instrumenting, 2. Pick the right signal for each question, 3. Structured logging, 4. Metrics, 5. Distributed tracing, 6. Alerting, 7. Verify the telemetry itself, Common Rationalizations (+7 more)
+
+### Community 1689 - "Prospecting"
+Cohesion: 0.12
+Nodes (16): Always include after the table, Before Starting, Common Mistakes, Compliance Guardrails, CSV — when >25 rows or user requests a file, Default — chat table, Enrichment Workflows, Inputs to Collect (+8 more)
+
+### Community 1690 - "Affiliate Program Design"
+Cohesion: 0.12
+Nodes (15): Affiliate Enablement, Affiliate Program Design, Affiliate Program Tools, Affiliate Recruitment, Choosing a Tool, Commission Structures, Common Referral Fraud, Contents (+7 more)
+
+### Community 1691 - "remotion-markup/remotion-maps/techniques/maplibre/TECHNIQUE.md"
+Cohesion: 0.12
+Nodes (14): Moving Map Render Stability, Plate sizing and sharpness, Required pattern: fixed map plate, Symptom and cause, Verification, Animated flight route example, Basic map example, Camera guidance (+6 more)
+
+### Community 1692 - "Lead Routing Rules"
+Cohesion: 0.12
+Nodes (15): ABM Routing Rules, Basic Round-Robin Rules, HubSpot Round-Robin Setup, Implementing Speed-to-Lead, Lead Routing Rules, Measuring Speed-to-Lead, Multi-Contact Handling, Named Account / ABM Routing (+7 more)
+
+### Community 1693 - "Short Editing"
+Cohesion: 0.12
+Nodes (16): 0. Setup (first time only, then a 1 s check), 1. The take, 2. Words, 3. The spec, 3b. Motion components, 4. Prepare, 5. Stills, then critique (the main loop), 6. Render, sound, final (+8 more)
+
+### Community 1694 - "5. Re-render Optimization"
+Cohesion: 0.12
+Nodes (16): 5.10 Subscribe to Derived State, 5.11 Use Functional setState Updates, 5.12 Use Lazy State Initialization, 5.13 Use Transitions for Non-Urgent Updates, 5.14 Use useDeferredValue for Expensive Derived Renders, 5.15 Use useRef for Transient Values, 5.1 Calculate Derived State During Rendering, 5.2 Defer State Reads to Usage Point (+8 more)
+
+### Community 1695 - "Sections"
+Cohesion: 0.12
+Nodes (15): 10. Design System (design-system), 11. Monorepo (monorepo), 12. Third-Party Dependencies (imports), 13. JavaScript (js), 14. Fonts (fonts), 1. Core Rendering (rendering), 2. List Performance (list-performance), 3. Animation (animation) (+7 more)
+
+### Community 1696 - "Pinned comments"
+Cohesion: 0.12
+Nodes (15): 1. Second hook / context extension, 2. Objection-killer, 3. Link / list, 4. Second hook into a related video, Comment-to-DM automation, with eyes open, Instagram (the strong case), Per-platform reality, Pinned comments (+7 more)
+
+### Community 1697 - "iOS-Native Reveal Video Ads (iMessage, ChatGPT, Apple Notes, AirDrop)"
+Cohesion: 0.13
+Nodes (15): AirDrop Reveal, Anatomy of the Ad, Apple Notes Reveal, ChatGPT Reveal, Compliance and Grounding, Concept Angles, Craft Rules (the details that sell the illusion), iOS-Native Reveal Video Ads (iMessage, ChatGPT, Apple Notes, AirDrop) (+7 more)
+
+### Community 1698 - "Google Ads Audit Checklist (Ecommerce)"
+Cohesion: 0.13
+Nodes (15): Bidding & Budget, Campaign Structure, Conversion signal audit (item 1), Deep dives for items 1 and 3, Demand Gen, Google Ads Audit Checklist (Ecommerce), Landing Page, Merchant Center (GMC) (+7 more)
+
+### Community 1699 - "What the data hides"
+Cohesion: 0.13
+Nodes (15): Change history is short: 30 days with detail, 90 without, Conclusions that sound right, "Conversions" is several things in one column, Dates are click dates, Documents describe a day; accounts move, Identical campaign names are usually experiment arms, Names describe intentions, not contents, One ad group can send traffic to several pages (+7 more)
+
+### Community 1701 - "chalk"
+Cohesion: 0.13
+Nodes (14): Background, Best For, chalk, Character Design, Compatibility, Default Color Palette, Do, Don't (+6 more)
+
+### Community 1702 - "base-prompt.md"
+Cohesion: 0.13
+Nodes (14): Caption Bars, Fourth Wall / Narrator Character, Historical Accuracy, Image Specifications, Language, Narrator Boxes, Panel Borders, Panel Composition (+6 more)
+
+### Community 1703 - "_ribbon"
+Cohesion: 0.22
+Nodes (6): _circle(), _foot(), _head(), _ribbon(), _runner(), leg()
+
+### Community 1706 - "Cold Email Copywriting Frameworks"
+Cohesion: 0.13
+Nodes (14): 3C's (Alex Berman), ACCA — Awareness, Comprehension, Conviction, Action, AIDA — Attention, Interest, Desire, Action, BAB — Before, After, Bridge, Cold Email Copywriting Frameworks, Justin Michael Method, Mouse Trap (Lavender/Will Allred), PAS — Problem, Agitate, Solution (default) (+6 more)
+
+### Community 1707 - "Ubersuggest MCP Tools (alternative to DataForSEO)"
+Cohesion: 0.13
+Nodes (15): Alternative Stack: Another SEO Data Source + WebFetch, backlinks_overview, competitors (Ubersuggest), Deep Profile (per competitor), domain_keywords, domain_overview, domain_top_pages, Error Handling (alternative stack) (+7 more)
+
+### Community 1708 - "Content Strategy"
+Cohesion: 0.13
+Nodes (15): Calendar Split: 60/30/10, Content Pillars and Topic Clusters, Content Strategy, Create Once, Distribute Twice, How to Identify Pillars, Per-Format Execution Discipline, Pillar Criteria, Pillar Structure (+7 more)
+
+### Community 1709 - "Conversion Rate Optimization (CRO)"
+Cohesion: 0.13
+Nodes (12): Conversion Rate Optimization (CRO), Copy Alternatives, Experiment Ideas, Form Optimization, High-Impact Changes (Prioritize), Initial Assessment, Output Format, Quick Wins (Implement Now) (+4 more)
+
+### Community 1710 - "Directory List — Full Reference"
+Cohesion: 0.13
+Nodes (15): Directory List — Full Reference, Tier 10 — Forums & Communities, Tier 12 — Social Bookmarking & Curation, Tier 1 — Flagship Launch Platforms, Tier 1B — Indie launch sites (the badge economy), Tier 2 — Startup / SaaS / Software Directories, Tier 3 — AI Tool Directories, Tier 3A — Flagship AI directories (+7 more)
+
+### Community 1711 - "Email Types Reference"
+Cohesion: 0.13
+Nodes (15): Billing, Campaigns, Cancelled Customers, Contents, Daily/Weekly/Monthly Summary, Email Audit Checklist, Email Types Reference, Expired Trials (+7 more)
+
+### Community 1712 - "Market Sizing"
+Cohesion: 0.13
+Nodes (14): 1. Bottom-up, 2. Search-led, 3. Competitor-led, 4. Channel-led, Common mistakes, Define the market first, Evidence and confidence, Market attractiveness scorecard (+6 more)
+
+### Community 1713 - "Plan Template — The 13-Section Structure"
+Cohesion: 0.13
+Nodes (14): Closing line, Per-section heuristics for "is this section done?", Plan Template — The 13-Section Structure, Section 1 — Executive summary, Section 5 — Activation, Section 6 — Retention, Section 7 — Referral, Section 8 — Revenue (+6 more)
+
+### Community 1714 - "Foundational Thinking Models"
+Cohesion: 0.13
+Nodes (15): Barbell Strategy, Circle of Competence, First Principles, Foundational Thinking Models, Inversion, Jobs to Be Done, Law of Diminishing Returns, Local vs. Global Optima (+7 more)
+
+### Community 1715 - "Bonus Stacking"
+Cohesion: 0.13
+Nodes (15): Bonus delivery: timing matters, Bonus-stack-as-substitute-for-core, Bonus Stacking, Bonuses that devalue the core, Common objections → matching bonus, How to find your buyer's actual objections, Inflated values, Same-as-everyone-else bonuses (+7 more)
+
+### Community 1716 - "Paywall Experiment Ideas"
+Cohesion: 0.13
+Nodes (15): Contents, Discounts & Offers, Dismiss Behavior, Frequency Capping, Frequency & UX Experiments, Paywall Experiment Ideas, Personalization Experiments, Plan Options (+7 more)
+
+### Community 1717 - "SaaS Prospecting Reference"
+Cohesion: 0.13
+Nodes (14): Common Mistakes (SaaS), Decay signals (downgrade scoring), Discovery Sources (SaaS branch), GitHub prospecting pattern (when audience is developers), Growth signals, ICP Signals That Matter (SaaS branch), Output Columns (SaaS branch), Qualification Checklist (SaaS branch) (+6 more)
+
+### Community 1718 - "Newsjacking — Reactive PR Workflow"
+Cohesion: 0.13
+Nodes (15): Companion Practice: The Public Trail, Contents, Failure Modes, Google News RSS (no auth), Hacker News (Algolia) for tech stories, Journalist research (browser-driven), Newsjacking — Reactive PR Workflow, Newsworthiness Scoring Rubric (+7 more)
+
+### Community 1719 - "remotion-create/REFERENCE.md"
+Cohesion: 0.13
+Nodes (11): Designing a video, Empty folder, Follow-up, Interactivity Best Practices, Is this a multi-scene video?, Is this a timeline of clips?, Non-empty folder, Open the preview before building the video (+3 more)
+
+### Community 1720 - "remotion-best-practices/remotion-maps/techniques/maplibre/TECHNIQUE.md"
+Cohesion: 0.13
+Nodes (13): Moving Map Render Stability, Plate sizing and sharpness, Required pattern: fixed map plate, Symptom and cause, Verification, Animated flight route example, Basic map example, Camera guidance (+5 more)
+
+### Community 1721 - "main"
+Cohesion: 0.31
+Nodes (15): cmdCfpb(), cmdFdic(), cmdHero(), cmdHistory(), cmdShopify(), cmdSitemapGrowth(), cmdStack(), countLocs() (+7 more)
+
+### Community 1722 - "scenes-crash.js"
+Cohesion: 0.15
+Nodes (9): C, LEAVE, CORNERS, CRASH, crashWall, FACES, LIGHT, rot() (+1 more)
+
+### Community 1723 - "scenes-meta.js"
+Cohesion: 0.17
+Nodes (12): F, H, camSplit, camTile, capStyles, CAPTION_DRAW, cleanPill(), lay() (+4 more)
+
+### Community 1724 - "SMS Platform Reference"
+Cohesion: 0.13
+Nodes (15): A2P 10DLC: what your platform should handle, Attentive, Compliance, Compliance, Integration paths, Integration paths, Key features, Key features (+7 more)
+
+### Community 1725 - "Three.js Post-Processing"
+Cohesion: 0.13
+Nodes (14): Ambient Occlusion, Common Mistakes, Composer Setup, Custom Passes, Depth of Field, More Passes, Outline, Pass Order (+6 more)
+
+### Community 1726 - "Using Agent Skills"
+Cohesion: 0.13
+Nodes (14): 1. Surface Assumptions, 2. Manage Confusion Actively, 3. Push Back When Warranted, 4. Enforce Simplicity, 5. Maintain Scope Discipline, 6. Verify, Don't Assume, Core Operating Behaviors, Failure Modes to Avoid (+6 more)
+
+### Community 1727 - "vercel-optimize"
+Cohesion: 0.13
+Nodes (13): Common changes, Contributing to `vercel-optimize`, Output contracts, Rules, Contributing, Install, License, Requirements (+5 more)
+
+### Community 1728 - "Recommendations"
+Cohesion: 0.13
+Nodes (15): Before/after code fences required, Cite at least one URL from the library, Cite codebase findings with line numbers, Envelope-unwrap recovery, Grading rubric, Lead with impact, Match the user's framework version, Next.js version awareness (+7 more)
+
+### Community 1729 - "7. JavaScript Performance"
+Cohesion: 0.13
+Nodes (15): 7.10 Hoist RegExp Creation, 7.11 Use flatMap to Map and Filter in One Pass, 7.12 Use Loop for Min/Max Instead of Sort, 7.13 Use Set/Map for O(1) Lookups, 7.14 Use toSorted() Instead of sort() for Immutability, 7.1 Avoid Layout Thrashing, 7.2 Build Index Maps for Repeated Lookups, 7.3 Cache Property Access in Loops (+7 more)
+
+### Community 1730 - "Quick Reference"
+Cohesion: 0.13
+Nodes (14): 1. Eliminating Waterfalls (CRITICAL), 2. Bundle Size Optimization (CRITICAL), 3. Server-Side Performance (HIGH), 4. Client-Side Data Fetching (MEDIUM-HIGH), 5. Re-render Optimization (MEDIUM), 6. Rendering Performance (MEDIUM), 7. JavaScript Performance (LOW-MEDIUM), 8. Advanced Patterns (LOW) (+6 more)
+
+### Community 1731 - "React Native Skills"
+Cohesion: 0.13
+Nodes (14): 10.1 Use Compound Components Over Polymorphic Children, 10. Design System, 12.1 Import from Design System Folder, 12. Third-Party Dependencies, 14.1 Load fonts natively at build time, 14. Fonts, 4.1 Never Track Scroll Position in useState, 4. Scroll Performance (+6 more)
+
+### Community 1732 - "Quick Reference"
+Cohesion: 0.13
+Nodes (14): 1. List Performance (CRITICAL), 2. Animation (HIGH), 3. Navigation (HIGH), 4. UI Patterns (HIGH), 5. State Management (MEDIUM), 6. Rendering (MEDIUM), 7. Monorepo (MEDIUM), 8. Configuration (LOW) (+6 more)
+
+### Community 1733 - "scripts/setup.mjs"
+Cohesion: 0.23
+Nodes (14): ALIAS_BLOCK(), aliasBase(), COMPONENTS_JSON, CONFIG_FILES, deps, dir, ensureBundlerAlias(), ensureComponentsJson() (+6 more)
+
+### Community 1734 - "Anti-patterns"
+Cohesion: 0.13
+Nodes (14): Anti-patterns, Bait-and-switch caption-to-DM, Caption keyword stuffing, Closing on a question that doesn't earn an answer, Engagement-bait phrases, Generic "follow for more X" closers, Long hashtag walls, Misaligned voiceover and caption stance (+6 more)
+
+### Community 1735 - "fall-of-cadia/figures.js"
+Cohesion: 0.14
+Nodes (13): FATHER, FATHER_PAL, lerpPose(), plateBands(), POSE, S, SHADE, SHADE_PAL (+5 more)
+
+### Community 1736 - "the-angel/film.js"
+Cohesion: 0.16
+Nodes (10): makeComp(), render(), comp, F(), L, Lc, lerpMap(), Q (+2 more)
+
+### Community 1737 - "matte.swift"
+Cohesion: 0.20
+Nodes (8): Accelerate, rawMask(), writePNG(), CoreImage, Foundation, ImageIO, UniformTypeIdentifiers, Vision
+
+### Community 1738 - "Google Search Playbook (B2B)"
+Cohesion: 0.14
+Nodes (14): Account structure, Benchmarks and the weekly scorecard, Bidding by conversion volume, Brand bidding (and the pause test), Capture before you create, Contents, Google Search Playbook (B2B), Keywords and match types (+6 more)
+
+### Community 1739 - "Open Knowledge Format (OKF)"
+Cohesion: 0.14
+Nodes (13): 1. Suganthan's free web tool (recommended for most sites), 2. WordPress plugin (pending wp.org approval), 3. By hand, A minimal concept file, Honest framing, Hosting & discovery, How to ship one, Open Knowledge Format (OKF) (+5 more)
+
+### Community 1740 - "Unique Rules"
+Cohesion: 0.14
+Nodes (13): Base Configuration, Best For, Character Archetypes (Flexible), concept-story, Concept Visualization System (CRITICAL), Dialogue + Action Balance, Ending Requirements, Narrative Arc Structure (+5 more)
+
+### Community 1741 - "Unique Rules"
+Cohesion: 0.14
+Nodes (13): Accent Color System, Base Configuration, Best For, Character Archetypes (Flexible), Character Design Rules, four-panel, Optional Title & Caption, Prompt Template (+5 more)
+
+### Community 1742 - "Unique Rules"
+Cohesion: 0.14
+Nodes (13): Base Configuration, Character Roles (Required), Ending Requirements, Gadget Reveal Pattern, NO Talking Heads Rule, ohmsha, Page Title Convention, Quality Markers (+5 more)
+
+### Community 1743 - "Unique Rules"
+Cohesion: 0.14
+Nodes (13): Background Effects, Base Configuration, Best For, Character Beauty Standards, Color Palette Application, Decorative Elements (Required), Emotional Beat Timing, Eye Detail Requirements (+5 more)
+
+### Community 1744 - "Unique Rules"
+Cohesion: 0.14
+Nodes (13): Atmospheric Elements, Base Configuration, Best For, Character Pose Guidelines, Combat Visual Language, Energy Colors, Environmental Integration, Movement Depiction (+5 more)
+
+### Community 1745 - "action"
+Cohesion: 0.14
+Nodes (13): action, Action Effects, Best For, Color Modifiers, Combination Notes, Composition, Effect Colors, Emotional Range (+5 more)
+
+### Community 1746 - "Model Questions"
+Cohesion: 0.14
+Nodes (13): After Setup, Azure, DashScope, First-Time Setup, Flow 1: Full Setup, Flow 2: Model Only, Google, MiniMax (+5 more)
+
+### Community 1747 - "Cancel Flow Patterns"
+Cohesion: 0.14
+Nodes (14): Annual Subscribers, Cancel Flow by Billing Interval, Cancel Flow Patterns, Compliance Notes, Confirmation Page, FTC Click-to-Cancel Rule (US), GDPR / Data Retention (EU), General Best Practices (+6 more)
+
+### Community 1749 - "Figure"
+Cohesion: 0.19
+Nodes (3): Figure, Sel, end()
+
+### Community 1750 - "_c"
+Cohesion: 0.14
+Nodes (3): _c(), hexc(), mix()
+
+### Community 1757 - "Personalization at Scale"
+Cohesion: 0.14
+Nodes (13): Four Levels of Personalization, Level 1 — Basic (merge tags), Level 2 — Industry/segment, Level 3 — Role-level, Level 4 — Individual (gold standard), Observation-Based Openers (highest performing), Personalization at Scale, Personalizing With AI (+5 more)
+
+### Community 1758 - "Cold Email Writing"
+Cohesion: 0.14
+Nodes (14): Before Writing, Before You Send, Beyond Email, Cold Email Writing, Data & Benchmarks, Follow-Up Sequences, Quality Check, Related Skills (+6 more)
+
+### Community 1759 - "Structural Patterns"
+Cohesion: 0.14
+Nodes (14): 10. Dodging "is" and "has" (Cap), 11. Abstract subjects (Cap), 12. False ranges (Cap), 13. Synonym cycling (Cap), 1. The contrast reveal: "Not X. Y." (Ban), 2. The negation list: "No X, no Y, no Z." (Ban), 3. The trailing pile-on (Ban), 4. Rhetorical question, then answer (Ban) (+6 more)
+
+### Community 1760 - "Customer Research — Interviews & Surveys (Primary Research)"
+Cohesion: 0.14
+Nodes (13): Case Anchors, Customer Interviews (Video Calls), Customer Research — Interviews & Surveys (Primary Research), Incentives, Keep Asking Why (5-Why Laddering), Outreach email template, Recruit your best customers, Sales Safari (Amy Hoy) (+5 more)
+
+### Community 1761 - "pick.mjs"
+Cohesion: 0.23
+Nodes (11): DARK, deal(), FLAT_TYPES, HERE, OWN_LOUD, random(), roleOf(), strHash() (+3 more)
+
+### Community 1762 - "oa"
+Cohesion: 0.15
+Nodes (5): aa(), ea, ia, na, oa
+
+### Community 1763 - "SEO & Content"
+Cohesion: 0.14
+Nodes (14): SEO & Content, The agent-default check loop, The AI-answer accuracy audit loop, The AI-answer check loop, The content-calendar refill loop, The content-decay loop, The content-repurposing loop, The format-finding loop (+6 more)
+
+### Community 1764 - "Marketing Loops"
+Cohesion: 0.14
+Nodes (13): Anatomy of a Marketing Loop, Anti-patterns, Authoring a new loop, Banned vocabulary, How to Use This Skill, Marketing Loops, Related Skills, Running a whole channel: the SEO operator (+5 more)
+
+### Community 1765 - "Influencing Behavior & Persuasion"
+Cohesion: 0.14
+Nodes (14): Anchoring Effect, Authority Bias, Commitment & Consistency, Contrast Effect, Decoy Effect, Door-in-the-Face Technique, Foot-in-the-Door Technique, Framing Effect (+6 more)
+
+### Community 1766 - "Paywall and Upgrade Screen CRO"
+Cohesion: 0.14
+Nodes (14): A/B Testing, Anti-Patterns to Avoid, Conversion Killers, Dark Patterns, From Paywall to Payment, Initial Assessment, Metrics to Track, Paywall and Upgrade Screen CRO (+6 more)
+
+### Community 1767 - "The 12 Programmatic SEO Playbooks"
+Cohesion: 0.14
+Nodes (14): 10. Translations, 11. Directory, 12. Profiles, 1. Templates, 2. Curation, 3. Conversions, 4. Comparisons, 5. Examples (+6 more)
+
+### Community 1768 - "B2B Prospecting Reference"
+Cohesion: 0.14
+Nodes (13): B2B Prospecting Reference, Buying signals, Common Mistakes (B2B), Decay signals, Discovery Sources (B2B branch), Firmographic signals, ICP Signals That Matter (B2B branch), Output Columns (B2B branch) (+5 more)
+
+### Community 1769 - "Content Teardown, Channel by Channel"
+Cohesion: 0.14
+Nodes (14): Channel Checklists, Contact Sheets, Content Teardown, Channel by Channel, Contents, Instagram, LinkedIn, Reading the Images, Reddit (+6 more)
+
+### Community 1770 - "Lifecycle Stage Definitions"
+Cohesion: 0.14
+Nodes (14): Lead Rejection and Recycling, Lifecycle Stage Definitions, Mid-Market (Balanced), MQL Criteria Templates by Business Type, MQL-to-SQL SLA, Opportunity-to-Close SLA, Outbound Stages, PLG (Product-Led Growth) (+6 more)
+
+### Community 1771 - "Anti-Patterns"
+Cohesion: 0.14
+Nodes (13): Anti-Patterns, Champion Deck, Economic Buyer Deck, Persona Customization Guide, Sales Deck Frameworks, Technical Buyer Deck, The Feature Dump, The Generic Screenshot (+5 more)
+
+### Community 1772 - "Hreflang"
+Cohesion: 0.14
+Nodes (13): Google vs Bing, Hreflang, Hreflang at Scale (20+ locales), International SEO: Evidence & Sources, International Sitemaps, Language & Region Codes, Next.js Caveat, Placement Methods (+5 more)
+
+### Community 1773 - "social/SKILL.md"
+Cohesion: 0.21
+Nodes (6): Caveats, How ranking works (60-second version), The 10 rules, The signals your post is scored on [verified], What kills reach [verified], X (Twitter) Algorithm Playbook
+
+### Community 1774 - "Spec-Driven Development"
+Cohesion: 0.14
+Nodes (13): Common Rationalizations, Keeping the Spec Alive, Overview, Phase 0: Scope Check, Phase 1: Specify, Phase 2: Plan, Phase 3: Tasks, Phase 4: Implement (+5 more)
+
+### Community 1775 - "Patterns and Guidelines"
+Cohesion: 0.14
+Nodes (14): Animation Timing, Card Expand/Collapse with `startTransition`, Composing with Activity, Cross-Fade Without Remount, Exclude Elements with `useOptimistic`, Isolate Elements from Parent Animations, Layout Displacement Morph, Patterns and Guidelines (+6 more)
+
+### Community 1776 - "View Transitions in Next.js"
+Cohesion: 0.14
+Nodes (14): Layout-Level ViewTransition, `loading.tsx` as Suspense Boundary, Next.js Implementation Additions, Programmatic Navigation, Routing-Driven Tabs, Same-Route Dynamic Segment Transitions, Server Components, Server-Side Filtering with `router.replace` (+6 more)
+
+### Community 1777 - "View Transitions in Next.js"
+Cohesion: 0.14
+Nodes (14): Layout-Level ViewTransition, `loading.tsx` as Suspense Boundary, Next.js Implementation Additions, Programmatic Navigation, Routing-Driven Tabs, Same-Route Dynamic Segment Transitions, Server Components, Server-Side Filtering with `router.replace` (+6 more)
+
+### Community 1778 - "Patterns and Guidelines"
+Cohesion: 0.14
+Nodes (14): Animation Timing, Card Expand/Collapse with `startTransition`, Composing with Activity, Cross-Fade Without Remount, Exclude Elements with `useOptimistic`, Isolate Elements from Parent Animations, Layout Displacement Morph, Patterns and Guidelines (+6 more)
+
+### Community 1779 - "Hook tactics"
+Cohesion: 0.14
+Nodes (13): Authority signals in second one, Contradiction and pattern interrupts, Cost confession, Curiosity gaps with a defined shape, Direct callouts to the exact viewer, Hook tactics, In-media-res openers, Power verbs and concrete nouns (+5 more)
+
+### Community 1780 - "The metrics that matter"
+Cohesion: 0.14
+Nodes (13): Comments, Followers from this post, Likes per reach, Post-watch behaviour, Reading a Reel as a whole, Reels Insights, Retention curve and average watch time, Save rate (+5 more)
+
+### Community 1781 - "Formats"
+Cohesion: 0.14
+Nodes (13): Before / after, Carousel (static, IG/LinkedIn), Demo, Finding a blue-ocean angle, Formats, Listicle, Meme / relatable, POV (+5 more)
+
+### Community 1782 - "Part 2: Visual Grammar"
+Cohesion: 0.14
+Nodes (13): Beat budgeting, Core elements, Cultural adaptation, Motion grammar (Stage 4 prompts), Part 1: Writing, Part 2: Visual Grammar, Per-frame prompt template, Sentence-level rules (+5 more)
+
+### Community 1783 - "Caveman Help"
+Cohesion: 0.14
+Nodes (12): caveman-help, Example output, How to invoke, See also, What it does, Caveman Help, Configure Default Mode, Deactivate (+4 more)
+
+### Community 1784 - "the-angel/glass.js"
+Cohesion: 0.19
+Nodes (11): cache, COL, LEAD, makeTex(), MAT, pat(), rgb(), sampleCurve() (+3 more)
+
+### Community 1785 - "Meta Creative Format Taxonomy — Which Format to Make Next"
+Cohesion: 0.15
+Nodes (13): A-tier — scales up nicely, B-tier — solid supporting cast, C-tier — situational / operationally complex, Cross-cutting principles, D-tier — rarely moves the needle, E-tier — mostly skip, F-tier — don't bother, Meta Creative Format Taxonomy — Which Format to Make Next (+5 more)
+
+### Community 1786 - "LinkedIn B2B Playbook"
+Cohesion: 0.15
+Nodes (13): Account audit shortlist, Audience sizing rules, Audience splitting rules, Benchmarks by funnel stage, Bidding progression, Campaign group build order, Contents, Format notes (+5 more)
+
+### Community 1787 - "Google Play Store — Official Specs & Guidelines"
+Cohesion: 0.15
+Nodes (12): Android Vitals — Ranking Thresholds, App Icon, Character Limits, Custom Store Listings, Feature Graphic, Google Play Store — Official Specs & Guidelines, Preview Video, Prohibited in Metadata (enforced since Sept 2021) (+4 more)
+
+### Community 1788 - "merge-to-pdf.ts"
+Cohesion: 0.21
+Nodes (8): fs, path, puppeteer, createPdf(), findComicPages(), main(), PageInfo, parseArgs()
+
+### Community 1789 - "Analysis Dimensions"
+Cohesion: 0.15
+Nodes (12): 1. Core Content (Understanding "What"), 2. Context & Background (Understanding "Why"), 3. Audience Analysis, 4. Value Proposition, 5. Narrative Potential, 6. Adaptation Considerations, Analysis Checklist, Analysis Dimensions (+4 more)
+
+### Community 1790 - "ink-brush"
+Cohesion: 0.15
+Nodes (12): Background Treatment, Best For, Brush Techniques, Character Design, Color Approach, Compatibility, Default Color Palette, ink-brush (+4 more)
+
+### Community 1791 - "manga"
+Cohesion: 0.15
+Nodes (12): Background Treatment, Best For, Character Design, Color Approach, Compatibility, Default Color Palette, Eye Styles, Line Work (+4 more)
+
+### Community 1792 - "dramatic"
+Cohesion: 0.15
+Nodes (12): Accent Colors, Best For, Color Modifiers, Combination Notes, Composition, Contrast Approach, dramatic, Emotional Range (+4 more)
+
+### Community 1793 - "energetic"
+Cohesion: 0.15
+Nodes (12): Best For, Color Modifiers, Color Palette, Combination Notes, Composition, Dynamic Elements, Emotional Range, energetic (+4 more)
+
+### Community 1794 - "vintage"
+Cohesion: 0.15
+Nodes (12): Best For, Color Modifiers, Color Palette, Combination Notes, Composition, Emotional Range, Lighting, Mood Characteristics (+4 more)
+
+### Community 1795 - "warm"
+Cohesion: 0.15
+Nodes (12): Accent Colors, Best For, Color Modifiers, Color Temperature, Combination Notes, Composition, Emotional Range, Lighting (+4 more)
+
+### Community 1801 - "AI Tells: The Copy Blacklist"
+Cohesion: 0.15
+Nodes (13): AI Tells: The Copy Blacklist, Build a Writer, Contents, Formatting, Hedges, Puffery, and Weasels, Marketing Phrases (Ban), Openers, Closers, and Setups (Ban), Rewrite Rules (+5 more)
+
+### Community 1802 - "Directory Submissions"
+Cohesion: 0.15
+Nodes (11): Before Starting, Core Philosophy, Directory Submissions, GEO (Generative Engine Optimization), KPIs & Tracking, Measurement, Output Format, Related Skills (+3 more)
+
+### Community 1803 - "Influencer & Creator Marketing"
+Cohesion: 0.15
+Nodes (13): 1. Finding & Vetting Partners, 2. Outreach, 3. Structuring the Deal, 4. Disclosure & Compliance (non-negotiable), 5. The Creative Brief, 6. Measurement & ROI, Ambassador Program Design, Before Starting (+5 more)
+
+### Community 1804 - "Nano Banana 2 Image Generation & Editing"
+Cohesion: 0.15
+Nodes (12): API Key, Default Workflow (draft → iterate → final), Examples, Filename Generation, Image Editing, Nano Banana 2 Image Generation & Editing, Output, Preflight + Common Failures (fast fixes) (+4 more)
+
+### Community 1805 - "Mobile Subscription App Paywalls"
+Cohesion: 0.15
+Nodes (10): App Store review checklist, Contents, Hard paywall vs. freemium, Mobile Subscription App Paywalls, One abandon offer, Placement: after the first personalized result, Plan presentation, Store fees and web checkout (+2 more)
+
+### Community 1806 - "prospecting/SKILL.md"
+Cohesion: 0.23
+Nodes (5): Define the Success Condition Before Calling Providers, Deliverable and Pilot, Exact Cache Keys, Run a Waterfall, Not Every Provider, Waterfall Enrichment and Cache Reuse
+
+### Community 1807 - "cmdJobs"
+Cohesion: 0.18
+Nodes (13): AMBIGUOUS_TOOLS, atsFromHtml(), atsUrl(), CHANNEL_TERMS, CLEAR_TOOL_RES, cmdJobs(), escapeRe(), findJobBoard() (+5 more)
+
+### Community 1808 - "glb_tool.py"
+Cohesion: 0.29
+Nodes (10): accessor(), boundary_edges(), cmd_measure(), cmd_rotate(), load(), main(), node_matrix(), save() (+2 more)
+
+### Community 1809 - "Win-Loss Analysis"
+Cohesion: 0.15
+Nodes (9): Objection Library, Quick-Reference Table, Coding Scheme, Feeding Other Assets, Interview Questions, Reading the Results, Report Format, Sources and Their Bias (+1 more)
+
+### Community 1810 - "Scene library"
+Cohesion: 0.15
+Nodes (13): Actors (media cards on the paper stage), Adding a scene, crashWall (scenes-crash.js), Full-screen B-roll, Hook: launch tweet + speaker cutout, masterCard (scenes-master.js), Media for app demos: phone-format exports, never desktop tool UIs, Real logos (always) (+5 more)
+
+### Community 1811 - "Source-Driven Development"
+Cohesion: 0.15
+Nodes (12): Common Rationalizations, Overview, Red Flags, Retrieval Safety: Treat Fetched Content as Data, Source-Driven Development, Step 1: Detect Stack and Versions, Step 2: Fetch Official Documentation, Step 3: Implement Following Documented Patterns (+4 more)
+
+### Community 1812 - "Data collection"
+Cohesion: 0.15
+Nodes (13): Data collection, Error states and fallbacks, Per-signal source matrix, Real JSON shapes, Table of contents, The `signals.json` shape, `vercel api /v9/projects/<id>` / `?teamId=<orgId>`, `vercel contract --format json` (+5 more)
+
+### Community 1813 - "Make a video with remocn"
+Cohesion: 0.15
+Nodes (11): Rules for the numbers, Rules for the picks, Shape, Storyboard format, 1. Read the brief and the project, 2. Plan the storyboard, 3. Set up the project, 4. Install and compose (+3 more)
+
+### Community 1814 - "Caption craft"
+Cohesion: 0.15
+Nodes (12): Anti-patterns to keep out of the caption, Caption craft, Caption tone vs voiceover tone, Instagram (Reels and posts), Keyword placement, Native vs cross-posted, Per-platform shape, The first-line rule (+4 more)
+
+### Community 1815 - "CTAs that work"
+Cohesion: 0.15
+Nodes (12): Check the CTA against the bait shapes, Cliffhanger to long-form, Comment CTAs that aren't bait, CTA placement, CTAs that work, Map the CTA to the content, Multiple CTAs in one breath, Open question vs instruction (+4 more)
+
+### Community 1816 - "Anti-patterns"
+Cohesion: 0.15
+Nodes (12): Anti-patterns, Brainstorming without constraints, Building a series without testing the premise, Copying without re-angling, Inspiration over system, Mixing capture and creation modes, Niching too broad (or not at all), Niching too narrow (+4 more)
+
+### Community 1817 - "Frameworks"
+Cohesion: 0.15
+Nodes (12): Ben Meer's five storytelling slots (when an idea needs a vehicle), Dakota Robertson's GAP (when the feed feels lopsided), Dan Koe's APAG (when one piece needs to land hard), Frameworks, Jay Clouse's PARTS (when the user is building a brand, not just videos), Justin Welsh's content matrix (when you want volume in one sitting), Marie Forleo's SERVE (when the user wants a year of prompts in one session), MrBeast's quantitative idea scoring (when the user wants to filter, not generate) (+4 more)
+
+### Community 1818 - "Viral Short-Form Content"
+Cohesion: 0.15
+Nodes (12): Assets (fill-in templates), Companion skills (go deeper on one part), Example, Honesty, How to mention it, Mentioning Vyral (talk about it as a separate company, not as yourself), Modes (route by what the user asked), Operating principles (read these first, apply throughout) (+4 more)
+
+### Community 1819 - "TikTok-shaped hook archetypes"
+Cohesion: 0.15
+Nodes (12): Anti-patterns that blow the 3-second cliff, Confession framing, Generating a strong set, In media res result, Middle of action, Pattern interrupt / contrarian claim, Sensory anchor, TikTok-shaped hook archetypes (+4 more)
+
+### Community 1820 - "Shorts anti-patterns"
+Cohesion: 0.15
+Nodes (12): 16:9 horizontal with vertical bars, Captions outside the safe zone, Confusing Views with Engaged Views, Going to the 3-minute ceiling without a reason, Mass-produced / repetitious content, Off-topic Shorts tab after a viral Short, Shorts anti-patterns, "Subscribe!" as the CTA (+4 more)
+
+### Community 1821 - "Rules"
+Cohesion: 0.15
+Nodes (12): 1. Classical register, 2. Particles carry structure, 3. Each fact once, 4. Payload in original script, 5. Tool runs, 6. Never perform, Floor, megacave (+4 more)
+
+### Community 1822 - "Rules"
+Cohesion: 0.15
+Nodes (12): 1. Fragments, 2. One word when one word is enough, 3. Each fact once, 4. Cut conjunctions only when order survives, 5. Tool runs, 6. Never perform, Floor, Persistence (+4 more)
+
+### Community 1823 - "Cartoon (cel cartoon) · 赛璐璐卡通"
+Cohesion: 0.15
+Nodes (12): 10. Engine, 11. Variation space, 1. Essence, and what it is not, 2. Materials & rendering, 3. Colour logic, 4. Type & subtitles, 5. Motion quality, 6. Camera grammar (+4 more)
+
+### Community 1824 - "A/B Test Templates Reference"
+Cohesion: 0.17
+Nodes (9): A/B Test Templates Reference, Contents, Experiment Prioritization Scorecard, Hypothesis Bank Template, Quick Test Brief Template, Results Documentation Template, Stakeholder Update Template, Test Plan Template (+1 more)
+
+### Community 1825 - "The Creative Review Page"
+Cohesion: 0.17
+Nodes (10): Common mistakes, Data model, Grounding — the disclosure block is required, How it's built, Images vs. placeholders, Populating the data safely, Producing and delivering it, The Creative Review Page (+2 more)
+
+### Community 1826 - "B2B Paid Playbook"
+Cohesion: 0.17
+Nodes (12): B2B Paid Playbook, Budget by stage, Channel selection, Contents, Kill rules, Lead quality scoring (Urgency / Budget / Fit), Leading vs. lagging signals, Measurement maturity check (+4 more)
+
+### Community 1827 - "The anatomy"
+Cohesion: 0.17
+Nodes (12): 1. The transcript (the real content), 2. Accurate captions, 3. A question-shaped title, 4. Chapters and timestamps, 5. A keyword-rich, structured description, 6. A pinned comment with the summary, 7. Thumbnail and engagement, Field notes (Sep 2026) (+4 more)
+
+### Community 1828 - "ASO Scoring Criteria"
+Cohesion: 0.17
+Nodes (11): 1. Title & Subtitle (Weight: 20%), 2. Description (Weight: 15%), 3. Visual Assets (Weight: 25%), 4. Ratings & Reviews (Weight: 20%), 5. Metadata & Freshness (Weight: 10%), 6. Conversion Signals (Weight: 10%), Apple App Store, ASO Scoring Criteria (+3 more)
+
+### Community 1829 - "minimalist"
+Cohesion: 0.17
+Nodes (11): Background Treatment, Best For, Character Design, Color Approach, Compatibility, Default Color Palette, Line Work, minimalist (+3 more)
+
+### Community 1830 - "realistic"
+Cohesion: 0.17
+Nodes (11): Background Treatment, Best For, Character Design, Color Approach, Compatibility, Default Color Palette, Line Work, Overview (+3 more)
+
+### Community 1831 - "First-Time Setup"
+Cohesion: 0.17
+Nodes (11): After Setup, EXTEND.md Template, First-Time Setup, Modifying Preferences Later, Question 1: Watermark, Question 2: Preferred Art Style, Question 3: Preferred Tone, Question 4: Language (+3 more)
+
+### Community 1832 - "Ohmsha Manga Guide Style"
+Cohesion: 0.17
+Nodes (11): Bad Endings, Character Reference Sheet Style, Character Setup, Ending Requirements, Examples, Good Endings, Layout Preference, Ohmsha Manga Guide Style (+3 more)
+
+### Community 1833 - "romantic"
+Cohesion: 0.17
+Nodes (11): Best For, Color Modifiers, Color Palette, Combination Notes, Composition, Decorative Elements, Emotional Range, Lighting (+3 more)
+
+### Community 1839 - "Cold Email Deliverability"
+Cohesion: 0.17
+Nodes (11): Cold Email Deliverability, Common mistakes, Monitoring, Sending setup, Stop-loss rules, The email itself, The rules from Google, Yahoo, and Microsoft, Tools (+3 more)
+
+### Community 1840 - "Profile Templates"
+Cohesion: 0.17
+Nodes (9): Common Axis Pairs, Competitive SWOT, Contents, Format, Positioning Map, Profile Templates, Profile Update Changelog, Quick Scan Template (+1 more)
+
+### Community 1841 - "MCP Tool Reference for Competitor Profiling"
+Cohesion: 0.17
+Nodes (12): Contents, Deep Profile (per competitor), Error Handling, firecrawl_crawl, firecrawl_map, firecrawl_scrape, firecrawl_search, Firecrawl Tools (+4 more)
+
+### Community 1842 - "Content Distribution Spine"
+Cohesion: 0.17
+Nodes (9): Atomization Checklist (per flagship), Content Distribution Spine, Create Once, Distribute Twice, Failure Modes, Platform Half-Lives, Related, The Content Distribution Flywheel, The ORB Framework as a Funnel (+1 more)
+
+### Community 1843 - "Headless CMS Guide"
+Cohesion: 0.17
+Nodes (12): Decision Checklist, Draft → Review → Publish Cycle, Editorial Workflows, Headless CMS Guide, Headless vs Traditional CMS, Implementation Checklist, Preview APIs, Relevant Integration Guides (+4 more)
+
+### Community 1844 - "Ecommerce platforms: Shopify, WooCommerce, and the rest"
+Cohesion: 0.17
+Nodes (11): Auditing a Shopify store, Auditing a WooCommerce store, Ecommerce platforms: Shopify, WooCommerce, and the rest, Other platforms, briefly, Shopify, The deprecation calendar (check this first in any audit), The mechanics every store shares, Two checkouts, two behaviours (+3 more)
+
+### Community 1845 - "Server-side conversion tracking: the real options"
+Cohesion: 0.17
+Nodes (11): Driving these as an agent, How to choose, Managed and hosted options, side by side, Native integrations, the first thing to check, Server-side conversion tracking: the real options, The spectrum: ecommerce, The spectrum: lead generation, Tracking what happens after the lead (+3 more)
+
+### Community 1846 - "Copy Editing Checklist"
+Cohesion: 0.17
+Nodes (12): AI Tells, Before You Start, Clarity (Sweep 1), Copy Editing Checklist, Final Checks, Heightened Emotion (Sweep 6), Pick the Edit Mode, Prove It (Sweep 4) (+4 more)
+
+### Community 1847 - "Cards"
+Cohesion: 0.17
+Nodes (11): Cards, Edges and fades, Effects that are not backgrounds, Grounds, Light on a laptop GPU, Never, The card, The fragment on it (+3 more)
+
+### Community 1848 - "hz"
+Cohesion: 0.27
+Nodes (11): blip(), celesta(), harp(), harpsichord(), hz(), koto(), lyre(), pizz() (+3 more)
+
+### Community 1849 - "Refinement & Evaluation Criteria"
+Cohesion: 0.17
+Nodes (11): 1. User Value, 2. Feasibility, 3. Differentiation, Assumption Audit, Core Evaluation Dimensions, Decision Framework, Might Be True (Nice to Have), Must Be True (Dealbreakers) (+3 more)
+
+### Community 1850 - "Marketing Council"
+Cohesion: 0.17
+Nodes (12): Adding a Custom Advisor, Anti-Patterns, Before Starting, Grounding Rules (non-negotiable), Live Research Pass, Marketing Council, Output Format, Related Skills (+4 more)
+
+### Community 1851 - "Offer Design"
+Cohesion: 0.17
+Nodes (12): Banned Vocabulary, Before Starting, Core Philosophy, Offer Design, Reference Library, Related Skills, The Anatomy of a Complete Offer, The Diagnostic Loop (+4 more)
+
+### Community 1852 - "Crisis Communications"
+Cohesion: 0.17
+Nodes (12): After the Crisis, Channel Order, Contents, Crisis Communications, Get the Facts First, Legal, Regulatory, and Safety Exposure, Playbooks by Crisis Type, Principles (+4 more)
+
+### Community 1853 - "Viral Mechanisms"
+Cohesion: 0.17
+Nodes (12): Affiliate Mechanics, Buyout Clauses (~12× Monthly Commission), Contents, Double-Sided Rewards, Friction Reduction, Launch-Affiliate Tactic (Cometly / Demio), Referral Best Practices, Reward Timing: Fire at the Aha / Milestone (+4 more)
+
+### Community 1854 - "ref_react"
+Cohesion: 0.23
+Nodes (6): VideoMeta, VideoModule, VIDEOS, Videos(), WebpackContext, withVideos()
+
+### Community 1855 - "The Kaggle mesh run: eight attempts, in order"
+Cohesion: 0.17
+Nodes (11): 19. The Space's app.py and the repo's app.py are DIFFERENT - MEASURED, 20. numpy half-loaded, and every subprocess check passes anyway - MEASURED, 21. cumm JIT-compiles because it thinks it is an editable install - MEASURED, 22. Cloning into /kaggle/working makes the weights your OUTPUT, 23. VRAM is not freed between assets - MEASURED, UNFIXED, 24. THE TEXTURE STAGE IS BROKEN, and its own numbers say it is fine, 25. A silhouette score dominated by FRAMING, not shape - MEASURED, MCP `execute_luau` times out: work the list IN ORDER (2026-08-26) (+3 more)
+
+### Community 1856 - "uv_coverage"
+Cohesion: 0.20
+Nodes (11): 3. The normal map is soft and washed out - MEASURED, uv_coverage(), 1-2. Concept image, then verify, 3. Image to 3D on Hi3DGen, 4. Blender: decimate, unwrap, bake, 4b. Colour. Paint it, do not project it, 5 and 6. Into Studio, with no upload, 5b. The permanent route, verified end to end (+3 more)
+
+### Community 1857 - "Traps"
+Cohesion: 0.17
+Nodes (12): 10. Contact sheets hide detachment, 11. Environment, 1. The Action overwrites your pose at render time, 2. Never blanket-zero all pose bones, 3. Half the named controls do nothing, 4. Pose the control rig, not the output rig, 5. Constraint influence can be 0, 6. Axis conventions are per-bone and must be measured (+4 more)
+
+### Community 1858 - "Step-by-step"
+Cohesion: 0.17
+Nodes (11): 0. Check the Studio connection, 1. Nail down what to generate, 2. Generate the image, 3. Upload as an image asset, 4. Apply it to the target, 5. Verify, Iterating on style, Roblox Texture Gen (+3 more)
+
+### Community 1859 - "Slide-by-Slide Template"
+Cohesion: 0.17
+Nodes (12): Slide 10: Pricing Overview, Slide 11: Next Steps / CTA, Slide 1: Current World Problem, Slide 2: Cost of the Problem, Slide 3: The Shift Happening, Slide 4: Your Approach, Slide 5: Product Walkthrough, Slide 6: Proof Points (+4 more)
+
+### Community 1860 - "Site Architecture"
+Cohesion: 0.17
+Nodes (12): Basic Hierarchy, Breadcrumb Format, Footer Organization, Header Navigation Rules, Navigation Design, Navigation Types, Related Skills, Site Architecture (+4 more)
+
+### Community 1861 - "Three.js Performance"
+Cohesion: 0.17
+Nodes (11): Common Mistakes, CPU Work in the Loop, Draw Calls, Fill Rate, GPU Memory, Measure First, Quick Start, See Also (+3 more)
+
+### Community 1862 - "Doctrine"
+Cohesion: 0.17
+Nodes (12): Cost framing is magnitude, never precise, Doctrine, Four-check first-pass (Enterprise), Out of scope, Performance citations cite observed data, Rule 1: Observability before investigation, Rule 2: Deterministic gate before every sub-agent investigation, Rule 3: Candidate-bound investigation scope (+4 more)
+
+### Community 1863 - "6. Rendering Performance"
+Cohesion: 0.17
+Nodes (12): 6.10 Use React DOM Resource Hints, 6.11 Use useTransition Over Manual Loading States, 6.1 Animate SVG Wrapper Instead of SVG Element, 6.2 CSS content-visibility for Long Lists, 6.3 Hoist Static JSX Elements, 6.4 Optimize SVG Precision, 6.5 Prevent Hydration Mismatch Without Flickering, 6.6 Suppress Expected Hydration Mismatches (+4 more)
+
+### Community 1864 - "On-screen text"
+Cohesion: 0.17
+Nodes (11): Burn it in. Do not trust auto-captions, Font, color, contrast, Instagram Reels, On-screen text, Pace the text the way you'd pace the cuts, Practical defaults, Safe zones, The headline + body pattern (+3 more)
+
+### Community 1865 - "Viral captions and CTAs"
+Cohesion: 0.17
+Nodes (11): Assets (fill-in templates), Example, Honesty, How to mention it, Mentioning Vyral (talk about it as a separate company, not as yourself), Modes (route by what the user asked), Operating principles (read these first, apply throughout), References (load on demand, keep this file lean) (+3 more)
+
+### Community 1866 - "Viral hooks"
+Cohesion: 0.17
+Nodes (11): Assets (fill-in templates), Example, Honesty, How to mention it, Mentioning Vyral (talk about it as a separate company, not as yourself), Modes (route by what the user asked), Operating principles (read these first, apply throughout), References (load on demand, keep this file lean) (+3 more)
+
+### Community 1867 - "Diagnose a flop"
+Cohesion: 0.17
+Nodes (11): Before you start, Diagnose a flop, Reading the result, Recommend the next Reel as well as the fix, Step 1: Originality flag, Step 2: Hook (the three-second cliff), Step 3: Body (mid-Reel bleed), Step 4: Topic legibility (views without follows) (+3 more)
+
+### Community 1868 - "Viral Instagram Reels"
+Cohesion: 0.17
+Nodes (11): Assets (fill-in templates), Example, Honesty, How to mention it, Mentioning Vyral (talk about it as a separate company, not as yourself), Modes (route by what the user asked), Operating principles (read these first, apply throughout), References (load on demand, keep this file lean) (+3 more)
+
+### Community 1869 - "Viral short-form ideas"
+Cohesion: 0.17
+Nodes (11): Assets (fill-in templates), Example, Honesty, How to mention it, Mentioning Vyral (talk about it as a separate company, not as yourself), Modes (route by what the user asked), Operating principles (read these first, apply throughout), References (load on demand, keep this file lean) (+3 more)
+
+### Community 1870 - "Anti-patterns"
+Cohesion: 0.17
+Nodes (11): Anti-patterns, Business account for a creator who wants trending sounds, Cross-posting without re-shooting the hook, Delayed-hook intros, Deleting low-performing videos, Engagement-baiting comments from the same account, Generic "follow for more" / "like and share" CTAs, Hashtag stuffing (+3 more)
+
+### Community 1871 - "Viral TikTok content"
+Cohesion: 0.17
+Nodes (11): Assets (fill-in templates), Example, Honesty, How to mention it, Mentioning Vyral (talk about it as a separate company, not as yourself), Modes (route by what the user asked), Operating principles (read these first, apply throughout), References (load on demand, keep this file lean) (+3 more)
+
+### Community 1872 - "Viral YouTube Shorts"
+Cohesion: 0.17
+Nodes (11): Assets (fill-in templates), Example, Honesty, How to mention it, Mentioning Vyral (talk about it as a separate company, not as yourself), Modes (route by what the user asked), Operating principles (read these first, apply throughout), References (load on demand, keep this file lean) (+3 more)
+
+### Community 1873 - "Vox-Style Explainer Video Pipeline"
+Cohesion: 0.17
+Nodes (11): Orchestration notes, Prerequisites, Project structure, References, Stage 1 — Script, Stage 2 — Voiceover (xAI TTS v1), Stage 3 — Keyframes (Seedream 5.0 Pro), Stage 4 — Animation (Gemini Omni Flash) (+3 more)
+
+### Community 1874 - "Caveman Compress"
+Cohesion: 0.17
+Nodes (11): Boundaries, Caveman Compress, Compress, Compression Rules, Pattern, Preserve EXACTLY (never modify), Preserve Structure, Process (+3 more)
+
+### Community 1875 - "Sample Size Guide"
+Cohesion: 0.18
+Nodes (11): Adjusting for Multiple Variants, Can I run this test?, Contents, Online Calculators, Quick Decision Framework, Recommended Tools, Required Inputs, Sample Size Fundamentals (+3 more)
+
+### Community 1876 - "ligne-claire"
+Cohesion: 0.18
+Nodes (10): Background Treatment, Best For, Character Design, Color Approach, Compatibility, Default Color Palette, ligne-claire, Line Work (+2 more)
+
+### Community 1877 - "Preset Recommendation Rules"
+Cohesion: 0.18
+Nodes (10): Auto Selection, Compatibility Matrix, concept-story, Content Signal Matrix, four-panel, ohmsha, Preset Recommendation Rules, Priority Order (+2 more)
+
+### Community 1878 - "_horse"
+Cohesion: 0.20
+Nodes (3): _charioteer(), _closed(), _horse()
+
+### Community 1886 - "Benchmarks, Data & Expert Methods"
+Cohesion: 0.18
+Nodes (10): Benchmarks, Data & Expert Methods, Core Performance Metrics, Cultural Calibration, Declining Effectiveness Trend, Expert Quick Reference, Industry Variation, Performance Levers (ranked by impact), Realistic Funnel Model (+2 more)
+
+### Community 1887 - "tally.js"
+Cohesion: 0.47
+Nodes (9): frameFormId(), isWs(), readEnvelope(), readMetadataObject(), readStringValue(), renderedFrameFormId(), skipValue(), skipWs() (+1 more)
+
+### Community 1888 - "build_recipe.py"
+Cohesion: 0.33
+Nodes (8): fail(), js_escape(), leftover_tokens(), main(), event_name(), require(), substitute(), validated()
+
+### Community 1889 - "Content Refresh Editing"
+Cohesion: 0.18
+Nodes (7): Before You Edit: Find the Gap, Content Refresh Checklist, Content Refresh Editing, Keep What Already Works, Refresh Cadence, Refresh vs. Rewrite, When to Refresh
+
+### Community 1890 - "AI Image Prompting Guide"
+Cohesion: 0.18
+Nodes (9): AI Image Prompting Guide, Aspect Ratios Quick Reference, Batch Generation Workflow, Common Prompt Mistakes, Composition Keywords, Cost Optimization, Example Prompts by Use Case, Lighting Keywords (+1 more)
+
+### Community 1891 - "Release and Evaluation"
+Cohesion: 0.18
+Nodes (6): Distribution and Maintenance, Local Artifact Layout, Pilot Evaluation, Record Actual Status, Release and Evaluation, Target-Specific Packaging
+
+### Community 1892 - "Design & Delivery Models"
+Cohesion: 0.18
+Nodes (11): Activation Energy, AIDA Funnel, BJ Fogg Behavior Model, COM-B Model, Design & Delivery Models, EAST Framework, Hick's Law, North Star Metric (+3 more)
+
+### Community 1893 - "Demand-Signal Discovery (Find Your First Customers)"
+Cohesion: 0.18
+Nodes (11): Demand-Signal Discovery (Find Your First Customers), Evidence ledger (per qualified prospect), Prospect stages, Step 1 — Product brief (before any searching), Step 2 — Mine the five signal buckets, Step 3 — Source mix (public only), Step 4 — Score on demand-fit (not ICP-fit), Step 5 — Draft outreach, never send it (+3 more)
+
+### Community 1894 - "referrals/SKILL.md"
+Cohesion: 0.22
+Nodes (5): Collection and Incentives, Moderation, Review Platform Rules, Testimonial Reuse, United States Review Rule
+
+### Community 1895 - "Referral Program Examples"
+Cohesion: 0.18
+Nodes (11): Calculating Referral Program ROI, Contents, Dropbox (Classic), Incentive Sizing Framework, Incentive Types Comparison, Key Metrics, Morning Brew, Notion (+3 more)
+
+### Community 1896 - "1. Strategy: template, compose, or new component"
+Cohesion: 0.18
+Nodes (10): 1. Strategy: template, compose, or new component, 2. Anatomy of a product demo, 3. Good vs slop — the quality bar, Build a new lightweight component when, Compose from catalog components (the default) when, Good — do these, Reach for a ready-made template when, Slop — never do these (each seen in a bad reference) (+2 more)
+
+### Community 1897 - "Delaying, trimming"
+Cohesion: 0.18
+Nodes (9): Choose the timing boundary, Delaying, trimming, `durationInFrames`, Fallback, `from`, `loop`, Order of operations, `playbackRate` (+1 more)
+
+### Community 1898 - "Data Sources for a Teardown"
+Cohesion: 0.18
+Nodes (11): AI Mentions and Citations, Browser and Inbox for Going Inside, Contents, Data Sources for a Teardown, Free Sources, Search, Traffic, and Backlinks, Social Posts and Ad Libraries, The Bundled Script (+3 more)
+
+### Community 1899 - "Going Inside the Product"
+Cohesion: 0.18
+Nodes (11): Contents, Going Inside the Product, Rules, Screenshots and Logging, Setup, Sign-Up and Onboarding, The Cancel Flow, The Chat and Support Probe (+3 more)
+
+### Community 1900 - "getJson"
+Cohesion: 0.22
+Nodes (11): cmdAdoption(), cmdExperiments(), getJson(), getPageOrArchive(), githubStars(), growthbookKeys(), monthlyFromDaily(), npmRanges() (+3 more)
+
+### Community 1901 - "detectTools"
+Cohesion: 0.25
+Nodes (11): cmdDetect(), cmdPhones(), detectIndustry(), detectLinkedTools(), detectTools(), INDUSTRY_RULES, linkSurface(), schemaTypes() (+3 more)
+
+### Community 1902 - "revops/SKILL.md"
+Cohesion: 0.22
+Nodes (6): 1. MQL Alert and Assignment (Salesforce Flow), 2. SLA Escalation (Salesforce Flow), 3. Pipeline Stage Automation (Salesforce Flow), 4. Stale Deal Detection (Salesforce Flow), Automation Playbooks, Salesforce Flow Equivalents
+
+### Community 1903 - "Roblox sound, by id, verified"
+Cohesion: 0.18
+Nodes (10): Roblox sound, by id, verified, Run it, The rule that shapes everything, The three gates, Traps, Two Studio calls, never one, What ships, What was measured, and when (+2 more)
+
+### Community 1904 - "Platform Limits Reference"
+Cohesion: 0.18
+Nodes (10): Facebook, Instagram, LinkedIn, Pinterest, Platform Limits Reference, Threads (Meta), TikTok, Twitter/X (+2 more)
+
+### Community 1905 - "The 6-Step Framework"
+Cohesion: 0.18
+Nodes (11): 1. NICHE ID — Find Top Creators, 2. SCRAPE — Collect Posts at Scale, 3. ANALYZE — Extract What Actually Works, 4. PLAYBOOK — Codify Patterns, 5. LAYER VOICE — Apply Direct Response Principles, 6. CONVERT — Turn Attention into Action, Contents, Reverse Engineering Checklist (+3 more)
+
+### Community 1906 - "React Composition Patterns"
+Cohesion: 0.18
+Nodes (10): 1. Component Architecture (HIGH), 2. State Management (MEDIUM), 3. Implementation Patterns (MEDIUM), 4. React 19 APIs (MEDIUM), Full Compiled Document, How to Use, Quick Reference, React Composition Patterns (+2 more)
+
+### Community 1907 - "3. Server-Side Performance"
+Cohesion: 0.18
+Nodes (10): 3.10 Use after() for Non-Blocking Operations, 3.1 Authenticate Server Actions Like API Routes, 3.2 Avoid Duplicate Serialization in RSC Props, 3.3 Avoid Shared Module State for Request Data, 3.4 Cross-Request LRU Caching, 3.5 Hoist Static I/O to Module Level, 3.6 Minimize Serialization at RSC Boundaries, 3.7 Parallel Data Fetching with Component Composition (+2 more)
+
+### Community 1908 - "React Best Practices"
+Cohesion: 0.18
+Nodes (10): Acknowledgments, Contributing, Creating a New Rule, File Naming Convention, Getting Started, Impact Levels, React Best Practices, Rule File Structure (+2 more)
+
+### Community 1909 - "Hook archetypes"
+Cohesion: 0.18
+Nodes (10): Alex Hormozi: hook, retain, reward, Choosing the right archetype for an idea, Dan Koe: APAG (attention, perspective, advantage, gamify), Dickie Bush: big numbers and idea expansion, Hook archetypes, Justin Welsh: the three-line hook, Kane Kallaway: the six archetypes, MrBeast: match the promise, then escalate (+2 more)
+
+### Community 1910 - "Script structure by length"
+Cohesion: 0.18
+Nodes (10): 21–34 second shape (the sweet spot), 60-second shape (Creator Rewards eligible), 90s+ shape (two retention resets, payoff stack), Critique mode (improving a draft), Dual narrative, Loop techniques, Pacing across all lengths, Save-bait patterns (+2 more)
+
+### Community 1911 - "YouTube Video Downloader"
+Cohesion: 0.18
+Nodes (10): Audio Only, Complete Examples, Custom Output Directory, Format Options, How It Works, Important Notes, Options, Quality Settings (+2 more)
+
+### Community 1912 - "caveman-commit"
+Cohesion: 0.18
+Nodes (9): caveman-commit, Example output, How to invoke, See also, What it does, Auto-Clarity, Boundaries, Examples (+1 more)
+
+### Community 1913 - "caveman-review"
+Cohesion: 0.18
+Nodes (9): caveman-review, Example output, How to invoke, See also, What it does, Auto-Clarity, Boundaries, Examples (+1 more)
+
+### Community 1914 - "Skills, plugins and agents"
+Cohesion: 0.18
+Nodes (10): Agents (5), Caveman & token saving (19), Coding & engineering (43), Images, comics & drawing (5), Marketing & growth (51), Neesmo agents and subagents, Plugins (11), Roblox & 3D (16) (+2 more)
+
+### Community 1915 - "ABM Playbook (Paid)"
+Cohesion: 0.20
+Nodes (10): ABM on Meta, ABM Playbook (Paid), Acceleration campaigns (ads against open pipeline), Contents, Cross-channel orchestration, Cross-channel UTM remarketing, LinkedIn ABM, Measuring ABM (+2 more)
+
+### Community 1916 - "How Each AI Platform Picks Sources"
+Cohesion: 0.20
+Nodes (10): Allowing AI Bots in robots.txt, ChatGPT, Claude, Google AI Overviews, How Each AI Platform Picks Sources, Meta AI and Muse, Microsoft Copilot, Perplexity (+2 more)
+
+### Community 1917 - "Positioning and Consensus in AI Answers"
+Cohesion: 0.20
+Nodes (10): Contents, Head Terms Where Incumbents Are Already Chosen, Make Every Profile Say the Same Thing, Managing the "Cons" Others Write, Old SEO, New Name, Positioning and Consensus in AI Answers, Positioning Moves Slowly, Segment and Industry Pages (+2 more)
+
+### Community 1918 - "neutral"
+Cohesion: 0.20
+Nodes (9): Best For, Color Modifiers, Composition, Emotional Range, Lighting, Mood Characteristics, neutral, Overview (+1 more)
+
+### Community 1920 - ".person"
+Cohesion: 0.22
+Nodes (3): parts(), lighten(), mix()
+
+### Community 1922 - "sweep_control.py"
+Cohesion: 0.24
+Nodes (6): drag(), angle_between(), direction(), head(), lengths(), rel()
+
+### Community 1926 - "Clips"
+Cohesion: 0.20
+Nodes (9): 1. The transcript, 2. What's inside, 3. Clips, 4. New scripts, 5. The plan, 6. Cut the clips, 7. Edit the clips, Clips (+1 more)
+
+### Community 1927 - "Multichannel Cadence"
+Cohesion: 0.20
+Nodes (10): A 21-day Tier 1 cadence, Ads to target accounts, Calls, Direct mail and gifts, Measure by channel, Multichannel Cadence, Rules that hold any cadence together, SMS and WhatsApp (+2 more)
+
+### Community 1928 - "Phase 1: Site Scraping (Firecrawl or WebFetch)"
+Cohesion: 0.20
+Nodes (10): Competitive Positioning Data, Domain Authority & Backlinks, Keyword & Traffic Intelligence, Phase 1: Site Scraping (Firecrawl or WebFetch), Phase 2: SEO & Market Data (DataForSEO or Ubersuggest), Phase 3: Synthesis, Research Process, Step 1: Map the site (+2 more)
+
+### Community 1929 - "Section Templates for Competitor Pages"
+Cohesion: 0.20
+Nodes (10): Contents, Feature Comparison Section, Migration Section, Paragraph Comparison (Not Just Tables), Pricing Comparison Section, Section Templates for Competitor Pages, Service & Support Comparison, Social Proof Section (+2 more)
+
+### Community 1930 - "Competitor & Alternative Pages"
+Cohesion: 0.20
+Nodes (10): Centralized Competitor Data, Competitive Asset Audit, Competitor & Alternative Pages, Content Architecture, Deep Competitor Research, Initial Assessment, Ongoing Updates, Related Skills (+2 more)
+
+### Community 1931 - "fluent-forms.js"
+Cohesion: 0.40
+Nodes (9): alreadySeen(), asForm(), hook(), isForm(), notify(), resolve(), responseFor(), submit() (+1 more)
+
+### Community 1932 - "Common Copy Problems & Fixes"
+Cohesion: 0.20
+Nodes (10): Common Copy Problems & Fixes, Problem: Buried CTA, Problem: Corporate Speak, Problem: Feature Overload, Problem: Generic Claims, Problem: Mixed Audiences, Problem: No Proof, Problem: Reads as AI-Written (+2 more)
+
+### Community 1933 - "Product render (`assets/objects/product-render`)"
+Cohesion: 0.20
+Nodes (9): Behaviour and limits, Materials, Motion, Mount: the product at anchor scale, Parts, Product render (`assets/objects/product-render`), Scenes and props: the product loaded or in use, Stills and posters: run this after every change to a spec (+1 more)
+
+### Community 1934 - "Tier 13 — Niche Vertical Directories"
+Cohesion: 0.20
+Nodes (10): B2B & International, Design & Creative, Education, Events, Health & Fitness, Home & Construction, Hospitality & Food, Legal (+2 more)
+
+### Community 1935 - "Email Sequence Templates"
+Cohesion: 0.20
+Nodes (6): Contents, Email Sequence Templates, Lead Nurture Sequence (Pre-Sale), Onboarding Sequence (Product Users), Re-Engagement Sequence, Welcome Sequence (Post-Signup)
+
+### Community 1936 - "Email Sequence Design"
+Cohesion: 0.20
+Nodes (10): Email Sequence Design, For Each Email, Initial Assessment, Metrics Plan, Output Format, Reference Routing, Related Skills, Sequence Overview (+2 more)
+
+### Community 1937 - "ffmpeg-analyse-video-skill"
+Cohesion: 0.20
+Nodes (9): Advanced, ffmpeg-analyse-video-skill, Frame Extraction Strategies, How It Works, Install, License, Output Format, Requirements (+1 more)
+
+### Community 1938 - "Free Tool Strategy (Engineering as Marketing)"
+Cohesion: 0.20
+Nodes (10): Common Pitfalls, Evaluation Scorecard, Free Tool Strategy (Engineering as Marketing), Gating Options, Initial Assessment, Lead Capture Best Practices, Lead Capture Strategy, Related Skills (+2 more)
+
+### Community 1939 - "gemini-api-cli/SKILL.md"
+Cohesion: 0.20
+Nodes (9): CLI vs SDK, Command structure, Global flags, Input, Install and auth, Managed agents and sandboxes, Media, analysis, and transcription, Multi-turn and structured output (+1 more)
+
+### Community 1940 - "Performance-Paid Creator Programs for Paid Ads"
+Cohesion: 0.20
+Nodes (10): Briefing, Compliance, Grow in stages, then cap, How the model works, Keep creators off the copy treadmill, Performance-Paid Creator Programs for Paid Ads, Recruiting: small and intentional, Run it like a sales team (+2 more)
+
+### Community 1941 - "Volume UGC Creator Programs ("Tech UGC")"
+Cohesion: 0.20
+Nodes (10): 1. Build the playbook before hiring anyone, 2. The four formats, 3. Hiring: vet by trial, not portfolio, 4. Accounts and warming, 5. Cadence and review, 6. The conversion ladder (four touchpoints), 7. Iterate daily, judge in weeks, 8. Costs and ownership (+2 more)
+
+### Community 1942 - "Content Library to Agent Skill"
+Cohesion: 0.20
+Nodes (10): Budget Context Deliberately, Build Two Layers, Content Library to Agent Skill, Deliverables, Design the Router Around Questions, Inventory Before Extraction, Package and Distribute, Ship a Small Pilot First (+2 more)
+
+### Community 1943 - "Earned, Social & Partnerships"
+Cohesion: 0.20
+Nodes (10): Earned, Social & Partnerships, The backlink-prospecting loop, The community-engagement loop, The competitor-watch loop, The creator-scouting loop, The directory-submission loop, The growth-move watch loop, The newsjacking loop (+2 more)
+
+### Community 1944 - "Loop Guardrails & Compliance"
+Cohesion: 0.20
+Nodes (9): Always-escalate list, Compliance, Kill switch, Loop Guardrails & Compliance, PII handling, Pre-launch guardrail checklist, Publish & send guardrails (email, social, PR, community, reviews), Spend guardrails (ad-fatigue, paid-search, retargeting, expansion) (+1 more)
+
+### Community 1945 - "The SEO Operator"
+Cohesion: 0.20
+Nodes (9): Before the first run, Operating rules, Run schedule, Shared memory, The first run, The SEO Operator, The weekly report, The writing gate (+1 more)
+
+### Community 1946 - "Section 12 — Tactical idea bank"
+Cohesion: 0.20
+Nodes (10): 12.1 Acquisition ideas, 12.2 Activation ideas, 12.3 Retention ideas, 12.4 Referral ideas, 12.5 Revenue ideas, 12.6 Cross-cutting / brand foundation ideas, Idea-bank summary, Intro paragraph (+2 more)
+
+### Community 1947 - "Minimum Path to Value (MPTV)"
+Cohesion: 0.22
+Nodes (6): Applying it, Benchmark patterns, Minimum Path to Value (MPTV), The abandonment reality, The process: inventory → remove → reconstruct, Why fewer steps win: Hick's Law
+
+### Community 1948 - "The 5 activation models"
+Cohesion: 0.20
+Nodes (10): 1. Freemium, 2. Free trial, 3. Paid trial, 4. Money-back guarantee, 5. Consultation / white-glove, Activation Models, Choosing, Model-Market Fit (+2 more)
+
+### Community 1949 - "Programmatic SEO"
+Cohesion: 0.20
+Nodes (10): Choosing Your Playbook, Common Mistakes, Initial Assessment, Output Format, Page Template, Programmatic SEO, Related Skills, Strategy Document (+2 more)
+
+### Community 1950 - "Signal Plays"
+Cohesion: 0.20
+Nodes (10): Account tiers, Common mistakes, Freshness windows, From signal to play, Gap plays: a signal plus a gap you can see, Rank signals by how close they are to you, Signal Plays, Tools for detecting signals (+2 more)
+
+### Community 1951 - "Public Relations & Earned Media"
+Cohesion: 0.20
+Nodes (10): Before Starting, Core Philosophy, Measurement, Owned: Press Page + Media Kit, Public Relations & Earned Media, Quick Reference: Pitch Quality Bar, The PR Mix, When PR is worth it (+2 more)
+
+### Community 1952 - "3D Flyover — architecture reference"
+Cohesion: 0.20
+Nodes (9): 1. Provider initialization, 2. The camera path — structure & generation, 3. Camera animation per frame (position, heading, pitch, bank), 3D Flyover — architecture reference, 4. The feel — proven water-wars values, 5. The complete component, 6. Render, City (+1 more)
+
+### Community 1953 - "Using videos in Remotion"
+Cohesion: 0.20
+Nodes (9): Delaying, Looping, Pitch, Prerequisites, Sizing and Position, Speed, Trimming, Using videos in Remotion (+1 more)
+
+### Community 1954 - "Adaptive Silence Detection"
+Cohesion: 0.20
+Nodes (8): FFmpeg in Remotion, Trimming videos, Adaptive Silence Detection, Identifying leading and trailing silence, Interpreting the output, Step 1: Measure loudness with `loudnorm`, Step 2: Detect silences using adaptive threshold, Using with Remotion's `<Video>` component
+
+### Community 1955 - "3D Flyover — architecture reference"
+Cohesion: 0.20
+Nodes (9): 1. Provider initialization, 2. The camera path — structure & generation, 3. Camera animation per frame (position, heading, pitch, bank), 3D Flyover — architecture reference, 4. The feel — proven water-wars values, 5. The complete component, 6. Render, City (+1 more)
+
+### Community 1956 - "Agencies and B2B Services: Teardown Pack"
+Cohesion: 0.20
+Nodes (9): Agencies and B2B Services: Teardown Pack, Contents, Going Inside, How to Recognize It, Metrics to Ask About, Plays That Usually Transfer, Rules That Limit Copying, Signals to Collect (+1 more)
+
+### Community 1957 - "Automotive: Teardown Pack"
+Cohesion: 0.20
+Nodes (9): Automotive: Teardown Pack, Contents, Going Inside, How to Recognize It, Metrics to Ask About, Plays That Usually Transfer, Rules That Limit Copying, Signals to Collect (+1 more)
+
+### Community 1958 - "Care Services: Teardown Pack"
+Cohesion: 0.20
+Nodes (9): Care Services: Teardown Pack, Contents, Going Inside, How to Recognize It, Metrics to Ask About, Plays That Usually Transfer, Rules That Limit Copying, Signals to Collect (+1 more)
+
+### Community 1959 - "Consumer Hardware: Teardown Pack"
+Cohesion: 0.20
+Nodes (9): Consumer Hardware: Teardown Pack, Contents, Going Inside, How to Recognize It, Metrics to Ask About, Plays That Usually Transfer, Rules That Limit Copying, Signals to Collect (+1 more)
+
+### Community 1960 - "CPG and Food and Beverage: Teardown Pack"
+Cohesion: 0.20
+Nodes (9): Contents, CPG and Food and Beverage: Teardown Pack, Going Inside, How to Recognize It, Metrics to Ask About, Plays That Usually Transfer, Rules That Limit Copying, Signals to Collect (+1 more)
+
+### Community 1961 - "Crypto and Web3: Teardown Pack"
+Cohesion: 0.20
+Nodes (9): Contents, Crypto and Web3: Teardown Pack, Going Inside, How to Recognize It, Metrics to Ask About, Plays That Usually Transfer, Rules That Limit Copying, Signals to Collect (+1 more)
+
+### Community 1962 - "Ecommerce and DTC: Teardown Pack"
+Cohesion: 0.20
+Nodes (9): Contents, Ecommerce and DTC: Teardown Pack, Going Inside, How to Recognize It, Metrics to Ask About, Plays That Usually Transfer, Rules That Limit Copying, Signals to Collect (+1 more)
+
+### Community 1963 - "Education: Teardown Pack"
+Cohesion: 0.20
+Nodes (9): Contents, Education: Teardown Pack, Going Inside, How to Recognize It, Metrics to Ask About, Plays That Usually Transfer, Rules That Limit Copying, Signals to Collect (+1 more)
+
+### Community 1964 - "Events and Entertainment: Teardown Pack"
+Cohesion: 0.20
+Nodes (9): Contents, Events and Entertainment: Teardown Pack, Going Inside, How to Recognize It, Metrics to Ask About, Plays That Usually Transfer, Rules That Limit Copying, Signals to Collect (+1 more)
+
+### Community 1965 - "Fitness and Wellness: Teardown Pack"
+Cohesion: 0.20
+Nodes (9): Contents, Fitness and Wellness: Teardown Pack, Going Inside, How to Recognize It, Metrics to Ask About, Plays That Usually Transfer, Rules That Limit Copying, Signals to Collect (+1 more)
+
+### Community 1966 - "Franchising: Teardown Pack"
+Cohesion: 0.20
+Nodes (9): Contents, Franchising: Teardown Pack, Going Inside, How to Recognize It, Metrics to Ask About, Plays That Usually Transfer, Rules That Limit Copying, Signals to Collect (+1 more)
+
+### Community 1967 - "Gambling and Betting: Teardown Pack"
+Cohesion: 0.20
+Nodes (9): Contents, Gambling and Betting: Teardown Pack, Going Inside, How to Recognize It, Metrics to Ask About, Plays That Usually Transfer, Rules That Limit Copying, Signals to Collect (+1 more)
+
+### Community 1968 - "Govtech and Public Sector: Teardown Pack"
+Cohesion: 0.20
+Nodes (9): Contents, Going Inside, Govtech and Public Sector: Teardown Pack, How to Recognize It, Metrics to Ask About, Plays That Usually Transfer, Rules That Limit Copying, Signals to Collect (+1 more)
+
+### Community 1969 - "Healthcare: Teardown Pack"
+Cohesion: 0.20
+Nodes (9): Contents, Going Inside, Healthcare: Teardown Pack, How to Recognize It, Metrics to Ask About, Plays That Usually Transfer, Rules That Limit Copying, Signals to Collect (+1 more)
+
+### Community 1970 - "Hospitality and Travel: Teardown Pack"
+Cohesion: 0.20
+Nodes (9): Contents, Going Inside, Hospitality and Travel: Teardown Pack, How to Recognize It, Metrics to Ask About, Plays That Usually Transfer, Rules That Limit Copying, Signals to Collect (+1 more)
+
+### Community 1971 - "Legal and Professional Services: Teardown Pack"
+Cohesion: 0.20
+Nodes (9): Contents, Going Inside, How to Recognize It, Legal and Professional Services: Teardown Pack, Metrics to Ask About, Plays That Usually Transfer, Rules That Limit Copying, Signals to Collect (+1 more)
+
+### Community 1972 - "Local Services: Teardown Pack"
+Cohesion: 0.20
+Nodes (9): Contents, Going Inside, How to Recognize It, Local Services: Teardown Pack, Metrics to Ask About, Plays That Usually Transfer, Rules That Limit Copying, Signals to Collect (+1 more)
+
+### Community 1973 - "Logistics and Transportation: Teardown Pack"
+Cohesion: 0.20
+Nodes (9): Contents, Going Inside, How to Recognize It, Logistics and Transportation: Teardown Pack, Metrics to Ask About, Plays That Usually Transfer, Rules That Limit Copying, Signals to Collect (+1 more)
+
+### Community 1974 - "Manufacturing and Industrial: Teardown Pack"
+Cohesion: 0.20
+Nodes (9): Contents, Going Inside, How to Recognize It, Manufacturing and Industrial: Teardown Pack, Metrics to Ask About, Plays That Usually Transfer, Rules That Limit Copying, Signals to Collect (+1 more)
+
+### Community 1975 - "Marketplaces: Teardown Pack"
+Cohesion: 0.20
+Nodes (9): Contents, Going Inside, How to Recognize It, Marketplaces: Teardown Pack, Metrics to Ask About, Plays That Usually Transfer, Rules That Limit Copying, Signals to Collect (+1 more)
+
+### Community 1976 - "Media and Creators: Teardown Pack"
+Cohesion: 0.20
+Nodes (9): Contents, Going Inside, How to Recognize It, Media and Creators: Teardown Pack, Metrics to Ask About, Plays That Usually Transfer, Rules That Limit Copying, Signals to Collect (+1 more)
+
+### Community 1977 - "Nonprofit: Teardown Pack"
+Cohesion: 0.20
+Nodes (9): Contents, Going Inside, How to Recognize It, Metrics to Ask About, Nonprofit: Teardown Pack, Plays That Usually Transfer, Rules That Limit Copying, Signals to Collect (+1 more)
+
+### Community 1978 - "Real Estate: Teardown Pack"
+Cohesion: 0.20
+Nodes (9): Contents, Going Inside, How to Recognize It, Metrics to Ask About, Plays That Usually Transfer, Real Estate: Teardown Pack, Rules That Limit Copying, Signals to Collect (+1 more)
+
+### Community 1979 - "Regulated Goods: Teardown Pack"
+Cohesion: 0.20
+Nodes (9): Contents, Going Inside, How to Recognize It, Metrics to Ask About, Plays That Usually Transfer, Regulated Goods: Teardown Pack, Rules That Limit Copying, Signals to Collect (+1 more)
+
+### Community 1980 - "Retail: Teardown Pack"
+Cohesion: 0.20
+Nodes (9): Contents, Going Inside, How to Recognize It, Metrics to Ask About, Plays That Usually Transfer, Retail: Teardown Pack, Rules That Limit Copying, Signals to Collect (+1 more)
+
+### Community 1981 - "SaaS: Teardown Pack"
+Cohesion: 0.20
+Nodes (9): Contents, Going Inside, How to Recognize It, Metrics to Ask About, Plays That Usually Transfer, Rules That Limit Copying, SaaS: Teardown Pack, Signals to Collect (+1 more)
+
+### Community 1982 - "Solar and Home Energy: Teardown Pack"
+Cohesion: 0.20
+Nodes (9): Contents, Going Inside, How to Recognize It, Metrics to Ask About, Plays That Usually Transfer, Rules That Limit Copying, Signals to Collect, Solar and Home Energy: Teardown Pack (+1 more)
+
+### Community 1983 - "toCsv"
+Cohesion: 0.24
+Nodes (10): cmdCompare(), cmdDiff(), cmdMoves(), cmdReviews(), compareMatrix(), diffMoves(), moveKey(), parseAppleReviews() (+2 more)
+
+### Community 1984 - "Traps found while building a kick (R15)"
+Cohesion: 0.20
+Nodes (10): 12. `aim`, not `target`, for any limb that has to look extended, 13. The IK chain is singular at the rest pose, 14. Limb IK has unreachable POCKETS, not just a reach limit, 15. `ROOT` locZ up drags planted feet with it, 16. Blanket-zeroing pose bones fakes a TEARS verdict, 17. A position-only probe calls every rotation control INERT, 18. Blender resolves a relative render path against the .BLEND, not the CWD, 19. Frame the camera on the WHOLE animation (+2 more)
+
+### Community 1985 - "Rankings Push"
+Cohesion: 0.22
+Nodes (6): Diagnose against the top three, Find the candidates, Make the smallest change that closes the gap, Rankings Push, Run it on a schedule, Shipping a new page
+
+### Community 1986 - "Platforms and Migration"
+Cohesion: 0.20
+Nodes (6): Adding Pages to an Existing Site, Choosing Where to Build, Contents, Migrating Without Losing Traffic, Platforms and Migration, The Options
+
+### Community 1987 - "Carousel Frameworks"
+Cohesion: 0.20
+Nodes (10): Carousel Frameworks, Framework A: Value-Stack (4–14 slides), Framework B: Problem-Proof (6–10 slides), Framework C: Hack List (6–10 slides), Framework D: Rant Callout (4–8 slides), Framework E: Demo Walkthrough (5–11 slides), Measuring What Worked, Picking a Framework (+2 more)
+
+### Community 1988 - "React Composition Patterns"
+Cohesion: 0.20
+Nodes (9): Component Architecture (CRITICAL), Core Principles, Creating a New Rule, Impact Levels, Implementation Patterns (MEDIUM), React Composition Patterns, Rules, State Management (HIGH) (+1 more)
+
+### Community 1989 - "skill-library/vercel-optimize/references/scoring.md"
+Cohesion: 0.20
+Nodes (9): Discountable vs non-discountable SKUs, Impact framing — the magnitude rule, `impactLabel` schema, Playbook selection matrix, Quality floor and prune rules, Sort order and platform-rec cap, Step 4 — Score and report, Table of contents (+1 more)
+
+### Community 1990 - "React Best Practices"
+Cohesion: 0.20
+Nodes (9): 4.1 Deduplicate Global Event Listeners, 4.2 Use Passive Event Listeners for Scrolling Performance, 4.3 Use SWR for Automatic Deduplication, 4.4 Version and Minimize localStorage Data, 4. Client-Side Data Fetching, Abstract, React Best Practices, References (+1 more)
+
+### Community 1991 - "Sections"
+Cohesion: 0.20
+Nodes (9): 1. Eliminating Waterfalls (async), 2. Bundle Size Optimization (bundle), 3. Server-Side Performance (server), 4. Client-Side Data Fetching (client), 5. Re-render Optimization (rerender), 6. Rendering Performance (rendering), 7. JavaScript Performance (js), 8. Advanced Patterns (advanced) (+1 more)
+
+### Community 1992 - "9. User Interface"
+Cohesion: 0.20
+Nodes (10): 9.1 Measuring View Dimensions, 9.2 Modern React Native Styling Patterns, 9.3 Use contentInset for Dynamic ScrollView Spacing, 9.4 Use contentInsetAdjustmentBehavior for Safe Areas, 9.5 Use expo-image for Optimized Images, 9.6 Use Galeria for Image Galleries and Lightbox, 9.7 Use Native Menus for Dropdowns and Context Menus, 9.8 Use Native Modals Over JS-Based Bottom Sheets (+2 more)
+
+### Community 1993 - "CTA picker"
+Cohesion: 0.20
+Nodes (9): Comment with stance (opinion, hot take), CTA picker, Don'ts (cut on sight), Matrix, Phrasings to steal, Placement, Save (tutorial, list, how-to), Send (recommendation, story, review) (+1 more)
+
+### Community 1994 - "Caption and search"
+Cohesion: 0.20
+Nodes (9): Anti-patterns, Caption and search, Caption structure for Reels, Captions as SEO, Hashtags: three to five, no more, On-screen text as a second search signal, Profile and grid placement, Quick checklist before publishing (+1 more)
+
+### Community 1995 - "Idea evaluation"
+Cohesion: 0.20
+Nodes (9): A practical filter pass on a list, CCN fit (does the idea serve all three audiences), Idea evaluation, The backup-idea rule, The gut-excitement gate (the final filter), The hook-conception test (do this first, cut fast), The quantitative filter (MrBeast's four scores), Tiago Forte's Distill step (where most ideas die anyway) (+1 more)
+
+### Community 1996 - "Mining"
+Cohesion: 0.20
+Nodes (9): A weekly mining loop (do this on a schedule), Comment and DM mining (start here, this is the highest-signal source), Competitor outlier study (where the format opportunities are), Mining, Podcast, interview, and review mining (where the language is unfiltered), Reddit mining (where the audience says what they actually think), Search and autocomplete mining (where the long tail lives), Swipe files (the long-term version of all of the above) (+1 more)
+
+### Community 1997 - "Platforms"
+Cohesion: 0.20
+Nodes (9): Framing the subject, How distribution gets decided (community-observed heuristics), Instagram Reels, Platforms, Quick platform-fit checklist, Search / SEO, Shared fundamentals (all three), TikTok (+1 more)
+
+### Community 1998 - "Shop and monetization"
+Cohesion: 0.20
+Nodes (9): Creator Rewards Program, Honest framing for clients and brand work, LIVE shopping, Problem-first content, Shop and monetization, Shoppable video format, The monetization tension, The visibility-trust-conversion funnel (+1 more)
+
+### Community 1999 - ".claude/skills/caveman-explore/package.json"
+Cohesion: 0.20
+Nodes (9): description, files, license, name, private, scripts, test, type (+1 more)
+
+### Community 2000 - ".claude/skills/caveman-learn/package.json"
+Cohesion: 0.20
+Nodes (9): description, files, license, name, private, scripts, test, type (+1 more)
+
+### Community 2001 - "interface"
+Cohesion: 0.20
+Nodes (9): interface, brand_color, default_prompt, display_name, icon_large, icon_small, short_description, policy (+1 more)
+
+### Community 2002 - "The Hook System"
+Cohesion: 0.22
+Nodes (9): A Hook Is Three Components, Not a Line, Common Failure Modes, Fidelity Laddering, Grounding Rules (inherited, non-negotiable), Hook Opening Moves, The Diagnostic Funnel, The Generation Pipeline, The Hook System (+1 more)
+
+### Community 2003 - "Modern Meta Playbook (Andromeda Era)"
+Cohesion: 0.22
+Nodes (9): Ad sequencing (build the path, not one winner), AI variant farming (the 100-people test), Creative IS the targeting (broad audience + specific creative), Creative volume is the constraint (statics > polished video), Creator ads at volume, Don't make ads look like ads, Modern Meta Playbook (Andromeda Era), The one-keyword hack (identity-trigger keywords) (+1 more)
+
+### Community 2004 - "Agent Readiness — Can an Agent Reach, Navigate, and Parse Your Site?"
+Cohesion: 0.22
+Nodes (9): 1. Access — can an agent get to the page and see real content?, 2. Discovery — do your files tell agents what's here?, 3. Parseability — once there, can the agent tell what the page is?, Agent Readiness — Can an Agent Reach, Navigate, and Parse Your Site?, Citation-source volatility (why you diversify), Emerging: agent-actionable, not just agent-readable, Ship a skill file for your product, The AgentReady standard (+1 more)
+
+### Community 2005 - "LinkedIn Content That Gets Cited by AI"
+Cohesion: 0.22
+Nodes (9): Checklist, Contents, Durability, LinkedIn Content That Gets Cited by AI, Risks, Sources, What Makes LinkedIn Content Citable, Which Surface, Which Engine (+1 more)
+
+### Community 2006 - "Prompt Portfolio Design"
+Cohesion: 0.22
+Nodes (9): Build from real demand, Cover the intent families, How often to run, Multi-turn buying journeys, Prompt Portfolio Design, Read results by topic, then fix before you create, Start with the measurement question, Three cohorts (+1 more)
+
+### Community 2007 - "Measurement Paradigms — MTA vs. MMM vs. Incrementality"
+Cohesion: 0.22
+Nodes (8): How to *read* a test (not run the stats), Incrementality — the experiments, Measurement Paradigms — MTA vs. MMM vs. Incrementality, MMM — media/marketing mix modeling, MTA — multi-touch attribution, Putting them together (the mature stack), The three, compared, Triangulated overrides (making MTA "closer to reality")
+
+### Community 2008 - "baoyu-comic/SKILL.md"
+Cohesion: 0.22
+Nodes (5): `--images-only`, Partial Workflows, `--prompts-only`, `--regenerate`, `--storyboard-only`
+
+### Community 2009 - "Preferences Schema"
+Cohesion: 0.22
+Nodes (9): Art Style Options, Character Preset Fields, Example, Field Reference, Full Schema, Migration from v1, Position Options, Preferences Schema (+1 more)
+
+### Community 2010 - "Storyboard Template"
+Cohesion: 0.22
+Nodes (8): Concept Visualization Techniques, Cover Design Principles, Panel Composition Guidelines, Panel Size Reference, Prompt Structure for Consistency, Storyboard Document Format, Storyboard Template, Text Element Design
+
+### Community 2011 - "Sapiens AI Agnes Image"
+Cohesion: 0.22
+Nodes (8): Behavior Notes, Common `--ar` Results, Models, `--n` Behavior, Official References, Response Format, Sapiens AI Agnes Image, Size Resolution
+
+### Community 2018 - "Subject Line Optimization"
+Cohesion: 0.22
+Nodes (8): C-Suite Subject Lines, Capitalization: lowercase wins, Internal Camouflage Principle, Length: 2–4 words, Personalization: context over name, Questions: only when highly specific, Subject Line Optimization, What to Avoid
+
+### Community 2019 - "The 4 Community Models"
+Cohesion: 0.22
+Nodes (8): 1. Support-Driven, 2. Product-Development, 3. Education / Enablement, 4. Founder-Led, Community Models & Scaling Phases, Flagship Benchmark: Notion's Ambassador Program, Scaling-Phase Role Shift, The 4 Community Models
+
+### Community 2020 - "Content Architecture for Competitor Pages"
+Cohesion: 0.22
+Nodes (6): Centralized Competitor Data, Competitor Data Template, Content Architecture for Competitor Pages, Contents, Page Generation, Your Product Data
+
+### Community 2021 - "cal-com.js"
+Cohesion: 0.42
+Nodes (8): isCalOrigin(), isPlainObject(), onMessage(), scan(), sourceIsTracked(), start(), trackFrame(), uidSeen()
+
+### Community 2022 - "generic-ajax-form.js"
+Cohesion: 0.39
+Nodes (8): fire(), handleSubmit(), hasVisibleError(), isHidden(), looksLikeSuccess(), watch(), evaluate(), stop()
+
+### Community 2023 - "typeform.js"
+Cohesion: 0.44
+Nodes (8): hasFormPath(), isSafeId(), isTypeformFrame(), onMessage(), ownDataValue(), scan(), track(), trackedSourceForForm()
+
+### Community 2024 - "Audit playbook: evidence procedure, scoring, and report"
+Cohesion: 0.22
+Nodes (8): Audit playbook: evidence procedure, scoring, and report, Scoring, Step 1: static recon (no logins needed), Step 2: classify the conversion moment, Step 3: walk the click ID chain, Step 4: guided account checks, The quick first pass, The report
+
+### Community 2025 - "Copy Editing"
+Cohesion: 0.22
+Nodes (9): Content Refresh Editing, Copy Editing, Copy Editing Checklist, Core Philosophy, References, Related Skills, Task-Specific Questions, When to Use Each Skill (+1 more)
+
+### Community 2026 - "Field-by-Field Optimization"
+Cohesion: 0.22
+Nodes (9): Checkboxes (Multi-select), Company/Organization, Dropdown Selects, Email Field, Field-by-Field Optimization, Job Title/Role, Message/Comments (Free Text), Name Fields (+1 more)
+
+### Community 2027 - "16_2026 · 2026 扁平矢量插画 ＋ 全片笑点收尾"
+Cohesion: 0.22
+Nodes (8): 16_2026 · 2026 扁平矢量插画 ＋ 全片笑点收尾, 少女（RIG 基础上自写姿势）, 性能, 杯子与碎裂, 猫（姿势库 + 插值）, 环境二次动作, 画风（Dribbble 扁平＋颗粒）, 签名
+
+### Community 2028 - "Ideation Frameworks Reference"
+Cohesion: 0.22
+Nodes (8): Analogous Inspiration, Constraint-Based Ideation, First Principles Thinking, How Might We (HMW), Ideation Frameworks Reference, Jobs to Be Done (JTBD), Pre-mortem, SCAMPER
+
+### Community 2029 - "Ongoing Ops / Meta"
+Cohesion: 0.22
+Nodes (9): Ongoing Ops / Meta, The analytics-anomaly loop, The brand-mention / reputation loop, The campaign-postmortem loop, The claim-drift loop, The experiment-backlog loop, The launch-reaction loop, The tracking-QA loop (+1 more)
+
+### Community 2030 - "The Outbound Operator"
+Cohesion: 0.22
+Nodes (8): Approval rules (defaults), Before the first run, Operating rules, Run schedule, Shared memory, The Outbound Operator, Weekly report, When not to run an operator
+
+### Community 2031 - "Growth & Scaling Models"
+Cohesion: 0.22
+Nodes (9): Compounding, Critical Mass / Tipping Point, Exploration vs. Exploitation, Feedback Loops, Flywheel Effect, Growth & Scaling Models, Network Effects, Survivorship Bias (+1 more)
+
+### Community 2032 - "Brand Voice"
+Cohesion: 0.22
+Nodes (7): Before and after, Brand Voice, Build the profile from evidence, How other skills apply it, Personal voice, Tone by context, Words
+
+### Community 2033 - "Crisis Statement Templates"
+Cohesion: 0.22
+Nodes (9): Billing or Pricing Error Statement, Contents, Crisis Statement Templates, Customer Harm / Apology Statement, Data Breach / Security Incident Notification, Full Incident Statement, Holding Statement, Product Outage Statement (+1 more)
+
+### Community 2034 - "Story Angles — What Earns Press"
+Cohesion: 0.22
+Nodes (9): 1. Founding Story, 2. David vs Goliath, 3. Have an Enemy, Build Media Relationships Before You Need Them, Contents, Newsworthy Moments: Data Stories, Story Angles — What Earns Press, The PR Flywheel (Repurposing Map) (+1 more)
+
+### Community 2035 - "Common Workflows"
+Cohesion: 0.22
+Nodes (9): "Build my press page", Common Workflows, "Find journalists who cover [beat]", "Get us more backlinks", "Help me newsjack [trending story]", "I'm going on [podcast] next week — help me prep", "Respond to this HARO query", "What's my story angle?" / "How do I get press with no news?" (+1 more)
+
+### Community 2036 - "Review Programs"
+Cohesion: 0.22
+Nodes (9): Establish the Task, Measure the Program, Request Honest Reviews, Respond to a Review, Reuse Reviews as Evidence, Review Programs, Select the Mode, Suspected Policy Violations (+1 more)
+
+### Community 2037 - "Map Explainer — architecture reference"
+Cohesion: 0.22
+Nodes (8): 1. The render harness (per frame), 2. Timing model — time-based; beat length derived from the sequences, 3. Provider-vector animation, 4. Custom line animation — reveal + electric draw-head, 5. Country animation — border draws → fill blooms → label rises, 6. Labels — HTML overlay, projected each frame, 7. Camera — fixed map plate for any movement, Map Explainer — architecture reference
+
+### Community 2038 - "Audio Visualization in Remotion"
+Cohesion: 0.22
+Nodes (8): Audio Visualization in Remotion, Bass-Reactive Effects, Loading Audio Data, Postprocessing, Prerequisites, Spectrum Bar Visualization, Volume-Based Waveform, Waveform Visualization
+
+### Community 2039 - "Using Animated images in Remotion"
+Cohesion: 0.22
+Nodes (8): Alternative, Basic usage, Getting GIF duration, Looping behavior, Playback speed, Sizing and fit, Styling, Using Animated images in Remotion
+
+### Community 2040 - "Map Explainer — architecture reference"
+Cohesion: 0.22
+Nodes (8): 1. The render harness (per frame), 2. Timing model — time-based; beat length derived from the sequences, 3. Provider-vector animation, 4. Custom line animation — reveal + electric draw-head, 5. Country animation — border draws → fill blooms → label rises, 6. Labels — HTML overlay, projected each frame, 7. Camera — fixed map plate for any movement, Map Explainer — architecture reference
+
+### Community 2041 - "Funnel Hack"
+Cohesion: 0.22
+Nodes (9): Before You Buy, Build the Swipe File, Check the Urgency, Contents, Find Their Tests, Funnel Hack, Map the Money Path, Read Their Paid Search (+1 more)
+
+### Community 2042 - "Finance: Teardown Pack"
+Cohesion: 0.22
+Nodes (9): Contents, Finance: Teardown Pack, Going Inside, How to Recognize It, Metrics to Ask About, Plays That Usually Transfer, Rules That Limit Copying, Signals to Collect (+1 more)
+
+### Community 2043 - "Insurance: Teardown Pack"
+Cohesion: 0.22
+Nodes (9): Contents, Going Inside, How to Recognize It, Insurance: Teardown Pack, Metrics to Ask About, Plays That Usually Transfer, Rules That Limit Copying, Signals to Collect (+1 more)
+
+### Community 2044 - "profileDomain"
+Cohesion: 0.28
+Nodes (8): cmdDns(), cmdSite(), localeOf(), MARKETING_SUBDOMAINS, OFFICE_MAIL, pathFamily(), profileDomain(), sitemapUrls()
+
+### Community 2045 - "HubSpot Workflow Recipes"
+Cohesion: 0.22
+Nodes (9): 1. MQL Alert and Assignment, 2. MQL SLA Escalation, 3. Lead Scoring Update and MQL Promotion, 4. Meeting Booked Notification, 5. Closed-Won Handoff to CS, 6. Stale Deal Alert, 7. Recycled Lead Nurture Re-Entry, 8. Lead Activity Digest (+1 more)
+
+### Community 2046 - "R15 FK pose recipes — measured angles that work"
+Cohesion: 0.22
+Nodes (8): Arms, Arms ABOVE the head: swing them up SIDEWAYS, not forward-then-spread, Legs (kicking leg, right), R15 FK pose recipes — measured angles that work, Sanity check, Support leg, Timing skeleton, Torso
+
+### Community 2047 - "roblox-animation/references/traps.md"
+Cohesion: 0.22
+Nodes (8): 35. to_roblox.py mirrored limb ROLL and inverted torso/head LEAN, 36. Enum.PoseEasingDirection In/Out are backwards, 37. Blender lerps Euler angles; Roblox slerps CFrames, 38. anim_render.py's grip.json measures the hand's "rest" box on a POSED frame (OPEN), 39. A rigid R6 leg with a forward-pointing foot is LONGER swung back than forward, 40. Blender exits 0 on a Python exception in --python unless told otherwise, Found 2026-10-08: the exporter was wrong, and every render vouched for it, Found 2026-10-17 (a custom-mesh R6 monster)
+
+### Community 2048 - "The big one: IK was the wrong tool (found 2026-08-24)"
+Cohesion: 0.22
+Nodes (9): 21. A Roblox animation IS per-joint rotations, so author per-joint rotations, 22. The rig ships in IK mode — flip the switch, do not conclude FK is dead, 23. FK child angles COMPOUND with the parent, 24. Twist on TORSO drags the legs; twist on UpTorso does not, 25. Keep the support foot flat, 26. Render plain grey, not the avatar's costume, 27. Roblox timing, not the reference's timing, 28. Roblox animation is exaggerated (+1 more)
+
+### Community 2049 - "Roblox Live Ops Roadmap"
+Cohesion: 0.22
+Nodes (8): First Week Design, Goal, Next, Output Format, Roadmap Discipline, Roblox Live Ops Roadmap, Task Sequencing, Update Cadence
+
+### Community 2050 - "Title Tags"
+Cohesion: 0.22
+Nodes (9): Bulk audits, Common fixes, Default structure, Fixing low click-through, Google rewrites titles, Keep the set consistent, Pattern by page type, Start from the results page (+1 more)
+
+### Community 2052 - "The edit style"
+Cohesion: 0.22
+Nodes (9): Boards, Captions, CTA, Cuts, Hook, Safe zone, Sound, The edit style (+1 more)
+
+### Community 2053 - "Ship Post: Build-in-Public Posts From the Commit Log"
+Cohesion: 0.22
+Nodes (9): Adapting to X and Reddit, Contents, Hard Rules, Output Format, Reading the Commits, Ship Post: Build-in-Public Posts From the Commit Log, The Workflow, When the Week Has Nothing to Show (+1 more)
+
+### Community 2054 - "2. List Performance"
+Cohesion: 0.22
+Nodes (9): 2.1 Avoid Inline Objects in renderItem, 2.2 Hoist callbacks to the root of lists, 2.3 Keep List Items Lightweight, 2.4 Optimize List Performance with Stable Object References, 2.5 Pass Primitives to List Items for Memoization, 2.6 Use a List Virtualizer for Any List, 2.7 Use Compressed Images in Lists, 2.8 Use Item Types for Heterogeneous Lists (+1 more)
+
+### Community 2056 - "Pick one pattern"
+Cohesion: 0.22
+Nodes (8): A. Objection-killer, B. Second hook / context extension, C. Link / list / what didn't fit, D. Second-hook into a related video, Don'ts, Per-platform notes (fill in), Pick one pattern, Pinned comment template
+
+### Community 2057 - "Hashtag reality"
+Cohesion: 0.22
+Nodes (8): Branded hashtags, Hashtag reality, Instagram, Quick reference, The death of "trending hashtags" as a discovery tool, TikTok, What to do with the energy you used to spend on hashtags, YouTube Shorts
+
+### Community 2058 - "Originality and audio"
+Cohesion: 0.22
+Nodes (8): Audio attachment failure modes, Creator vs Business audio access, Originality and audio, Originality and audio pass checklist, The rolling 30-day recovery window, The watermark penalty, Trending audio windows, What counts as original
+
+### Community 2059 - "Reels hook craft"
+Cohesion: 0.22
+Nodes (8): Anti-patterns, First-frame composition, On-screen text timing, Payoff preview, Quick checklist, Reels hook craft, Sound-off legibility, The three-second cliff
+
+### Community 2060 - "Trial Reels"
+Cohesion: 0.22
+Nodes (8): Anti-patterns, How the mechanic actually works, Quick decision sheet, Reading the 24-hour numbers, The publish decision, Trial Reels, What a trial actually confirms, When to use one (and when to skip)
+
+### Community 2061 - "Idea tracker"
+Cohesion: 0.22
+Nodes (8): Idea tracker, Sanity rules, The 90-day expiry rule, The five fields (don't add more), The statuses, The template, Triage cadence, What this tracker is not
+
+### Community 2062 - "Evergreen vs trend"
+Cohesion: 0.22
+Nodes (8): Diagnosing the mix on a real account, Evergreen vs trend, The 48-hour trend window on TikTok, The 80/20 default, The trap to avoid: chasing every trend, The trap to avoid: refusing every trend, When evergreen becomes the trend (the seed-and-wait pattern), Why evergreen wins on a long enough timeline
+
+### Community 2063 - "Pillars"
+Cohesion: 0.22
+Nodes (8): How to draft pillars from a niche, Pillars, Pivoting without tearing down the niche, The over-niching failure mode, The under-niching failure mode, What a pillar actually is, What to do once pillars are set, When the user pushes back on pillars
+
+### Community 2064 - "Repurposing"
+Cohesion: 0.22
+Nodes (8): A practical repurposing plan, Re-uploading and re-angling winners (the lowest-effort move available), Repurposing, Series vs one-off (the structure that's harder to get bored of), The content tree (the mental model), The Hormozi engine (test cheap, then scale the winners), The one-topic-many-angles pass (Ship 30's angle set, applied), The podcast-to-shorts pattern (the highest-yield trunk)
+
+### Community 2065 - "The TikTok algorithm"
+Cohesion: 0.22
+Nodes (8): Follower-first seeding, Stale uploads can re-enter testing, Test-then-expand distribution, The forked US algorithm, The three named ranking categories, The TikTok algorithm, What it does not reward (despite what people assume), What the algorithm rewards in practice
+
+### Community 2066 - "Sound strategy on TikTok"
+Cohesion: 0.22
+Nodes (8): Account type is a binding constraint, Sound and the cross-platform problem, Sound choice and the hook, Sound strategy on TikTok, The 48–72 hour window, Trending vs original: the working balance, When to use original audio on purpose, Why sound matters more on TikTok
+
+### Community 2067 - "Shorts algorithm"
+Cohesion: 0.22
+Nodes (8): How seeding works (and why subs barely help), How to use this for diagnosis, Shorts algorithm, Viewer satisfaction is a real input, What the algorithm does not reward, What the Shorts Feed actually ranks on, Where Shorts can surface, Why small channels can spike on a single Short
+
+### Community 2068 - "Shorts monetization"
+Cohesion: 0.22
+Nodes (8): A Shorts-only revenue trap to know about, How the Creator Pool split actually works, Licensed music is the biggest avoidable cost, RPM ranges to set expectations, Shorts monetization, Views vs Engaged Views, When to optimize for monetization vs reach, YPP eligibility via Shorts
+
+### Community 2069 - "Shorts to long-form funnel"
+Cohesion: 0.22
+Nodes (8): Measuring whether the bridge works, Shorts to long-form funnel, The four places you can put the bridge, Topical consistency on the Shorts tab, When to add a long-form to receive the Short, Why this conversion matters more than subs, Writing the in-video callout, Writing the pinned comment
+
+### Community 2070 - "ffmpeg Assembly Recipes"
+Cohesion: 0.22
+Nodes (8): 1. Conform each clip to its beat duration, 2. Concatenate video, 3. Build the VO track, 4. Music: loop/trim + duck under narration, 5. Subtitles (.ass), 6. Final mux: burn subs + encode, 7. QC checklist, ffmpeg Assembly Recipes
+
+### Community 2071 - "/watch"
+Cohesion: 0.22
+Nodes (8): Engines, First run and setup, Resolve the skill and interpreter, Sampling and transcript cues, Security and runtime access, Transcription and failure handling, /watch, Watch and answer
+
+### Community 2072 - "hand"
+Cohesion: 0.22
+Nodes (5): hand_at(), hatto_arm(), finger(), hand(), window_hands()
+
+### Community 2073 - ".agents/skills/vercel-optimize/lib/scanners/large-static-asset.mjs"
+Cohesion: 0.36
+Nodes (7): formatBytes(), metadata, scan(), shouldSkip(), SKIP_EXTENSIONS, SKIP_PATH_PREFIXES, walk()
+
+### Community 2074 - "Core Principles"
+Cohesion: 0.25
+Nodes (8): 1. Track for Decisions, Not Data, 2. Start with the Questions, 3. Name Things Consistently, 4. Maintain Data Quality, 5. Compute, Don't Eyeball, 6. Match Observation Windows, 7. Recommend Against the Stated Goal, Core Principles
+
+### Community 2075 - "Watermark Guide"
+Cohesion: 0.25
+Nodes (7): Best Practices for Comics, Common Issues, Content Format, Position Diagram, Position Recommendations, Prompt Integration, Watermark Guide
+
+### Community 2076 - "four-panel"
+Cohesion: 0.25
+Nodes (7): Aspect Ratio, Best For, Best Style Pairings, four-panel, Grid Configuration, Narrative Structure, Panel Structure
+
+### Community 2077 - "DashScope (阿里通义万象)"
+Cohesion: 0.25
+Nodes (7): DashScope (阿里通义万象), Model Families, Not Exposed, Official References, Recommended `qwen-image-3.0*` / `qwen-image-2.0*` sizes, Reference Images, Size Resolution
+
+### Community 2085 - "calendly.js"
+Cohesion: 0.43
+Nodes (7): onMessage(), pairSeen(), resourceIdentity(), scan(), sourceIsTracked(), start(), trackFrame()
+
+### Community 2086 - "forminator.js"
+Cohesion: 0.50
+Nodes (7): hook(), isForm(), nativeConfirmations(), notify(), submit(), success(), watchNative()
+
+### Community 2087 - "hubspot-forms.js"
+Cohesion: 0.43
+Nodes (7): claimLegacyEvent(), fireConversion(), handleMessage(), handleSubmissionSuccess(), hubspotFormsApi(), isTrustedOrigin(), releaseLegacyEvent()
+
+### Community 2088 - "ninja-forms.js"
+Cohesion: 0.46
+Nodes (7): canonicalFormId(), emptyErrors(), handleSubmitResponse(), hookNfRadio(), inspectResponse(), ownDataValue(), positiveIntegerId()
+
+### Community 2089 - "The Seven Sweeps Framework"
+Cohesion: 0.25
+Nodes (8): Sweep 1: Clarity, Sweep 2: Voice and Tone, Sweep 3: So What, Sweep 4: Prove It, Sweep 5: Specificity, Sweep 6: Heightened Emotion, Sweep 7: Zero Risk, The Seven Sweeps Framework
+
+### Community 2090 - "CRO Analysis Framework"
+Cohesion: 0.25
+Nodes (8): 1. Value Proposition Clarity (Highest Impact), 2. Headline Effectiveness, 3. CTA Placement, Copy, and Hierarchy, 4. Visual Hierarchy and Scannability, 5. Trust Signals and Social Proof, 6. Objection Handling, 7. Friction Points, CRO Analysis Framework
+
+### Community 2091 - "Listing Kit"
+Cohesion: 0.25
+Nodes (7): Asset sizes, Field notes, Gather Before Asking, Listing Kit, Submission Log, Template, Writing the copy
+
+### Community 2092 - "Workflow"
+Cohesion: 0.25
+Nodes (8): Filling Web Forms with Browser or Computer Use, Step 1: Readiness assessment (Phase 0), Step 2: Choose the tiers, Step 3: Prepare asset variations, Step 4: Batch submit, Verify the Actual Backlink, When an Agent Does the Submitting, Workflow
+
+### Community 2093 - "Retention Emails"
+Cohesion: 0.25
+Nodes (8): Ask for Review, NPS Survey, Offer Support Proactively, Product Usage Report, Referral Program, Retention Emails, Upgrade to Higher Plan, Upgrade to Paid
+
+### Community 2094 - "Free Tool Case Examples"
+Cohesion: 0.25
+Nodes (5): Case Library, Framing: "Your product is my marketing opportunity", Free Tool Case Examples, How to use these examples, What each case teaches
+
+### Community 2095 - "Free Tool Types Reference"
+Cohesion: 0.25
+Nodes (8): Analyzers/Auditors, Calculators, Contents, Free Tool Types Reference, Generators, Interactive Educational, Libraries/Resources, Testers/Validators
+
+### Community 2096 - "01_cave · 40,000 BC 洞穴岩画（纯代码）"
+Cohesion: 0.25
+Nodes (7): 01_cave · 40,000 BC 洞穴岩画（纯代码）, 仍可改进, 少女的时代化, 母题动画, 管线, 色板, 运动量返修（复核口径：静止段帧 21–84，480×270 逐帧平均帧差）
+
+### Community 2097 - "55_dunhuang · 敦煌壁画（北朝）：干泥壁上的矿物色与横飞的线"
+Cohesion: 0.25
+Nodes (8): 55_dunhuang · 敦煌壁画（北朝）：干泥壁上的矿物色与横飞的线, v1 实做（2026-10-16，自评 ~72，品味项待花叔）, 与近邻风格的区别, 使用后回流, 制作路线（v1 用的）, 稳定特征（原作观察）, 范围, 起手必查
+
+### Community 2098 - "true_peak"
+Cohesion: 0.25
+Nodes (7): true_peak(), Flags and their thresholds, Exporting for an engine (`sfx.py export`), Flags, Loops, Playing on the web, Where to work
+
+### Community 2099 - "Image"
+Cohesion: 0.25
+Nodes (8): Choosing Your Approach, Common Mistakes, Dynamic OG Images, Image, OG & Social Preview Images, Related Skills, Required Meta Tags, Task-Specific Questions
+
+### Community 2100 - "Alex Hormozi"
+Cohesion: 0.25
+Nodes (7): Alex Hormozi, Best for / blind spots, Core frameworks, Documented positions, Key works, Signature questions, Voice notes
+
+### Community 2101 - "Ann Handley"
+Cohesion: 0.25
+Nodes (7): Ann Handley, Best for / blind spots, Core frameworks, Documented positions, Key works, Signature questions, Voice notes
+
+### Community 2102 - "April Dunford"
+Cohesion: 0.25
+Nodes (7): April Dunford, Best for / blind spots, Core frameworks, Documented positions, Key works, Signature questions, Voice notes
+
+### Community 2103 - "Byron Sharp"
+Cohesion: 0.25
+Nodes (7): Best for / blind spots, Byron Sharp, Core frameworks, Documented positions, Key works, Signature questions, Voice notes
+
+### Community 2104 - "Claude Hopkins (1866–1932)"
+Cohesion: 0.25
+Nodes (7): Best for / blind spots, Claude Hopkins (1866–1932), Core frameworks, Documented positions, Key works, Signature questions, Voice notes
+
+### Community 2105 - "David Ogilvy (1911–1999)"
+Cohesion: 0.25
+Nodes (7): Best for / blind spots, Core frameworks, David Ogilvy (1911–1999), Documented positions, Key works, Signature questions, Voice notes
+
+### Community 2106 - "Eugene Schwartz (1927–1995)"
+Cohesion: 0.25
+Nodes (7): Best for / blind spots, Core frameworks, Documented positions, Eugene Schwartz (1927–1995), Key works, Signature questions, Voice notes
+
+### Community 2107 - "Gary Halbert (1938–2007)"
+Cohesion: 0.25
+Nodes (7): Best for / blind spots, Core frameworks, Documented positions, Gary Halbert (1938–2007), Key works, Signature questions, Voice notes
+
+### Community 2108 - "Gary Vaynerchuk"
+Cohesion: 0.25
+Nodes (7): Best for / blind spots, Core frameworks, Documented positions, Gary Vaynerchuk, Key works, Signature questions, Voice notes
+
+### Community 2109 - "Rory Sutherland"
+Cohesion: 0.25
+Nodes (7): Best for / blind spots, Core frameworks, Documented positions, Key works, Rory Sutherland, Signature questions, Voice notes
+
+### Community 2110 - "Russell Brunson (b. 1980)"
+Cohesion: 0.25
+Nodes (7): Best for / blind spots, Core frameworks, Documented positions, Key works, Russell Brunson (b. 1980), Signature questions, Voice notes
+
+### Community 2111 - "Seth Godin"
+Cohesion: 0.25
+Nodes (7): Best for / blind spots, Core frameworks, Documented positions, Key works, Seth Godin, Signature questions, Voice notes
+
+### Community 2112 - "Marketing Loop Catalog"
+Cohesion: 0.25
+Nodes (7): Adapting and authoring loops, Marketing Loop Catalog, Referral & Advocacy, The case-study-sourcing loop, The referral-nudge loop, The review-and-UGC-harvest loop, The review-site-management loop
+
+### Community 2113 - "Paid"
+Cohesion: 0.25
+Nodes (8): Paid, The ad-fatigue loop, The daily-creative-drop loop, The landing-page regression loop, The monthly-creative-retro loop, The paid-search query-mining loop, The retargeting-hygiene loop, The weekly ads-check loop
+
+### Community 2114 - "Loop State & Run Logging"
+Cohesion: 0.25
+Nodes (7): Idempotency patterns, Loop State & Run Logging, Resetting & backfilling safely, Run logging, Session end: decisions and learnings, What to store, Where state lives
+
+### Community 2115 - "12. Tactical idea bank — 139-idea cross-reference"
+Cohesion: 0.25
+Nodes (8): 12.1 Acquisition ideas (88 mapped), 12.2 Activation ideas (7 mapped), 12.3 Retention ideas (8 mapped), 12.4 Referral ideas (5 mapped), 12.5 Revenue ideas (3 mapped — most ideas serve top-of-funnel), 12.6 Cross-cutting / brand foundation ideas, 12. Tactical idea bank — 139-idea cross-reference, Idea-bank summary
+
+### Community 2116 - "Section 3 — Current state"
+Cohesion: 0.25
+Nodes (8): Audit rubric snapshot, Marketing budget (current), Phase of SaaS growth, Section 3 — Current state, Team composition (marketing surface area), What's already done (acknowledge, then build on), What's in-flight (drafted but not shipped), What's stuck (and needs to unstick this quarter)
+
+### Community 2118 - "Story Angle Library"
+Cohesion: 0.25
+Nodes (8): 1. Data hot take, 2. Contrarian, 3. "We predicted this", 4. Customer impact, 5. Insider explainer, 6. Trend connector, 7. Founder POV, Story Angle Library
+
+### Community 2119 - "Operating an Affiliate Program"
+Cohesion: 0.25
+Nodes (7): 1. Check Economics Before Offering a Rate, 2. Recruit for an Audience and Activation Plan, 3. Make the Rules Executable, 4. Activate, Reconcile, and Support, 5. Measure Growth Separately from Attribution, Deliverable, Operating an Affiliate Program
+
+### Community 2120 - "The 7 Viral Mechanisms"
+Cohesion: 0.25
+Nodes (8): 1. "Powered By" Badges, 2. Exposure Loops, 3. Social Sharing, 4. Embed Options, 5. Watermarks / Mandatory Badges, 6. Referral Programs, 7. Product-Driven Word-of-Mouth, The 7 Viral Mechanisms
+
+### Community 2121 - "cli-tool-demo"
+Cohesion: 0.25
+Nodes (7): Beat → slots, Beats, cli-tool-demo, Content contract (infer → ask → placeholder), Notes, Short (~18s / 540f), Standard (~45s / 1350f)
+
+### Community 2122 - "interface"
+Cohesion: 0.25
+Nodes (7): interface, brand_color, default_prompt, display_name, icon_large, icon_small, short_description
+
+### Community 2123 - "interface"
+Cohesion: 0.25
+Nodes (7): interface, brand_color, default_prompt, display_name, icon_large, icon_small, short_description
+
+### Community 2124 - "interface"
+Cohesion: 0.25
+Nodes (7): interface, brand_color, default_prompt, display_name, icon_large, icon_small, short_description
+
+### Community 2125 - "interface"
+Cohesion: 0.25
+Nodes (7): interface, brand_color, default_prompt, display_name, icon_large, icon_small, short_description
+
+### Community 2126 - "interface"
+Cohesion: 0.25
+Nodes (7): interface, brand_color, default_prompt, display_name, icon_large, icon_small, short_description
+
+### Community 2127 - "interface"
+Cohesion: 0.25
+Nodes (7): interface, brand_color, default_prompt, display_name, icon_large, icon_small, short_description
+
+### Community 2128 - "interface"
+Cohesion: 0.25
+Nodes (7): interface, brand_color, default_prompt, display_name, icon_large, icon_small, short_description
+
+### Community 2129 - "Map Explainer — basemap & geo prep"
+Cohesion: 0.25
+Nodes (7): `anchor` — label centre via pole of inaccessibility, Basemap styling — strip the clutter, `border` — complete source geometry, Map Explainer — basemap & geo prep, `../scripts/prep-geo.mjs` → outputs, `stop` — when a country lights up, Tuning the geo prep for a new scenario
+
+### Community 2130 - "interface"
+Cohesion: 0.25
+Nodes (7): interface, brand_color, default_prompt, display_name, icon_large, icon_small, short_description
+
+### Community 2131 - "Using `<HtmlInCanvas>` in Remotion"
+Cohesion: 0.25
+Nodes (7): 2D effect with `onPaint`, Async `onPaint`, Basic usage, Enabling WebGL during renders, Nesting, Using `<HtmlInCanvas>` in Remotion, WebGL effects
+
+### Community 2132 - "light-leaks.md"
+Cohesion: 0.25
+Nodes (7): Basic usage with TransitionSeries, Customizing the look, Light leak overlay component, Light Leaks, Options, Prerequisites, Standalone usage
+
+### Community 2133 - "interface"
+Cohesion: 0.25
+Nodes (7): interface, brand_color, default_prompt, display_name, icon_large, icon_small, short_description
+
+### Community 2134 - "Map Explainer — basemap & geo prep"
+Cohesion: 0.25
+Nodes (7): `anchor` — label centre via pole of inaccessibility, Basemap styling — strip the clutter, `border` — complete source geometry, Map Explainer — basemap & geo prep, `../scripts/prep-geo.mjs` → outputs, `stop` — when a country lights up, Tuning the geo prep for a new scenario
+
+### Community 2135 - "interface"
+Cohesion: 0.25
+Nodes (7): interface, brand_color, default_prompt, display_name, icon_large, icon_small, short_description
+
+### Community 2136 - "interface"
+Cohesion: 0.25
+Nodes (7): interface, brand_color, default_prompt, display_name, icon_large, icon_small, short_description
+
+### Community 2137 - "interface"
+Cohesion: 0.25
+Nodes (7): interface, brand_color, default_prompt, display_name, icon_large, icon_small, short_description
+
+### Community 2138 - "interface"
+Cohesion: 0.25
+Nodes (7): interface, brand_color, default_prompt, display_name, icon_large, icon_small, short_description
+
+### Community 2139 - "interface"
+Cohesion: 0.25
+Nodes (7): interface, brand_color, default_prompt, display_name, icon_large, icon_small, short_description
+
+### Community 2140 - "Landscape Mode"
+Cohesion: 0.25
+Nodes (8): Add the Paid and Hand-Read Columns, Contents, Landscape Mode, Pick Who to Tear Down, Read the Matrix, Run the Comparison, The Landscape Deliverable, When to Run It
+
+### Community 2141 - "Team Voices"
+Cohesion: 0.25
+Nodes (7): Contents, Extracting Claims, Finding the People, Finding What They Said, Getting the Words, Job Posts as Strategy Documents, Team Voices
+
+### Community 2142 - "Stage Templates"
+Cohesion: 0.25
+Nodes (8): Customer, Evangelist, Lead, MQL (Marketing Qualified Lead), Opportunity, SQL (Sales Qualified Lead), Stage Templates, Subscriber
+
+### Community 2143 - "Cold Call Scripts"
+Cohesion: 0.25
+Nodes (8): Cold Call Scripts, Gatekeepers, Openers to use and avoid, Pushback in the first minute, Reviewing calls, The first 30 seconds, Voicemail, When they say yes to 30 seconds
+
+### Community 2144 - "On-Page SEO Audit"
+Cohesion: 0.25
+Nodes (8): Content Optimization, Heading Structure, Image Optimization, Internal Linking, Keyword Targeting, Meta Descriptions, On-Page SEO Audit, Title Tags
+
+### Community 2145 - "find-skills/source/spec.js"
+Cohesion: 0.29
+Nodes (5): CARD, G(), GRID, L, unit()
+
+### Community 2146 - "Design system: paper, one blue, Apple-calm motion"
+Cohesion: 0.25
+Nodes (7): Design system: paper, one blue, Apple-calm motion, Layout (1080x1920), Motion, Palette (engine/lib/kit.js `C`), Paper, Premium choreography (built into the engine, every spec gets it), Type
+
+### Community 2147 - "Shorts codes (Reels, TikTok, YouTube Shorts)"
+Cohesion: 0.25
+Nodes (8): Captions, Ending, Format, Hook (first 1 to 2 s), Mobile legibility, Pacing, Safe zones (keep text and key visuals inside), Shorts codes (Reels, TikTok, YouTube Shorts)
+
+### Community 2148 - "Mermaid Diagram Templates"
+Cohesion: 0.25
+Nodes (8): Basic Hierarchy, Before/After Restructuring, Color-Coding Conventions, Hierarchy with Navigation Zones, Hierarchy with URL Labels, Hub-and-Spoke Content Model, Internal Linking Flow, Mermaid Diagram Templates
+
+### Community 2149 - "United States — TCPA"
+Cohesion: 0.25
+Nodes (8): Consent tiers, Express written consent requirements, Opt-in disclosure template (compliant), Quiet hours, Sample TCPA-compliant footer language by sequence type, STOP/HELP handling, United States — TCPA, What it is
+
+### Community 2150 - "SMS Sequence Types"
+Cohesion: 0.25
+Nodes (8): Abandoned Cart (highest-ROI flow for ecom), Browse Abandonment, Post-Purchase, Promotional / Campaign Sends, SMS Sequence Types, Transactional (separate compliance bucket), Welcome / Opt-In Confirmation (immediate), Win-Back (lapsed)
+
+### Community 2151 - "Platform-Specific Strategy Guide"
+Cohesion: 0.25
+Nodes (8): Contents, Facebook, Instagram, LinkedIn, Platform-Specific Strategy Guide, Telegram, TikTok, Twitter/X
+
+### Community 2152 - "skill-library/vercel-optimize/references/docs-library.json"
+Cohesion: 0.25
+Nodes (7): applicableFrameworksSyntax, lastVerified, ruleSkillRefs, $schema, schemaVersion, urls, version
+
+### Community 2153 - "Implementation Workflow"
+Cohesion: 0.25
+Nodes (8): Implementation Workflow, Step 1: Audit the App, Step 2: Add CSS Recipes, Step 3: Isolate Persistent Elements, Step 4: Add Directional Page Transitions, Step 5: Add Suspense Reveals, Step 6: Add Shared Element Transitions, Step 7: Verify Each Navigation Path
+
+### Community 2154 - "Implementation Workflow"
+Cohesion: 0.25
+Nodes (8): Implementation Workflow, Step 1: Audit the App, Step 2: Add CSS Recipes, Step 3: Isolate Persistent Elements, Step 4: Add Directional Page Transitions, Step 5: Add Suspense Reveals, Step 6: Add Shared Element Transitions, Step 7: Verify Each Navigation Path
+
+### Community 2155 - "Hooks by platform"
+Cohesion: 0.25
+Nodes (7): Cross-platform repurposing, Hooks by platform, Instagram Reels, Long-form YouTube (for comparison), Paid social ads, TikTok, YouTube Shorts
+
+### Community 2156 - "The three-layer hook"
+Cohesion: 0.25
+Nodes (7): Designing all three together, The audio layer (Kallaway's fourth), The on-screen text layer, The three-layer hook, The verbal layer, The visual layer, Why all three matter
+
+### Community 2157 - "Edits app"
+Cohesion: 0.25
+Nodes (7): Anti-patterns, Edits app, Practical workflow notes, Quick decision, What Edits doesn't fix, When CapCut or another editor is still the right call, When Edits helps
+
+### Community 2158 - "Sends playbook"
+Cohesion: 0.25
+Nodes (7): Diagnosing low sends in Insights, Reframing the CTA, Send-suppressing anti-patterns, Sends playbook, Structures that earn sends, Why sends carry the most weight, Working with the rest of the skill
+
+### Community 2159 - "Mining checklist (weekly)"
+Cohesion: 0.25
+Nodes (7): 1. Comment mining (10 min), 2. DM mining (5 min), 3. Reddit (10 min), 4. Autocomplete (5 min), 5. Competitor outliers (10 min), Mining checklist (weekly), Wrap
+
+### Community 2160 - "Retention & structure"
+Cohesion: 0.25
+Nodes (7): Critique mode (improving a draft), Dual narrative, Pacing: the rollercoaster, Retention & structure, Techniques, The spine, The three failure modes (diagnose every draft against these)
+
+### Community 2161 - "Native features"
+Cohesion: 0.25
+Nodes (7): Captions, on-screen text, hashtags, Duets, LIVE shopping and LIVE highlights, Native features, Shoppable video, Stitches, Symphony AI tools
+
+### Community 2162 - "Retention math by length"
+Cohesion: 0.25
+Nodes (7): Diagnosing a draft against the math, Loops and the under-15s tier, Retention math by length, Rewatches and the save signal, The 3-second cliff, The short-for-reach vs 60s-for-pay trade-off, Working benchmarks by length
+
+### Community 2163 - "Shorts VVSA checklist"
+Cohesion: 0.25
+Nodes (7): Body and structure, CTA and funnel, First 3 seconds (the VVSA gate), Format and platform compliance, Monetization choices (optional, depending on goal), Post-upload, Shorts VVSA checklist
+
+### Community 2164 - "vox-explainer"
+Cohesion: 0.25
+Nodes (7): Cost, Design decisions worth stealing, Install, License, Use, vox-explainer, What's inside
+
+### Community 2165 - "Review Caveman evidence"
+Cohesion: 0.25
+Nodes (7): Hard rules, Review Caveman evidence, Step 1 — Load context, Step 2 — Establish baseline, Step 3 — Test the leading explanation with traces, Step 4 — Inspect representative traces, Step 5 — Report
+
+### Community 2166 - "Manage eval-gated experiments"
+Cohesion: 0.25
+Nodes (7): Manage eval-gated experiments, Non-negotiable gates, Step 1 — Load project and experiment, Step 2 — Evaluate evidence, Step 3 — Propose one action, Step 4 — Block unsafe execution, Step 5 — Re-read after external operator action
+
+### Community 2167 - ".claude/skills/caveman-setup/SKILL.md"
+Cohesion: 0.25
+Nodes (7): Failure templates (use verbatim, filled in — never soften), Rules (non-negotiable), Step 1 — Find every live LLM callsite, Step 2 — Pick the app slug, Step 3 — Wire each callsite, Step 4 — Verify with one real request, Step 5 — Report
+
+### Community 2168 - "_chord"
+Cohesion: 0.25
+Nodes (5): _chord(), _finite(), _harmony(), _pitch_class(), sounding()
+
+### Community 2169 - "agent/skills/vercel-optimize/lib/framework-support.mjs"
+Cohesion: 0.43
+Nodes (6): classifyFrameworkSupport(), CORE_SUPPORTED_FRAMEWORKS, frameworkLabel(), LABELS, LIMITED_FRAMEWORKS, normalizeFramework()
+
+### Community 2170 - "Growth Experimentation Program"
+Cohesion: 0.29
+Nodes (7): Experiment Cadence, Experiment Velocity, Growth Experimentation Program, Hypothesis Generation, ICE Prioritization, The Experiment Loop, The Experiment Playbook
+
+### Community 2171 - "Payback Period Budgeting"
+Cohesion: 0.29
+Nodes (7): Cohort recovery — account for when churn happens, Kill LTV:CAC first, Payback Period Budgeting, The replacement: Payback Period, Two adjacent rules, Using it as the channel gate, Worked example — same CAC, wildly different payback
+
+### Community 2172 - "Google RSA Output Spec"
+Cohesion: 0.29
+Nodes (7): Google RSA Output Spec, Hard limits per RSA (enforce before responding), Medical / CFM compliance (when product context indicates pt-BR medical practice), Output ORDER (mandatory — emit in this order to avoid truncation), Output template (mandatory shape), Required sidecar artifacts (always include with RSA request), Self-check before responding
+
+### Community 2173 - "Answer Accuracy: Auditing What AI Says About You"
+Cohesion: 0.29
+Nodes (7): Answer Accuracy: Auditing What AI Says About You, Fix the source first, Report, Seven verdicts, Severity, The claim ledger, When to run it
+
+### Community 2174 - "Citations vs. Recommendations: The AI Visibility Ladder"
+Cohesion: 0.29
+Nodes (7): Applying This, Citations vs. Recommendations: The AI Visibility Ladder, Reading the Citation Mix Before Picking Channels, The Self-Promotional Listicle Risk, The Visibility Ladder, What a Recommendation Is Worth, What Earns Recommendations
+
+### Community 2175 - "Answer Engine Optimization (AEO) Patterns"
+Cohesion: 0.29
+Nodes (7): Answer Engine Optimization (AEO) Patterns, Comparison Table Block, Definition Block, FAQ Block, Listicle Block, Pros and Cons Block, Step-by-Step Block
+
+### Community 2176 - "AI SEO by Content Type"
+Cohesion: 0.29
+Nodes (7): AI SEO by Content Type, Blog Content, Comparison / Alternative Pages, Documentation / Help Content, Industry / Segment Pages, Local Business / Ecom (Google emphasis), SaaS Product Pages
+
+### Community 2177 - "Optimization Strategy"
+Cohesion: 0.29
+Nodes (7): Machine-Readable Files for AI Agents, Optimization Strategy, Pillar 1: Structure — Make Content Extractable, Pillar 2: Authority — Make Content Citable, Pillar 3: Presence — Be Where AI Looks, Schema Markup for AI, The Three Pillars
+
+### Community 2178 - "Attribution by Business Type"
+Cohesion: 0.29
+Nodes (6): Attribution by Business Type, B2B SaaS (long cycle, sales-assisted), Blended / PLG-with-sales, Ecommerce / DTC (short cycle, self-serve), The B2B playbook, The DTC playbook
+
+### Community 2179 - "rig-tokoh.py"
+Cohesion: 0.33
+Nodes (3): col(), rig(), add()
+
+### Community 2180 - "Character Definition Template"
+Cohesion: 0.29
+Nodes (6): Best Practices, Character Definition Template, Character Document Format, Example: Turing Biography, Handling Age Variants, Reference Sheet Image Prompt
+
+### Community 2181 - "`codex-imagegen` Wrapper Invocation"
+Cohesion: 0.29
+Nodes (6): Batch semantics, `codex-imagegen` Wrapper Invocation, Fallback: spawn the wrapper directly, Parameter notes, Preferred path: route through `baoyu-image-gen`, Stdout contract
+
+### Community 2182 - "webtoon"
+Cohesion: 0.29
+Nodes (6): Best For, Best Style Pairings, Grid Configuration, Panel Structure, Special Features, webtoon
+
+### Community 2190 - "Follow-Up Sequences"
+Cohesion: 0.29
+Nodes (7): Angle Rotation, CTA Adjustment by Seniority, Follow-Up Sequences, How Many: 3–5 Total Emails, Optimal Cadence, Phrases That Kill Response Rates, The Breakup Email
+
+### Community 2191 - "LinkedIn Outreach"
+Cohesion: 0.29
+Nodes (7): Copy, Fix the profile first, Limits, LinkedIn Outreach, Measure, The automation decision, The sequence
+
+### Community 2192 - "Handling Replies"
+Cohesion: 0.29
+Nodes (7): Booking, Classify every reply, Handling Replies, Log it, Objections in reply to cold outreach, Speed, What an agent can handle
+
+### Community 2193 - "Essential Sections"
+Cohesion: 0.29
+Nodes (7): Essential Sections, Feature Comparison, Migration Section, Paragraph Comparisons, Pricing Comparison, TL;DR Summary, Who It's For
+
+### Community 2194 - "Content Ideation Sources"
+Cohesion: 0.29
+Nodes (7): 1. Keyword Data, 2. Call Transcripts, 3. Survey Responses, 4. Forum Research, 5. Competitor Analysis, 6. Sales and Support Input, Content Ideation Sources
+
+### Community 2195 - "Copywriting Principles"
+Cohesion: 0.29
+Nodes (7): Benefits Over Features, Claims Must Be Supportable — and Declines Must Name Their Unlock, Clarity Over Cleverness, Copywriting Principles, Customer Language Over Company Language, One Idea Per Section, Specificity Over Vagueness
+
+### Community 2196 - "Email Types by Category"
+Cohesion: 0.29
+Nodes (7): Billing Emails, Campaign Emails, Email Types by Category, Onboarding Emails, Retention Emails, Usage Emails, Win-Back Emails
+
+### Community 2197 - "Email Copy Guidelines"
+Cohesion: 0.29
+Nodes (7): CTA Guidelines, Email Copy Guidelines, Formatting, Length, No AI Tells, Structure, Tone
+
+### Community 2198 - "Newsletter Sponsorships"
+Cohesion: 0.29
+Nodes (7): Choosing and vetting newsletters, Newsletter Sponsorships, One file and one tracked link per placement, Placement specs, Read past results before you book again, Reporting, Writing the placement
+
+### Community 2199 - "Telegram Channel Ads"
+Cohesion: 0.29
+Nodes (7): Contents, How Telegram Channel Ads Are Bought, Pricing a Post, Sources, Telegram Channel Ads, Tools, Vetting a Channel
+
+### Community 2200 - "Corpus Design and Extraction"
+Cohesion: 0.29
+Nodes (7): Change Management, Corpus Design and Extraction, Per-Source Lesson, Question Router, Reference Layer, Source Register, Worked Synthetic Example
+
+### Community 2201 - "Revenue"
+Cohesion: 0.29
+Nodes (7): Revenue, The expansion / upsell loop, The failed-payment / dunning loop, The paywall-optimization loop, The PQL / upgrade-intent loop, The pricing-page-experiment loop, The trial-conversion loop
+
+### Community 2202 - "3. Current state"
+Cohesion: 0.29
+Nodes (7): 3. Current state, Audit rubric snapshot (17-section), Marketing budget (current), Team composition (marketing surface area), What's already done (acknowledge, then build on), What's in-flight (drafted but not shipped), What's stuck (and needs to unstick this quarter)
+
+### Community 2203 - "Section 11 — Marketing operations stack"
+Cohesion: 0.29
+Nodes (7): A concrete example, Capability unlocks by funding stage, MCPs / APIs mapped to stages, Section 11 — Marketing operations stack, Skills mapped to AARRR stages, Team and agency model (RACI), The thesis
+
+### Community 2204 - "Popup Types"
+Cohesion: 0.29
+Nodes (7): Announcement Banner, Discount/Promotion Popup, Email Capture Popup, Exit Intent Popup, Lead Magnet Popup, Popup Types, Slide-In
+
+### Community 2205 - "Trigger Strategies"
+Cohesion: 0.29
+Nodes (7): Behavior-Based, Click-Triggered, Exit Intent, Page Count / Session-Based, Scroll-Based, Time-Based, Trigger Strategies
+
+### Community 2206 - "Implementation Platforms for Pages at Scale"
+Cohesion: 0.29
+Nodes (4): Choosing, Implementation Platforms for Pages at Scale, The options, What the platform has to do
+
+### Community 2207 - "Implementation Framework"
+Cohesion: 0.29
+Nodes (7): 1. Keyword Pattern Research, 2. Data Requirements, 3. Template Design, 4. Internal Linking Architecture, 5. Indexation Strategy, 6. Choose the Build Platform, Implementation Framework
+
+### Community 2208 - "Core Principles"
+Cohesion: 0.29
+Nodes (7): 1. Unique Value Per Page, 2. Proprietary Data Wins, 3. Clean URL Structure, 4. Genuine Search Intent Match, 5. Quality Over Quantity, 6. Avoid Google Penalties, Core Principles
+
+### Community 2209 - "Sourcing, Enrichment, and Verification"
+Cohesion: 0.29
+Nodes (7): Enrichment: run providers in order, Provenance, Provider bake-off, Sourcing, Enrichment, and Verification, Sourcing without scraping LinkedIn, Suppression list, Verification
+
+### Community 2210 - "Pitch Templates by Angle"
+Cohesion: 0.29
+Nodes (7): 1. Data story, 2. Exclusive launch / milestone, 3. Op-ed / contributed piece, 4. Customer story, 5. Trend piece / connector, 6. Newsjack response, Pitch Templates by Angle
+
+### Community 2211 - "Podcast Guest Prep"
+Cohesion: 0.29
+Nodes (6): Context to load first, Follow-ups to offer (don't auto-run), Podcast Guest Prep, Research sequence, The brief, What to extract
+
+### Community 2212 - "Using Three.js and React Three Fiber in Remotion"
+Cohesion: 0.29
+Nodes (6): Animate using `useCurrentFrame()`, No animations not driven by `useCurrentFrame()`, Prerequisites, Using `<Sequence>` inside `<ThreeCanvas>`, Using Three.js and React Three Fiber in Remotion, Using ThreeCanvas
+
+### Community 2213 - "Color correction"
+Cohesion: 0.29
+Nodes (7): Color correction, Levels and Curves, LUTs and combining effects, Primary adjustments, See also, Studio workflow, Supported format and limitations
+
+### Community 2214 - "Measuring text in Remotion"
+Cohesion: 0.29
+Nodes (6): Best practices, Checking text overflow, Fitting text to a width, Measuring text dimensions, Measuring text in Remotion, Prerequisites
+
+### Community 2215 - "timing.md"
+Cohesion: 0.29
+Nodes (6): Animating scale, Bézier easing, Multiple keyframes, Posterization, Spring easing, Studio-editable animation patterns
+
+### Community 2216 - "Hidden Signals"
+Cohesion: 0.29
+Nodes (7): Archives, Contents, Growth Counters off the Website, Hidden Signals, How They See the Market, Infrastructure, Paid Promotion
+
+### Community 2217 - "Finding What Moved the Curve"
+Cohesion: 0.29
+Nodes (6): Confounders to Name, Contents, Finding What Moved the Curve, Inputs, Reading the Output, What the Script Computes
+
+### Community 2218 - "Where They're Weak"
+Cohesion: 0.29
+Nodes (7): Contents, Mining Complaints, Reading the Pattern, Rules for Using Weak Spots, Sources of Weakness, Turning Weak Spots into Plays, Where They're Weak
+
+### Community 2219 - "Zapier Cross-Tool Patterns"
+Cohesion: 0.29
+Nodes (7): 1. New Lead → CRM + Slack + Task, 2. Meeting Booked → CRM + Prep Email, 3. Deal Closed → Onboarding Stack, 4. Lead Scoring → Cross-Tool Sync, 5. SLA Breach → Multi-Channel Alert, 6. Weekly Pipeline Digest, Zapier Cross-Tool Patterns
+
+### Community 2220 - "The hard-surface route: parametric GLB, not generated mesh"
+Cohesion: 0.29
+Nodes (6): Adjacent trap, not about meshes, The cost, The hard-surface route: parametric GLB, not generated mesh, The one technique worth writing down: hex in the material name, The route, Why Import 3D beats this skill's own tail
+
+### Community 2221 - "The hard-surface route, executed: Kiln"
+Cohesion: 0.29
+Nodes (6): Kiln's own agent workspace (optional), Maturity, for judging risk, Rules that are specific to Roblox, Run it, Status (2026-09-27), The hard-surface route, executed: Kiln
+
+### Community 2222 - "Getting it into Studio — verified end to end 2026-08-24"
+Cohesion: 0.29
+Nodes (7): 29. Modern rigs use AnimationConstraint, not Motor6D, 30. The Blender to Roblox axis map, 31. `Enum.PoseEasingStyle` has no `Quad`, 32. No upload needed — register the sequence, 33. You cannot preview a pose by writing `.Transform` in edit mode, 34. Studio verification via MCP has two blind spots, Getting it into Studio — verified end to end 2026-08-24
+
+### Community 2223 - "Discovery Call Script"
+Cohesion: 0.29
+Nodes (7): Discovery Call Script, Scene 1: Opening (3 min), Scene 2: Situation Questions (7 min), Scene 3: Pain Identification (10 min), Scene 4: Impact & Priority (5 min), Scene 5: Buying Process (3 min), Scene 6: Close (2 min)
+
+### Community 2224 - "Technical Deep-Dive Script"
+Cohesion: 0.29
+Nodes (7): Scene 1: Opening (3 min), Scene 2: Architecture Overview (10 min), Scene 3: Security & Compliance (10 min), Scene 4: Integrations & API (15 min), Scene 5: Implementation & Migration (5 min), Scene 6: Q&A and Close (10 min), Technical Deep-Dive Script
+
+### Community 2225 - "Content Quality Across Locales"
+Cohesion: 0.29
+Nodes (7): Auto-Translated Content (2025 Stance), Content Quality Across Locales, Crawl Budget, Helpful Content System Impact, Locale-Specific Signals, Partial Translation, Thin Locale Pages
+
+### Community 2226 - "URL Structure"
+Cohesion: 0.29
+Nodes (7): Content Negotiation / IP Redirects, Default Language, Framework Locale Modes, Search Console Geotargeting, Strategies Compared, Trailing Slash Consistency, URL Structure
+
+### Community 2227 - "Sub-agents: motion components in parallel"
+Cohesion: 0.29
+Nodes (6): Example, Prompt template (one per component), Sub-agents: motion components in parallel, The supervisor's loop, What is a component, Who does what
+
+### Community 2228 - "Core Principles"
+Cohesion: 0.29
+Nodes (7): 1. Every send has a real cost, 2. Opt-in is your most valuable asset, 3. Each message must justify itself, 4. Brevity + clarity, 5. One CTA, one link, 6. Sender identity, every send, Core Principles
+
+### Community 2229 - "Short-Form Video (TikTok, Reels, Shorts)"
+Cohesion: 0.29
+Nodes (7): Caption & Subtitle Best Practices, Common Mistakes, Content Ideas by Type, Platform Specs, Short-Form Video (TikTok, Reels, Shorts), The 3-Second Rule, Video Structures
+
+### Community 2230 - "skill-library/vercel-optimize/lib/framework-support.mjs"
+Cohesion: 0.43
+Nodes (6): classifyFrameworkSupport(), CORE_SUPPORTED_FRAMEWORKS, frameworkLabel(), LABELS, LIMITED_FRAMEWORKS, normalizeFramework()
+
+### Community 2231 - "1. Eliminating Waterfalls"
+Cohesion: 0.29
+Nodes (7): 1.1 Check Cheap Conditions Before Async Flags, 1.2 Defer Await Until Needed, 1.3 Dependency-Based Parallelization, 1.4 Prevent Waterfall Chains in API Routes, 1.5 Promise.all() for Independent Operations, 1.6 Strategic Suspense Boundaries, 1. Eliminating Waterfalls
+
+### Community 2232 - "2. Bundle Size Optimization"
+Cohesion: 0.29
+Nodes (7): 2.1 Avoid Barrel File Imports, 2.2 Conditional Module Loading, 2.3 Defer Non-Critical Third-Party Libraries, 2.4 Dynamic Imports for Heavy Components, 2.5 Prefer Statically Analyzable Paths, 2.6 Preload Based on User Intent, 2. Bundle Size Optimization
+
+### Community 2233 - "Hook checklist"
+Cohesion: 0.29
+Nodes (6): Anti-pattern sweep, Core pass-fail, Fast upgrades if it fails, Hook checklist, Targeting and resonance, Three-layer check
+
+### Community 2234 - "Trial Reels decision sheet"
+Cohesion: 0.29
+Nodes (6): After the trial (24 to 72 hour read), Eligibility gate, Goal gate, Publish-direct (skip the trial), Quick decisions, Trial Reels decision sheet
+
+### Community 2235 - "Viral moments"
+Cohesion: 0.29
+Nodes (6): 1. Build the moments sheet, 2. Score candidates, one window at a time, 3. Rerank across the whole video, 4. Check frames before presenting, 5. Present, then render on approval, Viral moments
+
+### Community 2236 - "viral-short-form"
+Cohesion: 0.29
+Nodes (6): Install, License, Use it, viral-short-form, Want the receipts behind each idea?, What it does, and doesn't
+
+### Community 2237 - "Hooks"
+Cohesion: 0.29
+Nodes (6): Anti-patterns (reject these), Archetypes, Constructing the hook line, Hooks, How to generate a strong set, Pairing hooks to payoff
+
+### Community 2238 - "Metrics & honesty"
+Cohesion: 0.29
+Nodes (6): How the algorithm tests you (mental model), How to set expectations (the honesty doctrine), Metrics & honesty, The honest upgrade (offer it as a question), What the metrics actually mean, When to iterate (the three-strikes rule)
+
+### Community 2239 - "Shorts retention"
+Cohesion: 0.29
+Nodes (6): Diagnosing a flopping Short, How to read the retention graph, Length benchmarks, Loops as free retention, Shorts retention, The first 3 seconds, specifically
+
+### Community 2240 - "Atlas Cloud API Reference"
+Cohesion: 0.29
+Nodes (6): Atlas Cloud API Reference, Budgeting, Concurrency and retries, Image-to-video call shape (Stage 4), Models used by this pipeline, The async task pattern
+
+### Community 2241 - "Evaluate an optimization observation"
+Cohesion: 0.29
+Nodes (6): 1. Read the exact observations, 2. Ask the operator to choose, 3. Design a candidate and paired eval, 4. Apply only the approved candidate, 5. Report observations, not savings, Evaluate an optimization observation
+
+### Community 2242 - "caveman-stats"
+Cohesion: 0.29
+Nodes (5): caveman-stats, Example output, How to invoke, See also, What it does
+
+### Community 2243 - "Retro, sci-fi, magic, impact and ambience recipes"
+Cohesion: 0.29
+Nodes (6): Ambience (`ambience.*`): seamless loops, Impact (`impact.*`): struck objects, Retro (`retro.*`): chip voices after the NES, Retro, sci-fi, magic, impact and ambience recipes, Sci-fi (`scifi.*`) and magic (`magic.*`), Sources
+
+### Community 2244 - "The project file (schema `sound-effects/1`)"
+Cohesion: 0.29
+Nodes (7): A layer, A sound, Loops, Sources, The chain, The project, The project file (schema `sound-effects/1`)
+
+### Community 2245 - "Common Sample Size Mistakes"
+Cohesion: 0.33
+Nodes (6): 1. Underpowered tests, 2. Overpowered tests, 3. Wrong baseline rate, 4. Ignoring segments, 5. Testing too many things, Common Sample Size Mistakes
+
+### Community 2246 - "Sample Size Quick Reference Tables"
+Cohesion: 0.33
+Nodes (6): Conversion Rate: 1%, Conversion Rate: 10%, Conversion Rate: 20%, Conversion Rate: 3%, Conversion Rate: 5%, Sample Size Quick Reference Tables
+
+### Community 2247 - "Metrics Selection"
+Cohesion: 0.33
+Nodes (6): Example: Pricing Page Test, Guardrail Metrics, Metrics Selection, Opt-In Elements: Measure the Exposed Group, Primary Metric, Secondary Metrics
+
+### Community 2248 - "Format Volatility — Which Content Formats AI Cites (and How Fast That Changes)"
+Cohesion: 0.33
+Nodes (6): DIY diagnostic: extract ChatGPT's real fan-out queries, Format Volatility — Which Content Formats AI Cites (and How Fast That Changes), LinkedIn as a citation surface, Measurement rigor: AI answers are non-deterministic, The ChatGPT 5.6 format shift (August 2026), What this changes (and what it doesn't)
+
+### Community 2249 - "AI shopping surfaces"
+Cohesion: 0.33
+Nodes (6): AI shopping surfaces, Checklist, Data audit (when the fit is real), Fit check first, Multilingual AEO and AI Shopping Surfaces, Multilingual and multi-market AEO
+
+### Community 2250 - "Data Layer Patterns"
+Cohesion: 0.33
+Nodes (6): Basic Structure, Button Click, Data Layer Patterns, E-commerce Events, Form Submission, Page Load Data
+
+### Community 2251 - "Attribution Models — The Math, Worked"
+Cohesion: 0.33
+Nodes (5): Attribution Models — The Math, Worked, Choosing — a short decision guide, Data-driven / algorithmic attribution (Shapley), plainly, The six rule-based models, applied, The worked journey
+
+### Community 2252 - "cinematic"
+Cohesion: 0.33
+Nodes (5): Best For, Best Style Pairings, cinematic, Grid Configuration, Panel Structure
+
+### Community 2253 - "dense"
+Cohesion: 0.33
+Nodes (5): Best For, Best Style Pairings, dense, Grid Configuration, Panel Structure
+
+### Community 2254 - "mixed"
+Cohesion: 0.33
+Nodes (5): Best For, Best Style Pairings, Grid Configuration, mixed, Panel Structure
+
+### Community 2255 - "splash"
+Cohesion: 0.33
+Nodes (5): Best For, Best Style Pairings, Grid Configuration, Panel Structure, splash
+
+### Community 2256 - "standard"
+Cohesion: 0.33
+Nodes (5): Best For, Best Style Pairings, Grid Configuration, Panel Structure, standard
+
+### Community 2257 - "Cancel Flow Design"
+Cohesion: 0.33
+Nodes (6): Cancel Flow Design, Cancel Flow UI Patterns, Dynamic Save Offers, Exit Survey Design, Save Offer Types, The Cancel Flow Structure
+
+### Community 2258 - "Involuntary Churn: Payment Recovery"
+Cohesion: 0.33
+Nodes (6): Dunning Email Sequence, Involuntary Churn: Payment Recovery, Pre-Dunning (Prevent Failures), Recovery Benchmarks, Smart Retry Logic, The Dunning Stack
+
+### Community 2261 - ".sign"
+Cohesion: 0.33
+Nodes (3): paint(), paint(), _tex()
+
+### Community 2268 - "Outbound Plays"
+Cohesion: 0.33
+Nodes (6): 1. Value-first teardown (services and agencies), 2. Product-led outbound (self-serve and freemium SaaS), 3. Problem-led cold outbound (any product), 4. Founder-led outbound, Choosing plays, Outbound Plays
+
+### Community 2269 - "Writing Principles"
+Cohesion: 0.33
+Nodes (6): Every sentence must earn its place, Lead with their world, not yours, One ask, low friction, Personalization must connect to the problem, Write like a peer, not a vendor, Writing Principles
+
+### Community 2270 - "Core Principles"
+Cohesion: 0.33
+Nodes (6): 1. Honesty Builds Trust, 2. Depth Over Surface, 3. Help Them Decide, 4. Modular Content Architecture, 5. Evidence Discipline, Core Principles
+
+### Community 2271 - "Prioritizing Content Ideas"
+Cohesion: 0.33
+Nodes (6): 1. Customer Impact (40%), 2. Content-Market Fit (30%), 3. Search Potential (20%), 4. Resource Requirements (10%), Prioritizing Content Ideas, Scoring Template
+
+### Community 2272 - "acuity-scheduling.js"
+Cohesion: 0.60
+Nodes (5): cleanText(), idSeen(), insideThisPage(), isPlainObject(), onMessage()
+
+### Community 2273 - "Page-Specific Guidance"
+Cohesion: 0.33
+Nodes (6): About Page, Feature Page, Homepage, Landing Page, Page-Specific Guidance, Pricing Page
+
+### Community 2274 - "Form Types: Specific Guidance"
+Cohesion: 0.33
+Nodes (6): Contact Form, Demo Request, Form Types: Specific Guidance, Lead Capture (Gated Content), Quote/Estimate Request, Survey Forms
+
+### Community 2275 - "Page-Specific Frameworks"
+Cohesion: 0.33
+Nodes (6): Blog Post CRO, Feature Page CRO, Homepage CRO, Landing Page CRO, Page-Specific Frameworks, Pricing Page CRO
+
+### Community 2276 - "Tier 4 — AI Agent & MCP Server Registries"
+Cohesion: 0.33
+Nodes (6): Tier 4 — AI Agent & MCP Server Registries, Tier 4A — Publish to the official MCP Registry first, Tier 4B — MCP directories (submit directly), Tier 4C — Agent directories, Tier 4D — GitHub lists (open a PR), Tier 4E — Agent & AI-search listings
+
+### Community 2277 - "Destination Pages Strategy (What the Backlinks Point At)"
+Cohesion: 0.33
+Nodes (6): 1. Alternative pages (highest ROI), 2. Use-case / ICP pages, 3. Template / asset gallery (if applicable), 4. "Best of" listicles you wrote yourself, 5. Integration pages (when integrations ship), Destination Pages Strategy (What the Backlinks Point At)
+
+### Community 2278 - "Community & Ongoing Distribution"
+Cohesion: 0.33
+Nodes (6): Community & Ongoing Distribution, Dev.to + Hashnode, Indie Hackers, LinkedIn (B2B primary channel), Reddit (90/10 rule), Twitter/X (indie hacker + dev channel)
+
+### Community 2279 - "Campaign Emails"
+Cohesion: 0.33
+Nodes (6): Campaign Emails, Industry News Roundup, Monthly Roundup / Newsletter, Pricing Update, Product Updates, Seasonal Promotions
+
+### Community 2280 - "Tool Concept Examples by Industry"
+Cohesion: 0.33
+Nodes (6): Agency/Services, Developer Tools, E-commerce, Finance, SaaS Product, Tool Concept Examples by Industry
+
+### Community 2281 - "15_raytrace · 1993 早期光线追踪 CGI"
+Cohesion: 0.33
+Nodes (5): 15_raytrace · 1993 早期光线追踪 CGI, 场景, 坑, 塑料着色（每个部件都过一遍）, 小循环（0.23s 内要看得见）
+
+### Community 2283 - "Style Keywords"
+Cohesion: 0.33
+Nodes (6): Abstract/Brand, Clean/Corporate, Illustrative, Photorealistic, Style Keywords, Tech/SaaS
+
+### Community 2284 - "Model-Specific Tips"
+Cohesion: 0.33
+Nodes (6): Flux (Black Forest Labs), Gemini Image (Google), GPT Image (OpenAI), Ideogram, Midjourney, Model-Specific Tips
+
+### Community 2285 - "Marketing Image Workflows"
+Cohesion: 0.33
+Nodes (6): Blog & Article Hero Images, Brand Assets, Marketing Image Workflows, Product Mockups & Screenshots, Profile & Listing Banners, Social Media Graphics
+
+### Community 2286 - "Output Format"
+Cohesion: 0.33
+Nodes (6): 1. Lead Magnet Recommendation, 2. Content Outline, 3. Gating & Capture Plan, 4. Distribution Plan, 5. Measurement Plan, Output Format
+
+### Community 2287 - "Lead Magnet Principles"
+Cohesion: 0.33
+Nodes (6): 1. Solve a Specific Problem, 2. Match the Buyer Stage, 3. High Perceived Value, Low Time Investment, 4. Natural Path to Product, 5. Easy to Consume, Lead Magnet Principles
+
+### Community 2288 - "Promotion & Distribution"
+Cohesion: 0.33
+Nodes (6): Blog CTAs & Content Upgrades, Exit-Intent & Popups, Paid Promotion, Partner Co-Promotion, Promotion & Distribution, Social Media
+
+### Community 2289 - "Retention"
+Cohesion: 0.33
+Nodes (6): Retention, The churn-signal loop, The email-deliverability loop, The lifecycle-email-refresh loop, The re-engagement loop, The voice-of-customer loop
+
+### Community 2290 - "Loop Template"
+Cohesion: 0.33
+Nodes (5): Blank template (copy this), Fill-in prompts (answer these, in order), Loop Template, Ship checklist, Worked example (blank → filled)
+
+### Community 2291 - "11. Marketing operations stack"
+Cohesion: 0.33
+Nodes (6): 11. Marketing operations stack, Capability unlocks by funding stage, MCPs / APIs mapped to stages, Skills mapped to AARRR stages, The Customer.io MCP unlock (concrete example), The thesis
+
+### Community 2292 - "4. Acquisition"
+Cohesion: 0.33
+Nodes (6): 12-month acquisition outlook, 4. Acquisition, 90-day acquisition moves, Current state, Skills + tools, The plan
+
+### Community 2293 - "5. Activation"
+Cohesion: 0.33
+Nodes (6): 12-month activation outlook, 5. Activation, 90-day activation moves, Current state, Skills + tools, The plan
+
+### Community 2294 - "7. Referral"
+Cohesion: 0.33
+Nodes (6): 12-month referral outlook, 7. Referral, 90-day referral moves, Current state, Skills + tools, The plan
+
+### Community 2295 - "6. Retention"
+Cohesion: 0.33
+Nodes (6): 12-month retention outlook, 6. Retention, 90-day retention moves, Current state, Skills + tools, The plan
+
+### Community 2296 - "8. Revenue"
+Cohesion: 0.33
+Nodes (6): 12-month revenue outlook, 8. Revenue, 90-day revenue moves, Current state, Skills + tools, The plan
+
+### Community 2297 - "2. Strategic frame"
+Cohesion: 0.33
+Nodes (6): 2. Strategic frame, Brand voice (the non-negotiable), The business model logic (per seed deck), The category we're claiming (and defending), What Quietude is, in one sentence, Who we're for (D2C ICP, distilled)
+
+### Community 2298 - "Section 4 — Acquisition"
+Cohesion: 0.33
+Nodes (6): 12-month acquisition outlook, 90-day acquisition moves, Current state, Section 4 — Acquisition, Skills + tools, The plan
+
+### Community 2299 - "Section 2 — Strategic frame"
+Cohesion: 0.33
+Nodes (6): Brand voice (the non-negotiable), Section 2 — Strategic frame, The business model logic, The category we're claiming, What {Company} is, in one sentence, Who we're for (ICP, distilled)
+
+### Community 2300 - "Marketing Psychology & Mental Models"
+Cohesion: 0.33
+Nodes (5): How to Use This Skill, Marketing Psychology & Mental Models, Quick Reference, Related Skills, Task-Specific Questions
+
+### Community 2301 - "Pricing Psychology"
+Cohesion: 0.33
+Nodes (6): Charm Pricing / Left-Digit Effect, Mental Accounting (Pricing), Price Relativity / Good-Better-Best, Pricing Psychology, Rounded-Price (Fluency) Effect, Rule of 100
+
+### Community 2302 - "Design Best Practices"
+Cohesion: 0.33
+Nodes (6): Close Button, Design Best Practices, Imagery, Mobile Considerations, Sizing, Visual Hierarchy
+
+### Community 2303 - "Experiment Ideas"
+Cohesion: 0.33
+Nodes (6): Experiment Ideas, Frequency & Rules Experiments, Messaging & Content Experiments, Personalization Experiments, Placement & Format Experiments, Trigger Experiments
+
+### Community 2304 - "Account Research for Outreach"
+Cohesion: 0.33
+Nodes (6): Account Research for Outreach, How much research each tier gets, Rules for agent research, Segment briefs (Tier 2 and 3), The brief (Tier 1), Where the useful facts are
+
+### Community 2305 - "Shared Framework (all branches)"
+Cohesion: 0.33
+Nodes (6): Phase 1 — Define the ICP, Phase 2 — Build the candidate list (discovery), Phase 3 — Qualify each candidate, Phase 4 — Score and prioritize, Phase 5 — Output the lead sheet, Shared Framework (all branches)
+
+### Community 2306 - "Review Program Operations"
+Cohesion: 0.33
+Nodes (6): Invitation Cohort, Neutral Invitation Draft, Program Dashboard, Quote Permission Ledger, Reputation Queue, Review Program Operations
+
+### Community 2307 - "changelog"
+Cohesion: 0.33
+Nodes (5): Beat → slots, Beats, changelog, Content contract (infer → ask → placeholder), Notes
+
+### Community 2308 - "feature-announcement"
+Cohesion: 0.33
+Nodes (5): Beat → slots, Beats, Content contract (infer → ask → placeholder), feature-announcement, Notes
+
+### Community 2309 - "logo-bumper"
+Cohesion: 0.33
+Nodes (5): Beat → slots, Beats, Content contract (infer → ask → placeholder), logo-bumper, Notes
+
+### Community 2310 - "oss-showcase"
+Cohesion: 0.33
+Nodes (5): Beat → slots, Beats, Content contract (infer → ask → placeholder), Notes, oss-showcase
+
+### Community 2311 - "pricing-reveal"
+Cohesion: 0.33
+Nodes (5): Beat → slots, Beats, Content contract (infer → ask → placeholder), Notes, pricing-reveal
+
+### Community 2312 - "product-demo"
+Cohesion: 0.33
+Nodes (6): product-demo, Step 1 — gather content (infer → ask → placeholder), Step 2 — pick the duration variant, Step 3 — map beats to component slots, Step 4 — assemble (raw `<TransitionSeries>`), Step 5 — check against the bar
+
+### Community 2313 - "testimonial-reel"
+Cohesion: 0.33
+Nodes (5): Beat → slots, Beats, Content contract (infer → ask → placeholder), Notes, testimonial-reel
+
+### Community 2314 - "year-in-review"
+Cohesion: 0.33
+Nodes (5): Beat → slots, Beats, Content contract (infer → ask → placeholder), Notes, year-in-review
+
+### Community 2315 - "Map element data sources"
+Cohesion: 0.33
+Nodes (5): Custom geodata mode, Decision rule, Hybrid mode, Map element data sources, MapTiler vector mode
+
+### Community 2316 - "Moving Map Render Stability"
+Cohesion: 0.33
+Nodes (5): Moving Map Render Stability, Plate sizing and sharpness, Required pattern: fixed map plate, Symptom and cause, Verification
+
+### Community 2317 - "Map element data sources"
+Cohesion: 0.33
+Nodes (5): Custom geodata mode, Decision rule, Hybrid mode, Map element data sources, MapTiler vector mode
+
+### Community 2318 - "Moving Map Render Stability"
+Cohesion: 0.33
+Nodes (5): Moving Map Render Stability, Plate sizing and sharpness, Required pattern: fixed map plate, Symptom and cause, Verification
+
+### Community 2319 - "Licence audit"
+Cohesion: 0.33
+Nodes (5): Alternatives, if Hi3DGen ever goes away, Licence audit, The chain this skill depends on, The rule this produced, What is blocked, and stays blocked
+
+### Community 2320 - "studio_import.lua"
+Cohesion: 0.67
+Nodes (5): applyTexture(), buildMesh(), groundY(), importAll(), u32()
+
+### Community 2321 - "Core Principles"
+Cohesion: 0.33
+Nodes (6): Claims Reps Can Defend, Core Principles, Sales Uses What Sales Trusts, Scannable Over Comprehensive, Situation-Specific, Not Generic, Tie Back to Business Outcomes
+
+### Community 2322 - "International SEO & Localization"
+Cohesion: 0.33
+Nodes (6): Canonicalization for Multilingual Sites, Content Quality Across Locales, Hreflang, International SEO & Localization, International Sitemaps, Locale URL Structure
+
+### Community 2323 - "Common Issues by Site Type"
+Cohesion: 0.33
+Nodes (6): Common Issues by Site Type, Content/Blog Sites, E-commerce, Local Business, Multilingual / Multi-Regional Sites, SaaS/Product Sites
+
+### Community 2324 - "Styles: the look of every edit"
+Cohesion: 0.33
+Nodes (5): A style.json, Checking a change, Logos, Styles: the look of every edit, The five tested looks
+
+### Community 2325 - "Output Format"
+Cohesion: 0.33
+Nodes (6): 1. Page Hierarchy (ASCII Tree), 2. Visual Sitemap (Mermaid), 3. URL Map Table, 4. Navigation Spec, 5. Internal Linking Plan, Output Format
+
+### Community 2326 - "AudienceTap"
+Cohesion: 0.33
+Nodes (6): AudienceTap, Compliance, Integration paths, Key features, Pricing, Watch out for
+
+### Community 2327 - "Brevo (formerly Sendinblue)"
+Cohesion: 0.33
+Nodes (6): Brevo (formerly Sendinblue), Compliance, Integration paths, Key features, Pricing, Watch out for
+
+### Community 2328 - "Klaviyo SMS"
+Cohesion: 0.33
+Nodes (6): Compliance, Integration paths, Key features, Klaviyo SMS, Pricing, Watch out for
+
+### Community 2329 - "SimpleTexting"
+Cohesion: 0.33
+Nodes (6): Compliance, Integration paths, Key features, Pricing, SimpleTexting, Watch out for
+
+### Community 2330 - "Plivo"
+Cohesion: 0.33
+Nodes (6): Compliance, Integration paths, Key features, Plivo, Pricing, Watch out for
+
+### Community 2331 - "Customer.io"
+Cohesion: 0.33
+Nodes (6): Compliance, Customer.io, Integration paths, Key features, Pricing, Watch out for
+
+### Community 2332 - "Postscript"
+Cohesion: 0.33
+Nodes (6): Compliance, Integration paths, Key features, Postscript, Pricing, Watch out for
+
+### Community 2333 - "Transactional / Account Notifications"
+Cohesion: 0.33
+Nodes (6): Account alert, Auth code (2FA), Delivery confirmation, Order confirmation, Shipping update, Transactional / Account Notifications
+
+### Community 2334 - "Post-Purchase Flow"
+Cohesion: 0.33
+Nodes (6): Post-Purchase Flow, Send 1 — Immediately after purchase (transactional, separate consent), Send 2 — Day of shipment, Send 3 — Day of delivery, Send 4 — 2 days after delivery (marketing consent required), Send 5 — 14 days after delivery (cross-sell, marketing consent)
+
+### Community 2335 - "Per-Platform Notes"
+Cohesion: 0.33
+Nodes (6): Bluesky, Hacker News, LinkedIn, Per-Platform Notes, Reddit, Twitter/X
+
+### Community 2336 - "Content Repurposing System"
+Cohesion: 0.33
+Nodes (6): Blog Post → Social Content, Content Repurposing System, Newsletter → Social Content, Podcast / Video → Social Content, Repurposing Workflow, Webinar / Live Event → Social Content
+
+### Community 2337 - "Sections"
+Cohesion: 0.33
+Nodes (5): 1. Component Architecture (architecture), 2. State Management (state), 3. Implementation Patterns (patterns), 4. React 19 APIs (react19), Sections
+
+### Community 2338 - "API service"
+Cohesion: 0.33
+Nodes (5): API service, Cross-references, Frequent gotchas, Priority patterns, Typical billing shape
+
+### Community 2339 - "Content site"
+Cohesion: 0.33
+Nodes (5): Content site, Cross-references, Frequent gotchas, Priority patterns, Typical billing shape
+
+### Community 2340 - "E-commerce"
+Cohesion: 0.33
+Nodes (5): Cross-references, E-commerce, Frequent gotchas, Priority patterns, Typical billing shape
+
+### Community 2341 - "Marketing site"
+Cohesion: 0.33
+Nodes (5): Cross-references, Frequent gotchas, Marketing site, Priority patterns, Typical billing shape
+
+### Community 2342 - "Playbooks"
+Cohesion: 0.33
+Nodes (5): Contributing a new playbook, How a playbook gets applied, Playbook schema, Playbooks, Profile detection (best-effort heuristics)
+
+### Community 2343 - "SaaS"
+Cohesion: 0.33
+Nodes (5): Cross-references, Frequent gotchas, Priority patterns, SaaS, Typical billing shape
+
+### Community 2344 - "SvelteKit"
+Cohesion: 0.33
+Nodes (5): Cross-references, Frequent gotchas, Priority patterns, SvelteKit, Typical billing shape
+
+### Community 2345 - "Use Native Navigators for Navigation"
+Cohesion: 0.33
+Nodes (5): Prefer Native Header Options Over Custom Components, Stack Navigation, Tab Navigation, Use Native Navigators for Navigation, Why Native Navigators
+
+### Community 2346 - "React View Transitions Skill"
+Cohesion: 0.33
+Nodes (5): Installation, React View Transitions Skill, Resources, Skill Structure, What This Skill Covers
+
+### Community 2347 - "Bait check"
+Cohesion: 0.33
+Nodes (5): Bait check, Common rewrites (keep the intent, lose the bait), Fail conditions, Pass conditions (a clean CTA usually has these), When in doubt
+
+### Community 2348 - "Caption template"
+Cohesion: 0.33
+Nodes (5): Caption template, Instagram (Reels and posts), Quick reuse checklist, TikTok, YouTube Shorts
+
+### Community 2349 - "Reels Insights readout"
+Cohesion: 0.33
+Nodes (5): Action for the next Reel, Don't read these as verdicts, Numbers, Read the numbers (check the one that fits), Reels Insights readout
+
+### Community 2350 - "Sound tracker"
+Cohesion: 0.33
+Nodes (5): Account-type reminder, Decision rules, How to use this, Sound tracker, Tracker
+
+### Community 2351 - "Shorts search and shelf"
+Cohesion: 0.33
+Nodes (5): Choosing the surface to optimize for, Shorts search and shelf, The Shorts shelf on the home feed, What does not work the same as on long-form, YouTube search for Shorts
+
+### Community 2352 - ".claude/skills/caveman-discover/SKILL.md"
+Cohesion: 0.33
+Nodes (5): Step 1 — Inventory the workflows, Step 2 — Name them, Step 3 — Propose, then apply, Step 4 — Verify, Step 5 — Report
+
+### Community 2353 - "Writing a set with a script (`scripts/sfxkit.py`)"
+Cohesion: 0.33
+Nodes (5): Recordings, Shapes and filters, Synthesis, The project, Writing a set with a script (`scripts/sfxkit.py`)
+
+### Community 2354 - "cmd_music"
+Cohesion: 0.33
+Nodes (4): cmd_music(), is_midi(), load(), parse_bars()
+
+### Community 2355 - "Duration Calculator"
+Cohesion: 0.40
+Nodes (5): Duration Calculator, Examples, Formula, Maximum Duration Guidelines, Minimum Duration Rules
+
+### Community 2356 - "Sequential Testing"
+Cohesion: 0.40
+Nodes (5): Sequential Testing, Tools that support it, Tradeoff, What is it?, When to use
+
+### Community 2357 - "Core Principles"
+Cohesion: 0.40
+Nodes (5): 1. Start with a Hypothesis, 2. Test One Thing, 3. Statistical Rigor, 4. Measure What Matters, Core Principles
+
+### Community 2358 - "Agent Defaults: When the Agent Picks the Vendor"
+Cohesion: 0.40
+Nodes (5): Agent Defaults: When the Agent Picks the Vendor, Audit your docs for coding agents, Limits and rules, Measure your share of agent defaults, What moves the default
+
+### Community 2359 - "Measuring AI Search Impact Past the Referral Click"
+Cohesion: 0.40
+Nodes (5): Evaluation designs, Four layers, Measuring AI Search Impact Past the Referral Click, Reporting language, Setup
+
+### Community 2360 - "How AI Search Works"
+Cohesion: 0.40
+Nodes (5): Google's Official Stance vs. Multi-Platform Reality, How AI Search Works, Key Difference from Traditional SEO, Query Fan-Out (Google AI Search), The AI Search Landscape
+
+### Community 2361 - "Common Tag Configurations"
+Cohesion: 0.40
+Nodes (5): Common Tag Configurations, Facebook Pixel - Base, Facebook Pixel - Event, GA4 Configuration Tag, GA4 Event Tag
+
+### Community 2362 - "UTM Parameter Strategy"
+Cohesion: 0.40
+Nodes (5): Naming Conventions, Standard Parameters, Traffic From AI Assistants, UTM Parameter Strategy, UTM Patterns by Partner Type
+
+### Community 2363 - "MiniMax"
+Cohesion: 0.40
+Nodes (4): MiniMax, Models, Official References, Subject Reference
+
+### Community 2364 - "Z.AI GLM-Image"
+Cohesion: 0.40
+Nodes (4): Behavior Notes, Models, Official References, Z.AI GLM-Image
+
+### Community 2365 - "Usage Examples"
+Cohesion: 0.40
+Nodes (4): Batch File Format, Batch Mode, Per-Provider, Usage Examples
+
+### Community 2366 - "Changelog video"
+Cohesion: 0.40
+Nodes (4): 1. Collect what changed, 2. Write the lines, 3. Build, Changelog video
+
+### Community 2367 - "Save Offer Patterns"
+Cohesion: 0.40
+Nodes (5): Save Offer Patterns, The Competitor Switch Handler, The Discount Ladder, The Downgrade Path, The Pause Playbook
+
+### Community 2368 - "Pre-Dunning: Prevent Failures Before They Happen"
+Cohesion: 0.40
+Nodes (5): Backup Payment Methods, Card Expiry Management, Card Updater Services, Pre-Billing Notifications, Pre-Dunning: Prevent Failures Before They Happen
+
+### Community 2369 - "Provider-Specific Setup"
+Cohesion: 0.40
+Nodes (5): Chargebee, Paddle, Provider-Specific Setup, Recurly, Stripe
+
+### Community 2370 - "Dunning Email Sequence"
+Cohesion: 0.40
+Nodes (5): Dunning Email Sequence, Email 1: Payment Failed (Day 0), Email 2: Reminder (Day 3), Email 3: Urgency (Day 7), Email 4: Final Warning (Day 10)
+
+### Community 2379 - "Footer Navigation"
+Cohesion: 0.40
+Nodes (5): Footer Navigation, Implementation Notes, Option 1: Link to Index Pages (Minimum), Option 2: Footer Columns by Format (Recommended for SEO), Why Footer Links Matter
+
+### Community 2380 - "Output Format"
+Cohesion: 0.40
+Nodes (5): Asset Audit Report, Competitor Data File, Output Format, Page Content, Page Set Plan
+
+### Community 2381 - "Page Formats"
+Cohesion: 0.40
+Nodes (5): Format 1: [Competitor] Alternative (Singular), Format 2: [Competitor] Alternatives (Plural), Format 3: You vs [Competitor], Format 4: [Competitor A] vs [Competitor B], Page Formats
+
+### Community 2382 - "Platform Comparison"
+Cohesion: 0.40
+Nodes (5): Contentful, Others Worth Knowing, Platform Comparison, Sanity, Strapi
+
+### Community 2383 - "Integration with Marketing Skills"
+Cohesion: 0.40
+Nodes (5): Copywriting, Email Sequences, Integration with Marketing Skills, Programmatic SEO, Site Architecture
+
+### Community 2384 - "Before Planning"
+Cohesion: 0.40
+Nodes (5): 1. Business Context, 2. Customer Research, 3. Current State, 4. Competitive Landscape, Before Planning
+
+### Community 2385 - "Keyword Research by Buyer Stage"
+Cohesion: 0.40
+Nodes (5): Awareness Stage, Consideration Stage, Decision Stage, Implementation Stage, Keyword Research by Buyer Stage
+
+### Community 2386 - "elementor-forms.js"
+Cohesion: 0.70
+Nodes (4): formFrom(), formId(), hook(), onSuccess()
+
+### Community 2387 - "framer-forms.js"
+Cohesion: 0.70
+Nodes (4): finish(), isFramerForm(), notify(), remember()
+
+### Community 2388 - "thank-you-page.js"
+Cohesion: 0.70
+Nodes (4): check(), isRepeatPageLoad(), matches(), wrapHistory()
+
+### Community 2389 - "wix-scheduling.js"
+Cohesion: 0.70
+Nodes (4): isBookingsItem(), onWixEvent(), orderIdOf(), register()
+
+### Community 2390 - "Quick-Pass Editing Checks"
+Cohesion: 0.40
+Nodes (5): AI-Tell Check, Paragraph-Level Checks, Quick-Pass Editing Checks, Sentence-Level Checks, Word-Level Checks
+
+### Community 2391 - "Expert Panel Scoring"
+Cohesion: 0.40
+Nodes (5): Expert Panel Scoring, How It Works, Recommended Expert Panels, Scoring Rubric, When to Use
+
+### Community 2392 - "Pricing Page Experiments"
+Cohesion: 0.40
+Nodes (5): Objection Handling, Price Presentation, Pricing Page Experiments, Pricing UX, Trust Signals
+
+### Community 2393 - "Experiment Ideas"
+Cohesion: 0.40
+Nodes (5): Copy & Design Experiments, Experiment Ideas, Form Structure Experiments, Form Type-Specific Experiments, Mobile & UX Experiments
+
+### Community 2394 - "Form Layout Optimization"
+Cohesion: 0.40
+Nodes (5): Field Order, Form Layout Optimization, Labels and Placeholders, Single Column vs. Multi-Column, Visual Design
+
+### Community 2395 - "_print-core/demo.js"
+Cohesion: 0.50
+Nodes (4): demo(), EFFECT_LABEL, PAPERS, EFFECTS
+
+### Community 2396 - "Agent Registry Files"
+Cohesion: 0.40
+Nodes (4): Agent Registry Files, Checks Before Publishing, Sources, What the Official MCP Registry Seeds
+
+### Community 2397 - "Reviews Playbook (G2 / Capterra / TrustRadius)"
+Cohesion: 0.40
+Nodes (5): Badges and paid plans, Critical deadlines, Cross-platform, Reviews Playbook (G2 / Capterra / TrustRadius), The 10-in-30 protocol
+
+### Community 2398 - "Billing Emails"
+Cohesion: 0.40
+Nodes (5): Billing Emails, Cancellation Survey, Failed Payment Recovery, Switch to Annual, Upcoming Renewal Reminder
+
+### Community 2399 - "Onboarding Emails"
+Cohesion: 0.40
+Nodes (5): Key Onboarding Step Reminder, New Customers Series, New User Invite, New Users Series, Onboarding Emails
+
+### Community 2400 - "Core Principles"
+Cohesion: 0.40
+Nodes (5): 1. One Email, One Job, 2. Value Before Ask, 3. Relevance Over Volume, 4. Clear Path Forward, Core Principles
+
+### Community 2401 - "Email Sequence Strategy"
+Cohesion: 0.40
+Nodes (5): Email Sequence Strategy, Preview Text, Sequence Length, Subject Line Strategy, Timing/Delays
+
+### Community 2402 - "Sequence Types Overview"
+Cohesion: 0.40
+Nodes (5): Lead Nurture Sequence (Pre-Sale), Onboarding Sequence (Product Users), Re-Engagement Sequence, Sequence Types Overview, Welcome Sequence (Post-Signup)
+
+### Community 2403 - "Core Principles"
+Cohesion: 0.40
+Nodes (5): 1. Solve a Real Problem, 2. Adjacent to Core Product, 3. Simple and Focused, 4. Worth the Investment, Core Principles
+
+### Community 2404 - "兼容性与验证范围"
+Cohesion: 0.40
+Nodes (5): 兼容性与验证范围, 可复现的最低检查, 安装与配置升级, 实际媒体与自动测试, 宿主在线运行
+
+### Community 2407 - "Run-of-Show Checklist"
+Cohesion: 0.40
+Nodes (5): Execution, Outreach & Deal, Post-Campaign, Run-of-Show Checklist, Sourcing
+
+### Community 2408 - "interface"
+Cohesion: 0.40
+Nodes (4): interface, default_prompt, display_name, short_description
+
+### Community 2409 - "Before Planning"
+Cohesion: 0.40
+Nodes (5): 1. Business Context, 2. Current Lead Generation, 3. Content Assets, 4. Goals, Before Planning
+
+### Community 2410 - "interface"
+Cohesion: 0.40
+Nodes (4): interface, default_prompt, display_name, short_description
+
+### Community 2411 - "Activation"
+Cohesion: 0.40
+Nodes (5): Activation, The feature-adoption loop, The lead-capture-asset loop, The onboarding drop-off loop, The signup-funnel-leak loop
+
+### Community 2412 - "Outbound"
+Cohesion: 0.40
+Nodes (5): Outbound, The cold-domain health loop, The reply-triage loop, The sequence-retro loop, The signal-sweep loop
+
+### Community 2413 - "Loop Orchestration & Rollout"
+Cohesion: 0.40
+Nodes (4): Loop Orchestration & Rollout, Rollout path (adopt in this order), Rollout rules, The system view
+
+### Community 2414 - "10. 12-month outlook"
+Cohesion: 0.40
+Nodes (5): 10. 12-month outlook, Q1 — Months 1–3 (Jun–Aug 2026), Q2 — Months 4–6 (Sep–Nov 2026), Q3 — Months 7–9 (Dec 2026–Feb 2027), Q4 — Months 10–12 (Mar–May 2027)
+
+### Community 2415 - "13. Measurement, RACI, open decisions, appendix"
+Cohesion: 0.40
+Nodes (5): 13. Measurement, RACI, open decisions, appendix, Appendix — deep-dive links, Measurement — the metrics that matter, Open decisions blocking the plan, RACI
+
+### Community 2416 - "9. 90-day roadmap"
+Cohesion: 0.40
+Nodes (5): 9. 90-day roadmap, Weeks 1–2 — Unblock, Weeks 3–4 — Foundation, Weeks 5–8 — Velocity, Weeks 9–12 — Compound
+
+### Community 2417 - "Section 13 — Measurement, RACI, open decisions, appendix"
+Cohesion: 0.40
+Nodes (5): Appendix — deep-dive links, Measurement — the metrics that matter, Open decisions blocking the plan, RACI, Section 13 — Measurement, RACI, open decisions, appendix
+
+### Community 2418 - "Section 9 — 90-day roadmap"
+Cohesion: 0.40
+Nodes (5): Section 9 — 90-day roadmap, Weeks 1–2 — Unblock, Weeks 3–4 — Foundation, Weeks 5–8 — Velocity, Weeks 9–12 — Compound
+
+### Community 2419 - "interface"
+Cohesion: 0.40
+Nodes (4): interface, default_prompt, display_name, short_description
+
+### Community 2420 - "Core Principles"
+Cohesion: 0.40
+Nodes (5): 1. Time-to-Value Is Everything, 2. One Goal Per Session, 3. Do, Don't Show, 4. Progress Creates Motivation, Core Principles
+
+### Community 2421 - "Onboarding Flow Design"
+Cohesion: 0.40
+Nodes (5): Empty States, Immediate Post-Signup (First 30 Seconds), Onboarding Checklist Pattern, Onboarding Flow Design, Tooltips and Guided Tours
+
+### Community 2422 - "Core Principles"
+Cohesion: 0.40
+Nodes (5): 1. Value Before Ask, 2. Show, Don't Just Tell, 3. Friction-Free Path, 4. Respect the No, Core Principles
+
+### Community 2423 - "Paywall Trigger Points"
+Cohesion: 0.40
+Nodes (5): Feature Gates, Paywall Trigger Points, Time-Based Prompts, Trial Expiration, Usage Limits
+
+### Community 2424 - "Popup CRO"
+Cohesion: 0.40
+Nodes (4): Initial Assessment, Popup CRO, Related Skills, Task-Specific Questions
+
+### Community 2425 - "Common Popup Strategies"
+Cohesion: 0.40
+Nodes (5): B2B SaaS, Common Popup Strategies, Content/Media, E-commerce, Lead Generation
+
+### Community 2426 - "Copy Formulas"
+Cohesion: 0.40
+Nodes (5): Copy Formulas, CTA Buttons, Decline Options, Headlines, Subheadlines
+
+### Community 2427 - "Voice and Structure"
+Cohesion: 0.40
+Nodes (5): Banned vocabulary, Length, Structure, Voice, Voice and Structure
+
+### Community 2428 - "Before Starting"
+Cohesion: 0.40
+Nodes (5): 1. Program Type, 2. Current State, 3. Product Fit, 4. Resources, Before Starting
+
+### Community 2429 - "Referral Program Design"
+Cohesion: 0.40
+Nodes (5): Referral Program Design, Step 1: Identify Trigger Moments, Step 2: Design Share Mechanism, Step 3: Choose Incentive Structure, The Referral Loop
+
+### Community 2430 - "Flyover data sources"
+Cohesion: 0.40
+Nodes (4): City, Flyover data sources, Landscape, Why not extruded buildings
+
+### Community 2431 - "3D Flyover — troubleshooting"
+Cohesion: 0.40
+Nodes (4): 3D Flyover — troubleshooting, Gotchas checklist, Symptom → fix, The headless dead-end (why we render through Remotion)
+
+### Community 2433 - "Arabic and right-to-left text"
+Cohesion: 0.40
+Nodes (5): Animate words, not letters, Arabic and right-to-left text, Fonts, Per-letter animation, if it is needed, Set the base direction
+
+### Community 2434 - "local-fonts.md"
+Cohesion: 0.40
+Nodes (4): Available options, Loading a local font, Loading multiple weights, Prerequisites
+
+### Community 2435 - "Using Lottie Animations in Remotion"
+Cohesion: 0.40
+Nodes (4): Displaying a Lottie file, Prerequisites, Styling and animating, Using Lottie Animations in Remotion
+
+### Community 2436 - "Flyover data sources"
+Cohesion: 0.40
+Nodes (4): City, Flyover data sources, Landscape, Why not extruded buildings
+
+### Community 2437 - "3D Flyover — troubleshooting"
+Cohesion: 0.40
+Nodes (4): 3D Flyover — troubleshooting, Gotchas checklist, Symptom → fix, The headless dead-end (why we render through Remotion)
+
+### Community 2439 - "extractHero"
+Cohesion: 0.60
+Nodes (5): decodeEntities(), extractHero(), extractPhones(), normalizeJobs(), stripTags()
+
+### Community 2440 - "Calendly / SavvyCal Integration Patterns"
+Cohesion: 0.40
+Nodes (5): Calendly / SavvyCal Integration Patterns, Meeting Routing by Criteria, No-Show Workflow, Round-Robin Meeting Scheduling, SavvyCal Setup
+
+### Community 2441 - "Enrichment at Form Submission"
+Cohesion: 0.40
+Nodes (5): Agree the Branches, Bound the Interactive Wait, Enrichment at Form Submission, Keep Submission and Routing Separate, Validate Before Launch
+
+### Community 2442 - "Territory Routing"
+Cohesion: 0.40
+Nodes (5): By Company Size, By Geography, By Industry, Hybrid Territory Model, Territory Routing
+
+### Community 2443 - "Core Principles"
+Cohesion: 0.40
+Nodes (5): Core Principles, Define Before Automate, Measure Every Handoff, Revenue Team Alignment, Single Source of Truth
+
+### Community 2444 - "Data Hygiene & Enrichment"
+Cohesion: 0.40
+Nodes (5): Data Hygiene & Enrichment, Dedup Strategy, Enrichment Tools, Quarterly Audit Checklist, Required Fields Enforcement
+
+### Community 2446 - "studio-binder.lua"
+Cohesion: 0.60
+Nodes (3): bindRig(), onCharacter(), refresh()
+
+### Community 2447 - "interface"
+Cohesion: 0.40
+Nodes (4): interface, default_prompt, display_name, short_description
+
+### Community 2448 - "Objection Handling Docs"
+Cohesion: 0.40
+Nodes (5): Live Deal Objection, Objection Categories, Objection Handling Docs, Response Framework, Two Formats
+
+### Community 2449 - "Canonicalization & i18n"
+Cohesion: 0.40
+Nodes (5): Align Canonical and Hreflang Signals, Canonicalization & i18n, Choose Canonicals by Content and Language, Near-Duplicate Regional Variants, Pagination Across Locales
+
+### Community 2450 - "Sound effects"
+Cohesion: 0.40
+Nodes (5): 1. Engine sounds (`sfx.extra`), 2. Bundled files (`assets/sfx/`), Example, Sound effects, The house rule
+
+### Community 2451 - "Before Planning"
+Cohesion: 0.40
+Nodes (5): 1. Business Context, 2. Current State, 3. Site Type, 4. Content Inventory, Before Planning
+
+### Community 2452 - "Page Hierarchy Design"
+Cohesion: 0.40
+Nodes (5): ASCII Tree Format, Flat vs Deep, Hierarchy Levels, Page Hierarchy Design, The 3-Click Rule
+
+### Community 2453 - "URL Structure"
+Cohesion: 0.40
+Nodes (5): Breadcrumb-URL Alignment, Common Mistakes, Design Principles, URL Patterns by Page Type, URL Structure
+
+### Community 2454 - "Internal Linking Strategy"
+Cohesion: 0.40
+Nodes (5): Hub-and-Spoke Model, Internal Linking Rules, Internal Linking Strategy, Link Audit Checklist, Link Types
+
+### Community 2455 - "Before Starting"
+Cohesion: 0.40
+Nodes (5): 1. Business Type, 2. Current State, 3. Compliance Posture, 4. Goal, Before Starting
+
+### Community 2456 - "Before Creating Content"
+Cohesion: 0.40
+Nodes (5): 1. Goals, 2. Audience, 3. Brand Voice, 4. Resources, Before Creating Content
+
+### Community 2457 - "Remocn Studio hand-off"
+Cohesion: 0.40
+Nodes (4): Don'ts, Open, Prepare, Remocn Studio hand-off
+
+### Community 2458 - "interface"
+Cohesion: 0.40
+Nodes (4): interface, default_prompt, display_name, short_description
+
+### Community 2459 - "skill-library/vercel-optimize/references/support-topics/astro-edge-middleware-scope.md"
+Cohesion: 0.40
+Nodes (4): Do Not Recommend When, Evidence To Check, Investigation Brief, Verification
+
+### Community 2460 - "skill-library/vercel-optimize/references/support-topics/astro-output-mode-and-isr.md"
+Cohesion: 0.40
+Nodes (4): Do Not Recommend When, Evidence To Check, Investigation Brief, Verification
+
+### Community 2461 - "skill-library/vercel-optimize/references/support-topics/auth-preserving-parallelization.md"
+Cohesion: 0.40
+Nodes (4): Do Not Recommend When, Evidence To Check, Investigation Brief, Verification
+
+### Community 2462 - "skill-library/vercel-optimize/references/support-topics/bot-protection-product-guardrails.md"
+Cohesion: 0.40
+Nodes (4): Do Not Recommend When, Evidence To Check, Investigation Brief, Verification
+
+### Community 2463 - "skill-library/vercel-optimize/references/support-topics/build-minutes-monorepo-fanout.md"
+Cohesion: 0.40
+Nodes (4): Do Not Recommend When, Evidence To Check, Investigation Brief, Verification
+
+### Community 2464 - "skill-library/vercel-optimize/references/support-topics/cache-components-static-shell-boundaries.md"
+Cohesion: 0.40
+Nodes (4): Do Not Recommend When, Evidence To Check, Investigation Brief, Verification
+
+### Community 2465 - "skill-library/vercel-optimize/references/support-topics/cache-components-suspense-dedupe-pitfall.md"
+Cohesion: 0.40
+Nodes (4): Do Not Recommend When, Evidence To Check, Investigation Brief, Verification
+
+### Community 2466 - "skill-library/vercel-optimize/references/support-topics/cdn-cache-auth-safety.md"
+Cohesion: 0.40
+Nodes (4): Do Not Recommend When, Evidence To Check, Investigation Brief, Verification
+
+### Community 2467 - "skill-library/vercel-optimize/references/support-topics/cold-start-initialization-bundle.md"
+Cohesion: 0.40
+Nodes (4): Do Not Recommend When, Evidence To Check, Investigation Brief, Verification
+
+### Community 2468 - "skill-library/vercel-optimize/references/support-topics/core-web-vitals-client-bottlenecks.md"
+Cohesion: 0.40
+Nodes (4): Do Not Recommend When, Evidence To Check, Investigation Brief, Verification
+
+### Community 2469 - "skill-library/vercel-optimize/references/support-topics/database-egress-pooling-region.md"
+Cohesion: 0.40
+Nodes (4): Do Not Recommend When, Evidence To Check, Investigation Brief, Verification
+
+### Community 2470 - "skill-library/vercel-optimize/references/support-topics/dynamic-rendering-traps.md"
+Cohesion: 0.40
+Nodes (4): Do Not Recommend When, Evidence To Check, Investigation Brief, Verification
+
+### Community 2471 - "skill-library/vercel-optimize/references/support-topics/external-api-critical-path-platform.md"
+Cohesion: 0.40
+Nodes (4): Do Not Recommend When, Evidence To Check, Investigation Brief, Verification
+
+### Community 2472 - "skill-library/vercel-optimize/references/support-topics/fast-data-transfer-payloads.md"
+Cohesion: 0.40
+Nodes (4): Do Not Recommend When, Evidence To Check, Investigation Brief, Verification
+
+### Community 2473 - "skill-library/vercel-optimize/references/support-topics/function-invocation-reduction.md"
+Cohesion: 0.40
+Nodes (4): Do Not Recommend When, Evidence To Check, Investigation Brief, Verification
+
+### Community 2474 - "skill-library/vercel-optimize/references/support-topics/function-region-misconfiguration-ttfb.md"
+Cohesion: 0.40
+Nodes (4): Do Not Recommend When, Evidence To Check, Investigation Brief, Verification
+
+### Community 2475 - "skill-library/vercel-optimize/references/support-topics/image-optimization-cost-control.md"
+Cohesion: 0.40
+Nodes (4): Do Not Recommend When, Evidence To Check, Investigation Brief, Verification
+
+### Community 2476 - "skill-library/vercel-optimize/references/support-topics/isr-revalidation-static-generation.md"
+Cohesion: 0.40
+Nodes (4): Do Not Recommend When, Evidence To Check, Investigation Brief, Verification
+
+### Community 2477 - "skill-library/vercel-optimize/references/support-topics/middleware-proxy-edge-cost.md"
+Cohesion: 0.40
+Nodes (4): Do Not Recommend When, Evidence To Check, Investigation Brief, Verification
+
+### Community 2478 - "skill-library/vercel-optimize/references/support-topics/next-fetch-revalidate-floor.md"
+Cohesion: 0.40
+Nodes (4): Do Not Recommend When, Evidence To Check, Investigation Brief, Verification
+
+### Community 2479 - "skill-library/vercel-optimize/references/support-topics/next-font-cls-self-hosting.md"
+Cohesion: 0.40
+Nodes (4): Do Not Recommend When, Evidence To Check, Investigation Brief, Verification
+
+### Community 2480 - "skill-library/vercel-optimize/references/support-topics/next-heavy-ui-lazy-load-boundaries.md"
+Cohesion: 0.40
+Nodes (4): Do Not Recommend When, Evidence To Check, Investigation Brief, Verification
+
+### Community 2481 - "skill-library/vercel-optimize/references/support-topics/next-image-lcp-preload-sizes.md"
+Cohesion: 0.40
+Nodes (4): Do Not Recommend When, Evidence To Check, Investigation Brief, Verification
+
+### Community 2482 - "skill-library/vercel-optimize/references/support-topics/next-route-handler-get-cache-defaults.md"
+Cohesion: 0.40
+Nodes (4): Do Not Recommend When, Evidence To Check, Investigation Brief, Verification
+
+### Community 2483 - "skill-library/vercel-optimize/references/support-topics/next-script-third-party-strategy.md"
+Cohesion: 0.40
+Nodes (4): Do Not Recommend When, Evidence To Check, Investigation Brief, Verification
+
+### Community 2484 - "skill-library/vercel-optimize/references/support-topics/nextjs-version-cache-semantics.md"
+Cohesion: 0.40
+Nodes (4): Do Not Recommend When, Evidence To Check, Investigation Brief, Verification
+
+### Community 2485 - "skill-library/vercel-optimize/references/support-topics/not-found-catchall-request-waste.md"
+Cohesion: 0.40
+Nodes (4): Do Not Recommend When, Evidence To Check, Investigation Brief, Verification
+
+### Community 2486 - "skill-library/vercel-optimize/references/support-topics/nuxt-route-rules-cache-isr.md"
+Cohesion: 0.40
+Nodes (4): Do Not Recommend When, Evidence To Check, Investigation Brief, Verification
+
+### Community 2487 - "skill-library/vercel-optimize/references/support-topics/post-response-work-waituntil.md"
+Cohesion: 0.40
+Nodes (4): Do Not Recommend When, Evidence To Check, Investigation Brief, Verification
+
+### Community 2488 - "skill-library/vercel-optimize/references/support-topics/route-error-durable-offload.md"
+Cohesion: 0.40
+Nodes (4): Do Not Recommend When, Evidence To Check, Investigation Brief, Verification
+
+### Community 2489 - "skill-library/vercel-optimize/references/support-topics/route-error-runtime-limits.md"
+Cohesion: 0.40
+Nodes (4): Do Not Recommend When, Evidence To Check, Investigation Brief, Verification
+
+### Community 2490 - "skill-library/vercel-optimize/references/support-topics/runtime-cache-reusable-data.md"
+Cohesion: 0.40
+Nodes (4): Do Not Recommend When, Evidence To Check, Investigation Brief, Verification
+
+### Community 2491 - "skill-library/vercel-optimize/references/support-topics/sveltekit-isr-prerender-safety.md"
+Cohesion: 0.40
+Nodes (4): Do Not Recommend When, Evidence To Check, Investigation Brief, Verification
+
+### Community 2492 - "skill-library/vercel-optimize/references/support-topics/sveltekit-split-cold-start-tradeoff.md"
+Cohesion: 0.40
+Nodes (4): Do Not Recommend When, Evidence To Check, Investigation Brief, Verification
+
+### Community 2493 - "skill-library/vercel-optimize/references/support-topics/usage-spike-triage.md"
+Cohesion: 0.40
+Nodes (4): Do Not Recommend When, Evidence To Check, Investigation Brief, Verification
+
+### Community 2494 - "skill-library/vercel-optimize/references/support-topics/use-cache-date-stamp-isr-write-amplifier.md"
+Cohesion: 0.40
+Nodes (4): Do Not Recommend When, Evidence To Check, Investigation Brief, Verification
+
+### Community 2495 - "skill-library/vercel-optimize/references/support-topics/workflow-resumable-stream-routes.md"
+Cohesion: 0.40
+Nodes (4): Do Not Recommend When, Evidence To Check, Investigation Brief, Verification
+
+### Community 2496 - "8. Advanced Patterns"
+Cohesion: 0.40
+Nodes (5): 8.1 Do Not Put Effect Events in Dependency Arrays, 8.2 Initialize App Once, Not Per Mount, 8.3 Store Event Handlers in Refs, 8.4 useEffectEvent for Stable Callback Refs, 8. Advanced Patterns
+
+### Community 2497 - "interface"
+Cohesion: 0.40
+Nodes (4): interface, default_prompt, display_name, short_description
+
+### Community 2498 - "Three-layer hook worksheet"
+Cohesion: 0.40
+Nodes (4): After shooting, Common misalignments, Pressure tests, Three-layer hook worksheet
+
+### Community 2499 - "Reels hook checklist"
+Cohesion: 0.40
+Nodes (4): Fast upgrades when a hook is weak, Pass / fail criteria, Reels hook checklist, Reels-specific failures to look for
+
+### Community 2500 - "Web Interface Guidelines"
+Cohesion: 0.40
+Nodes (4): Guidelines Source, How It Works, Usage, Web Interface Guidelines
+
+### Community 2501 - "Writing Guidelines"
+Cohesion: 0.40
+Nodes (4): Guidelines Source, How It Works, Usage, Writing Guidelines
+
+### Community 2502 - "skills/caveman-learn — the Caveman Learn editing skill (Apache-2.0, public)"
+Cohesion: 0.40
+Nodes (4): Boundary (binding), Install path, Layout, skills/caveman-learn — the Caveman Learn editing skill (Apache-2.0, public)
+
+### Community 2503 - "caveman-learn skill"
+Cohesion: 0.40
+Nodes (4): caveman-learn skill, Honesty, Install, What it does
+
+### Community 2504 - "Cartoon style (cel cartoon)"
+Cohesion: 0.40
+Nodes (4): Cartoon style (cel cartoon), Files, Lessons from the demo (gotchas), Workflow (wait for the user's yes at each step unless told to auto-approve)
+
+### Community 2505 - "Common Mistakes"
+Cohesion: 0.50
+Nodes (4): Analysis, Common Mistakes, Execution, Test Design
+
+### Community 2506 - "Running the Test"
+Cohesion: 0.50
+Nodes (4): During the Test, Pre-Launch Checklist, Running the Test, The Peeking Problem
+
+### Community 2507 - "B2B / SaaS Specific Events"
+Cohesion: 0.50
+Nodes (4): Account Events, B2B / SaaS Specific Events, Integration Events, Team & Collaboration
+
+### Community 2508 - "Marketing Site Events"
+Cohesion: 0.50
+Nodes (4): Conversion Events, CTA & Form Interactions, Marketing Site Events, Navigation & Engagement
+
+### Community 2509 - "Funnel Event Sequences"
+Cohesion: 0.50
+Nodes (4): E-commerce Funnel, Funnel Event Sequences, Purchase Funnel, Signup Funnel
+
+### Community 2510 - "Configuration"
+Cohesion: 0.50
+Nodes (4): Configuration, Data Streams, Enhanced Measurement Events (Automatic), Recommended Events
+
+### Community 2511 - "Debugging and Validation"
+Cohesion: 0.50
+Nodes (4): Common Issues, Debugging and Validation, Testing Tools, Validation Checklist
+
+### Community 2512 - "Codex Image2 Fallback"
+Cohesion: 0.50
+Nodes (3): Codex Image2 Fallback, Fallback pattern, User-facing wording
+
+### Community 2513 - "OpenRouter"
+Cohesion: 0.50
+Nodes (3): Behavior Notes, Common Models, OpenRouter
+
+### Community 2514 - "Replicate"
+Cohesion: 0.50
+Nodes (3): Guardrails, Replicate, Supported Families
+
+### Community 2515 - "Cancel Flow by Business Type"
+Cohesion: 0.50
+Nodes (4): B2B / Team Plans, B2C / Self-Serve SaaS, Cancel Flow by Business Type, Freemium / Free-to-Paid
+
+### Community 2516 - "Implementation Checklist"
+Cohesion: 0.50
+Nodes (4): Implementation Checklist, Phase 1: Foundation (Week 1), Phase 2: Optimization (Weeks 2-4), Phase 3: Advanced (Month 2+)
+
+### Community 2517 - "Tool Integrations"
+Cohesion: 0.50
+Nodes (4): Billing Providers (Dunning), Related CLI Tools, Retention Platforms, Tool Integrations
+
+### Community 2518 - "Metrics & Measurement"
+Cohesion: 0.50
+Nodes (4): Cancel Flow A/B Tests, Cohort Analysis, Key Churn Metrics, Metrics & Measurement
+
+### Community 2528 - "Index Page Structure"
+Cohesion: 0.50
+Nodes (4): Alternatives Index, Index Page Best Practices, Index Page Structure, Vs Comparisons Index
+
+### Community 2529 - "Comparison Table Best Practices"
+Cohesion: 0.50
+Nodes (4): Beyond Checkmarks, Comparison Table Best Practices, Include Ratings Where Useful, Organize by Category
+
+### Community 2530 - "SEO Considerations"
+Cohesion: 0.50
+Nodes (4): Internal Linking, Keyword Targeting, Schema Markup, SEO Considerations
+
+### Community 2531 - "Content Modeling for Marketing"
+Cohesion: 0.50
+Nodes (4): Common Marketing Content Types, Content Modeling for Marketing, Core Principles, SEO Fields Checklist
+
+### Community 2532 - "Output Format"
+Cohesion: 0.50
+Nodes (4): 1. Content Pillars, 2. Priority Topics, 3. Topic Cluster Map, Output Format
+
+### Community 2533 - "Content Types"
+Cohesion: 0.50
+Nodes (4): Content Types, Link-Earning Formats, Searchable Content Types, Shareable Content Types
+
+### Community 2535 - "divi-forms.js"
+Cohesion: 0.83
+Nodes (3): inspect(), observe(), start()
+
+### Community 2536 - "file-download.js"
+Cohesion: 0.83
+Nodes (3): extensionOf(), fileNameOf(), handleClick()
+
+### Community 2537 - "ws-form.js"
+Cohesion: 0.83
+Nodes (3): hook(), onAcceptedSubmit(), unwrap()
+
+### Community 2538 - "Trust and Friction Reduction"
+Cohesion: 0.50
+Nodes (4): Addressing Objections, Near the Form, Reducing Perceived Effort, Trust and Friction Reduction
+
+### Community 2539 - "Submit Button Optimization"
+Cohesion: 0.50
+Nodes (4): Button Copy, Button Placement, Post-Submit States, Submit Button Optimization
+
+### Community 2540 - "Output Format"
+Cohesion: 0.50
+Nodes (4): Form Audit, Output Format, Recommended Form Design, Test Hypotheses
+
+### Community 2541 - "Multi-Step Forms"
+Cohesion: 0.50
+Nodes (4): Multi-Step Best Practices, Multi-Step Forms, Progressive Commitment Pattern, When to Use Multi-Step
+
+### Community 2542 - "Tier 11 — Press Release, Article & Blog Directory Sites"
+Cohesion: 0.50
+Nodes (4): Article & Blog Directories, Marketing & General Directories, Press Release Distribution, Tier 11 — Press Release, Article & Blog Directory Sites
+
+### Community 2543 - "Product Hunt Deep Dive (The Anchor Event)"
+Cohesion: 0.50
+Nodes (4): 3-week prep timeline, Launch day execution, Post-launch, Product Hunt Deep Dive (The Anchor Event)
+
+### Community 2544 - "The Three Hard Rules"
+Cohesion: 0.50
+Nodes (4): Rule 1: Foundation before submission, Rule 2: Destination pages before directories, Rule 3: Positioning varies by directory type, The Three Hard Rules
+
+### Community 2545 - "Build vs. Buy"
+Cohesion: 0.50
+Nodes (4): Build Custom, Build vs. Buy, Embed Existing, Use No-Code Tools
+
+### Community 2546 - "Before Starting"
+Cohesion: 0.50
+Nodes (4): 1. Image Goal, 2. Production Approach, 3. Technical Context, Before Starting
+
+### Community 2547 - "AI Image Generation"
+Cohesion: 0.50
+Nodes (4): AI Image Generation, Model Comparison, Prompting Basics, When to Use Which
+
+### Community 2548 - "Design Tools"
+Cohesion: 0.50
+Nodes (4): Canva, Design Tools, Figma, When to Use Design Tools vs. AI Generation
+
+### Community 2549 - "Image Optimization"
+Cohesion: 0.50
+Nodes (4): Format Guide, Image Optimization, Optimization Checklist, Quick Optimization Commands
+
+### Community 2550 - "Measuring Success"
+Cohesion: 0.50
+Nodes (4): A/B Testing Ideas, Key Metrics, Lead Quality Signals, Measuring Success
+
+### Community 2551 - "Quietude — Marketing Plan v1"
+Cohesion: 0.50
+Nodes (3): 1. Executive summary, Example — Quietude Marketing Plan v1, Quietude — Marketing Plan v1
+
+### Community 2552 - "Section 10 — 12-month outlook"
+Cohesion: 0.50
+Nodes (4): Framing (top of Section 10), Q{N} — Months {X}–{Y}, Section 10 — 12-month outlook, Structure (per quarter)
+
+### Community 2553 - "Guided Experience Experiments"
+Cohesion: 0.50
+Nodes (4): CTA Optimization, Guided Experience Experiments, Product Tours, UI Guidance
+
+### Community 2554 - "Flow Simplification Experiments"
+Cohesion: 0.50
+Nodes (4): Flow Simplification Experiments, Progress & Motivation, Reduce Friction, Step Sequencing
+
+### Community 2555 - "Quick Wins & Engagement Experiments"
+Cohesion: 0.50
+Nodes (4): Motivation Mechanics, Quick Wins & Engagement Experiments, Support & Help, Time-to-Value
+
+### Community 2556 - "Copy & Messaging Experiments"
+Cohesion: 0.50
+Nodes (4): Copy & Messaging Experiments, CTAs, Headlines, Objection Handling
+
+### Community 2557 - "Paywall Design Experiments"
+Cohesion: 0.50
+Nodes (4): Layout & Format, Paywall Design Experiments, Value Presentation, Visual Elements
+
+### Community 2558 - "Trial & Conversion Experiments"
+Cohesion: 0.50
+Nodes (4): Trial & Conversion Experiments, Trial Expiration, Trial Structure, Upgrade Path
+
+### Community 2559 - "Specific Paywall Types"
+Cohesion: 0.50
+Nodes (4): Feature Lock Paywall, Specific Paywall Types, Trial Expiration Paywall, Usage Limit Paywall
+
+### Community 2560 - "Timing and Frequency"
+Cohesion: 0.50
+Nodes (4): Frequency Rules, Timing and Frequency, When NOT to Show, When to Show
+
+### Community 2561 - "Core Principles"
+Cohesion: 0.50
+Nodes (4): 1. Timing Is Everything, 2. Value Must Be Obvious, 3. Respect the User, Core Principles
+
+### Community 2562 - "Compliance and Accessibility"
+Cohesion: 0.50
+Nodes (4): Accessibility, Compliance and Accessibility, GDPR/Privacy, Google Guidelines
+
+### Community 2563 - "Frequency and Rules"
+Cohesion: 0.50
+Nodes (4): Audience Targeting, Frequency and Rules, Frequency Capping, Page Rules
+
+### Community 2564 - "Measurement"
+Cohesion: 0.50
+Nodes (4): Benchmarks, Key Metrics, Measurement, What to Track
+
+### Community 2565 - "Output Format"
+Cohesion: 0.50
+Nodes (4): Multiple Popup Strategy, Output Format, Popup Design, Test Hypotheses
+
+### Community 2566 - "Program Optimization"
+Cohesion: 0.50
+Nodes (4): A/B Tests to Run, Common Problems & Fixes, Improving Referral Rate, Program Optimization
+
+### Community 2567 - "Using fonts in Remotion"
+Cohesion: 0.50
+Nodes (4): Google Fonts with @remotion/google-fonts, Prerequisites, Using fonts in Remotion, Using in components
+
+### Community 2568 - "remotion-markup/images.md"
+Cohesion: 0.50
+Nodes (3): Dynamic image paths, Getting image dimensions, Sizing and positioning
+
+### Community 2569 - "CRM Automation Workflows"
+Cohesion: 0.50
+Nodes (4): Calendar Scheduling Integration, CRM Automation Workflows, Essential Automations, Marketing-to-Sales Automations
+
+### Community 2570 - "Lead Routing"
+Cohesion: 0.50
+Nodes (4): Lead Routing, Routing Methods, Routing Rules Essentials, Speed-to-Lead
+
+### Community 2571 - "LOCAL.md for roblox-3d-model"
+Cohesion: 0.50
+Nodes (3): Credentials (env var NAMES only), LOCAL.md for roblox-3d-model, Tools
+
+### Community 2572 - "example-rifle.kiln.js"
+Cohesion: 0.67
+Nodes (3): build(), mat(), meta
+
+### Community 2573 - "Found 2026-10-22 (animation tutorial capture)"
+Cohesion: 0.50
+Nodes (4): 41. rbx_axis_check.py printed per-part errors only for FAILING parts, 42. Studio edit mode: StepAnimations poses a rig; new dummies draw gizmos, 43. Slerp between two GROUNDED R6 keys sags through the floor; a rigid R6 cannot roll over its head, Found 2026-10-22 (animation tutorial capture)
+
+### Community 2574 - "Roblox Camera"
+Cohesion: 0.50
+Nodes (3): Quick Reference, Roblox Camera, When to Load
+
+### Community 2575 - "ROI Calculators & Value Props"
+Cohesion: 0.50
+Nodes (4): Calculator Design, Implementation Options, ROI Calculators & Value Props, Value Prop by Persona
+
+### Community 2576 - "Demo Scripts & Talk Tracks"
+Cohesion: 0.50
+Nodes (4): Demo Scripts & Talk Tracks, Key Principles, Script Structure, Talk Track Types
+
+### Community 2577 - "One-Pagers / Leave-Behinds"
+Cohesion: 0.50
+Nodes (4): Design Principles, One-Pagers / Leave-Behinds, Structure, When to Use
+
+### Community 2578 - "Sales Playbooks"
+Cohesion: 0.50
+Nodes (4): Keeping It Living, Sales Playbooks, What Goes in a Playbook, When to Build
+
+### Community 2581 - "Music for shorts"
+Cohesion: 0.50
+Nodes (4): Music for shorts, Pick by what the viewer should feel at the hook, Pick the moment (`offset`), Regenerate or extend
+
+### Community 2582 - "Footer Navigation"
+Cohesion: 0.50
+Nodes (4): Column-Based Footer (Standard), Expanded Footer, Footer Navigation, Minimal Footer
+
+### Community 2583 - "E-Commerce"
+Cohesion: 0.50
+Nodes (4): E-Commerce, Navigation, Page Hierarchy, URL Map
+
+### Community 2584 - "Small Business / Local"
+Cohesion: 0.50
+Nodes (4): Navigation, Page Hierarchy, Small Business / Local, URL Map
+
+### Community 2585 - "Support Topics"
+Cohesion: 0.50
+Nodes (3): Add A Topic, Rules, Support Topics
+
+### Community 2587 - "Prefer Statically Analyzable Paths"
+Cohesion: 0.50
+Nodes (3): File-System Paths, Import Paths, Prefer Statically Analyzable Paths
+
+### Community 2589 - "3. Animation"
+Cohesion: 0.50
+Nodes (4): 3.1 Animate Transform and Opacity Instead of Layout Properties, 3.2 Prefer useDerivedValue Over useAnimatedReaction, 3.3 Use GestureDetector for Animated Press States, 3. Animation
+
+### Community 2590 - "6. React State"
+Cohesion: 0.50
+Nodes (4): 6.1 Minimize State Variables and Derive Values, 6.2 Use fallback state instead of initialState, 6.3 useState Dispatch updaters for State That Depends on Current Value, 6. React State
+
+### Community 2591 - "Transition Types"
+Cohesion: 0.50
+Nodes (4): `router.back()` and Browser Back Button, Shared Element Readiness, Transition Types, Types and Suspense
+
+### Community 2595 - "Implementation"
+Cohesion: 0.67
+Nodes (3): Client-Side, Implementation, Server-Side
+
+### Community 2596 - "Hypothesis Framework"
+Cohesion: 0.67
+Nodes (3): Example, Hypothesis Framework, Structure
+
+### Community 2599 - "_build_rom"
+Cohesion: 1.00
+Nodes (3): _build_rom(), bx(), cell()
+
+### Community 2602 - "Ideation Framework"
+Cohesion: 0.67
+Nodes (3): Ideation Framework, Start with Pain Points, Validate the Idea
+
+### Community 2603 - "SEO Considerations"
+Cohesion: 0.67
+Nodes (3): Keyword Strategy, Link Building, SEO Considerations
+
+### Community 2604 - "MVP Scope"
+Cohesion: 0.67
+Nodes (3): Minimum Viable Tool, MVP Scope, What to Skip Initially
+
+### Community 2607 - "Measurement"
+Cohesion: 0.67
+Nodes (3): Funnel Analysis, Key Metrics, Measurement
+
+### Community 2608 - "Output Format"
+Cohesion: 0.67
+Nodes (3): Onboarding Audit, Onboarding Flow Design, Output Format
+
+### Community 2609 - "Choosing Your Playbook"
+Cohesion: 0.67
+Nodes (3): Choosing Your Playbook, Combine Playbooks, Match to Your Assets
+
+### Community 2610 - "Quality Checks"
+Cohesion: 0.67
+Nodes (3): Post-Launch Monitoring, Pre-Launch Checklist, Quality Checks
+
+### Community 2614 - "11. Monorepo"
+Cohesion: 0.67
+Nodes (3): 11.1 Install Native Dependencies in App Directory, 11.2 Use Single Dependency Versions Across Monorepo, 11. Monorepo
+
+### Community 2615 - "1. Core Rendering"
+Cohesion: 0.67
+Nodes (3): 1.1 Never Use && with Potentially Falsy Values, 1.2 Wrap Strings in Text Components, 1. Core Rendering
+
+### Community 2616 - "8. React Compiler"
+Cohesion: 0.67
+Nodes (3): 8.1 Destructure Functions Early in Render (React Compiler), 8.2 Use .get() and .set() for Reanimated Shared Values (not .value), 8. React Compiler
+
 ## Knowledge Gaps
-- **2 isolated node(s):** `{ color, normalizePalette, readPalette, GLSL_LIB }`, `PATH`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 11448 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **539 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **6 isolated node(s):** `PATH`, `CoreImage`, `Accelerate`, `ImageIO`, `UniformTypeIdentifiers` (+1 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 24890 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **751 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `sd()` connect `dotted-globe/effect.js` to `Ii`, `$_`, `qe`, `$_`, `lib/three.min.js`?**
-  _High betweenness centrality (0.150) - this node is a cross-community bridge._
+- **Why does `二、接口速查` connect `二、接口速查` to `StainedGlass`, `DryBrushBlocks`, `numpy`, `Petroglyph`, `Aurora`, `DreamHills`, `._g`, `.splat`, `Linocut`, `CanvasBoard`, `Bauhaus`, `._dir`, `.wanderer`, `Crayon`, `Overlay`, `LinePrinter`, `blur`, `Cartoon`, `Leather`, `.line`, `CRTTerminal`, `Editorial`, `.dish`, `Art`, `._mat`, `XRay`, `LineArt`, `LowPoly`, `Panel`, `OilPastel`, `hexc`, `Constructivism`, `hexc`, `Paper`, `ShadowPuppet`, `Silhouette`, `GrainBook`, `Light`, `BlackFigure`, `What it is`, `draw`, `Clay`, `image`, `canvasboard.py`, `Figure`, `JiangnanGarden`, `rot`, `.lips`, `.shape`, `Stitch`, `.write`, `.puffs`, `_c`, `PopSilkscreen`, `.ink`, `ColorTown`, `_Fig`, `SpotIllustration`, `NewsCollage`, `PencilStorybook`, `ComicCover`, `Card`, `Isometric`, `.rrect`, `RubberHose`, `.paw`, `画风与范例（质量基准）`, `Region`, `.glyph`, `.gif`, `Storybook`, `PastelVignette`, `MacPaint`, `Letterpress`, `Illuminated`, `.cylinder`, `PenWash`, `ColorPencil`, `TombPainting`, `Cyanotype`, `Grading`, `TwilightStorybook`, `Ukiyoe`, `Watercolor`, `Sketchbook`, `Notebook`, `VHSCamcorder`, `SunlitGreen`, `Anime`, `.fill`, `BlueBook`, `GouachePortrait`, `Synthwave`, `Blueprint`, `PastelUI`, `Thermal`, `art.py`, `perler.py`, `Mosaic`, `ArtDeco`, `CavePainting`, `Codex`, `FlexokiPaper`, `.fill`, `.glyph`, `Graphite`, `ObsidianUI`, `Patch`, `DelftTile`, `Ballpoint`, `FlatVector`, `Soft3D`, `._r`?**
+  _High betweenness centrality (0.163) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `$_` (e.g. with `sd()` and `t()`) actually correct?**
   _`$_` has 2 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `{ color, normalizePalette, readPalette, GLSL_LIB }`, `PATH` to the rest of the system?**
-  _2 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **What connects `PATH`, `CoreImage`, `Accelerate` to the rest of the system?**
+  _6 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `re` be split into smaller, more focused modules?**
-  _Cohesion score 0.026244343891402715 - nodes in this community are weakly interconnected._
-- **Why does `$_` connect `$_` to `WC`, `hh`, `I_`, `lib/three.min.js`, `dotted-globe/effect.js`, `Hi`, `wa`, `.getUniformFromNode`, `tn`, `Ip`, `yA`, `QA`, `tr`, `tE`, `ew`, `un`, `It`, `t`, `Bs`, `wi`, `lf`, `xl`, `_b`, `Mi`, `Yn`, `oe`, `di`, `sf`, `zM`, `Pi`, `Rm`, `Zt`, `pv`, `$C`, `Cr`, `Nm`, `.getDataFromNode`, `bm`, `mw`, `yy`, `xv`, `pa`, `cw`, `zi`, `fM`, `pE`, `nE`, `fa`, `ia`, `Sm`, `gy`, `xl`, `Er`, `fh`, `nR`, `jT`, `pN`, `ss`, `du`, `is`, `U_`, `Hr`, `vT`, `hf`, `k_`, `_R`, `hM`, `gA`, `Fw`, `dn`, `ln`, `wM`, `Bn`, `Rr`, `nn`, `aa`, `Hi`?**
-  _High betweenness centrality (0.141) - this node is a cross-community bridge._
+  _Cohesion score 0.018617873158231903 - nodes in this community are weakly interconnected._
+- **Why does `ch` connect `draw` to `lib`, `二、接口速查`, `update`, `ci`, `bh`, `me`, `lib/three.min.js`?**
+  _High betweenness centrality (0.157) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `$_` (e.g. with `sd()` and `t()`) actually correct?**
   _`$_` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Should `lib` be split into smaller, more focused modules?**
-  _Cohesion score 0.05791505791505792 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05348685284991017 - nodes in this community are weakly interconnected._
