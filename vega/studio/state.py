@@ -21,13 +21,14 @@ WARMUP_DAYS = 10     # use the new account like a normal person before posting
 TRIAL_DAYS = 7       # every video needs the owner's OK before it is scheduled
 
 # first-run steps, in order
-STEPS = ["install", "intro", "permissions", "name", "look", "warmup", "ready"]
+STEPS = ["install", "intro", "permissions", "name", "look", "voice", "warmup", "ready"]
 
 DEFAULTS = {
     "edition": os.environ.get("NEESMO_EDITION", "youtube"),  # youtube | instagram | director (both; set by the license / build)
     "step": "install",
     "channel_name": "",
     "look": {},                    # {"style": ..., "avatar": path, "banner": path}
+    "voice": {},                   # {"mode": "clone", "ref": path} | {"mode": "stock"}
     "warmup_start": None,          # ISO date the 10 days started
     "warmup_done": None,           # ISO date the owner (or the clock) ended it
     "auto_permissions": None,      # True: agents don't ask before each step (fewer notifications)
@@ -36,7 +37,7 @@ DEFAULTS = {
 }
 
 
-EDITION_LABEL = {"youtube": "YouTube Studio", "instagram": "IG Studio", "director": "Director Studio"}
+EDITION_LABEL = {"youtube": "YouTube Studio", "instagram": "Socials Studio", "director": "Director Studio"}
 
 
 def platforms(edition: str | None = None) -> list[str]:

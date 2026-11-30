@@ -9,7 +9,7 @@ const G = path => api('/api/studio' + path).then(r => r.json());
 const lines = x => Array.isArray(x) ? x.join('\n') : x;
 const yt = () => S.st?.edition !== 'instagram';
 const platform = () => S.st?.edition === 'director' ? 'Director' : yt() ? 'YouTube' : 'Instagram';
-const PLAT = { youtube: 'YouTube', instagram: 'Instagram' };
+const PLAT = { youtube: 'YouTube', instagram: 'Instagram', facebook: 'Facebook', snapchat: 'Snapchat' };
 const lookUrl = p => '/api/studio/looks/' + encodeURIComponent(p.split('/').pop());
 const media = (aid, p) => `/api/studio/channels/${encodeURIComponent(aid)}/media?p=${encodeURIComponent(p)}`;
 const ago = ts => { if (!ts) return ''; const m = Math.round((Date.now() - new Date(ts)) / 6e4);
@@ -33,7 +33,7 @@ async function refresh() {
 }
 
 // ------------------------------------------------------------------ first-run setup
-const STEP_N = ['install', 'intro', 'permissions', 'name', 'look', 'warmup', 'ready'];
+const STEP_N = ['install', 'intro', 'permissions', 'name', 'look', 'voice', 'warmup', 'ready'];
 const dots = s => `<div class="dots" aria-hidden="true">${STEP_N.map((x, i) => `<i class="${i <= STEP_N.indexOf(s) ? 'on' : ''}"></i>`).join('')}</div>`;
 let hideWarm = sessionStorage.getItem('neesmo-warm-hide') === '1';
 const step = s => J('/step', { step: s }).then(refresh);
@@ -51,7 +51,7 @@ function onboarding() {
   if (box.dataset.step === s && (typing || (s !== 'install' && s !== 'look' && s !== 'warmup'))) { onb.hidden = false; return; }   // don't wipe typing
   if (box.dataset.step !== s) { S.polls = 0; clearInterval(S.gh); }
   box.dataset.step = s; onb.hidden = false;
-  ({ install: vInstall, intro: vIntro, permissions: vPerm, name: vName, look: vLook, warmup: vWarm, ready: vReady }[s] || vInstall)(box, st);
+  ({ install: vInstall, intro: vIntro, permissions: vPerm, name: vName, look: vLook, voice: vVoice, warmup: vWarm, ready: vReady }[s] || vInstall)(box, st);
 }
 
 function vInstall(box, st) {
@@ -59,7 +59,7 @@ function vInstall(box, st) {
   const groups = { general: 'Basics', marketing: 'Marketing skills', content: 'Video skills', analysis: 'Learning skills', connect: 'Your accounts' };
   const started = items.length > 0, done = inst.done && !st.install.running;
   const okReq = items.filter(i => i.required).every(i => i.status === 'ok');
-  const conn = { github: c.github, youtube: c.youtube, instagram: c.instagram };
+  const conn = { github: c.github, youtube: c.youtube, instagram: c.instagram, facebook: c.facebook, snapchat: c.snapchat };
   const list = Object.entries(groups).map(([g, label]) => {
     const rows = items.filter(i => i.group === g); if (!rows.length) return '';
     return `<div class="grp">${label}</div><ul class="inst">${rows.map(i => {
@@ -71,7 +71,7 @@ function vInstall(box, st) {
   const guides = logins.map(i => guide(i, conn[i.id])).join('');
   const free = items.find(i => i.id === 'omniroute')?.login;
   box.innerHTML = `${dots('install')}<h2>Setting up Neesmo</h2>
-    <p>Neesmo installs everything it needs by itself: free tools, memory, marketing skills and video skills. Nothing here uses paid credits.</p>
+    <p>Neesmo installs everything it needs by itself: free tools, memory, marketing skills and video skills. Nothing here needs paid credits.</p>
     ${started ? list : '<p>This takes a few minutes. You can watch it happen.</p>'}
     ${done ? `<p><b>Now connect your accounts.</b> Each one takes a minute. Neesmo walks you through it.</p>${guides}` : ''}
     ${free && done ? `<details class="guide"><summary>${esc(free.title)}</summary><ol>${free.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol></details>` : ''}
@@ -105,6 +105,12 @@ function guide(i, ok) {
     <div class="btns"><button type="button" data-act="yt-finish">Connect</button></div>`;
   else if (a === 'instagram') act = `<input data-in="ig" placeholder="Paste your access token" autocomplete="off">
     <div class="btns"><button type="button" data-act="ig">Connect</button></div>`;
+  else if (a === 'facebook') act = `<input data-in="fb" placeholder="Paste your Page access token" autocomplete="off">
+    <input data-in="fb-page" placeholder="Page id (optional)" autocomplete="off">
+    <div class="btns"><button type="button" data-act="fb">Connect</button></div>`;
+  else if (a === 'snapchat') act = `<input data-in="sc" placeholder="Partner token (optional, only with Snap partner access)" autocomplete="off">
+    <p><small>Optional. Without partner access, Neesmo prepares each video and pings you to post it.</small></p>
+    <div class="btns"><button type="button" data-act="sc">Connect</button></div>`;
   return `<div class="guide${ok ? ' done' : ''}"><b>${esc(l.title)}</b>${ok ? '' : `<ol>${l.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`}${act}</div>`;
 }
 function wireGuides(box) {
@@ -124,6 +130,10 @@ function wireGuides(box) {
         await J('/youtube/auth-finish', { url: box.querySelector('[data-in="yt-back"]').value.trim() }); refresh();
       } else if (b.dataset.act === 'ig') {
         await J('/instagram', { token: box.querySelector('[data-in="ig"]').value.trim() }); refresh();
+      } else if (b.dataset.act === 'fb') {
+        await J('/facebook', { token: box.querySelector('[data-in="fb"]').value.trim(), page_id: box.querySelector('[data-in="fb-page"]').value.trim() }); refresh();
+      } else if (b.dataset.act === 'sc') {
+        await J('/snapchat', { token: box.querySelector('[data-in="sc"]').value.trim() }); refresh();
       }
     } catch (x) { err(x.message); }
     b.disabled = false;
@@ -139,9 +149,31 @@ function vIntro(box) {
   box.innerHTML = `${dots('intro')}<h2>Everything is ready.</h2>
     <p>One honest thing before we start. Neesmo is built for one job: to help your ${yt() ? 'channel' : 'account'} go viral.</p>
     <p>That doesn't happen by luck. It comes from small steps done right, in the right order. Some of them feel slow (like waiting 10 days before the first post). They are there for a reason.</p>
+    <p>Neesmo can use paid tools if you have them, like Higgsfield (video) or ElevenLabs (voice). But the setup works just as well with no extra subscriptions.</p>
     <p><b>So my advice: follow every step.</b> I'll keep it simple and tell you what to do each time.</p>
     <div class="btns"><button type="button" class="main" id="ob-go">Got it, let's go</button></div>`;
   $('#ob-go').onclick = () => step('permissions');
+}
+
+function vVoice(box) {
+  box.innerHTML = `${dots('voice')}<h2>Your channel's voice</h2>
+    <p>Do you want to clone your own voice with Voice Studio? Your videos will speak in it.</p>
+    <p><small>Only clone your own voice, or one you have the rights to.</small></p>
+    <div class="btns"><button type="button" class="main" id="vo-yes">Yes, clone my voice</button><button type="button" id="vo-no">No, use a ready voice</button></div>
+    <div id="vo-form" hidden>
+      <label>A clean recording of you, about 30 to 60 seconds (audio file)</label>
+      <input type="file" accept="audio/*" id="vo-file">
+      <small>Tips: a quiet room, speak normally, no music behind you.</small>
+      <div class="btns"><button type="button" class="main" id="vo-send">Upload and continue</button></div>
+    </div><p class="err" id="onb-err"></p>`;
+  const err = t => { $('#onb-err').textContent = t || ''; };
+  $('#vo-yes').onclick = () => { $('#vo-form').hidden = false; };
+  $('#vo-no').onclick = async () => { try { const fd = new FormData(); fd.append('mode', 'stock'); await J('/voice', fd); await step('warmup'); } catch (x) { err(x.message); } };
+  $('#vo-send').onclick = async () => {
+    const f = $('#vo-file').files[0]; if (!f) return err('Pick an audio file first.');
+    const b = $('#vo-send'); b.disabled = true;
+    try { const fd = new FormData(); fd.append('mode', 'clone'); fd.append('file', f); await J('/voice', fd); await step('warmup'); } catch (x) { err(x.message); b.disabled = false; }
+  };
 }
 
 function vPerm(box) {

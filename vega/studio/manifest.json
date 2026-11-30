@@ -69,6 +69,16 @@
      "login": {"title": "Connect Instagram", "action": "instagram", "steps": [
        "In the Instagram app: Settings > Account type > switch to a free Professional (Creator) account.",
        "Make a free app at developers.facebook.com (type 'Business'), add 'Instagram' with 'Instagram API with Instagram Login'.",
-       "Generate a token for your account there and paste it here with your app id. Neesmo checks it and keeps it only on this machine."]}}
+       "Generate a token for your account there and paste it here with your app id. Neesmo checks it and keeps it only on this machine."]}},
+    {"id": "facebook", "group": "connect", "edition": "instagram", "label": "Facebook Page (Reels)", "kind": "connect", "check_file": "{conf}/studio/facebook.json",
+     "login": {"title": "Connect Facebook", "action": "facebook", "steps": [
+       "Use a Facebook Page you manage (make a free one if needed). Reels go to the Page, not a personal profile.",
+       "In the same Meta app at developers.facebook.com, add 'Facebook Login for Business' and request pages_manage_posts, pages_read_engagement and publish_video.",
+       "Generate a Page access token for that Page (Graph API Explorer: pick the Page, then copy its token) and paste it here. Neesmo checks it and keeps it only on this machine."]}},
+    {"id": "snapchat", "group": "connect", "edition": "instagram", "label": "Snapchat Spotlight", "kind": "connect", "check_file": "{conf}/studio/snapchat.json",
+     "login": {"title": "Snapchat Spotlight", "action": "snapchat", "steps": [
+       "Create a free Public Profile in the Snapchat app.",
+       "Auto-posting needs Snap partner access (Public Profile API), which Snap only gives to approved partners. If you have a partner token, paste it here.",
+       "Until then Neesmo prepares each video and caption in the folder ~/neesmo-to-post/snapchat and pings you to post it from the app."]}}
   ]
 }

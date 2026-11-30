@@ -32,13 +32,31 @@ TOOLS = "Bash Read Write Edit Glob Grep Skill Agent WebSearch WebFetch TodoWrite
 CHANGE_WORDS = re.compile(r"\b(title|hook|script|topic|words?|say|line|caption text|description|facts?|story)\b", re.I)
 
 
-def _model() -> str:
-    return os.environ.get("NEESMO_ROLE_MODEL", "sonnet")
+LADDER = ("haiku", "sonnet", "opus")     # cheapest first; a failed run climbs one step
 
 
-def run_role(aid: str, role: str, vdir: Path | None, extra: str = "", brief: str | None = None) -> dict:
-    """One fresh Claude session playing `role` (folder, skills, plugins) with brief `brief` (default: the role's own).
-    Returns {ok, session, cost, text}."""
+def _model(start: str = "haiku") -> str:
+    """The model for a run: env NEESMO_ROLE_MODEL overrides everything, else `start`."""
+    return os.environ.get("NEESMO_ROLE_MODEL", start)
+
+
+def run_role(aid: str, role: str, vdir: Path | None, extra: str = "", brief: str | None = None,
+             start: str = "haiku") -> dict:
+    """Run `role` on `start` (haiku by default); if it fails, retry once on sonnet, then once on opus.
+    Returns {ok, session, cost, text, model}. NEESMO_ROLE_MODEL pins one model (no ladder)."""
+    steps = [_model(start)] if "NEESMO_ROLE_MODEL" in os.environ else list(LADDER[LADDER.index(start):])
+    total = 0.0
+    for model in steps:
+        res = _run_once(aid, role, vdir, extra, brief, model)
+        total += res["cost"]
+        if res["ok"]:
+            break
+    res["cost"] = total
+    return res
+
+
+def _run_once(aid: str, role: str, vdir: Path | None, extra: str, brief: str | None, model: str) -> dict:
+    """One fresh Claude session playing `role` (folder, skills, plugins) with brief `brief` (default: the role's own)."""
     d = state.channel_dir(aid)
     sid = str(uuid.uuid4())
     brief = brief or role
@@ -57,10 +75,10 @@ def run_role(aid: str, role: str, vdir: Path | None, extra: str = "", brief: str
     claude = shutil.which("claude") or str(Path.home() / ".local" / "bin" / "claude")
     # own folder = only this role's skills; --settings = only this role's plugins
     cwd = channel.role_dir(aid, role)
-    cmd = [claude, "-p", prompt, "--session-id", sid, "--output-format", "json", "--model", _model(),
+    cmd = [claude, "-p", prompt, "--session-id", sid, "--output-format", "json", "--model", model,
            "--allowedTools", TOOLS, "--permission-mode", "acceptEdits",
            "--settings", json.dumps({"enabledPlugins": channel.ROLE_PLUGINS[role]})]
-    res = {"ok": False, "session": sid, "cost": 0.0, "text": ""}
+    res = {"ok": False, "session": sid, "cost": 0.0, "text": "", "model": model}
     try:
         r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=TIMEOUT[brief],
                            env={**os.environ, "NEESMO_ROLE": role, "NEESMO_CHANNEL": aid,
@@ -75,10 +93,10 @@ def run_role(aid: str, role: str, vdir: Path | None, extra: str = "", brief: str
     with open(channel.paths(aid)["n"] / "costs.jsonl", "a") as f:
         f.write(json.dumps({"ts": state.now().isoformat(timespec="seconds"), "role": brief,
                             "video": vdir.name if vdir else None, "session": sid, "cost": res["cost"],
-                            "ok": res["ok"]}) + "\n")
+                            "ok": res["ok"], "model": model}) + "\n")
     last = res["text"].splitlines()[-1][:200] if res["text"] else ""
     channel.event(aid, "role_done" if res["ok"] else "role_failed",
-                  f"{LABEL[brief]}: {last or ('done' if res['ok'] else 'failed')}",
+                  f"{LABEL[brief]} ({model}): {last or ('done' if res['ok'] else 'failed')}",
                   role=role, video=vdir.name if vdir else None, session=sid)
     (channel.paths(aid)["n"] / "running.json").unlink(missing_ok=True)
     return res
@@ -95,7 +113,7 @@ def _new_video(aid: str) -> tuple[str, Path]:
               "dir": str(vdir), "sessions": {}, "rounds": 0})
     channel.save_queue(aid, q)
     from . import video_chat
-    video_chat.open_chat(aid, vid)      # every video gets its own chat, "#<number>"
+    video_chat.open_chat(aid, vid)      # every video gets its own chat, "video#<number>"
     c = state.channel(aid)
     if not c.get("trial_start"):
         state.save_channel(aid, trial_start=state.now().date().isoformat())
@@ -117,8 +135,9 @@ def _add_session(aid: str, vid: str, role: str, sid: str) -> dict:
     return channel.update_video(aid, vid, sessions=v["sessions"])
 
 
-def _role(aid: str, vid: str, vdir: Path, role: str, extra: str = "", brief: str | None = None) -> bool:
-    r = run_role(aid, role, vdir, extra, brief)
+def _role(aid: str, vid: str, vdir: Path, role: str, extra: str = "", brief: str | None = None,
+          start: str = "haiku") -> bool:
+    r = run_role(aid, role, vdir, extra, brief, start)
     _add_session(aid, vid, brief or role, r["session"])
     return r["ok"]
 
@@ -266,6 +285,7 @@ def _fix_rounds(aid: str, vid: str, vdir: Path, verdict: dict) -> dict:
     while not verdict.get("ok") and rounds < max_rounds:
         rounds += 1
         channel.update_video(aid, vid, rounds=rounds)
+        fix_model = "sonnet" if rounds == 1 else "opus"     # fix round 1 on sonnet, round 2+ on opus
         issues = verdict.get("issues") or []
         by_role: dict[str, list[str]] = {}
         for i in issues:
@@ -273,14 +293,16 @@ def _fix_rounds(aid: str, vid: str, vdir: Path, verdict: dict) -> dict:
         channel.event(aid, "fix", f"The supervisor sent video {vid} back (round {rounds}): "
                       + " | ".join(f"{r}: {'; '.join(f)}" for r, f in by_role.items())[:300], video=vid)
         if "marketer" in by_role:
-            _role(aid, vid, vdir, "marketer", "FIX ROUND. Change only this, keep the rest:\n- " + "\n- ".join(by_role["marketer"]))
+            _role(aid, vid, vdir, "marketer", "FIX ROUND. Change only this, keep the rest:\n- " + "\n- ".join(by_role["marketer"]),
+                  start=fix_model)
         if "director" in by_role or ("marketer" in by_role and (vdir / "shotlist.json").exists()):
             _role(aid, vid, vdir, "supervisor", "FIX ROUND: update shotlist.json (the script may have changed), keep the "
                   "shots that still fit, use the neesmo-director skill, and run the check again:\n- "
-                  + "\n- ".join(by_role.get("director", ["match the new script"])), brief="director")
+                  + "\n- ".join(by_role.get("director", ["match the new script"])), brief="director", start=fix_model)
         if "producer" in by_role or "marketer" in by_role or "director" in by_role:
             _role(aid, vid, vdir, "producer", "FIX ROUND. Re-render with these fixes, keep the rest:\n- "
-                  + "\n- ".join(by_role.get("producer", ["The script changed; update voice, scenes and captions."])))
+                  + "\n- ".join(by_role.get("producer", ["The script changed; update voice, scenes and captions."])),
+                  start=fix_model)
         verdict = _check(aid, vid, vdir)
     return verdict
 

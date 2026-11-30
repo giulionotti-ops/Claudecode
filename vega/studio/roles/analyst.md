@@ -20,3 +20,6 @@ in `neesmo/stats_summary.md`. Your job: turn them into lessons the marketer and 
 - If the look should change, update `neesmo/style.json` (only the keys that change) and say why on the board.
 - Append to `neesmo/board.md` one line for `@marketer` and one for `@producer` with the most useful change.
 Don't invent numbers. With fewer than 3 videos older than 48 h, write "not enough data yet" and stop.
+
+- Subagents you start use model "haiku"; use "sonnet" only if haiku's result is not good enough, "opus" only if sonnet's is not.
+- Anything repeatable that needs no judgment must be a Python script, not an AI step.

@@ -36,3 +36,6 @@ list of claims; ask for a URL and a one-line quote per claim. Cut anything witho
 Append 1-3 short lines to `neesmo/board.md`, each starting with the role it is for, e.g.
 `- @producer 012: beat 4 needs a moving map of the trade route, not a still.`
 End your reply with one line: what you made.
+
+- Subagents you start use model "haiku"; use "sonnet" only if haiku's result is not good enough, "opus" only if sonnet's is not.
+- Anything repeatable that needs no judgment must be a Python script, not an AI step.

@@ -67,8 +67,8 @@ PLUGINS = {**GENERAL_PLUGINS, "superpowers@claude-plugins-official": False}
 # which art style (from the avatar picker) maps to which video engine skill
 ENGINE_FOR_STYLE = {"chalk": "claude-drawing-skill", "papercut": "claude-drawing-skill", "flat": "claude-drawing-skill",
                     "synthwave": "bang-motion", "bold": "huashu-art-motion", "real": "neesmo-3d"}
-PLATFORM_NAME = {"youtube": "YouTube", "instagram": "Instagram", "director": "YouTube and Instagram (one video, both versions)"}
-WHERE = {"youtube": "YouTube channel", "instagram": "Instagram account", "director": "YouTube channel and Instagram account"}
+PLATFORM_NAME = {"youtube": "YouTube", "instagram": "Instagram, Facebook and Snapchat", "director": "YouTube, Instagram, Facebook and Snapchat (one video, every version)"}
+WHERE = {"youtube": "YouTube channel", "instagram": "Instagram account, Facebook Page and Snapchat Spotlight", "director": "YouTube channel, Instagram account, Facebook Page and Snapchat Spotlight"}
 VOICES = {"youtube": "en-US-AndrewNeural", "instagram": "en-US-AvaNeural"}
 
 
@@ -225,6 +225,10 @@ def _write_claude_md(p: dict) -> None:
         "- **Analyst**: reads the views and writes what works into `neesmo/lessons.md`.\n"
         "The Director steers them through `neesmo/board.md` (one line, `@role NNN: ...` or `@marketer next: ...`)\n"
         "and turns owner wishes into open items in `neesmo/requests.md`. It does not make videos itself.\n\n"
+        "## Voice\n"
+        "If `neesmo/style.json` has `\"voice\": \"clone\"`, the owner's own voice is used: the Producer uses the `voicestudio`\n"
+        "skill to make (once) a Voice Studio profile from `voice_ref` and speaks every video with it. If Voice Studio is\n"
+        "not reachable, fall back to the stock voice and write a line on `neesmo/board.md`.\n\n"
         "## Automations are scripts\n"
         "When the owner wants something to happen by itself (on a schedule, after each video, after each post), the\n"
         "Director writes it once as a Python script, so it runs with no AI and no tokens. Use the `neesmo-automator` skill:\n"
@@ -266,9 +270,16 @@ def create(name: str, brief: str, edition: str | None = None, style: str | None 
                               f"## What the owner asked\n{brief.strip()}\n\n"
                               "## Audience\n(the marketer fills this in after the first research run)\n")
     if not p["style"].exists():
+        vs = s.get("voice") or {}
+        vextra = {}
+        if vs.get("mode") == "clone" and vs.get("ref") and Path(vs["ref"]).is_file():
+            vd = p["n"] / "voice"
+            vd.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(vs["ref"], vd / Path(vs["ref"]).name)
+            vextra = {"voice_ref": f"neesmo/voice/{Path(vs['ref']).name}"}
         write_json(p["style"], {
             "format": "short", "size": "1080x1920", "max_seconds": 58, "engine": ENGINE_FOR_STYLE.get(style, "neesmo-3d"),
-            "art_style": style, "voice": VOICES.get(edition, "en-US-AndrewNeural"), "music_level": 0.3,
+            "art_style": style, "voice": "clone" if vextra else VOICES.get(edition, "en-US-AndrewNeural"), **vextra, "music_level": 0.3,
             "captions": "top, key word highlighted", "accent": color or "#ff6b35", "template": None})
     for k, text in (("lessons", "# Lessons\n\nNot enough data yet. Follow neesmo-viral-rules.\n"),
                     ("board", "# Board: notes between the roles (newest at the bottom)\n"),

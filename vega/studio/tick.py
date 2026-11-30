@@ -66,10 +66,35 @@ def _post(aid: str, notify) -> None:
                 w = _when(v)
                 if not (w and w <= state.now()):
                     continue
+                def _saved(plat, pid):   # store each id right away, so a retry never posts twice
+                    ids[plat] = pid
+                    channel.update_video(aid, v["id"], platform_ids=ids)
+
+                def _failed(plat, e):    # extra platforms must not block the others; tell the owner once
+                    channel.event(aid, "error", f"{plat} failed: {str(e)[:160]}", video=v["id"])
+                    notify("important", f"{plat} upload problem", f"Video {v['id']} was not posted on {plat}: {str(e)[:160]}", {"agent": aid})
+
                 if "instagram" in plats and not ids.get("instagram"):
                     from . import instagram
-                    ids["instagram"] = instagram.publish(v)
+                    _saved("instagram", instagram.publish(v))
                     channel.event(aid, "posted", f"Video {v['id']} is live on Instagram", video=v["id"])
+                if "instagram" in plats and not ids.get("facebook"):
+                    from . import facebook
+                    if facebook.connected():
+                        try:
+                            _saved("facebook", facebook.publish(v))
+                            channel.event(aid, "posted", f"Video {v['id']} is live on Facebook Reels", video=v["id"])
+                        except Exception as e:
+                            _failed("Facebook Reels", e)
+                if "instagram" in plats and not ids.get("snapchat"):
+                    from . import snapchat
+                    try:
+                        _saved("snapchat", snapchat.publish(v))
+                        if str(ids["snapchat"]).startswith("manual:"):
+                            channel.event(aid, "posted", f"Video {v['id']} is ready for Snapchat Spotlight: post it from the app", video=v["id"])
+                            notify("important", "Snapchat Spotlight video ready", f"Video {v['id']} is ready, post it from the Snapchat app ({ids['snapchat'][7:]})", {"agent": aid})
+                    except Exception as e:
+                        _failed("Snapchat Spotlight", e)
                 channel.update_video(aid, v["id"], status="posted", platform_ids=ids, platform_id=ids.get(plats[0]))
                 try:
                     from . import automations

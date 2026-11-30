@@ -39,10 +39,10 @@ def push_allowed(kind: str) -> bool:
 # ---------------------------------------------------------------- state and wizard
 
 def connectors() -> dict:
-    from . import instagram, youtube
+    from . import facebook, instagram, snapchat, youtube
     gh = subprocess.run(["gh", "auth", "status"], capture_output=True).returncode == 0 if _which("gh") else False
     return {"github": gh, "youtube": youtube.connected(), "youtube_client": youtube.SECRET.exists(),
-            "instagram": instagram.connected()}
+            "instagram": instagram.connected(), "facebook": facebook.connected(), "snapchat": snapchat.connected()}
 
 
 def _which(c: str) -> bool:
@@ -178,7 +178,7 @@ async def choose_look(b: LookIn):
     pick = next((x for x in channel.read_json(LOOKS / "looks.json", []) if x["style"] == b.style), None)
     if not pick:
         raise HTTPException(404, "no such style")
-    state.save(look=pick, step="warmup")
+    state.save(look=pick, step="voice")
     banner_set = False
     from . import youtube
     if pick.get("banner") and youtube.connected():
@@ -187,6 +187,24 @@ async def choose_look(b: LookIn):
         except Exception:
             banner_set = False
     return {"ok": True, "banner_set": banner_set}
+
+
+@router.post("/voice")
+async def set_voice(mode: str = Form("stock"), file: UploadFile | None = None):
+    if mode != "clone":
+        state.save(voice={"mode": "stock"})
+        return {"ok": True}
+    if file is None or not (file.content_type or "").startswith("audio/"):
+        raise HTTPException(400, "Please upload an audio file.")
+    data = await file.read(25_000_001)
+    if len(data) > 25_000_000:
+        raise HTTPException(400, "That file is over 25 MB. Send a shorter recording.")
+    ext = re.sub(r"[^a-z0-9]", "", Path(file.filename or "").suffix.lower())[:5] or "wav"
+    state.DIR.mkdir(parents=True, exist_ok=True)
+    ref = state.DIR / f"voice_ref.{ext}"
+    ref.write_bytes(data)
+    state.save(voice={"mode": "clone", "ref": str(ref)})
+    return {"ok": True}
 
 
 @router.post("/warmup/start")
@@ -253,6 +271,29 @@ async def instagram_token(b: TokenIn):
         return await asyncio.to_thread(instagram.save_token, b.token)
     except Exception as e:
         raise HTTPException(400, f"Instagram did not accept the token: {str(e)[:200]}")
+
+
+class FacebookIn(BaseModel):
+    token: str
+    page_id: str = ""
+
+
+@router.post("/facebook")
+async def facebook_token(b: FacebookIn):
+    from . import facebook
+    try:
+        return await asyncio.to_thread(facebook.save_token, b.token, b.page_id or None)
+    except Exception as e:
+        raise HTTPException(400, f"Facebook did not accept the token: {str(e)[:200]}")
+
+
+@router.post("/snapchat")
+async def snapchat_token(b: TokenIn):
+    from . import snapchat
+    try:
+        return await asyncio.to_thread(snapchat.save_token, b.token)
+    except Exception as e:
+        raise HTTPException(400, f"Snapchat token not saved: {str(e)[:200]}")
 
 
 @router.post("/github/start")

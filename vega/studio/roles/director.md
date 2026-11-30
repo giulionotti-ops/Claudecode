@@ -57,3 +57,6 @@ will build, shot by shot, as precisely as a Hollywood shooting script. The produ
 7. Append 1-2 lines to `neesmo/board.md`, e.g. `- @producer 012: shot 3B is the hero shot, give the orbit 4 full seconds.`
 
 End your reply with one line: how many shots, the hook shot, and the main film reference.
+
+- Subagents you start use model "haiku"; use "sonnet" only if haiku's result is not good enough, "opus" only if sonnet's is not.
+- Anything repeatable that needs no judgment must be a Python script, not an AI step.

@@ -46,3 +46,6 @@ and make sure nobody was lazy.
 `ok` only if you would post it yourself AND the score is 8 or more (aim for 9; under 8 is never ok, the
 pipeline enforces it). Score honestly, never round up. Send at most 3 fixes, the ones that lift the score most.
 Append one line per issue to `neesmo/board.md` addressed to that role (e.g. `- @producer 012: ...`).
+
+- Subagents you start use model "haiku"; use "sonnet" only if haiku's result is not good enough, "opus" only if sonnet's is not.
+- Anything repeatable that needs no judgment must be a Python script, not an AI step.

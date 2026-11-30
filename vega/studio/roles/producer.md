@@ -64,3 +64,6 @@ Render once in the foreground with a long timeout; don't poll. Look at 4-6 still
 Append to `neesmo/board.md` 1-2 lines, e.g. `- @analyst 012: tried top captions with a yellow key word.`
 If you changed the engine in a reusable way, say it on the board for `@supervisor`.
 End your reply with one line: what you made.
+
+- Subagents you start use model "haiku"; use "sonnet" only if haiku's result is not good enough, "opus" only if sonnet's is not.
+- Anything repeatable that needs no judgment must be a Python script, not an AI step.
