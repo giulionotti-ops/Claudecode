@@ -9,6 +9,7 @@ import json
 import os
 import re
 import secrets
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -21,7 +22,6 @@ import agents
 from . import channel, install, pipeline, state, stats, tick, update, video_chat
 
 router = APIRouter(prefix="/api/studio")
-LOOKS = state.DIR / "looks"
 PUSH_KINDS = {"review", "approval", "important", "auto_schedule"}
 _notify = None          # set by start(): server._notify
 _loop: asyncio.AbstractEventLoop | None = None
@@ -39,10 +39,10 @@ def push_allowed(kind: str) -> bool:
 # ---------------------------------------------------------------- state and wizard
 
 def connectors() -> dict:
-    from . import instagram, youtube
+    """Only what is shared by every agent. YouTube, Instagram and Facebook logins are per agent (see /connect/{aid})."""
+    from . import youtube
     gh = subprocess.run(["gh", "auth", "status"], capture_output=True).returncode == 0 if _which("gh") else False
-    return {"github": gh, "youtube": youtube.connected(), "youtube_client": youtube.SECRET.exists(),
-            "instagram": instagram.connected()}
+    return {"github": gh, "youtube_client": youtube.SECRET.exists()}
 
 
 def _which(c: str) -> bool:
@@ -54,10 +54,11 @@ def _which(c: str) -> bool:
 def get_state():
     s = state.load()
     upd = channel.read_json(update.DIR / "check.json", {})
-    return {**s, "studio": state.STATE.exists(), "warmup_left": state.warmup_left(s), "warmup_days": state.WARMUP_DAYS, "trial_days": state.TRIAL_DAYS,
+    return {**s, "studio": state.STATE.exists(), "warmup_left": state.warmup_left(None, s), "warmup_days": state.WARMUP_DAYS, "trial_days": state.TRIAL_DAYS,
             "steps": state.STEPS, "install": install.progress(), "connectors": connectors(),
             "version": update.version(), "update": upd,
-            "studio_label": state.EDITION_LABEL.get(s["edition"], "YouTube Studio"), "platforms": state.platforms(s["edition"]),
+            "studio_label": state.EDITION_LABEL.get(s["edition"], "YouTube Studio"), "platforms": state.platforms(s["edition"]), "allowed_jobs": allowed_jobs(),
+            "guides": channel.read_json(state.STUDIO / "manifest.json", {}).get("account_guides", {}),
             "channels": [a["id"] for a in agents.load() if channel.is_channel(a)]}
 
 
@@ -125,45 +126,159 @@ def set_settings(b: SettingsIn):
     return state.save(**ch)
 
 
+# ---------------------------------------------------------------- "New channel agent" wizard (one draft per agent)
+# Each agent has its own job (YouTube / Socials / both), name, look, voice, accounts and 10-day warm-up, so several
+# agents (different YouTube channels, Instagram accounts) never clash. The draft lives in state "drafts"; its accounts are
+# saved straight into <agent folder>/neesmo/connect/ under the agent id reserved at the name step.
+
+JOBS = {"youtube": ["youtube"], "socials": ["instagram"], "both": ["youtube", "instagram"]}
+DRAFT_STEPS = ["job", "name", "look", "voice", "connect", "snapchat", "warmup", "brief"]
+SAFE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")   # path-safe; real check is agent/draft membership
+
+
+def allowed_jobs() -> list[str]:
+    """Jobs this edition offers: YouTube edition = YouTube, Socials edition = Socials, Director = all three."""
+    p = state.platforms()
+    return [j for j, pl in JOBS.items() if all(x in p for x in pl)]
+
+
+def _draft_or_404(did: str) -> dict:
+    d = state.draft(did) if re.fullmatch(r"[a-f0-9]{8}", did) else None
+    if not d:
+        raise HTTPException(404, "no such draft")
+    return d
+
+
+def _draft_view(did: str) -> dict:
+    d = _draft_or_404(did)
+    out = {**d, "id": did, "allowed_jobs": allowed_jobs(), "warmup_days": state.WARMUP_DAYS, "steps": DRAFT_STEPS,
+           "client": _yt_client_ok()}
+    if d.get("aid"):
+        out["connected"] = _accounts(d["aid"])
+    if d.get("warmup_start"):
+        out["warmup_left"] = state._left({"warmup_start": d["warmup_start"]})
+    return out
+
+
+def _yt_client_ok() -> bool:
+    from . import youtube
+    return youtube.SECRET.exists()
+
+
+def _accounts(aid: str) -> dict:
+    from . import facebook, instagram, youtube
+    return {"youtube": youtube.connected(aid), "instagram": instagram.connected(aid), "facebook": facebook.connected(aid)}
+
+
+class DraftIn(BaseModel):
+    job: str = ""
+
+
+def _set_job(did: str, job: str) -> None:
+    if job not in allowed_jobs():
+        raise HTTPException(400, "This edition cannot do that job.")
+    state.save_draft(did, job=job, platforms=JOBS[job])
+
+
+@router.post("/drafts")
+def draft_new(b: DraftIn):
+    did = secrets.token_hex(4)
+    state.save_draft(did, step="job", created=dt.date.today().isoformat())
+    if b.job:
+        _set_job(did, b.job)
+        state.save_draft(did, step="name")
+    return _draft_view(did)
+
+
+@router.get("/drafts")
+def drafts_list():
+    return {"drafts": [{"id": k, "name": v.get("name"), "step": v.get("step")} for k, v in state.drafts().items()]}
+
+
+@router.get("/drafts/{did}")
+def draft_get(did: str):
+    return _draft_view(did)
+
+
+@router.post("/drafts/{did}/job")
+def draft_job(did: str, b: DraftIn):
+    _draft_or_404(did)
+    _set_job(did, b.job)
+    state.save_draft(did, step="name")
+    return _draft_view(did)
+
+
+class DraftStepIn(BaseModel):
+    step: str
+
+
+@router.post("/drafts/{did}/step")
+def draft_step(did: str, b: DraftStepIn):
+    d = _draft_or_404(did)
+    if b.step not in DRAFT_STEPS:
+        raise HTTPException(400, "unknown step")
+    if b.step not in ("job", "name") and not d.get("name"):
+        raise HTTPException(409, "Pick a name first.")
+    state.save_draft(did, step=b.step)
+    return _draft_view(did)
+
+
+def _reserve_aid(name: str, did: str) -> str:
+    base = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:20] or "channel"
+    taken = {a["id"] for a in agents._raw() if isinstance(a, dict)} | {v.get("aid") for k, v in state.drafts().items() if k != did}
+    aid, n = base, 1
+    while aid in taken or state.channel_dir(aid).exists():
+        n += 1
+        aid = f"{base}-{n}"
+    return aid
+
+
 class NameIn(BaseModel):
     name: str
 
 
-@router.post("/name")
-async def set_name(b: NameIn):
+@router.post("/drafts/{did}/name")
+async def draft_name(did: str, b: NameIn):
+    d = _draft_or_404(did)
+    if not d.get("platforms"):
+        raise HTTPException(409, "Pick the job first.")
     name = re.sub(r"\s+", " ", b.name).strip()[:40]
     if not name:
         raise HTTPException(400, "pick a name")
-    state.save(channel_name=name, step="look", looks_ready=False, looks_error=None)
-    LOOKS.mkdir(parents=True, exist_ok=True)
-    banner = ["--banner"] if "youtube" in state.platforms() else []
+    aid = d.get("aid") or _reserve_aid(name, did)
+    state.save_draft(did, name=name, aid=aid, step="look", looks_ready=False, looks_error=None)
+    ldir = state.draft_dir(did) / "looks"
+    ldir.mkdir(parents=True, exist_ok=True)
+    banner = ["--banner"] if "youtube" in d["platforms"] else []
     seed = str(secrets.randbelow(9999))
 
     def draw():
         looks, err = [], None
         try:
-            r = subprocess.run([sys.executable, "-m", "studio.art", name, str(LOOKS), *banner, "--seed", seed],
+            r = subprocess.run([sys.executable, "-m", "studio.art", name, str(ldir), *banner, "--seed", seed],
                                cwd=state.APP, capture_output=True, text=True, timeout=600)
             looks = json.loads(r.stdout.strip().splitlines()[-1])
         except Exception as e:
             err = str(e)[:200]
         for x in looks:   # bust caches: a new name draws new pictures under the same file names
             x["v"] = seed
-        channel.write_json(LOOKS / "looks.json", looks)
-        state.save(looks_ready=True, looks_error=None if looks else (err or "Drawing failed. Try again."))
+        channel.write_json(ldir / "looks.json", looks)
+        state.save_draft(did, looks_ready=True, looks_error=None if looks else (err or "Drawing failed. Try again."))
     asyncio.get_running_loop().run_in_executor(None, draw)
     return {"ok": True}
 
 
-@router.get("/looks")
-def looks():
-    s = state.load()
-    return {"ready": s.get("looks_ready"), "error": s.get("looks_error"), "looks": channel.read_json(LOOKS / "looks.json", [])}
+@router.get("/drafts/{did}/looks")
+def draft_looks(did: str):
+    d = _draft_or_404(did)
+    return {"ready": d.get("looks_ready"), "error": d.get("looks_error"),
+            "looks": channel.read_json(state.draft_dir(did) / "looks" / "looks.json", [])}
 
 
-@router.get("/looks/{fname}")
-def look_file(fname: str):
-    p = (LOOKS / Path(fname).name)
+@router.get("/drafts/{did}/looks/{fname}")
+def draft_look_file(did: str, fname: str):
+    _draft_or_404(did)
+    p = state.draft_dir(did) / "looks" / Path(fname).name
     if not p.is_file() or p.suffix not in (".png", ".jpg"):
         raise HTTPException(404)
     return FileResponse(p)
@@ -173,40 +288,99 @@ class LookIn(BaseModel):
     style: str
 
 
-@router.post("/look")
-async def choose_look(b: LookIn):
-    pick = next((x for x in channel.read_json(LOOKS / "looks.json", []) if x["style"] == b.style), None)
+@router.post("/drafts/{did}/look")
+def draft_look(did: str, b: LookIn):
+    _draft_or_404(did)
+    pick = next((x for x in channel.read_json(state.draft_dir(did) / "looks" / "looks.json", []) if x["style"] == b.style), None)
     if not pick:
         raise HTTPException(404, "no such style")
-    state.save(look=pick, step="warmup")
-    banner_set = False
-    from . import youtube
-    if pick.get("banner") and youtube.connected():
-        try:
-            banner_set = await asyncio.to_thread(youtube.set_banner, pick["banner"])
-        except Exception:
-            banner_set = False
-    return {"ok": True, "banner_set": banner_set}
+    state.save_draft(did, look=pick, step="voice")
+    return {"ok": True}
 
 
-@router.post("/warmup/start")
-def warmup_start():
-    s = state.load()
-    if not s.get("warmup_start"):
-        s = state.save(warmup_start=dt.date.today().isoformat(), step="warmup")
-    return {**s, "studio": state.STATE.exists(), "warmup_left": state.warmup_left(s)}
+@router.post("/drafts/{did}/voice")
+async def draft_voice(did: str, mode: str = Form("stock"), file: UploadFile | None = None):
+    _draft_or_404(did)
+    if mode != "clone":
+        state.save_draft(did, voice={"mode": "stock"}, step="connect")
+        return {"ok": True}
+    if file is None or not (file.content_type or "").startswith("audio/"):
+        raise HTTPException(400, "Please upload an audio file.")
+    data = await file.read(25_000_001)
+    if len(data) > 25_000_000:
+        raise HTTPException(400, "That file is over 25 MB. Send a shorter recording.")
+    ext = re.sub(r"[^a-z0-9]", "", Path(file.filename or "").suffix.lower())[:5] or "wav"
+    ref = state.draft_dir(did) / f"voice_ref.{ext}"   # this agent's own recording; creating the agent copies it in
+    ref.parent.mkdir(parents=True, exist_ok=True)
+    ref.write_bytes(data)
+    state.save_draft(did, voice={"mode": "clone", "ref": str(ref)}, step="connect")
+    return {"ok": True}
 
 
-@router.post("/warmup/done")
-def warmup_done():
-    """The owner says the 10 days are over (or wants to start now)."""
-    return state.save(warmup_done=True, step="ready")
+@router.post("/drafts/{did}/warmup")
+def draft_warmup(did: str):
+    d = _draft_or_404(did)
+    if not d.get("warmup_start"):
+        state.save_draft(did, warmup_start=dt.date.today().isoformat())
+    state.save_draft(did, step="brief")
+    return _draft_view(did)
 
 
-# ---------------------------------------------------------------- connectors
+class BriefIn(BaseModel):
+    brief: str
+
+
+@router.post("/drafts/{did}/create")
+async def draft_create(did: str, b: BriefIn):
+    d = _draft_or_404(did)
+    if not d.get("name") or not d.get("platforms") or not d.get("aid"):
+        raise HTTPException(409, "Finish the earlier steps first.")
+    if not b.brief.strip():
+        raise HTTPException(400, "Write a few words about the topic.")
+    try:
+        a = await asyncio.to_thread(channel.create, d["name"], b.brief, None, (d.get("look") or {}).get("style"), d["aid"], None,
+                                    d.get("look") or {}, d.get("voice") or {"mode": "stock"}, d["platforms"], d.get("job"),
+                                    d.get("warmup_start") or dt.date.today().isoformat())
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    banner = (d.get("look") or {}).get("banner")
+    if banner and "youtube" in d["platforms"]:   # the picked banner goes straight onto the channel when it is connected
+        from . import youtube
+        if youtube.connected(d["aid"]):
+            try:
+                await asyncio.to_thread(youtube.set_banner, d["aid"], banner)
+            except Exception:
+                pass
+    state.drop_draft(did)
+    shutil.rmtree(state.draft_dir(did), ignore_errors=True)
+    return a
+
+
+@router.post("/channels/{aid}/warmup/done")
+def warmup_done(aid: str):
+    """The owner says this agent's 10 days are over (or wants to start now)."""
+    _channel_or_404(aid)
+    if state.own_warmup(aid):
+        state.save_channel(aid, warmup_done=True)
+    else:
+        state.save(warmup_done=True, step="ready")
+    return {"ok": True, "warmup_left": 0}
+
+
+# ---------------------------------------------------------------- accounts: one set per agent (or per draft)
+
+def _conn_aid(aid: str) -> str:
+    """The agent id (or the id reserved by a draft) whose accounts are being connected."""
+    if not SAFE_ID.match(aid):
+        raise HTTPException(404, "no such agent")
+    if any(a.get("id") == aid and channel.is_channel(a) for a in agents._raw() if isinstance(a, dict)) or state._is_draft_aid(aid):
+        return aid
+    raise HTTPException(404, "no such agent")
+
 
 @router.post("/youtube/client")
 async def youtube_client(file: UploadFile):
+    """The Google Cloud OAuth client (shared: one Google Cloud app can sign in many channels)."""
     from . import youtube
     data = await file.read(200_000)
     try:
@@ -220,11 +394,16 @@ async def youtube_client(file: UploadFile):
     return {"ok": True}
 
 
-@router.get("/youtube/auth-url")
-def youtube_auth_url():
+@router.get("/connect/{aid}")
+def connect_status(aid: str):
+    return _accounts(_conn_aid(aid))
+
+
+@router.get("/connect/{aid}/youtube/auth-url")
+def youtube_auth_url(aid: str):
     from . import youtube
     try:
-        return {"url": youtube.auth_url()}
+        return {"url": youtube.auth_url(_conn_aid(aid))}
     except RuntimeError as e:
         raise HTTPException(400, str(e))
 
@@ -233,11 +412,12 @@ class UrlIn(BaseModel):
     url: str
 
 
-@router.post("/youtube/auth-finish")
-async def youtube_auth_finish(b: UrlIn):
+@router.post("/connect/{aid}/youtube/auth-finish")
+async def youtube_auth_finish(aid: str, b: UrlIn):
     from . import youtube
+    aid = _conn_aid(aid)
     try:
-        return await asyncio.to_thread(youtube.auth_finish, b.url)
+        return await asyncio.to_thread(youtube.auth_finish, aid, b.url)
     except Exception as e:
         raise HTTPException(400, f"Sign-in did not work: {str(e)[:200]}")
 
@@ -246,13 +426,29 @@ class TokenIn(BaseModel):
     token: str
 
 
-@router.post("/instagram")
-async def instagram_token(b: TokenIn):
+@router.post("/connect/{aid}/instagram")
+async def instagram_token(aid: str, b: TokenIn):
     from . import instagram
+    aid = _conn_aid(aid)
     try:
-        return await asyncio.to_thread(instagram.save_token, b.token)
+        return await asyncio.to_thread(instagram.save_token, aid, b.token)
     except Exception as e:
         raise HTTPException(400, f"Instagram did not accept the token: {str(e)[:200]}")
+
+
+class FacebookIn(BaseModel):
+    token: str
+    page_id: str = ""
+
+
+@router.post("/connect/{aid}/facebook")
+async def facebook_token(aid: str, b: FacebookIn):
+    from . import facebook
+    aid = _conn_aid(aid)
+    try:
+        return await asyncio.to_thread(facebook.save_token, aid, b.token, b.page_id or None)
+    except Exception as e:
+        raise HTTPException(400, f"Facebook did not accept the token: {str(e)[:200]}")
 
 
 @router.post("/github/start")
@@ -341,7 +537,8 @@ def channel_get(aid: str):
         vids.append({**v, "chat": video_chat.name(v["id"]),
                      "nums": {p: {"views": n.get("views"), "likes": n.get("likes")} for p, n in (r.get("platforms") or {}).items()}})
     out["videos"] = vids
-    out["platforms"] = state.platforms()
+    out["platforms"] = state.channel_platforms(aid)
+    out["accounts"] = _accounts(aid)
     out.update(_brand(aid))
     return out
 
@@ -419,7 +616,7 @@ KPIS = {
 }
 
 
-def _yt_detail(vdir: Path, pid: str) -> dict:
+def _yt_detail(aid: str, vdir: Path, pid: str) -> dict:
     """YouTube Analytics for one video, cached 30 min in the video folder (no tokens, few API calls)."""
     cache = vdir / "detail_youtube.json"
     d = channel.read_json(cache, {})
@@ -427,8 +624,8 @@ def _yt_detail(vdir: Path, pid: str) -> dict:
         return d
     try:
         from . import youtube
-        if youtube.connected():
-            d = {**youtube.detail(pid), "_t": dt.datetime.now().timestamp()}
+        if youtube.connected(aid):
+            d = {**youtube.detail(aid, pid), "_t": dt.datetime.now().timestamp()}
             channel.write_json(cache, d)
     except Exception:
         pass
@@ -449,11 +646,11 @@ def _daily_from_history(h: dict) -> list[dict]:
 def _platform_view(aid: str, v: dict, plat: str, rows: dict) -> dict:
     vdir = Path(v["dir"])
     n = dict(((rows.get(v["id"]) or {}).get("platforms") or {}).get(plat) or {})
-    pid = stats.ids_of(v).get(plat)
+    pid = stats.ids_of(v, aid).get(plat)
     daily = []
     top = {}
     if plat == "youtube" and pid:
-        det = _yt_detail(vdir, pid)
+        det = _yt_detail(aid, vdir, pid)
         t = det.get("totals") or {}
         n.update({k: t[m] for k, m in (("dislikes", "dislikes"), ("minutes", "estimatedMinutesWatched"),
                                        ("shares", "shares"), ("avg_seconds", "averageViewDuration")) if t.get(m) is not None})
@@ -485,7 +682,7 @@ def video_get(aid: str, vid: str):
     rows = {r["id"]: r for r in channel.read_json(channel.paths(aid)["stats"], {}).get("videos", [])}
     script = channel.read_json(Path(v["dir"]) / "script.json", {})
     return {"video": {**v, "hook": script.get("hook"), "description": script.get("description")},
-            "platforms": {p: _platform_view(aid, v, p, rows) for p in state.platforms()},
+            "platforms": {p: _platform_view(aid, v, p, rows) for p in state.channel_platforms(aid)},
             "chat": video_chat.view(aid, vid)}
 
 
@@ -543,7 +740,7 @@ def channel_settings(aid: str, b: ChannelSettingsIn):
 @router.post("/channels/{aid}/make")
 def channel_make(aid: str):
     _channel_or_404(aid)
-    if not state.load().get("warmup_done"):
+    if not state.warmup_done(aid):
         raise HTTPException(409, "Finish the 10-day warm-up first.")
     if pipeline.busy(aid):
         return {"ok": False, "msg": "Already making a video."}

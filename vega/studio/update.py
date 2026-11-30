@@ -12,7 +12,6 @@ import hashlib
 import io
 import json
 import os
-import shutil
 import subprocess
 import sys
 import tarfile
@@ -38,8 +37,9 @@ def version() -> str:
 
 def _newer(a: str, b: str) -> bool:
     """Versions are dates with an optional patch: 2026.11.23 or 2026.11.23.2."""
-    p = lambda v: [int(x) for x in v.split(".") if x.isdigit()]
-    return p(a) > p(b)
+    def parts(v: str) -> list[int]:
+        return [int(x) for x in v.split(".") if x.isdigit()]
+    return parts(a) > parts(b)
 
 
 def _verify(doc: dict) -> dict:

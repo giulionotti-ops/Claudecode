@@ -1,393 +1,726 @@
 <!doctype html>
-<html lang="en" data-type="software" data-radius="sharp" data-ground="sage" data-buttons="solid" data-motion>
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Neesmo: the AI that runs your YouTube channel or Instagram account</title>
-<meta name="description" content="Neesmo runs your YouTube channel or Instagram account for you: a team of Claude Code agents writes, makes, checks, schedules and learns from every video, on your own computer. You approve. Buy once, free updates. €59.">
+<title>Neesmo: Hollywood-quality videos from an AI crew</title>
+<meta name="description" content="Neesmo makes your videos like a Hollywood creative team would: writers room, director, editor, sound and colour. Studio quality for your YouTube channel or Instagram account, not AI slop. You approve. Buy once, free updates. €59.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Neesmo: the AI that runs your YouTube channel or Instagram account">
-<meta property="og:description" content="A team of agents that makes, checks and schedules your videos and learns from each one. You approve. Buy once, free updates. €59.">
-<meta property="og:image" content="share.jpg">
+<meta property="og:title" content="Neesmo: Hollywood-quality videos from an AI crew">
+<meta property="og:description" content="A full creative crew of AI agents makes every video at studio quality. Not AI slop. You approve. Buy once, free updates. €59.">
+<!--OG_IMAGE--><meta property="og:image" content="share.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="favicon.png" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#f4f8f5">
+<!--ICONS--><link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png"><!--/ICONS-->
+<meta name="theme-color" content="#17110E">
 <!-- <link rel="canonical" href="https://neesmo.example/"> -->
 <meta name="site-kind" content="software">
 <meta name="page-type" content="software">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/system.css">
-<link rel="stylesheet" href="assets/ui/cards.css">
-<link rel="stylesheet" href="assets/motion/motion.css">
-<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
-<link rel="stylesheet" href="assets/layout/layout.css">
-<link rel="stylesheet" href="assets/icons/icon.css">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..500&family=Archivo:ital,wght@0,400;0,600;0,700;1,900&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js')</script>
 <style>
-:root {
-  --p-bg: #f4f8f5; --p-surface: #e9f1ec; --p-ink: #06140d; --p-muted: #2f4538;
-  --p-accent: #087a3f; --p-accent-ink: #ffffff; --p-action: #087a3f; --p-action-ink: #ffffff;
-  --p-inv-bg: #06140d; --p-inv-surface: #13211a; --p-inv-ink: #f4f8f5; --p-inv-muted: #8f9893;
-  --p-inv-accent: #087a3f; --p-inv-accent-ink: #ffffff; --p-inv-action: #087a3f; --p-inv-action-ink: #ffffff;
-  --font-display: "Geist", system-ui, sans-serif;
-  --font-text: "Geist", system-ui, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  --display-weight: 500;
-  --display-tracking: -0.035em;
-  --display-tracking-xl: -0.045em;
-}
-</style>
-<link rel="stylesheet" href="assets/ui/base.css">
-<link rel="stylesheet" href="assets/ui/chat/fragment.css">
-<link rel="stylesheet" href="assets/ui/notify/fragment.css">
-<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
-<script src="assets/backgrounds/backgrounds.js"></script>
-<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
-<link rel="modulepreload" href="assets/moments/moments.js">
-<link rel="modulepreload" href="assets/moments/lib.js">
-<link rel="modulepreload" href="assets/moments/letters-assemble/moment.js">
-<style>
-/* the product's own look, inside the window and the feature frames: Neesmo's dark green HUD, #02070d and #3dff8f */
-.d-win { --ink: #e6f5ec; background: #02070d; color: #e6f5ec; border-radius: 0; overflow: hidden; font: 400 14px/1.4 var(--font-text);
-  box-shadow: 0 0 0 1px rgb(61 255 143 / .22), 0 30px 70px -30px rgb(0 0 0 / .8); }
-.d-win__bar { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px; border-bottom: 1px solid rgb(61 255 143 / .14); font: 400 13px/1 var(--font-mono); color: #8fb8a2; }
-.d-win__dots { display: flex; gap: 6px; } .d-win__dots i { width: 10px; height: 10px; border-radius: 50%; background: #1b3a2a; }
-.d-win__bar .sp { flex: 1; }
-.hud { position: relative; min-height: 0; display: grid; grid-template-columns: 190px minmax(0, 1fr) 190px; gap: 18px; padding: 16px 0; isolation: isolate; }
-.hud__clock { position: absolute; left: 0; top: 12px; font: 400 12px/1.5 var(--font-mono); color: #3dff8f; letter-spacing: .08em; }
-.hud__clock b { display: inline; margin-left: 8px; font-weight: 500; font-size: 14px; }
-.hud::after {content: "NEESMO";  position: absolute; left: 50%; top: 34%; transform: translate(-50%, -50%); font: 700 150px/1 var(--font-display); letter-spacing: -.045em; color: #3dff8f; opacity: .08; z-index: -2; white-space: nowrap; }
-.hud::before { content: ""; position: absolute; left: 50%; top: 38%; width: 300px; aspect-ratio: 1; transform: translate(-50%, -50%); z-index: -1; border-radius: 50%; border: 1.5px solid rgb(61 255 143 / .55);
-  background: radial-gradient(circle, #d6ffe6 0 4%, #3dff8f 9%, rgb(61 255 143 / .28) 26%, transparent 46%); box-shadow: 0 0 0 14px #02070d, 0 0 0 15px rgb(61 255 143 / .4); }
-.hud__cards { display: grid; gap: 10px; align-content: start; padding-top: 40px; }
-.hc { padding: 10px 12px; background: rgb(8 19 28 / .92); border: 1px solid rgb(61 255 143 / .16); border-left: 3px solid var(--c); display: grid; gap: 2px; }
-.hc small { font: 400 11px/1.4 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: #8fb8a2; }
-.hc b { font-weight: 500; font-size: 15px; color: var(--c); }
-.hc span { font: 400 12px/1.4 var(--font-mono); color: #8fb8a2; }
-.hc--warn small { color: #ffc15a; }
-.d-chat { display: grid; gap: 8px; align-content: start; padding: 40px 0 0; font-size: 14px; }
-.d-msg { max-width: 92%; padding: 9px 13px; background: rgb(8 19 28 / .95); border: 1px solid rgb(61 255 143 / .2); line-height: 1.45; }
-.d-msg--me { justify-self: end; background: transparent; border-color: #3dff8f; color: #e6f5ec; }
-.d-msg--bot small { display: inline; margin-left: 6px; font-size: 12px; color: #8fb8a2; }
-.d-tool { display: flex; align-items: center; gap: 8px; font: 400 12px/1.4 var(--font-mono); color: #8fb8a2; }
-.d-tool::before { content: ""; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #3dff8f; border-right-color: transparent; }
-.acts { display: flex; gap: 18px; } .acts span { font-size: 14px; font-weight: 500; color: #3dff8f; text-decoration: underline; text-underline-offset: 3px; }
-.acts span + span { color: #e6f5ec; }
-#how .stage > .at-rise.fit { --ax: 32px; }
-.ui-chat .ui-msg--me .ui-msg__text { border-radius: 0; }
-.close__word { line-height: 1.02; padding-top: .06em; }
-.hero__lead, .section-head p, .mo-la__sub { color: var(--ink); }
-.hero--centred .hero__window > .ly-piece { width: 100%; left: 0; transform: none; }
-.hero--centred { min-height: 100svh; }
-@media (max-width: 639px) { .mo-la__type { font-size: 22vw; } }
-.hero--centred .hero__window .d-win { max-height: none; }
-@media (max-width: 639px) {
-  .hud { grid-template-columns: 1fr; min-height: 360px; padding: 12px 0; }
-  .hud__cards { display: none; }
-  .hud::after { font-size: 80px; }
-  .hud::before { width: 240px; }
-  .d-chat { padding-top: 40px; font-size: 13px; }
-  .d-tool, .d-msg--bot small { display: none; }
-  .d-win__bar .sp ~ span { display: none; }
-}
+:root{--ink:#F3E9DF;--mut:rgba(243,233,223,.62);--or:#EF8746;--or2:#F29A62;--green:#14E2A1;--dark:#17110E;
+  --glass:rgba(255,255,255,.06);--line:rgba(255,255,255,.12);
+  --sh:inset 0 1px 0 rgba(255,255,255,.14),0 20px 40px -14px rgba(0,0,0,.6);
+  --ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;overflow-x:clip;background:#17110E;color-scheme:dark;scroll-padding-top:84px}
+body{margin:0;color:var(--ink);background:radial-gradient(55% 45% at 88% 10%,rgba(20,226,161,.12),transparent 70%) fixed,radial-gradient(50% 45% at 8% 60%,rgba(239,135,70,.10),transparent 70%) fixed,radial-gradient(120% 90% at 50% 30%,#241A15,#17110E 55%,#0D0A08) fixed;
+  font:17px/1.6 "Geist",system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--or2);transition:color .2s}a:hover{color:var(--green)}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+img{max-width:100%}
+.wrap{width:min(1120px,100% - 32px);margin-inline:auto}
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);border:1px solid var(--line);box-shadow:var(--sh)}
+.skip{position:absolute;left:-999px}.skip:focus{left:16px;top:8px;z-index:50;background:#F3E9DF;color:#17110E;padding:8px 14px;border-radius:99px}
+h1,h2,h3{margin:0}
+.display,h1,h2{font:italic 900 clamp(34px,4.8vw,60px)/1 "Archivo",sans-serif;letter-spacing:-.04em;word-spacing:.06em;color:var(--or);
+  text-shadow:1px 1px 0 #D9773F,2px 2px 0 #C86A36,3px 3px 0 #B85F30,16px 22px 40px rgba(0,0,0,.5)}
+h1{font-size:clamp(44px,6.1vw,92px);line-height:.93}
+.pill{max-width:100%}
+.eyebrow{display:inline-block;font:600 12px/1 "Geist Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--or2);margin-bottom:14px}
+.lead{max-width:56ch;color:var(--mut);font-size:18px;margin:18px 0 0}
+.muted{color:var(--mut)}
+section{padding:clamp(56px,8vw,112px) 0;position:relative}
+.head{max-width:720px;margin-bottom:36px}
+.center{text-align:center}.center .head,.center.head{margin-inline:auto}.center .lead{margin-inline:auto}
 
-/* the feature frames: the same dark HUD, as pieces of it */
-.mk { background: #02070d; color: #e6f5ec; font: 400 14px/1.4 var(--font-text); padding: 14px; display: grid; gap: 10px; box-shadow: 0 0 0 1px rgb(61 255 143 / .22); }
-.mk .hc { width: 100%; }
-.mk__row { display: flex; gap: 8px; flex-wrap: wrap; }
-.mk__row span { height: 28px; padding: 0 12px; display: inline-flex; align-items: center; font-size: 13px; font-weight: 500; background: #3dff8f; color: #02070d; }
-.mk__row span + span { background: transparent; color: #e6f5ec; box-shadow: inset 0 0 0 1px rgb(61 255 143 / .4); }
-.mk__bar { height: 4px; background: #13211a; } .mk__bar i { display: block; height: 100%; width: var(--w); background: #3dff8f; }
-.mk__nums { display: flex; gap: 14px; font: 400 12px/1.4 var(--font-mono); color: #8fb8a2; }
-.mk__nums b { color: #e6f5ec; font-weight: 500; }
-.perm { display: grid; gap: 8px; padding: 10px 12px; background: #08131c; border: 1px solid rgb(61 255 143 / .2); font-size: 13px; }
-.panel .stage > .at-rise.fit > .ui-chat { width: min(400px, 100%); margin-inline: auto; }
-#approvals .panel, #how .panel { --p-h: 330px; }
-.ui-chat, .ui-notify { --fx-bg: #08131c; --fx-surface: #02070d; --fx-ink: #e6f5ec; --fx-muted: #8fb8a2; --fx-accent: #3dff8f; --fx-accent-ink: #02070d; }
-.rows .rows__name small { display: block; font-weight: 400; color: var(--muted); font-size: var(--t-small); }
-#pricing .price { font: var(--display-weight) 72px/1 var(--font-display); letter-spacing: var(--display-tracking-xl); margin: var(--s-4) 0 var(--s-2); color: var(--ink); }
-#pricing .price small { font-size: var(--t-lead); letter-spacing: 0; color: var(--muted); font-weight: 400; }
-#pricing .card .btn { margin-top: var(--s-6); align-self: start; }
-.phone-shot { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
-.logos { display: flex; align-items: center; gap: var(--s-5); margin-top: var(--s-4); }
-.logos img { height: 28px; width: auto; }
-/* the installer, a terminal on the deep ground */
-.term { background: #02070d; color: #e6f5ec; font: 400 14px/1.7 var(--font-mono); padding: 18px 20px; box-shadow: 0 0 0 1px rgb(61 255 143 / .22); }
-.term p { margin: 0; } .term .ok { color: #3dff8f; } .term .dim { color: #8fb8a2; }
-.checks { list-style: none; margin: var(--s-5) 0 0; padding: 0; display: grid; gap: var(--s-3); }
-.checks li { display: flex; gap: var(--s-3); } .checks li::before { content: ""; flex: none; width: 8px; height: 8px; margin-top: .6em; background: var(--accent); }
-.price { font: var(--display-weight) 72px/1 var(--font-display); letter-spacing: var(--display-tracking-xl); margin: var(--s-4) 0 var(--s-2); }
-.price small { font-size: var(--t-lead); letter-spacing: 0; color: var(--muted); font-weight: 400; }
-#pricing .card { height: 100%; }
-.faq-grid { align-items: start; }
-@media (max-width: 639px) { #approvals .panel, #how .panel { --p-h: 260px; } .price, #pricing .price { font-size: 36px; } }
+/* nav */
+.nav{position:sticky;top:12px;z-index:30;margin-top:12px}
+.nav__bar{display:flex;justify-content:space-between;align-items:center;padding:10px 12px 10px 24px;border-radius:999px}
+.logo{position:relative;display:block;font:900 italic 96px/0 "Archivo",sans-serif;height:26px;display:flex;align-items:center;letter-spacing:-.05em;text-transform:uppercase;color:#EF8746;text-decoration:none;text-shadow:1px 1px 0 #C86A36;white-space:nowrap;z-index:2}
+@media(max-width:720px){.logo{font-size:36px}.nav__links .btn{white-space:nowrap;padding:12px 18px;min-height:44px;margin-left:0}}
+
+/* intro: big wordmark that shrinks into the nav logo on scroll */
+.intro,.bw,.intro__tag,.intro__cue{display:none}
+.intro-on .intro{display:block;height:calc(100svh - 84px);min-height:460px}
+.intro-on .logo{visibility:hidden}
+.intro-on .bw{display:flex;position:fixed;left:0;top:0;z-index:40;margin:0;align-items:center;height:calc(var(--hr,.2708)*1em);font:900 italic min(18.5vw,260px,40vh)/0 "Archivo",sans-serif;letter-spacing:-.05em;text-transform:uppercase;color:#EF8746;text-decoration:none;text-shadow:var(--sh1,.0104em) var(--sh1,.0104em) 0 #C86A36;white-space:nowrap;transform-origin:0 0;will-change:transform;pointer-events:none;visibility:hidden}
+.intro-on .bw.ready{visibility:visible}
+.intro-on .bw.docked{pointer-events:auto}
+.bw span{display:inline-block;line-height:0}
+.intro-on .bw.ready span{animation:bwUp 1s var(--ease) both;animation-delay:calc(var(--i)*70ms + 120ms)}
+@keyframes bwUp{from{opacity:0;transform:translateY(.45em) skewX(-6deg)}to{opacity:1;transform:none}}
+.intro-on .intro__tag{display:block;position:fixed;left:0;right:0;z-index:39;text-align:center;padding:0 24px;color:var(--mut);font-size:clamp(16px,2vw,22px);line-height:1.4;text-wrap:balance;pointer-events:none;opacity:0;transition:opacity .6s var(--ease) .9s}
+.intro-on .intro__tag.ready{opacity:var(--o,1);transition:none}
+.intro-on .intro__tag.ready.first{transition:opacity .8s var(--ease) 1s}
+.intro-on .intro__cue{display:block;position:fixed;left:50%;bottom:26px;width:22px;height:36px;margin-left:-11px;border:2px solid rgba(243,233,223,.4);border-radius:14px;z-index:39;pointer-events:none;opacity:var(--o,1)}
+.intro__cue::after{content:"";position:absolute;left:50%;top:6px;width:4px;height:7px;margin-left:-2px;border-radius:3px;background:var(--ink);animation:wheel 1.6s infinite}
+.intro-on .hero:not(.go) .w,.intro-on .hero:not(.go) .fadein{animation-play-state:paused}
+.nav__links{display:flex;align-items:center;gap:2px}
+.nav__links a{text-decoration:none;color:var(--ink);font-size:14px;font-weight:500;padding:8px 13px;border-radius:999px;transition:background .2s}
+.nav__links a:hover{background:rgba(255,255,255,.1)}
+.nav__links .btn{color:#17110E;margin-left:6px;padding:10px 20px}
+.nav__links .btn:hover{background:#fff;color:#17110E}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:15px 30px;border-radius:999px;background:#F3E9DF;color:#17110E!important;font:600 15px/1 "Geist",sans-serif;text-decoration:none;border:1px solid #F3E9DF;
+  box-shadow:0 10px 24px -10px rgba(0,0,0,.6);transition:transform .25s var(--ease),box-shadow .25s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 16px 28px -10px rgba(0,0,0,.6)}
+.btn--or{background:var(--or);border-color:#F29A62;color:#17110E!important}
+.btn--ghost{background:var(--glass);color:var(--ink)!important;border:1px solid var(--line);box-shadow:var(--sh);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6)}
+.btn-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+
+/* hero */
+.hero{padding:clamp(24px,4vw,56px) 0 clamp(40px,6vw,70px);overflow:visible}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.25fr .75fr;align-items:center;gap:20px;min-height:min(78vh,720px)}
+.pill{display:inline-flex;gap:10px;align-items:center;padding:8px 16px;border-radius:99px;font-size:13px;font-weight:500;text-decoration:none;color:var(--ink);margin-bottom:22px}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(20,226,161,.6);animation:ping 2s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 10px rgba(20,226,161,0)}100%{box-shadow:0 0 0 0 rgba(20,226,161,0)}}
+.hero .lead{font-size:19px;max-width:50ch}
+.w{display:inline-block}
+.js .w{opacity:0;transform:translateY(60%) rotate(3deg);filter:blur(8px);animation:wordUp .9s var(--ease) forwards;animation-delay:calc(var(--i)*90ms + 150ms)}
+@keyframes wordUp{to{opacity:1;transform:none;filter:none}}
+.js .hero .fadein{opacity:0;transform:translateY(20px);animation:wordUp .9s var(--ease) forwards;animation-delay:var(--d,800ms)}
+.robotbox{position:relative;justify-self:center;width:min(100%,500px);will-change:transform}
+.robotbox::before{content:"";position:absolute;inset:8% 4% 0;border-radius:50%;background:radial-gradient(closest-side,rgba(239,135,70,.28),rgba(239,135,70,0));filter:blur(14px);z-index:0}
+.robotbox::after{content:"";position:absolute;left:6%;right:6%;bottom:2%;height:34%;border-radius:50%;background:radial-gradient(closest-side,rgba(20,226,161,.35),rgba(20,226,161,0));filter:blur(16px);z-index:0;pointer-events:none}
+.robot{position:relative;z-index:1;display:block;width:100%;aspect-ratio:560/625;background:url(img/robot-working.webp) 0 0/800% 100% no-repeat;filter:drop-shadow(0 18px 22px rgba(0,0,0,.5));-webkit-mask:linear-gradient(to left,transparent,#000 14%) ,linear-gradient(to top,transparent,#000 16%);-webkit-mask-composite:source-in;mask:linear-gradient(to left,transparent,#000 14%) ,linear-gradient(to top,transparent,#000 16%);mask-composite:intersect}
+@keyframes float{50%{transform:translateY(-16px) rotate(-1.2deg)}}
+.chip{position:absolute;z-index:2;padding:9px 16px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap;animation:float 7s ease-in-out infinite}
+.chip b{color:var(--green);text-shadow:0 0 8px rgba(20,226,161,.8)}
+.chip{box-shadow:var(--sh),0 0 26px -6px rgba(20,226,161,.35);border-color:rgba(20,226,161,.28)}
+.chip--c{left:-16%;top:70%;animation-delay:-5s}.chip--a{left:-24%;top:52%;animation-delay:-1s}.chip--b{left:-10%;top:34%;animation-delay:-3s}
+.scrollhint{position:absolute;left:50%;bottom:-6px;width:22px;height:36px;border:2px solid rgba(243,233,223,.4);border-radius:14px;transform:translateX(-50%)}
+.scrollhint::after{content:"";position:absolute;left:50%;top:6px;width:4px;height:7px;margin-left:-2px;border-radius:3px;background:var(--ink);animation:wheel 1.6s infinite}
+@keyframes wheel{0%{opacity:1;transform:translateY(0)}80%,100%{opacity:0;transform:translateY(12px)}}
+
+/* marquee */
+.marq{padding:0;overflow:hidden;border-block:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04)}
+.marq__t{display:flex;width:max-content;animation:marq 38s linear infinite;padding:16px 0}
+.marq:hover .marq__t{animation-play-state:paused}
+.marq__t span{display:flex;align-items:center;gap:26px;padding-right:26px;font:italic 900 22px/1 "Archivo",sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.marq__t span i{font-style:normal;color:var(--or);font-size:14px}
+.marq__note{font:500 11px/1 "Geist Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);text-align:center;padding:0 0 12px}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+/* reveal */
+.js .rv{opacity:0;transform:translateY(34px);filter:blur(6px);transition:opacity .8s var(--ease),transform .8s var(--ease),filter .8s var(--ease);transition-delay:calc(var(--i,0)*90ms)}
+.js .rv.in{opacity:1;transform:none;filter:none}
+.js .rv.from-l{transform:translateX(-50px)}.js .rv.from-r{transform:translateX(50px)}
+.js .rv.in.from-l,.js .rv.in.from-r{transform:none}
+
+/* crew */
+.crew{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+.card{padding:26px 22px 28px;border-radius:28px;transition:transform .25s var(--ease),box-shadow .25s;transform-style:preserve-3d}
+.tilt{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+.js .rv.tilt:not(.in){transform:translateY(34px)}
+.js .rv.tilt.in{transition:opacity .8s var(--ease),filter .8s var(--ease),transform .2s ease-out}
+.role__ic{width:54px;height:54px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(145deg,#F5A672,var(--or));color:#fff;box-shadow:0 10px 20px -8px rgba(200,106,54,.7),inset 0 1px 0 rgba(255,255,255,.5);margin-bottom:18px}
+.role__ic svg{width:28px;height:28px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.card h3{font:700 20px/1.2 "Geist",sans-serif;letter-spacing:-.02em;margin-bottom:6px}
+.card p{margin:0;color:var(--mut);font-size:15px;line-height:1.5}
+.role__n{font:500 11px/1 "Geist Mono",monospace;color:var(--or2);letter-spacing:.1em;margin-bottom:10px;display:block}
+.crew .card:first-child{background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.04))}
+
+/* pipeline */
+.pipe{height:560vh;padding:0}
+.pipe__stick{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center;padding:84px 0 24px}
+.pipe__head{text-align:center;margin-bottom:clamp(18px,4vh,40px)}
+.pipe__head h2{font-size:clamp(30px,4.2vw,54px)}
+.track{position:relative;display:grid;grid-template-columns:repeat(7,1fr);margin:0 auto;width:min(960px,100%);padding:0}
+.track::before,.track__fill{content:"";position:absolute;left:calc(100%/14);right:calc(100%/14);top:21px;height:4px;border-radius:4px;background:rgba(255,255,255,.12)}
+.track__fill{background:linear-gradient(90deg,var(--or),var(--green));right:calc(100%/14);transform-origin:left;transform:scaleX(var(--fill,0));box-shadow:0 0 14px rgba(20,226,161,.5)}
+.node{position:relative;z-index:1;text-align:center;list-style:none}
+.node b{display:grid;place-items:center;width:46px;height:46px;margin:0 auto 10px;border-radius:50%;font:italic 900 18px/1 "Archivo",sans-serif;color:var(--mut);background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.2);transition:transform .45s var(--ease),background .3s,color .3s,box-shadow .4s}
+.node span{display:block;font-size:13px;font-weight:600;color:var(--mut);transition:color .3s}
+.node.on b{background:var(--or);color:#17110E;border-color:#FFD9BF}
+.node.on span{color:var(--ink)}
+.node.cur b{transform:scale(1.22);box-shadow:0 0 0 7px rgba(20,226,161,.22),0 0 26px rgba(20,226,161,.55)}
+.stage{position:relative;width:min(760px,100%);margin:clamp(20px,5vh,48px) auto 0;min-height:230px}
+.slide{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:center;padding:28px 30px;border-radius:30px;opacity:0;transform:translateY(24px) scale(.97);pointer-events:none;transition:opacity .5s var(--ease),transform .6s var(--ease)}
+.slide.cur{opacity:1;transform:none;pointer-events:auto}
+.slide h3{font:italic 900 clamp(26px,3.2vw,38px)/1 "Archivo",sans-serif;letter-spacing:-.04em;color:var(--or);text-shadow:1px 1px 0 #D9773F,2px 2px 0 #C86A36;margin-bottom:10px}
+.slide p{margin:0;color:var(--mut);font-size:16px;line-height:1.5}
+.slide small{display:block;margin-top:12px;font:500 11px/1 "Geist Mono",monospace;text-transform:uppercase;letter-spacing:.1em;color:var(--or2)}
+.mock{padding:16px 18px;border-radius:20px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);font-size:14px;line-height:1.4}
+.mock em{display:block;font:500 10px/1 "Geist Mono",monospace;text-transform:uppercase;letter-spacing:.12em;color:var(--mut);font-style:normal;margin-bottom:8px}
+.mock b{display:block;font-weight:700}
+.mock .tag{display:inline-block;margin-top:10px;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:600;background:var(--or);color:#17110E}
+.mock .tag.ok{background:var(--green);color:#17110E}
+.mock .bar{height:8px;border-radius:8px;background:rgba(255,255,255,.12);margin-top:12px;overflow:hidden}
+.mock .bar i{display:block;height:100%;width:100%;border-radius:8px;background:linear-gradient(90deg,var(--or),var(--green));transform-origin:left;transform:scaleX(0)}
+.slide.cur .bar i{animation:fillbar 1.6s var(--ease) .2s forwards}
+@keyframes fillbar{to{transform:scaleX(var(--w,.7))}}
+.mock .row{display:flex;gap:8px;margin-top:10px}.mock .row span{flex:1;text-align:center;padding:7px;border-radius:99px;font-size:12px;font-weight:600;background:rgba(255,255,255,.1)}
+.mock .row span:first-child{background:var(--green);color:#17110E}
+.pipe__prog{margin:18px auto 0;font:500 11px/1 "Geist Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);text-align:center}
+/* without pinning (no JS, reduced motion): everything shown in a normal flow */
+html:not(.js) .pipe,.rm .pipe{height:auto;padding:clamp(56px,8vw,112px) 0}
+html:not(.js) .pipe__stick,.rm .pipe__stick{position:static;height:auto;padding:0}
+html:not(.js) .stage,.rm .stage{min-height:0;display:grid;gap:14px}
+html:not(.js) .slide,.rm .slide{position:static;opacity:1;transform:none;pointer-events:auto}
+html:not(.js) .node b,.rm .node b{background:var(--or);color:#17110E}
+html:not(.js) .track__fill,.rm .track__fill{transform:none}
+
+/* learns */
+.learn{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:stretch}
+.notes{display:grid;gap:14px;align-content:start}
+.note{padding:18px 20px 18px 56px;border-radius:22px;position:relative;font-size:16px;line-height:1.45;font-weight:500}
+.note::before{content:"";position:absolute;left:20px;top:20px;width:20px;height:20px;background:var(--or);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z'/%3E%3C/svg%3E") center/contain no-repeat}
+.note small{display:block;margin-top:6px;font:500 10px/1 "Geist Mono",monospace;text-transform:uppercase;letter-spacing:.12em;color:var(--or2)}
+.js .note.rv{filter:none;transform:translateY(16px) rotate(-1deg)}
+.js .note.rv .t{display:block;clip-path:inset(0 100% 0 0);transition:clip-path 1.5s steps(34,end) calc(var(--i,0)*400ms + 500ms)}
+.js .note.rv.in .t{clip-path:inset(0 0 0 0)}
+.js .note.rv.in{transform:none}
+.chart{padding:24px;border-radius:28px;display:flex;flex-direction:column}
+.chart__top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:6px}
+.chart__top b{font:700 16px/1.2 "Geist",sans-serif}
+.badge{font:600 10px/1 "Geist Mono",monospace;letter-spacing:.12em;text-transform:uppercase;padding:6px 10px;border-radius:99px;background:rgba(20,226,161,.14);color:var(--green);white-space:nowrap}
+.chart svg{width:100%;height:auto;flex:1;margin-top:10px;overflow:visible}
+.cbar{transform-box:fill-box;transform-origin:bottom;fill:rgba(239,135,70,.55)}
+.cbar.hot{fill:var(--or)}
+.js .cbar{transform:scaleY(0);transition:transform 1s var(--ease) calc(var(--i)*110ms + 200ms)}
+.js .chart.in .cbar{transform:none}
+.line{fill:none;stroke:var(--green);filter:drop-shadow(0 0 6px rgba(20,226,161,.6));stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
+.js .chart.in .line{animation:draw 2s ease .9s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+html:not(.js) .line,.rm .line{stroke-dashoffset:0}
+.axis{font:500 10px "Geist Mono",monospace;fill:var(--mut)}
+.counters{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:24px}
+.counter{padding:22px 18px;border-radius:24px;text-align:center}
+.counter b{display:block;font:italic 900 clamp(38px,5vw,60px)/1 "Archivo",sans-serif;letter-spacing:-.04em;color:var(--or);text-shadow:1px 1px 0 #D9773F,2px 2px 0 #C86A36,0 0 32px rgba(20,226,161,.3)}
+.counter span{display:block;margin-top:8px;font-size:14px;color:var(--mut);line-height:1.35}
+
+/* boss */
+.boss{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.ticks{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:12px}
+.ticks li{display:flex;gap:12px;align-items:flex-start;font-size:16px}
+.ticks li::before{content:"";flex:none;width:22px;height:22px;margin-top:2px;border-radius:50%;background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2317110E' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/70% no-repeat}
+.phonewrap{display:grid;place-items:center;perspective:1200px;padding:20px 0}
+.phone{position:relative;width:min(290px,70vw);padding:11px;border-radius:44px;background:linear-gradient(150deg,#3b2a1f,#1c120c);box-shadow:0 40px 70px -24px rgba(0,0,0,.8),0 0 60px -20px rgba(20,226,161,.25),inset 0 0 0 2px rgba(255,255,255,.14)}
+.phone::before{display:none}
+.phone img{display:block;width:100%;height:auto;border-radius:34px;aspect-ratio:780/1328;object-fit:contain;background:#0c0705}
+.js .phone.rv{transform:translateX(120px) rotateY(-35deg) rotateZ(6deg);filter:none}
+.js .phone.rv.in{transform:rotateY(-8deg) rotateZ(2deg);transition-duration:1.2s}
+.pnote{position:absolute;z-index:3;padding:10px 16px;border-radius:18px;font-size:13px;font-weight:600;animation:float 6s ease-in-out infinite}
+.pnote{background:rgba(23,17,14,.82);border-color:rgba(20,226,161,.3)}
+.pnote--a{left:-18%;top:20%}.pnote--b{right:-14%;bottom:18%;animation-delay:-3s}
+
+/* studios */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.studio{padding:34px 30px;border-radius:32px;position:relative;overflow:hidden}
+.studio h3{font:italic 900 clamp(26px,3vw,36px)/1 "Archivo",sans-serif;letter-spacing:-.04em;color:var(--or);text-shadow:1px 1px 0 #D9773F,2px 2px 0 #C86A36;margin:14px 0 10px}
+.studio .glyph{width:60px;height:60px;border-radius:20px;display:grid;place-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+.studio .glyph svg{width:30px;height:30px}
+.studio ul{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+.studio li{padding-left:26px;position:relative;font-size:15.5px}
+.studio li::before{content:"";position:absolute;left:0;top:7px;width:9px;height:9px;border-radius:50%;background:var(--or)}
+.studio::after{content:"";position:absolute;right:-60px;top:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(closest-side,rgba(239,135,70,.35),transparent)}
+
+/* setup */
+.setup{display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:start}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:s}
+.steps li{counter-increment:s;padding:16px 20px 16px 70px;border-radius:22px;position:relative}
+.steps li::before{content:counter(s);position:absolute;left:18px;top:50%;margin-top:-18px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:italic 900 17px "Archivo",sans-serif;background:var(--or);color:#17110E}
+.steps b{display:block;font-weight:700}
+.steps span{color:var(--mut);font-size:14.5px;line-height:1.45;display:block}
+.term{padding:22px 24px;border-radius:24px;background:#0D0A08;border:1px solid rgba(255,255,255,.1);color:#F4E9DD;font:14px/1.8 "Geist Mono",ui-monospace,monospace;box-shadow:0 30px 50px -24px rgba(0,0,0,.7)}
+.term p{margin:0}.term .dim{opacity:.55}.term .ok{color:#14E2A1}
+.js .term .l{opacity:0;transform:translateX(-10px);transition:opacity .4s,transform .4s;transition-delay:calc(var(--i)*260ms + 300ms)}
+.js .term.in .l{opacity:1;transform:none}
+.term small{display:block;margin-top:14px;font:12px/1.5 "Geist",sans-serif;opacity:.7}
+
+/* pricing */
+.price{font:italic 900 56px/1 "Archivo",sans-serif;letter-spacing:-.04em;color:var(--ink);margin:6px 0 4px}
+.price small{font:500 14px "Geist",sans-serif;letter-spacing:0;color:var(--mut)}
+.pcard{padding:34px 30px;border-radius:32px;display:flex;flex-direction:column}
+.pcard h3{font:700 24px/1.2 "Geist",sans-serif;letter-spacing:-.02em}
+.pcard ul{list-style:none;margin:16px 0 26px;padding:0;display:grid;gap:10px;flex:1}
+.pcard li{padding-left:28px;position:relative;font-size:15.5px}
+.pcard li::before{content:"";position:absolute;left:0;top:3px;width:19px;height:19px;border-radius:50%;background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2317110E' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/70% no-repeat}
+.pcard .btn{align-self:flex-start}
+.pcard--hot{position:relative}
+.pcard--hot::before{content:"";position:absolute;inset:-2px;border-radius:34px;padding:2px;background:conic-gradient(from var(--a,0deg),var(--or),transparent 30%,transparent 65%,var(--green));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;opacity:.8;animation:spin 6s linear infinite}
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes spin{to{--a:360deg}}
+.fine{margin-top:22px;font-size:14px}
+
+/* faq */
+.faq{max-width:820px;margin-inline:auto;display:grid;gap:12px}
+details{border-radius:24px;padding:0 24px}
+summary{cursor:pointer;font-weight:600;padding:20px 0;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--or);color:#17110E;font-size:20px;line-height:1;transition:transform .35s var(--ease)}
+details[open] summary::after{transform:rotate(135deg)}
+details p{margin:0;padding:0 0 20px;color:var(--mut);animation:faq .45s var(--ease)}
+@keyframes faq{from{opacity:0;transform:translateY(-8px)}}
+
+/* cta + footer */
+.cta{text-align:center;padding:clamp(48px,7vw,96px) 22px;border-radius:40px;position:relative;overflow:hidden}
+.cta::before{content:"";position:absolute;left:50%;top:50%;width:140%;aspect-ratio:1;translate:-50% -50%;background:conic-gradient(from 0deg,rgba(239,135,70,.0),rgba(239,135,70,.22),rgba(239,135,70,0) 40%);animation:rot 14s linear infinite;pointer-events:none}
+@keyframes rot{to{rotate:360deg}}
+.cta>*{position:relative}
+.cta h2{font-size:clamp(40px,6vw,76px)}
+.cta .lead{margin-inline:auto}.cta .btn-row{justify-content:center}
+footer{padding:36px 0 56px;font-size:13px;color:var(--mut)}
+footer .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;align-items:center}
+footer a{color:var(--mut)}footer a:hover{color:var(--green)}footer nav{display:flex;gap:18px;flex-wrap:wrap}
+
+/* responsive */
+@media (max-width:980px){
+  .crew{grid-template-columns:repeat(2,1fr)}
+  .counters{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:860px){
+  .hero .wrap{grid-template-columns:1fr;min-height:0}
+  .robotbox{width:min(78vw,380px);margin-top:10px}
+  .chip--a{left:-4%}.chip--b{left:0}.chip--c{left:-2%}
+  .learn,.boss,.two,.setup{grid-template-columns:1fr}
+  .boss .phonewrap{order:-1}
+  .pnote--a{left:-4%}.pnote--b{right:-4%}
+  .scrollhint{display:none}
+}
+@media (max-width:640px){
+  body{font-size:16px}
+  .nav__links a:not(.btn){display:none}
+  .nav__bar{padding-left:18px}
+  .dsk{display:none}
+  section{padding:clamp(44px,12vw,64px) 0}
+  .head{margin-bottom:24px}
+  .lead{font-size:16.5px;margin-top:14px}
+  .btn{padding:17px 28px;min-height:52px}
+  .btn-row{gap:10px;margin-top:24px}
+  .btn-row .btn{width:100%}
+  .chip,.pnote,.marq,.studio::after,.studio .glyph{display:none}
+  .pill{font-size:12.5px;padding:9px 14px;margin-bottom:18px}
+  .hero .lead{font-size:17px}
+  .robotbox{width:min(62vw,280px);margin:6px auto 0}
+  .crew{grid-template-columns:1fr;gap:10px}
+  .card{display:grid;grid-template-columns:48px 1fr;column-gap:14px;align-items:center;padding:14px 16px;border-radius:22px}
+  .card .role__n{display:none}
+  .card .role__ic{grid-row:1/3;width:48px;height:48px;margin:0;border-radius:15px}
+  .card .role__ic svg{width:24px;height:24px}
+  .card h3{font-size:18px;margin:0}
+  .card p{font-size:14px}
+  .pipe{height:440vh}
+  .track::before,.track__fill{top:15px}
+  .node b{width:32px;height:32px;font-size:14px;margin-bottom:0}
+  .node span{display:none}
+  .stage{min-height:340px}
+  .notes .note:nth-child(3),.counters .counter:nth-child(n+3),.steps li:nth-child(n+5),.term .l:nth-of-type(n+7){display:none}
+  .chart{padding:18px}
+  .note{padding:16px 18px 16px 52px}
+  .ticks li:nth-child(3){display:none}
+  .phone{width:min(240px,64vw)}
+  .studio ul li:nth-child(3),.pcard li:nth-child(2){display:none}
+  .steps li{padding:14px 16px 14px 64px}
+  .steps li::before{left:16px}
+  .pipe__prog{display:none}
+  .slide{grid-template-columns:1fr;padding:22px 20px;gap:14px;align-content:center}
+  .pipe__stick{padding-top:76px}
+  .counters{gap:10px}
+  .counter{padding:18px 10px}
+  .counter span{font-size:12.5px}
+  .marq__t span{font-size:18px}
+  .pcard,.studio{padding:28px 22px}
+  details{padding:0 18px}
+  .footer-statement{display:none}
+}
+@media (max-width:640px){.rm .stage,html:not(.js) .stage{min-height:0}}
+
+/* reduced motion */
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .js .rv,.js .w,.js .hero .fadein,.intro-on .bw span,.js .cbar,.js .note.rv .t,.js .term .l,.js .phone.rv{opacity:1!important;transform:none!important;filter:none!important;clip-path:none!important}
+  .js .phone.rv{transform:rotateY(-8deg)!important}
+  .marq__t{width:auto;flex-wrap:wrap;justify-content:center}
+  .marq__t span[aria-hidden]{display:none}
+  .line{stroke-dashoffset:0}
+  .mock .bar i{transform:scaleX(var(--w,.7))}
+}
 </style>
 </head>
 <body>
-<!-- type: software. category: self-hosted voice command centre for Claude Code.
-     deal: hero centred, nav centre, close word, footer statement, rhythm space, buttons solid, mark wordmark, type geist, radius sharp, grounds deep + topglow (no effect beyond deep)
-     moments: letters-assemble in #talk ("Talk to your agents.")
-     plan 1: software page, one screen per section, light page ground with the client's green as a deeper accent
-     plan 2: centred hero with a big window running the loop (question, tool line, answer, actions); client palette through start.mjs brand; the page goes LIGHT (#f4f8f5, accent #087a3f) so the dark #02070d HUD with its #3dff8f glow stands out as the product inside every frame instead of dark UI on a dark ground; geist, sharp, solid buttons, wordmark, letters-assemble statement, deep + topglow grounds -->
-<header class="nav nav--centre">
-  <div class="wrap nav__bar">
-    <a class="skip-link" href="#top">Skip to content</a>
-    <a class="nav__logo" href="#top">Neesmo</a>
+<a class="skip" href="#top">Skip to content</a>
+<div class="wrap nav">
+  <div class="nav__bar glass">
+    <a class="logo" href="#top">Neesmo</a>
     <nav class="nav__links" aria-label="Main">
-      <div class="nav__item"><a class="nav__link" href="#steps">How it works</a></div>
-      <div class="nav__item"><a class="nav__link" href="#approvals">You approve</a></div>
-      <div class="nav__item"><a class="nav__link" href="#bundle">Setup</a></div>
-      <div class="nav__item"><a class="nav__link" href="#pricing">Pricing</a></div>
-      <div class="nav__item"><a class="nav__link" href="#faq">FAQ</a></div>
+      <a href="#crew">The studio</a><a href="#pipeline">How it works</a><a href="#boss">You approve</a><a href="#setup">Setup</a><a href="#faq">FAQ</a>
+      <a class="btn" href="#pricing">Get your Studio</a>
     </nav>
-    <div class="nav__actions">
-      <a class="btn btn--primary" href="#pricing">See the Studios</a>
-    </div>
-    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
   </div>
-</header>
-<main id="top">
-  <section class="hero hero--centred bg-topglow" data-enter aria-labelledby="hero-h">
-    <div class="wrap"><div class="hero-text">
-      <div class="hero__c">
-        <a class="pill" href="#pricing"><span>Early build</span><span class="muted">YouTube or Instagram Studio, <span data-assumed>€59</span></span></a>
-        <h1 id="hero-h" aria-label="Your channel, run for you"><span class="ly-mark" aria-hidden="true"></span> Your channel, run for you</h1>
-        <p class="hero__lead">Neesmo is an AI companion that runs your YouTube channel or Instagram account. A team of agents writes the hooks, makes the videos, checks them and learns from the numbers. You approve. It runs on your own computer.</p>
-        <div class="btn-row"><a class="btn btn--primary" href="#pricing">See the Studios</a><a class="btn btn--secondary" href="#steps">See how it starts</a></div>
-      </div>
-      <div class="hero__window" role="img" aria-label="The Neesmo screen: a glowing voice ring, agent cards on both sides, and Neesmo answering what every agent is doing">
-        <div class="ly-piece d-win" aria-hidden="true">
-          <div class="d-win__bar"><span class="d-win__dots"><i></i><i></i><i></i></span><span>neesmo.local</span><span class="sp"></span><span>1 channel</span></div>
-          <div class="hud">
-            <div class="hud__clock">NEESMO // ONLINE<b>12:51</b></div>
-            <div class="hud__cards">
-              <div class="hc" style="--c:#3dff8f"><small>Working</small><b>Marketer</b><span>writing 3 hooks for video 12</span></div>
-            </div>
-            <div class="convo">
-              <div class="d-chat" data-ly-steps="900">
-                <div class="d-msg d-msg--me">How is Tiny Facts doing?</div>
-                <div class="d-tool" data-step>Checking the channel</div>
-                <div class="d-msg d-msg--bot" data-step>2 videos are waiting for your OK. 1 goes out at 19:30. Views are up 40% this week.<small>Tiny Facts</small></div>
-                <div class="acts" data-step><span>Watch them</span><span>Later</span></div>
-              </div>
-            </div>
-            <div class="hud__cards">
-              <div class="hc" style="--c:#ffc15a"><small>Working</small><b>Producer</b><span>rendering video 11</span></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div></div>
-  </section>
+</div>
 
-  <section class="section" id="steps" aria-labelledby="steps-h">
+<a class="bw" id="bw" href="#top" aria-label="Neesmo, back to top"><span style="--i:0" aria-hidden="true">N</span><span style="--i:1" aria-hidden="true">E</span><span style="--i:2" aria-hidden="true">E</span><span style="--i:3" aria-hidden="true">S</span><span style="--i:4" aria-hidden="true">M</span><span style="--i:5" aria-hidden="true">O</span></a>
+<p class="intro__tag" id="itag" aria-hidden="true">Hollywood-quality videos, made by an AI crew.</p>
+<span class="intro__cue" id="icue" aria-hidden="true"></span>
+
+<main id="top">
+<div class="intro" aria-hidden="true"></div>
+<!-- HERO -->
+<section class="hero" aria-labelledby="hero-h">
+  <div class="wrap">
+    <div class="hero__txt" id="herotxt">
+      <a class="pill glass fadein" style="--d:100ms" href="#pricing"><i></i>Early build: YouTube or Socials Studio, €59</a>
+      <h1 id="hero-h" aria-label="A Hollywood crew for your channel."><span class="w" style="--i:0" aria-hidden="true">A</span> <span class="w" style="--i:1" aria-hidden="true">Hollywood</span> <span class="w" style="--i:2" aria-hidden="true">crew</span> <span class="w" style="--i:3" aria-hidden="true">for</span> <span class="w" style="--i:4" aria-hidden="true">your</span> <span class="w" style="--i:5" aria-hidden="true">channel.</span></h1>
+      <p class="lead fadein" style="--d:1000ms">A writers room, a director, an editor, sound and colour: Neesmo's AI crew makes every video the way a film studio would. Studio quality, not AI slop. <span class="dsk">For your YouTube channel or Instagram account. You approve.</span></p>
+      <div class="btn-row fadein" style="--d:1200ms"><a class="btn btn--or" href="#pricing">Get your Studio</a><a class="btn btn--ghost" href="#pipeline">See how it works</a></div>
+    </div>
+    <div class="robotbox" id="robotbox">
+      <div class="robot" role="img" aria-label="The Neesmo robot typing on a holographic keyboard"></div>
+      <span class="chip glass chip--a"><b>&bull;</b> Marketer: 3 hooks ready</span>
+      <span class="chip glass chip--b"><b>&bull;</b> Supervisor: checked</span>
+      <span class="chip glass chip--c"><b>&bull;</b> Waiting for your OK</span>
+    </div>
+    <span class="scrollhint" aria-hidden="true"></span>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marq" aria-label="Example video titles">
+  <div class="marq__t">
+    <span><b>The war that lasted 38 minutes</b><i>&#9679;</i><b>Why Napoleon was not short</b><i>&#9679;</i><b>The emu war Australia lost</b><i>&#9679;</i><b>The dancing plague of 1518</b><i>&#9679;</i><b>Why octopuses have 3 hearts</b><i>&#9679;</i><b>The loudest animal on Earth</b><i>&#9679;</i></span>
+    <span aria-hidden="true"><b>The war that lasted 38 minutes</b><i>&#9679;</i><b>Why Napoleon was not short</b><i>&#9679;</i><b>The emu war Australia lost</b><i>&#9679;</i><b>The dancing plague of 1518</b><i>&#9679;</i><b>Why octopuses have 3 hearts</b><i>&#9679;</i><b>The loudest animal on Earth</b><i>&#9679;</i></span>
+  </div>
+  <p class="marq__note" style="margin:0">Example video titles</p>
+</div>
+
+<!-- CREW -->
+<section id="crew" aria-labelledby="crew-h">
+  <div class="wrap">
+    <div class="head rv"><span class="eyebrow">The crew</span><h2 id="crew-h">A full creative crew.</h2><p class="lead">Not one prompt and a prayer. A Director leads a team of specialists, the way a film studio works. <span class="dsk">Writers room, editor, sound and colour, all on every video.</span></p></div>
+    <div class="crew">
+      <article class="card glass rv tilt" style="--i:0"><span class="role__n">01</span><div class="role__ic"><svg viewBox="0 0 24 24"><path d="M3 20l4-14 5 8 4-6 5 12z"/><circle cx="12" cy="4" r="1.5"/></svg></div><h3>Director</h3><p>Leads the crew like a film director and decides what is next.</p></article>
+      <article class="card glass rv tilt" style="--i:1"><span class="role__n">02</span><div class="role__ic"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0012 3z"/></svg></div><h3>Marketer</h3><p>The writers room: ideas, hooks and titles.</p></article>
+      <article class="card glass rv tilt" style="--i:2"><span class="role__n">03</span><div class="role__ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z"/></svg></div><h3>Producer</h3><p>Script, voice, picture, edit, sound and captions.</p></article>
+      <article class="card glass rv tilt" style="--i:3"><span class="role__n">04</span><div class="role__ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div><h3>Supervisor</h3><p>Directs every shot before filming, like a film set: camera, light, effects and sound. Then checks the cut.</p></article>
+      <article class="card glass rv tilt" style="--i:4"><span class="role__n">05</span><div class="role__ic"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></div><h3>Analyst</h3><p>Reads the views and learns what works.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- PIPELINE -->
+<section class="pipe" id="pipeline" aria-labelledby="pipe-h">
+  <div class="pipe__stick">
     <div class="wrap">
-      <div class="section-head">
-        <h2 id="steps-h">From setup to first video</h2>
-        <p>Neesmo tells you what to do at each step. Follow every one: that is how channels go viral.</p>
+      <div class="pipe__head"><span class="eyebrow">One video, start to finish</span><h2 id="pipe-h">One video, made like a film.</h2></div>
+      <ol class="track" id="track" style="padding:0;margin-top:0;margin-bottom:0">
+        <li class="track__fill" id="fill" aria-hidden="true" style="list-style:none"></li>
+        <li class="node"><b>1</b><span>Idea</span></li>
+        <li class="node"><b>2</b><span>Hook</span></li>
+        <li class="node"><b>3</b><span>Video</span></li>
+        <li class="node"><b>4</b><span>Check</span></li>
+        <li class="node"><b>5</b><span>Your OK</span></li>
+        <li class="node"><b>6</b><span>Posted</span></li>
+        <li class="node"><b>7</b><span>Learn</span></li>
+      </ol>
+      <div class="stage" id="stage">
+        <article class="slide glass"><div><h3>Idea</h3><p>The Marketer finds the next idea for your channel and puts it on the list.</p><small>Marketer</small></div><div class="mock"><em>Example idea</em><b>The emu war Australia lost</b><span class="tag">New idea</span></div></article>
+        <article class="slide glass"><div><h3>Hook</h3><p>It writes several hooks and a title. The strongest one opens the video.</p><small>Marketer</small></div><div class="mock"><em>Example hook</em><b>"Australia sent soldiers to fight birds. The birds won."</b><span class="tag">Hook picked</span></div></article>
+        <article class="slide glass"><div><h3>Video</h3><p>The Supervisor first plans every shot like a film: camera, light, effects and sound, borrowed from real movies. The Producer then builds it: voice, pictures, edit and captions.</p><small>Producer</small></div><div class="mock"><em>Example: rendering</em><b>emu-war.mp4</b><div class="bar" style="--w:.82"><i></i></div></div></article>
+        <article class="slide glass"><div><h3>Check</h3><p>The Supervisor holds the studio bar. If something is off, it goes back for a re-cut.</p><small>Supervisor</small></div><div class="mock"><em>Example check</em><b>Sound, captions, facts</b><span class="tag ok">Checked</span></div></article>
+        <article class="slide glass"><div><h3>Your OK</h3><p>You get a notification on your phone. Watch the video, then approve it or ask for a change.</p><small>You</small></div><div class="mock"><em>Example notification</em><b>New video is ready. Schedule it?</b><div class="row"><span>Approve</span><span>Change</span></div></div></article>
+        <article class="slide glass"><div><h3>Posted</h3><p>Once you say yes, Neesmo schedules the video and posts it.</p><small>Director</small></div><div class="mock"><em>Example</em><b>Scheduled for 19:30</b><span class="tag ok">Live</span></div></article>
+        <article class="slide glass"><div><h3>Learn</h3><p>The Analyst reads the numbers. The team writes down what to do better, and the next video starts from there.</p><small>Analyst</small></div><div class="mock"><em>Example lesson</em><b>Hooks that open on a question keep more viewers.</b><span class="tag">Saved</span></div></article>
       </div>
-      <ul class="rows">
-        <li><span class="rows__name">1. Setup<small>Installs every free tool and skill, then helps you connect GitHub and your account</small></span></li>
-        <li><span class="rows__name">2. Name and look<small>Pick a name. Neesmo draws an avatar (and a YouTube banner) in several art styles. You pick your favourite</small></span></li>
-        <li><span class="rows__name">3. Ten days as a viewer<small>Watch, like and follow like a normal person. No posts yet. Neesmo counts the days</small></span></li>
-        <li><span class="rows__name">4. Your channel agent<small>It appears on the home screen as a card. Inside, a marketer, a producer, a supervisor and an analyst work together</small></span></li>
-        <li><span class="rows__name">5. A fresh session per video<small>Each video starts clean, in the style of the last one, so Claude use stays low</small></span></li>
-        <li><span class="rows__name">6. Learn and repeat<small>After every video the analyst reads the numbers and the team writes down what to do better</small></span></li>
+      <p class="pipe__prog" id="prog" aria-hidden="true">Scroll: step 1 of 7</p>
+    </div>
+  </div>
+</section>
+
+<!-- LEARNS -->
+<section id="learn" aria-labelledby="learn-h">
+  <div class="wrap">
+    <div class="head rv"><span class="eyebrow">Gets better every video</span><h2 id="learn-h">The crew learns what works.</h2><p class="lead">After every video the Analyst reads the numbers and the team writes a lesson. The shot plan learns too: the camera moves and scenes that keep people watching get used again. The next cut starts there.</p></div>
+    <div class="learn">
+      <div class="notes" id="notes">
+        <div class="note glass rv" style="--i:0"><span class="t">Hooks that open on a question keep more viewers past 3 seconds.</span><small>Example lesson</small></div>
+        <div class="note glass rv" style="--i:1"><span class="t">Posts at 19:30 get more views than 13:30.</span><small>Example lesson</small></div>
+        <div class="note glass rv" style="--i:2"><span class="t">Big captions are easier to read on a phone.</span><small>Example lesson</small></div>
+      </div>
+      <div class="chart glass rv from-r" id="chart">
+        <div class="chart__top"><b>Views per video</b><span class="badge">Example, not real data</span></div>
+        <svg viewBox="0 0 320 170" role="img" aria-label="Example chart: views rising from video to video">
+          <g stroke="rgba(255,255,255,.1)"><path d="M0 150H320M0 110H320M0 70H320M0 30H320"/></g>
+          <rect class="cbar" style="--i:0" x="10" y="120" width="26" height="30" rx="6"/>
+          <rect class="cbar" style="--i:1" x="50" y="108" width="26" height="42" rx="6"/>
+          <rect class="cbar" style="--i:2" x="90" y="112" width="26" height="38" rx="6"/>
+          <rect class="cbar" style="--i:3" x="130" y="90" width="26" height="60" rx="6"/>
+          <rect class="cbar" style="--i:4" x="170" y="76" width="26" height="74" rx="6"/>
+          <rect class="cbar" style="--i:5" x="210" y="62" width="26" height="88" rx="6"/>
+          <rect class="cbar" style="--i:6" x="250" y="48" width="26" height="102" rx="6"/>
+          <rect class="cbar hot" style="--i:7" x="290" y="26" width="26" height="124" rx="6"/>
+          <path class="line" pathLength="1" d="M23 112L63 98L103 104L143 78L183 62L223 48L263 36L303 14"/>
+          <text class="axis" x="0" y="166">Video 1</text><text class="axis" x="270" y="166">Video 8</text>
+        </svg>
+      </div>
+    </div>
+    <div class="counters" id="counters">
+      <div class="counter glass rv" style="--i:0"><b data-count="5">5</b><span>agents in every channel's crew</span></div>
+      <div class="counter glass rv" style="--i:1"><b data-count="7">7</b><span>steps for every single video</span></div>
+      <div class="counter glass rv" style="--i:2"><b data-count="10">10</b><span>days of watching first, before the first post</span></div>
+      <div class="counter glass rv" style="--i:3"><b data-count="1">1</b><span>week where every video waits for your OK</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- BOSS -->
+<section id="boss" aria-labelledby="boss-h">
+  <div class="wrap boss">
+    <div class="rv from-l">
+      <span class="eyebrow">You stay the boss</span>
+      <h2 id="boss-h">Approve from your phone.</h2>
+      <p class="lead">For the first week, every video waits for your OK. After that, Neesmo asks if it may schedule by itself. <span class="dsk">You can switch it back any time.</span></p>
+      <ul class="ticks">
+        <li>Notifications only for what matters: new videos and important things.</li>
+        <li>Add it to the iPhone home screen or install it on Android, with push notifications.</li>
+        <li>Reach it through a Cloudflare Tunnel or your own private network. Each device signs in once, for a year.</li>
       </ul>
     </div>
-  </section>
-
-  <section class="section" id="how" aria-labelledby="how-h">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="how-h">Every channel is a card</h2>
-        <p>Your channel agent sits on the home screen. Talk to it from there, tag it, or open it full screen.</p>
-      </div>
-      <div class="grid">
-        <article class="card card--row card--open span-6">
-          <h3>A live dashboard per channel</h3>
-          <p>Videos waiting for you, scheduled and live, views, and which agent is working right now. Close it and the work goes on.</p>
-          <div class="panel" role="img" aria-label="Two agent cards: Website is working on the pricing page, Inbox needs approval">
-            <div class="stage"><div class="at-rise fit"><div class="mk" aria-hidden="true">
-              <div class="hc" style="--c:#3dff8f"><small>Working</small><b>Website</b><span>editing the pricing page</span><div class="mk__bar" style="--w:68%"><i></i></div><div class="mk__nums"><span><b>12</b> jobs today</span><span><b>3</b> files</span></div></div>
-              <div class="hc hc--warn" style="--c:#ff7a8a"><small>Needs approval</small><b>Inbox</b><span>asks to run a command</span><div class="mk__nums"><span><b>5</b> jobs today</span></div></div>
-            </div></div></div>
-          </div>
-        </article>
-        <article class="card card--row card--open span-6">
-          <h3>Tell it what to change</h3>
-          <p>Type <b>@tinyfacts make the captions yellow</b> on the home screen. Your request beats the usual style from the next video on. Send it pictures or clips you like and it uses them as inspiration.</p>
-          <div class="panel" role="img" aria-label="A chat with the Website agent: a permission prompt with Allow and Deny buttons">
-            <div class="stage"><div class="at-rise fit"><div class="ui ui-panel ui-chat" aria-hidden="true">
-              <div class="ui-head"><span class="ui-agent" aria-hidden="true"></span><div class="ui-title">Website</div><span class="ui-chat__online">Working</span></div>
-              <div class="ui-chat__body">
-                <div class="ui-msg ui-msg--me"><span class="ui-msg__text">Update the pricing page</span></div>
-                <div class="ui-msg ui-msg--bot"><span class="ui-agent ui-msg__av" aria-hidden="true"></span><span class="ui-msg__col"><span class="ui-chat__answer">May I edit <b>pricing.html</b>?</span><span class="ui-chat__srcs"><span class="ui-btn ui-btn--sm ui-btn--accent">Allow</span><span class="ui-btn ui-btn--sm ui-btn--ghost">Deny</span></span></span></div>
-              </div>
-              <div class="ui-chat__input"><span class="ui-chat__ph">Write to Website</span></div>
-            </div></div></div>
-          </div>
-        </article>
+    <div class="phonewrap">
+      <div style="position:relative">
+        <div class="phone rv" id="phone"><img src="img/app-phone.webp" alt="Neesmo on an iPhone: the ring and the agent cards" width="780" height="1328" loading="lazy"></div>
+        <span class="pnote glass pnote--a">New video is ready</span>
+        <span class="pnote glass pnote--b">Approve</span>
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="section" id="approvals" aria-labelledby="approvals-h">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="approvals-h">You stay in charge</h2>
-        <p>For the first week, every video waits for your OK before it is scheduled. After that, Neesmo asks if it may schedule by itself. You can switch it back any time.</p>
-      </div>
-      <div class="grid">
-        <article class="card card--row card--open span-6">
-          <h3>Notifications only for what matters</h3>
-          <p>New videos and important things. Turn on auto permissions in setup and the small steps run by themselves, so your phone stays quiet.</p>
-          <div class="panel" role="img" aria-label="A notification: a new Tiny Facts video is ready, with Approve and Change buttons">
-            <div class="stage"><div class="at-rise fit"><div class="ui ui-notify" aria-hidden="true"><ul class="ui-notify__list">
-              <li class="ui-note"><span class="ui-agent ui-note__av" aria-hidden="true"></span><span class="ui-note__text"><span class="ui-note__title">Tiny Facts: new video<time>now</time></span><span class="ui-note__body">"Why octopuses have 3 hearts" is ready. Schedule it?</span></span><span class="ui-btn ui-btn--sm ui-btn--accent ui-note__btn">Approve</span><span class="ui-btn ui-btn--sm ui-btn--ghost ui-note__btn">Change</span></li>
-              <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Tiny Facts posted<time>4h</time></span><span class="ui-note__body">"The loudest animal on Earth" is live</span></span></li>
-            </ul></div></div></div>
-          </div>
-        </article>
-        <article class="card card--row card--open span-6">
-          <h3>Neesmo on your phone</h3>
-          <p>Add it to the iPhone home screen or install it on Android, with push notifications. Reach it through a Cloudflare Tunnel or your own private network. Each device signs in once, for a year.</p>
-          <div class="logos">
-            <img class="ic" data-icon="apple" src="assets/icons/apple.svg" alt="Apple" width="33" height="40">
-            <img class="ic" data-icon="android" src="assets/icons/android.svg" alt="Android" width="40" height="23">
-            <img class="ic" data-icon="cloudflare" src="assets/icons/cloudflare.svg" alt="Cloudflare" width="40" height="18">
-          </div>
-          <div class="panel" role="img" aria-label="Neesmo on an iPhone: the ring and the agent cards">
-            <div class="stage"><img class="phone-shot" src="img/hud-phone.webp" alt="" width="700" height="1192" loading="lazy"></div>
-          </div>
-        </article>
-      </div>
+<!-- STUDIOS -->
+<section id="studios" aria-labelledby="studios-h">
+  <div class="wrap">
+    <div class="head rv center"><span class="eyebrow">Two studios</span><h2 id="studios-h">YouTube and Instagram.</h2><p class="lead">Pick your platform. Each Studio is a full creative crew built for it.</p></div>
+    <div class="two">
+      <article class="studio glass rv tilt from-l" style="--i:0">
+        <div class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="#EF8746" stroke-width="1.8" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9.2v5.6l5-2.8z" fill="#EF8746"/></svg></div>
+        <h3>YouTube Studio</h3>
+        <p class="muted" style="margin:0">A channel agent with a marketer, a producer, a supervisor and an analyst.</p>
+        <ul><li>Writes, makes, checks and schedules your videos</li><li>Avatar and banner drawn for you, in the style you pick</li><li>Learns from every video's numbers</li></ul>
+      </article>
+      <article class="studio glass rv tilt from-r" style="--i:1">
+        <div class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="#EF8746" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="#EF8746"/></svg></div>
+        <h3>Socials Studio</h3>
+        <p class="muted" style="margin:0">An account agent with the same crew: one video posts to Instagram Reels, Facebook Reels and Snapchat Spotlight at once.</p>
+        <ul><li>Writes, makes, checks and schedules your posts</li><li>Avatar drawn for you, in the style you pick</li><li>Learns from every post's numbers</li></ul>
+      </article>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="section" id="talk" data-moment="letters-assemble" aria-label="Made to go viral">
-    <div class="wrap">
-      <h2 class="mo-la__type">Made to go viral.</h2>
-      <p class="mo-la__sub">Every video is planned with tested hooks, checked before you see it, and studied after it goes out. The next one is better.</p>
-    </div>
-  </section>
-
-  <section class="section bg-deep" id="bundle" aria-labelledby="bundle-h">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="bundle-h">Setup does itself</h2>
-        <p>Run ./install.sh once. Neesmo installs every tool and skill it needs, all free: nothing that charges credits. Logins (GitHub, YouTube) come with step-by-step help.</p>
-      </div>
-      <div class="grid grid--top">
-        <div class="span-6" role="img" aria-label="The installer printing a tick for each part">
-          <div class="term" aria-hidden="true">
-            <p class="dim">$ ./install.sh</p>
-            <p><span class="ok">ok</span> tmux</p>
-            <p><span class="ok">ok</span> OmniRoute</p>
-            <p><span class="ok">ok</span> graphify</p>
-            <p><span class="ok">ok</span> claude-mem</p>
-            <p><span class="ok">ok</span> caveman</p>
-            <p><span class="ok">ok</span> marketing skills</p>
-            <p><span class="ok">ok</span> video skills</p>
-            <p class="dim">Neesmo is running</p>
-          </div>
+<!-- SETUP -->
+<section id="setup" aria-labelledby="setup-h">
+  <div class="wrap">
+    <div class="head rv"><span class="eyebrow">Setup</span><h2 id="setup-h">From setup to first video.</h2><p class="lead">Neesmo tells you what to do at each step. <span class="dsk">Follow every one: that is how channels go viral.</span></p></div>
+    <div class="setup">
+      <ol class="steps">
+        <li class="glass rv" style="--i:0"><b>Setup</b><span>Installs every free tool and skill, then helps you connect GitHub and your account</span></li>
+        <li class="glass rv" style="--i:1"><b>Name and look</b><span>Pick a name. Neesmo draws an avatar (and a YouTube banner) in several art styles. You pick your favourite</span></li>
+        <li class="glass rv" style="--i:2"><b>Ten days as a viewer</b><span>Watch, like and follow like a normal person. No posts yet. Neesmo counts the days</span></li>
+        <li class="glass rv" style="--i:3"><b>Your channel agent</b><span>It appears on the home screen as a card. Inside, a marketer, a producer, a supervisor and an analyst work together</span></li>
+        <li class="glass rv" style="--i:4"><b>A fresh session per video</b><span>Each video starts clean, in the style of the last one, so Claude use stays low</span></li>
+        <li class="glass rv" style="--i:5"><b>Learn and repeat</b><span>After every video the analyst reads the numbers and the team writes down what to do better</span></li>
+      </ol>
+      <div>
+        <div class="term rv from-r" id="term" role="img" aria-label="The installer printing a tick for each part">
+          <p class="l dim" style="--i:0">$ ./install.sh</p>
+          <p class="l" style="--i:1"><span class="ok">ok</span> tmux</p>
+          <p class="l" style="--i:2"><span class="ok">ok</span> OmniRoute</p>
+          <p class="l" style="--i:3"><span class="ok">ok</span> graphify</p>
+          <p class="l" style="--i:4"><span class="ok">ok</span> claude-mem</p>
+          <p class="l" style="--i:5"><span class="ok">ok</span> caveman</p>
+          <p class="l" style="--i:6"><span class="ok">ok</span> marketing skills</p>
+          <p class="l" style="--i:7"><span class="ok">ok</span> video skills</p>
+          <p class="l dim" style="--i:8">Neesmo is running</p>
+          <small>Run <b>./install.sh</b> once. Everything it installs is free and open source: nothing that charges credits. Logins (GitHub, YouTube, Instagram) come with step-by-step help.</small>
         </div>
-        <ul class="rows span-6 start-7">
-          <li><span class="rows__name">OmniRoute<small>A local gateway to free models for cheap text jobs</small></span></li>
-          <li><span class="rows__name">graphify<small>A knowledge graph of your code, so agents find it faster</small></span></li>
-          <li><span class="rows__name">claude-mem<small>Long-term memory across sessions</small></span></li>
-          <li><span class="rows__name">Marketing skills<small>Hooks, scripts, titles and the viral rules Neesmo learned</small></span></li>
-          <li><span class="rows__name">Video and drawing skills<small>Animated explainers, art styles, voice, all made by code</small></span></li>
-          <li><span class="rows__name">Open source<small>Every part is free, with licenses listed in Settings</small></span></li>
-        </ul>
-      </div>
-      <div class="logos">
-        <img class="ic" data-icon="linux-tux" src="assets/icons/linux-tux.svg" alt="Linux" width="34" height="40">
-        <img class="ic" data-icon="claude-code" src="assets/icons/claude-code.svg" alt="Claude Code" width="40" height="25">
-        <img class="ic" data-icon="tmux" src="assets/icons/tmux.svg" alt="tmux" width="40" height="40">
       </div>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="section" id="pricing" aria-labelledby="pricing-h">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="pricing-h">Pick a Neesmo Studio</h2>
-        <p>Pick the platform you want to grow. Buy once: every update is free and installs itself. No subscription.</p>
-      </div>
-      <div class="grid">
-        <article class="card card--row span-6">
-          <h3>Neesmo YouTube Studio</h3>
-          <p class="price"><span data-assumed>€59</span> <small>early build, then <span data-assumed>€99</span></small></p>
-          <ul class="checks">
-            <li>A channel agent that writes, makes, checks and schedules your videos</li>
-            <li>Avatar and banner drawn for you, in the style you pick</li>
-            <li>Buy once, every update free</li>
-          </ul>
-          <a class="btn btn--primary" href="https://buy.stripe.com/8x29AT1Ih9YA0z70Ms0Fi06">Buy YouTube Studio<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
-        </article>
-        <article class="card card--row span-6">
-          <h3>Neesmo Instagram Studio</h3>
-          <p class="price"><span data-assumed>€59</span> <small>early build, then <span data-assumed>€99</span></small></p>
-          <ul class="checks">
-            <li>An account agent that writes, makes, checks and schedules your posts</li>
-            <li>Avatar drawn for you, in the style you pick</li>
-            <li>Buy once, every update free</li>
-          </ul>
-          <a class="btn btn--primary" href="https://buy.stripe.com/8x200j86F4Eg2Hfdze0Fi05">Buy Instagram Studio<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
-        </article>
-      </div>
-      <p class="muted" style="margin-top:20px">Needs a Linux PC or server (Windows works through WSL) and Claude Code signed in with your own Claude plan or API key. Claude usage is not included. A Roblox games setup is coming later.</p>
+<!-- PRICING -->
+<section id="pricing" aria-labelledby="pricing-h">
+  <div class="wrap">
+    <div class="head rv center"><span class="eyebrow">Pricing</span><h2 id="pricing-h">Pick a Neesmo Studio.</h2><p class="lead">Buy once: every update is free and installs itself. No subscription.</p></div>
+    <div class="two">
+      <article class="pcard glass pcard--hot rv tilt" style="--i:0">
+        <h3>Neesmo YouTube Studio</h3>
+        <p class="price">€59 <small>early build, then €99</small></p>
+        <ul><li>A channel agent that writes, makes, checks and schedules your videos</li><li>Avatar and banner drawn for you, in the style you pick</li><li>Buy once, every update free</li></ul>
+        <a class="btn btn--or" href="https://buy.stripe.com/8x29AT1Ih9YA0z70Ms0Fi06">Buy YouTube Studio</a>
+      </article>
+      <article class="pcard glass pcard--hot rv tilt" style="--i:1">
+        <h3>Neesmo Socials Studio</h3>
+        <p class="price">€59 <small>early build, then €99</small></p>
+        <ul><li>An account agent that writes, makes, checks and posts your videos to Instagram Reels, Facebook Reels and Snapchat Spotlight</li><li>Avatar drawn for you, in the style you pick</li><li>Buy once, every update free</li></ul>
+        <a class="btn btn--or" href="https://buy.stripe.com/8x200j86F4Eg2Hfdze0Fi05">Buy Socials Studio</a>
+      </article>
     </div>
-  </section>
+    <p class="muted fine rv">Needs a Linux PC or server (Windows works through WSL) and Claude Code signed in with your own Claude plan or API key. Claude usage is not included. A Roblox games setup is coming later.</p>
+  </div>
+</section>
 
-  <section class="section" id="faq" aria-labelledby="faq-h">
-    <div class="wrap grid faq-grid">
-      <div class="section-head span-6"><h2 id="faq-h">Neesmo questions before you buy</h2>
-        <div class="logos"><img class="ic" data-icon="claude-code" src="assets/icons/claude-code.svg" alt="Claude Code" width="40" height="25"><img class="ic" data-icon="tmux" src="assets/icons/tmux.svg" alt="tmux" width="40" height="40"><img class="ic" data-icon="linux-tux" src="assets/icons/linux-tux.svg" alt="Linux" width="34" height="40"></div></div>
-      <div class="faq span-6 start-7">
-        <div class="faq__item"><h3>Do I need a VPS for Neesmo?</h3><p>No. A home PC running Linux works, and so does Windows through WSL. Agents only work while it is switched on, so a small VPS suits you if you want them running all day.</p></div>
-        <div class="faq__item"><h3>How does the Neesmo license check work?</h3><p>Your own computer checks the key. It checks in with the store about once a week, and a key works on 2 computers.</p></div>
-        <div class="faq__item"><h3>Is Claude usage included in Neesmo?</h3><p>No. Neesmo runs on your Claude Code, signed in with your own Claude plan or API key.</p></div>
-        <div class="faq__item"><h3>Will it post without asking me?</h3><p>Not in the first week: every video waits for your OK. After that it asks if it may schedule by itself, and you can say no.</p></div>
-        <div class="faq__item"><h3>Why wait 10 days before the first post?</h3><p>New accounts that post on day one often look like spam. Neesmo has you use the account like a normal viewer first, and counts the days for you.</p></div>
-        <div class="faq__item"><h3>Do I pay again for updates?</h3><p>No. Buy once and every update is free. Neesmo checks for them, and your channels, settings and keys stay as they are.</p></div>
-        <div class="faq__item"><h3>What about Neesmo refunds?</h3><p>Questions? <a class="link" href="mailto:hello@neesmo.example">Email us</a></p></div>
-      </div>
+<!-- FAQ -->
+<section id="faq" aria-labelledby="faq-h">
+  <div class="wrap">
+    <div class="head rv center"><span class="eyebrow">FAQ</span><h2 id="faq-h">Questions before you buy.</h2></div>
+    <div class="faq">
+      <details class="glass rv" style="--i:0"><summary>Do I need a VPS for Neesmo?</summary><p>No. A home PC running Linux works, and so does Windows through WSL. Agents only work while it is switched on, so a small VPS suits you if you want them running all day.</p></details>
+      <details class="glass rv" style="--i:1"><summary>How does the Neesmo license check work?</summary><p>Your own computer checks the key. It checks in with the store about once a week, and a key works on 2 computers.</p></details>
+      <details class="glass rv" style="--i:2"><summary>Is Claude usage included in Neesmo?</summary><p>No. Neesmo runs on your Claude Code, signed in with your own Claude plan or API key.</p></details>
+      <details class="glass rv" style="--i:3"><summary>Will it post without asking me?</summary><p>Not in the first week: every video waits for your OK. After that it asks if it may schedule by itself, and you can say no.</p></details>
+      <details class="glass rv" style="--i:4"><summary>Why wait 10 days before the first post?</summary><p>New accounts that post on day one often look like spam. Neesmo has you use the account like a normal viewer first, and counts the days for you.</p></details>
+      <details class="glass rv" style="--i:5"><summary>Do I pay again for updates?</summary><p>No. Buy once and every update is free. Neesmo checks for them, and your channels, settings and keys stay as they are.</p></details>
+      <details class="glass rv" style="--i:6"><summary>What about Neesmo refunds?</summary><p>Questions? <a href="mailto:hello@neesmo.example">Email us</a></p></details>
     </div>
-  </section>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="contact" aria-labelledby="close-h" style="padding-top:20px">
+  <div class="wrap">
+    <div class="cta glass rv">
+      <h2 id="close-h">Get your Studio.</h2>
+      <p class="lead">A Hollywood crew for your channel. YouTube or Socials Studio, €59 while the early build lasts.</p>
+      <div class="btn-row"><a class="btn btn--or" href="#pricing">See the Studios</a></div>
+    </div>
+  </div>
+</section>
 </main>
 
-<footer class="footer closing footer--statement" id="contact" aria-labelledby="close-h">
+<footer>
   <div class="wrap">
-    <div class="closing__cta close--word">
-      <div class="section-head--split">
-        <div><h2 id="close-h">Get your Studio</h2><p class="t-lead">YouTube or Instagram Studio, €59 while the early build lasts.</p></div>
-        <a class="btn btn--primary" href="#pricing">See the Studios<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
-      </div>
-      <p class="close__word" aria-hidden="true">Neesmo</p>
-    </div>
-    <div class="closing__links">
-      <div class="grid">
-        <div class="span-4 stack-4">
-          <a class="nav__logo" href="#top">Neesmo</a>
-          <p class="footer__lede">The AI that runs your channel, on your own computer.</p>
-        </div>
-        <div class="span-2 start-7 footer__col"><h3>Product</h3><ul><li><a href="#steps">How it starts</a></li><li><a href="#how">Dashboard</a></li><li><a href="#approvals">Approvals</a></li><li><a href="#bundle">Setup</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>Buy</h3><ul><li><a href="#pricing">Pricing</a></li><li><a href="#faq">FAQ</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>Help</h3><ul><li><a href="mailto:hello@neesmo.example">Email us</a></li></ul></div>
-      </div>
-      <div class="footer__legal">
-        <span>&copy; 2026 Neesmo</span>
-        <span>Product names and logos are trademarks of their owners.</span>
-      </div>
+    <div class="row">
+      <span>&copy; 2026 Neesmo. Product names and logos are trademarks of their owners.</span>
+      <nav aria-label="Footer"><!--LEGAL--><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><!--/LEGAL--><a href="mailto:hello@neesmo.example">Email us</a></nav>
     </div>
   </div>
 </footer>
-<script type="module" src="assets/system.js"></script>
-<script type="module" src="assets/motion/motion.js"></script>
-<script type="module" src="assets/layout/layout.js"></script>
+
+<script>
+(function(){
+  var rm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var root=document.documentElement;
+  if(rm) root.classList.add('rm');
+  var $=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+
+  /* scroll reveal */
+  var rv=$('.rv');
+  if(!('IntersectionObserver' in window)||rm){rv.forEach(function(e){e.classList.add('in')})}
+  else{
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+    rv.forEach(function(e){io.observe(e)});
+  }
+
+  /* counters */
+  var counters=$('[data-count]');
+  function run(el){
+    var to=+el.getAttribute('data-count'),t0=null,d=1400;
+    function f(t){if(!t0)t0=t;var p=Math.min(1,(t-t0)/d),e=1-Math.pow(1-p,3);el.textContent=Math.round(to*e);if(p<1)requestAnimationFrame(f)}
+    el.textContent='0';requestAnimationFrame(f);
+  }
+  if(!rm&&'IntersectionObserver' in window){
+    var co=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){run(e.target);co.unobserve(e.target)}})},{threshold:.6});
+    counters.forEach(function(c){co.observe(c)});
+  }
+
+  /* card tilt */
+  if(!rm&&window.matchMedia('(hover:hover)').matches){
+    $('.tilt').forEach(function(c){
+      var raf=0;
+      c.addEventListener('pointermove',function(e){
+        var r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+        cancelAnimationFrame(raf);raf=requestAnimationFrame(function(){c.style.setProperty('--ry',(x*9).toFixed(2)+'deg');c.style.setProperty('--rx',(-y*9).toFixed(2)+'deg')});
+      });
+      c.addEventListener('pointerleave',function(){cancelAnimationFrame(raf);c.style.setProperty('--ry','0deg');c.style.setProperty('--rx','0deg')});
+    });
+  }
+
+  /* intro wordmark: scroll-linked shrink into the nav logo */
+  var bw=document.getElementById('bw'),itag=document.getElementById('itag'),icue=document.getElementById('icue');
+  var introOn=!rm&&bw&&window.requestAnimationFrame;
+  var B={bx:0,by:0,tx:0,ty:0,s:1,d:1,ok:false};
+  function measure(){
+    var lr=document.querySelector('.logo').getBoundingClientRect();
+    var vw=window.innerWidth,vh=window.innerHeight,W=bw.offsetWidth,H=bw.offsetHeight;
+    if(!W||!lr.width)return;
+    bw.style.setProperty('--hr',(vw<=720?26/36:26/96).toFixed(4));
+    bw.style.setProperty('--sh1',(vw<=720?1/36:1/96).toFixed(4)+'em');
+    H=bw.offsetHeight;
+    B.bx=(vw-W)/2;B.by=vh*.42-H/2;B.tx=lr.left;B.ty=lr.top;B.s=lr.width/W;B.d=Math.max(240,vh*.5);B.ok=true;
+    itag.style.top=(B.by+H+Math.max(14,vh*.05))+'px';
+    introFrame();
+  }
+  function introFrame(){
+    if(!B.ok)return;
+    var p=Math.max(0,Math.min(1,(window.scrollY||0)/B.d)),e=p*p*(3-2*p);
+    var x=B.bx+(B.tx-B.bx)*e,y=B.by+(B.ty-B.by)*e,s=1+(B.s-1)*e;
+    bw.style.transform='translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) scale('+s.toFixed(5)+')';
+    var o=Math.max(0,1-p*3.2).toFixed(3);
+    itag.style.setProperty('--o',o);icue.style.setProperty('--o',o);
+    bw.classList.toggle('docked',p>=1);
+  }
+  if(introOn){
+    root.classList.add('intro-on');
+    measure();
+    bw.classList.add('ready');itag.classList.add('ready');itag.classList.add('first');
+    setTimeout(function(){itag.classList.remove('first')},2200);
+    window.addEventListener('resize',measure);
+    window.addEventListener('load',measure);
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(measure);
+    var hero=document.querySelector('.hero');
+    if('IntersectionObserver' in window){
+      var ho=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){hero.classList.add('go');ho.disconnect()}})},{threshold:.25});
+      ho.observe(hero);
+    }else hero.classList.add('go');
+  }
+
+  /* robot parallax + pipeline progress (rAF) */
+  var robot=document.getElementById('robotbox'),mx=0,my=0;
+  var pipe=document.getElementById('pipeline'),fill=document.getElementById('fill'),prog=document.getElementById('prog');
+  var nodes=$('.node'),slides=$('.slide'),last=-1,ticking=false;
+  function frame(){
+    ticking=false;
+    var sy=window.scrollY||0;
+    if(introOn)introFrame();
+    if(robot&&!rm){robot.style.transform='translate3d('+(mx*14).toFixed(1)+'px,'+(sy*-.12+my*10).toFixed(1)+'px,0)'}
+    if(pipe&&!rm){
+      var top=pipe.offsetTop,h=pipe.offsetHeight-window.innerHeight;
+      var p=Math.max(0,Math.min(1,(sy-top)/Math.max(1,h)));
+      var t=p*7,a=Math.min(6,Math.floor(t));
+      fill.style.setProperty('--fill',Math.min(1,t/6).toFixed(4));
+      if(a!==last){
+        last=a;
+        nodes.forEach(function(n,i){n.classList.toggle('on',i<=a);n.classList.toggle('cur',i===a)});
+        slides.forEach(function(s,i){s.classList.toggle('cur',i===a)});
+        prog.textContent='Scroll: step '+(a+1)+' of 7';
+      }
+    }
+  }
+  function req(){if(!ticking){ticking=true;requestAnimationFrame(frame)}}
+  if(!rm){
+    window.addEventListener('scroll',function(){if(introOn)introFrame();req()},{passive:true});
+    window.addEventListener('resize',req);
+    window.addEventListener('pointermove',function(e){mx=e.clientX/window.innerWidth-.5;my=e.clientY/window.innerHeight-.5;req()},{passive:true});
+  }
+  frame();
+})();
+</script>
 </body>
 </html>

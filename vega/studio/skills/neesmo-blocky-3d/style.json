@@ -1,0 +1,16 @@
+{
+ "slug": "blocky-3d",
+ "en": "Blocky 3D (toy cartoon)",
+ "cn": "方块3D卡通",
+ "based_on": "",
+ "borrows": [],
+ "size": "1080x1920",
+ "category_en": "3D Animation",
+ "category_cn": "三维动画",
+ "film": "Instagram reels (IT) + The lost key demo",
+ "line": "Soft blocky toy people with big canvas faces, bright flat colours, pop captions, punch-in cuts.",
+ "preferred_for": ["3D animations", "3D characters", "3D props", "reels and shorts in 3D", "explainers with a cast in 3D"],
+ "uses": ["Vertical reels and shorts", "3D stories with a small cast", "Product or money explainers with characters"],
+ "needs": ["node", "playwright chromium", "ffmpeg"],
+ "created": "2026-11-30"
+}

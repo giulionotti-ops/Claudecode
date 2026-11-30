@@ -1,9 +1,9 @@
-"""One chat per video, named "#<number>". Neesmo opens it when the video is made; the owner asks for changes
+"""One chat per video, named "video#<number>". Neesmo opens it when the video is made; the owner asks for changes
 there and the editor session works on that video only. There is no "new chat": every chat belongs to a video.
 
 Each turn is a short `claude -p --resume` run in the editor's role folder (general + marketing + content
 skills). The chat is stored next to the video in chat.json:
-  {"name": "#12", "session": id|null, "messages": [{role, text, ts}], "ctx": tokens, "compacted": [40, 60]}
+  {"name": "video#12", "session": id|null, "messages": [{role, text, ts}], "ctx": tokens, "compacted": [40, 60]}
 
 Cost: when the chat's context first reaches 40% of the window, and once more at 60%, Neesmo compacts it.
 It waits until the chat has been idle for COMPACT_IDLE_S, never runs during a turn, and a new message
@@ -24,6 +24,7 @@ WINDOW = int(os.environ.get("NEESMO_CTX_WINDOW", "200000"))     # tokens in the 
 STEPS = (40, 60)                                                 # compact once at each of these %
 COMPACT_IDLE_S = int(os.environ.get("NEESMO_COMPACT_IDLE_S", "45"))
 TURN_TIMEOUT = 60 * 60
+LADDER = ("haiku", "sonnet", "opus")
 TOOLS = "Bash Read Write Edit Glob Grep Skill Agent WebSearch WebFetch TodoWrite"
 
 _locks: dict[str, threading.Lock] = {}
@@ -32,7 +33,7 @@ _busy: dict[str, str] = {}             # key -> "working" | "compacting"
 
 
 def name(vid: str) -> str:
-    return f"#{int(vid)}" if vid.isdigit() else f"#{vid}"
+    return f"video#{int(vid)}" if vid.isdigit() else f"video#{vid}"
 
 
 def _key(aid: str, vid: str) -> str:
@@ -52,7 +53,8 @@ def _path(aid: str, vid: str) -> Path | None:
 def load(aid: str, vid: str) -> dict:
     p = _path(aid, vid)
     c = channel.read_json(p, {}) if p else {}
-    c.setdefault("name", name(vid))
+    if not c.get("name") or c["name"].startswith("#"):     # old chats were named "#12"
+        c["name"] = name(vid)
     c.setdefault("session", None)
     c.setdefault("messages", [])
     c.setdefault("ctx", 0)
@@ -155,18 +157,36 @@ def _turn(aid: str, vid: str, text: str) -> None:
         c = load(aid, vid)
         cwd = channel.role_dir(aid, "editor")
         sid = c["session"] or str(uuid.uuid4())
-        args = ["-p", text, "--model", os.environ.get("NEESMO_ROLE_MODEL", "sonnet"), "--allowedTools", TOOLS,
-                "--permission-mode", "acceptEdits", "--append-system-prompt", _brief(aid, vid),
-                "--settings", json.dumps({"enabledPlugins": channel.ROLE_PLUGINS["editor"]})]
-        args += ["--resume", sid] if c["session"] else ["--session-id", sid]
-        r = _claude(args, cwd, aid, TURN_TIMEOUT)
+        # start on haiku; if the last turn on this chat did not succeed, start one step higher.
+        # A turn that errors is retried on the next model up (haiku -> sonnet -> opus).
+        last = next((m for m in reversed(c["messages"]) if m["role"] == "neesmo" and "model" in m), None)
+        step = min(LADDER.index(last["model"]) + 1, 2) if last and last.get("error") else 0
+        pinned = os.environ.get("NEESMO_ROLE_MODEL")
+        models = [pinned] if pinned else list(LADDER[step:])
+        started = bool(c["session"])
+        for model in models:
+            args = ["-p", text, "--model", model, "--allowedTools", TOOLS,
+                    "--permission-mode", "acceptEdits", "--append-system-prompt", _brief(aid, vid),
+                    "--settings", json.dumps({"enabledPlugins": channel.ROLE_PLUGINS["editor"]})]
+            args += ["--resume", sid] if started else ["--session-id", sid]
+            r = _claude(args, cwd, aid, TURN_TIMEOUT)
+            if r["ok"]:
+                break
+            # a failed first try may not have created the session: resume only if it exists
+            if not started:
+                if _context_tokens(cwd, sid):
+                    started = True
+                else:
+                    sid = str(uuid.uuid4())
         c = load(aid, vid)
-        c["session"] = sid
+        if started or r["ok"]:   # never store a session that was not created
+            c["session"] = sid
         c["messages"].append({"role": "neesmo", "text": r["text"] or ("Done." if r["ok"] else "That did not work."),
-                              "ts": state.now().isoformat(timespec="seconds"), **({} if r["ok"] else {"error": True})})
+                              "ts": state.now().isoformat(timespec="seconds"), "model": model,
+                              **({} if r["ok"] else {"error": True})})
         c["ctx"] = _context_tokens(cwd, sid) or c["ctx"]
         _save(aid, vid, c)
-        _log_cost(aid, vid, sid, r["cost"], r["ok"], "editor")
+        _log_cost(aid, vid, sid, r["cost"], r["ok"], f"editor:{model}")
         _busy.pop(k, None)
     threading.Thread(target=_compact_when_idle, args=(aid, vid, _turn_no.get(k, 0)), daemon=True).start()
 
@@ -197,7 +217,7 @@ def _compact_when_idle(aid: str, vid: str, turn: int) -> None:
             return
         _busy[k] = "compacting"
         cwd = channel.role_dir(aid, "editor")
-        r = _claude(["-p", "/compact", "--resume", c["session"], "--model", os.environ.get("NEESMO_ROLE_MODEL", "sonnet")],
+        r = _claude(["-p", "/compact", "--resume", c["session"], "--model", os.environ.get("NEESMO_ROLE_MODEL", "haiku")],
                     cwd, aid, 10 * 60)
         c = load(aid, vid)
         if r["ok"]:

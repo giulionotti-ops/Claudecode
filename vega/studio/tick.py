@@ -5,11 +5,10 @@ Each tick:
   - per channel (not paused): post approved videos into the next free slot, send new videos for review,
     keep a small buffer of videos by starting `studio.pipeline make` in the background,
     ask once after the trial week whether Neesmo may schedule by itself, pull stats daily and
-    start the analyst when there is enough data.
+    start the analyst when there is enough data, and run the owner's automation scripts that are due.
 The server passes `notify(kind, title, body, data)` and `review(aid, video)` so notes reach the phone.
 """
 import datetime as dt
-import json
 import subprocess
 import sys
 from pathlib import Path
@@ -41,8 +40,8 @@ def _when(v: dict) -> dt.datetime | None:
 
 def _post(aid: str, notify) -> None:
     """Approved -> scheduled (YouTube: uploaded private with publishAt; Instagram: published at the slot).
-    The director edition does both for every video and keeps each post id in platform_ids."""
-    plats = state.platforms()
+    Each agent posts to its own accounts (neesmo/connect). The director edition does both for every video and keeps each post id in platform_ids."""
+    plats = state.channel_platforms(aid)
     c = state.channel(aid)
     q = channel.queue(aid)
     taken = [w for v in q if (w := _when(v))]
@@ -57,9 +56,9 @@ def _post(aid: str, notify) -> None:
                 taken.append(when)
                 if "youtube" in plats:
                     from . import youtube
-                    if not youtube.connected():
+                    if not youtube.connected(aid):
                         return
-                    ids["youtube"] = youtube.upload(v, when)
+                    ids["youtube"] = youtube.upload(aid, v, when)
                 channel.update_video(aid, v["id"], status="scheduled", platform_ids=ids,
                                      platform_id=ids.get(plats[0]), publish_at=when.isoformat())
                 channel.event(aid, "scheduled", f"Video {v['id']} scheduled for {when:%a %d %b %H:%M}", video=v["id"])
@@ -67,11 +66,32 @@ def _post(aid: str, notify) -> None:
                 w = _when(v)
                 if not (w and w <= state.now()):
                     continue
+                def _saved(plat, pid):   # store each id right away, so a retry never posts twice
+                    ids[plat] = pid
+                    channel.update_video(aid, v["id"], platform_ids=ids)
+
+                def _failed(plat, e):    # extra platforms must not block the others; tell the owner once
+                    channel.event(aid, "error", f"{plat} failed: {str(e)[:160]}", video=v["id"])
+                    notify("important", f"{plat} upload problem", f"Video {v['id']} was not posted on {plat}: {str(e)[:160]}", {"agent": aid})
+
                 if "instagram" in plats and not ids.get("instagram"):
                     from . import instagram
-                    ids["instagram"] = instagram.publish(v)
+                    _saved("instagram", instagram.publish(aid, v))
                     channel.event(aid, "posted", f"Video {v['id']} is live on Instagram", video=v["id"])
+                if "instagram" in plats and not ids.get("facebook"):
+                    from . import facebook
+                    if facebook.connected(aid):
+                        try:
+                            _saved("facebook", facebook.publish(aid, v))
+                            channel.event(aid, "posted", f"Video {v['id']} is live on Facebook Reels", video=v["id"])
+                        except Exception as e:
+                            _failed("Facebook Reels", e)
                 channel.update_video(aid, v["id"], status="posted", platform_ids=ids, platform_id=ids.get(plats[0]))
+                try:
+                    from . import automations
+                    automations.on(aid, "after_post", v["id"])
+                except Exception as e:
+                    channel.event(aid, "error", f"Automations after posting failed: {str(e)[:160]}", video=v["id"])
         except Exception as e:   # one bad upload must not stop the others; tell the owner once
             if not v.get("post_error"):
                 channel.update_video(aid, v["id"], post_error=str(e)[:300])
@@ -129,20 +149,34 @@ def _daily(aid: str) -> None:
     except Exception as e:
         channel.event(aid, "stats_failed", f"Could not read the numbers: {str(e)[:160]}")
         return
+    try:
+        from . import director_learn
+        director_learn.learn(aid)   # the director's playbook follows the new numbers
+    except Exception as e:
+        channel.event(aid, "error", f"Director playbook not updated: {str(e)[:160]}")
     if stats.mature(aid) >= 3 and not pipeline.busy(aid):
         spawn("analyse", aid)
 
 
+def _automations(aid: str) -> None:
+    """The owner's automations: plain Python scripts in neesmo/automations, run on their schedule (no tokens)."""
+    from . import automations
+    try:
+        automations.due(aid)
+    except Exception as e:
+        channel.event(aid, "error", f"Automations problem: {str(e)[:160]}")
+
+
 def tick(notify, review) -> None:
     s = state.load()
-    left = state.warmup_left(s)
+    left = state.warmup_left(None, s)
     if left == 0 and not s.get("warmup_done"):
         state.save(warmup_done=True, step="ready")
         notify("important", "Warm-up done", "Your 10 days are over. Neesmo can start making videos now.", {})
-    if not state.load().get("warmup_done"):
-        return
     for aid in _channels():
         try:
+            if _warm(aid, notify):
+                continue
             if state.channel(aid).get("paused"):
                 continue
             _reviews(aid, review)
@@ -150,18 +184,31 @@ def tick(notify, review) -> None:
             _trial(aid, notify)
             _buffer(aid)
             _daily(aid)
+            _automations(aid)
         except Exception as e:
             channel.event(aid, "error", f"Tick problem: {str(e)[:200]}")
-    if "instagram" in state.platforms():
-        d = channel.read_json(state.DIR / "ig_refresh.json", {})
-        if d.get("week") != dt.date.today().isocalendar()[1]:
+    d = channel.read_json(state.DIR / "ig_refresh.json", {})
+    if d.get("week") != dt.date.today().isocalendar()[1]:
+        for aid in _channels():
             try:
                 from . import instagram
-                if instagram.connected():
-                    instagram.refresh_token()
-                channel.write_json(state.DIR / "ig_refresh.json", {"week": dt.date.today().isocalendar()[1]})
+                if "instagram" in state.channel_platforms(aid) and instagram.connected(aid):
+                    instagram.refresh_token(aid)
             except Exception:
                 pass
+        channel.write_json(state.DIR / "ig_refresh.json", {"week": dt.date.today().isocalendar()[1]})
+
+
+def _warm(aid: str, notify) -> bool:
+    """True while this agent is still in its own 10-day warm-up (it makes no videos yet)."""
+    if not state.own_warmup(aid) and not state.load().get("warmup_start"):
+        return False   # older agent and the global warm-up was never started: nothing to wait for
+    if state.own_warmup(aid) and state.warmup_left(aid) == 0 and not state.warmup_done(aid):
+        state.save_channel(aid, warmup_done=True)
+        import agents
+        name = next((a["name"] for a in agents.load() if a["id"] == aid), aid)
+        notify("important", "Warm-up done", f"The 10 days are over for {name}. Neesmo can start making videos now.", {"agent": aid})
+    return not state.warmup_done(aid)
 
 
 def decide(aid: str, vid: str, decision: str, note: str = "") -> dict | None:

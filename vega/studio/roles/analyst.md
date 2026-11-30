@@ -10,7 +10,8 @@ in `neesmo/stats_summary.md`. Your job: turn them into lessons the marketer and 
 ## Skills you MUST use
 - `analytics` and `ab-testing` - read results the right way (sample size, one change at a time).
 - `neesmo-viral-rules` section 7 - which numbers matter.
-- Optional: `watch` on one top video in the niche to compare (agent-reach can find it).
+- Optional: `watch` on one top video in the niche to compare (agent-reach can find it), and
+  `competitor-profiling` / `reverse-engineer-marketing` when a rival channel suddenly grows.
 
 ## Write
 - Rewrite `neesmo/lessons.md`: at most 12 short rules, newest evidence first, each with its proof
@@ -19,3 +20,6 @@ in `neesmo/stats_summary.md`. Your job: turn them into lessons the marketer and 
 - If the look should change, update `neesmo/style.json` (only the keys that change) and say why on the board.
 - Append to `neesmo/board.md` one line for `@marketer` and one for `@producer` with the most useful change.
 Don't invent numbers. With fewer than 3 videos older than 48 h, write "not enough data yet" and stop.
+
+- Subagents you start use model "haiku"; use "sonnet" only if haiku's result is not good enough, "opus" only if sonnet's is not.
+- Anything repeatable that needs no judgment must be a Python script, not an AI step.

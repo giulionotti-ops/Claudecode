@@ -1,60 +1,446 @@
 {
-  "_note": "What Neesmo Studio installs on first run. Only free tools: nothing here needs paid credits or tokens (Vox explainers only run if the owner adds their own key). Items with 'login' need one step from the owner; Neesmo guides them. edition: all | youtube | instagram.",
-  "kit": "~/.neesmo-kit",
-  "items": [
-    {"id": "ffmpeg", "group": "general", "label": "FFmpeg (video tools)", "kind": "apt", "pkg": "ffmpeg", "check": "ffmpeg", "required": true},
-    {"id": "tmux", "group": "general", "label": "tmux (keeps agent sessions alive)", "kind": "apt", "pkg": "tmux", "check": "tmux", "required": true},
-    {"id": "gh", "group": "general", "label": "GitHub CLI", "kind": "apt", "pkg": "gh", "check": "gh"},
-    {"id": "fonts", "group": "general", "label": "Fonts for captions", "kind": "apt", "pkg": "fonts-dejavu-core fonts-noto-core", "check_file": "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"},
-    {"id": "pydeps", "group": "general", "label": "Python tools (images, voice, uploads)", "kind": "pip", "pkg": "pillow numpy edge-tts google-api-python-client google-auth-oauthlib yt-dlp", "check_py": "edge_tts"},
-    {"id": "playwright", "group": "general", "label": "Headless browser for rendering", "kind": "npm-g", "pkg": "playwright", "post": "npx -y playwright install --with-deps chromium", "check_glob": "~/.cache/ms-playwright/chromium-*"},
-    {"id": "omniroute", "group": "general", "label": "OmniRoute (free AI models for plain text jobs)", "kind": "npm-g", "pkg": "omniroute", "check": "omniroute",
-     "login": {"optional": true, "title": "Add free model keys (optional)", "steps": [
-       "Make a free Gemini key at aistudio.google.com/apikey and a free Groq key at console.groq.com/keys.",
-       "Paste each key in Settings > System > Free models. Neesmo keeps them only on this machine.",
-       "Skip this and Neesmo uses Claude for everything (works fine, costs a bit more of your Claude plan)."]}},
-    {"id": "claude-mem", "group": "general", "label": "claude-mem (long-term memory)", "kind": "cmd", "run": "npx -y claude-mem install --ide claude-code && npx -y claude-mem start", "check_dir": "~/.claude-mem"},
-    {"id": "agent-reach", "group": "general", "label": "Agent Reach (reads YouTube, Instagram, Reddit for research)", "kind": "cmd", "run": "uv tool install https://github.com/Panniantong/Agent-Reach/releases/latest/download/agent-reach.zip && agent-reach setup", "check": "agent-reach", "needs": "uv"},
-
-    {"id": "mkt-claude-plugins", "group": "general", "label": "Claude plugins: caveman, superpowers, memory tools", "kind": "plugins",
-     "marketplaces": ["JuliusBrussee/caveman", "anthropics/claude-plugins-official", "thedotmack/claude-mem"],
-     "plugins": ["caveman@caveman", "superpowers@claude-plugins-official", "claude-md-management@claude-plugins-official", "skill-creator@claude-plugins-official", "ralph-loop@claude-plugins-official", "claude-mem@thedotmack"]},
-
-    {"id": "skills-viral", "group": "marketing", "label": "Viral content skills (hooks, captions, short-form)", "kind": "skills", "repo": "vyralcontent/content-skills",
-     "skills": ["viral-hooks", "viral-captions-and-ctas", "viral-short-form", "viral-short-form-ideas"],
-     "edition_skills": {"youtube": ["viral-youtube-shorts"], "instagram": ["viral-instagram-reels"]}},
-    {"id": "skills-marketing", "group": "marketing", "label": "Marketing skills (strategy, copy, psychology, analytics)", "kind": "skills", "repo": "coreyhaines31/marketingskills",
-     "skills": ["content-strategy", "copywriting", "copy-editing", "marketing-psychology", "social", "analytics", "ab-testing", "marketing-ideas", "competitor-profiling"]},
-    {"id": "skills-neesmo-rules", "group": "marketing", "label": "Neesmo's viral rules (what worked on our own channels)", "kind": "local-skill", "path": "studio/skills/neesmo-viral-rules"},
-
-    {"id": "skills-drawing", "group": "content", "label": "Claude Drawing (80+ art styles drawn by code; makes your avatars and banners)", "kind": "git-skill", "repo": "https://github.com/cloveric/claude-drawing-skill.git", "name": "claude-drawing-skill", "post_pip": "lib/../requirements.txt", "required": true},
-    {"id": "skills-huashu", "group": "content", "label": "Huashu Art Motion (animated explainer scenes)", "kind": "skills", "repo": "alchaincyf/huashu-art-motion", "skills": ["huashu-art-motion"]},
-    {"id": "skills-bang", "group": "content", "label": "Bang Motion (cinematic motion graphics)", "kind": "skills", "repo": "bangtutorial/bang-motion", "skills": ["bang-motion"]},
-    {"id": "skills-edit", "group": "content", "label": "Short editing and clipping", "kind": "skills", "repo": "Melvynx/video-agent-skills", "skills": ["short-editing", "clips"]},
-    {"id": "skills-captions", "group": "content", "label": "FFmpeg captions and subtitles", "kind": "skills", "repo": "JosiahSiegel/claude-plugin-marketplace", "skills": ["ffmpeg-captions-subtitles"]},
-    {"id": "skills-ffmpeg", "group": "content", "label": "FFmpeg toolkit", "kind": "skills", "repo": "digitalsamba/claude-code-video-toolkit", "skills": ["ffmpeg"]},
-    {"id": "skills-voice", "group": "content", "label": "VoiceStudio (free local voiceovers and dubbing)", "kind": "skills", "repo": "debpalash/VoiceStudio", "skills": ["voicestudio"]},
-    {"id": "skills-mpt", "group": "content", "label": "MoneyPrinterTurbo (topic to finished video, free stock footage)", "kind": "skills", "repo": "harry0703/MoneyPrinterTurbo", "skills": ["moneyprinterturbo-video"]},
-    {"id": "skills-vox", "group": "content", "label": "Vox-style explainers (only runs if you add your own Atlas Cloud key)", "kind": "local-skill", "path": "studio/skills/vox-explainer-skill"},
-
-    {"id": "skills-analyse", "group": "analysis", "label": "Video analysis (frame-by-frame checks)", "kind": "skills", "repo": "fabriqaai/ffmpeg-analyse-video-skill", "skills": ["ffmpeg-analyse-video"]},
-    {"id": "skills-watch", "group": "analysis", "label": "Watch videos (learn from top creators)", "kind": "skills", "repo": "bradautomates/claude-video", "skills": ["watch"]},
-    {"id": "skills-observer", "group": "analysis", "label": "Task observer (learns from every run)", "kind": "skills", "repo": "rebelytics/one-skill-to-rule-them-all", "skills": ["task-observer"]},
-
-    {"id": "github", "group": "connect", "label": "GitHub (private backup of every channel)", "kind": "connect", "check_cmd": "gh auth status",
-     "login": {"title": "Connect GitHub", "action": "github", "steps": [
-       "Make a free account at github.com if you don't have one.",
-       "Press Connect. Neesmo shows a short code: open github.com/login/device, type the code, and allow.",
-       "Neesmo makes one private repository per channel, so nothing is ever lost."]}},
-    {"id": "youtube", "group": "connect", "edition": "youtube", "label": "YouTube channel", "kind": "connect", "check_file": "{conf}/studio/youtube_token.json",
-     "login": {"title": "Connect YouTube", "action": "youtube", "steps": [
-       "Open console.cloud.google.com, make a project (free), and turn on 'YouTube Data API v3' and 'YouTube Analytics API'.",
-       "Under 'Google Auth Platform', set the app to External, add yourself as a test user, then make an OAuth client of type 'Desktop app' and download its JSON.",
-       "Upload that JSON here, press Connect, and allow access with the Google account that owns the channel."]}},
-    {"id": "instagram", "group": "connect", "edition": "instagram", "label": "Instagram account", "kind": "connect", "check_file": "{conf}/studio/instagram.json",
-     "login": {"title": "Connect Instagram", "action": "instagram", "steps": [
-       "In the Instagram app: Settings > Account type > switch to a free Professional (Creator) account.",
-       "Make a free app at developers.facebook.com (type 'Business'), add 'Instagram' with 'Instagram API with Instagram Login'.",
-       "Generate a token for your account there and paste it here with your app id. Neesmo checks it and keeps it only on this machine."]}}
-  ]
+ "_note": "What Neesmo Studio installs on first run. Only free tools: nothing here needs paid credits or tokens (Vox explainers only run if the owner adds their own key). Items with 'login' need one step from the owner; Neesmo guides them. edition: all | youtube | instagram.",
+ "kit": "~/.neesmo-kit",
+ "items": [
+  {
+   "id": "ffmpeg",
+   "group": "general",
+   "label": "FFmpeg (video tools)",
+   "kind": "apt",
+   "pkg": "ffmpeg",
+   "check": "ffmpeg",
+   "required": true
+  },
+  {
+   "id": "tmux",
+   "group": "general",
+   "label": "tmux (keeps agent sessions alive)",
+   "kind": "apt",
+   "pkg": "tmux",
+   "check": "tmux",
+   "required": true
+  },
+  {
+   "id": "gh",
+   "group": "general",
+   "label": "GitHub CLI",
+   "kind": "apt",
+   "pkg": "gh",
+   "check": "gh"
+  },
+  {
+   "id": "fonts",
+   "group": "general",
+   "label": "Fonts for captions",
+   "kind": "apt",
+   "pkg": "fonts-dejavu-core fonts-noto-core",
+   "check_file": "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+  },
+  {
+   "id": "pydeps",
+   "group": "general",
+   "label": "Python tools (images, voice, uploads)",
+   "kind": "pip",
+   "pkg": "pillow numpy edge-tts google-api-python-client google-auth-oauthlib yt-dlp",
+   "check_py": "edge_tts"
+  },
+  {
+   "id": "playwright",
+   "group": "general",
+   "label": "Headless browser for rendering",
+   "kind": "npm-g",
+   "pkg": "playwright",
+   "post": "npx -y playwright install --with-deps chromium",
+   "check_glob": "~/.cache/ms-playwright/chromium-*"
+  },
+  {
+   "id": "omniroute",
+   "group": "general",
+   "label": "OmniRoute (free AI models for plain text jobs)",
+   "kind": "npm-g",
+   "pkg": "omniroute",
+   "check": "omniroute",
+   "login": {
+    "optional": true,
+    "title": "Add free model keys (optional)",
+    "steps": [
+     "Make a free Gemini key at aistudio.google.com/apikey and a free Groq key at console.groq.com/keys.",
+     "Paste each key in Settings > System > Free models. Neesmo keeps them only on this machine.",
+     "Skip this and Neesmo uses Claude for everything (works fine, costs a bit more of your Claude plan)."
+    ]
+   }
+  },
+  {
+   "id": "claude-mem",
+   "group": "general",
+   "label": "claude-mem (long-term memory)",
+   "kind": "cmd",
+   "run": "npx -y claude-mem install --ide claude-code && npx -y claude-mem start",
+   "check_dir": "~/.claude-mem"
+  },
+  {
+   "id": "agent-reach",
+   "group": "general",
+   "label": "Agent Reach (reads YouTube, Instagram, Reddit for research)",
+   "kind": "cmd",
+   "run": "uv tool install https://github.com/Panniantong/Agent-Reach/releases/latest/download/agent-reach.zip && agent-reach setup",
+   "check": "agent-reach",
+   "needs": "uv"
+  },
+  {
+   "id": "mkt-claude-plugins",
+   "group": "general",
+   "label": "Claude plugins: caveman, superpowers, memory tools",
+   "kind": "plugins",
+   "marketplaces": [
+    "JuliusBrussee/caveman",
+    "anthropics/claude-plugins-official",
+    "thedotmack/claude-mem"
+   ],
+   "plugins": [
+    "caveman@caveman",
+    "superpowers@claude-plugins-official",
+    "claude-md-management@claude-plugins-official",
+    "skill-creator@claude-plugins-official",
+    "ralph-loop@claude-plugins-official",
+    "claude-mem@thedotmack"
+   ]
+  },
+  {
+   "id": "skills-viral",
+   "group": "marketing",
+   "label": "Viral content skills (hooks, captions, short-form)",
+   "kind": "skills",
+   "repo": "vyralcontent/content-skills",
+   "skills": [
+    "viral-hooks",
+    "viral-captions-and-ctas",
+    "viral-short-form",
+    "viral-short-form-ideas"
+   ],
+   "edition_skills": {
+    "youtube": [
+     "viral-youtube-shorts"
+    ],
+    "instagram": [
+     "viral-instagram-reels"
+    ]
+   }
+  },
+  {
+   "id": "skills-marketing",
+   "group": "marketing",
+   "label": "Marketing skills (strategy, copy, psychology, analytics)",
+   "kind": "skills",
+   "repo": "coreyhaines31/marketingskills",
+   "skills": [
+    "content-strategy",
+    "copywriting",
+    "copy-editing",
+    "marketing-psychology",
+    "social",
+    "analytics",
+    "ab-testing",
+    "marketing-ideas",
+    "competitor-profiling",
+    "customer-research",
+    "reverse-engineer-marketing"
+   ]
+  },
+  {
+   "id": "skills-neesmo-rules",
+   "group": "marketing",
+   "label": "Neesmo's viral rules (what worked on our own channels)",
+   "kind": "local-skill",
+   "path": "studio/skills/neesmo-viral-rules"
+  },
+  {
+   "id": "skills-neesmo-director",
+   "group": "marketing",
+   "label": "Neesmo's film director (script review + Hollywood-style shot lists that learn from views)",
+   "kind": "local-skill",
+   "path": "studio/skills/neesmo-director"
+  },
+  {
+   "id": "skills-neesmo-automator",
+   "group": "marketing",
+   "label": "Neesmo's automator (turns your automatic tasks into scripts that run without AI)",
+   "kind": "local-skill",
+   "path": "studio/skills/neesmo-automator"
+  },
+  {
+   "id": "skills-seedance-prompter",
+   "group": "content",
+   "label": "Seedance 2.5 Prompter (tagged, timed video prompts from a Blender camera reference and still anchors)",
+   "kind": "local-skill",
+   "path": "studio/skills/seedance-2-5-prompter"
+  },
+  {
+   "id": "skills-video-director",
+   "group": "marketing",
+   "label": "Video Director (film craft: hook in 3 s, one hero moment, reads, sound on the same clock, plus a video QA script)",
+   "kind": "local-skill",
+   "path": "studio/skills/video-director"
+  },
+  {
+   "id": "skills-3d",
+   "group": "content",
+   "label": "Neesmo 3D engine (real 3D objects, real light, depth of field: videos that look like reality with a filter)",
+   "kind": "local-skill",
+   "path": "studio/skills/neesmo-3d",
+   "required": true
+  },
+  {
+   "id": "skills-threejs",
+   "group": "content",
+   "label": "Three.js skills (3D scenes, lighting, materials, post effects)",
+   "kind": "skills",
+   "repo": "cloudai-x/threejs-skills",
+   "skills": [
+    "threejs-fundamentals",
+    "threejs-lighting",
+    "threejs-materials",
+    "threejs-textures",
+    "threejs-geometry",
+    "threejs-animation",
+    "threejs-shaders",
+    "threejs-postprocessing"
+   ]
+  },
+  {
+   "id": "skills-drawing",
+   "group": "content",
+   "label": "Claude Drawing (80+ art styles drawn by code; makes your avatars and banners)",
+   "kind": "git-skill",
+   "repo": "https://github.com/cloveric/claude-drawing-skill.git",
+   "name": "claude-drawing-skill",
+   "post_pip": "lib/../requirements.txt",
+   "required": true
+  },
+  {
+   "id": "skills-huashu",
+   "group": "content",
+   "label": "Huashu Art Motion (animated explainer scenes)",
+   "kind": "skills",
+   "repo": "alchaincyf/huashu-art-motion",
+   "skills": [
+    "huashu-art-motion"
+   ]
+  },
+  {
+   "id": "skills-bang",
+   "group": "content",
+   "label": "Bang Motion (cinematic motion graphics)",
+   "kind": "skills",
+   "repo": "bangtutorial/bang-motion",
+   "skills": [
+    "bang-motion"
+   ]
+  },
+  {
+   "id": "skills-edit",
+   "group": "content",
+   "label": "Short editing and clipping",
+   "kind": "skills",
+   "repo": "Melvynx/video-agent-skills",
+   "skills": [
+    "short-editing",
+    "clips"
+   ]
+  },
+  {
+   "id": "skills-captions",
+   "group": "content",
+   "label": "FFmpeg captions and subtitles",
+   "kind": "skills",
+   "repo": "JosiahSiegel/claude-plugin-marketplace",
+   "skills": [
+    "ffmpeg-captions-subtitles"
+   ]
+  },
+  {
+   "id": "skills-ffmpeg",
+   "group": "content",
+   "label": "FFmpeg toolkit",
+   "kind": "skills",
+   "repo": "digitalsamba/claude-code-video-toolkit",
+   "skills": [
+    "ffmpeg"
+   ]
+  },
+  {
+   "id": "skills-voice",
+   "group": "content",
+   "label": "VoiceStudio (free local voiceovers and dubbing)",
+   "kind": "skills",
+   "repo": "debpalash/VoiceStudio",
+   "skills": [
+    "voicestudio"
+   ]
+  },
+  {
+   "id": "skills-mpt",
+   "group": "content",
+   "label": "MoneyPrinterTurbo (topic to finished video, free stock footage)",
+   "kind": "skills",
+   "repo": "harry0703/MoneyPrinterTurbo",
+   "skills": [
+    "moneyprinterturbo-video"
+   ]
+  },
+  {
+   "id": "skills-vox",
+   "group": "content",
+   "label": "Vox-style explainers (only runs if you add your own Atlas Cloud key)",
+   "kind": "local-skill",
+   "path": "studio/skills/vox-explainer-skill"
+  },
+  {
+   "id": "skills-blocky-3d",
+   "group": "content",
+   "label": "Blocky 3D style (toy cartoon in Three.js, the reels look; preferred for 3D animation, with character/prop kit and design sheet)",
+   "kind": "local-skill",
+   "path": "studio/skills/neesmo-blocky-3d"
+  },
+  {
+   "id": "skills-cel-cartoon",
+   "group": "content",
+   "label": "Cartoon style (old hand-inked cartoon cel drawn in code; preferred for stories about characters)",
+   "kind": "local-skill",
+   "path": "studio/skills/neesmo-cel-cartoon"
+  },
+  {
+   "id": "skills-sfx",
+   "group": "content",
+   "label": "Sound effects (designed SFX from synthesis and CC0 recordings, peaks on the impact frame)",
+   "kind": "local-skill",
+   "path": "studio/skills/sound-effects"
+  },
+  {
+   "id": "skills-lemo",
+   "group": "content",
+   "label": "Lemo-Opuscar (short films made entirely in code, many film styles)",
+   "kind": "skills",
+   "repo": "lemomo-ai/lemo-opuscar",
+   "skills": [
+    "lemo-opuscar"
+   ]
+  },
+  {
+   "id": "skills-video-editing",
+   "group": "content",
+   "label": "Video editing (cut and structure real footage)",
+   "kind": "skills",
+   "repo": "affaan-m/ECC",
+   "skills": [
+    "video-editing"
+   ]
+  },
+  {
+   "id": "skills-nano-banana",
+   "group": "content",
+   "label": "Nano Banana Pro (Gemini stills and anchor frames; uses your free Gemini key)",
+   "kind": "skills",
+   "repo": "steipete/agent-scripts",
+   "skills": [
+    "nano-banana-pro"
+   ]
+  },
+  {
+   "id": "skills-analyse",
+   "group": "analysis",
+   "label": "Video analysis (frame-by-frame checks)",
+   "kind": "skills",
+   "repo": "fabriqaai/ffmpeg-analyse-video-skill",
+   "skills": [
+    "ffmpeg-analyse-video"
+   ]
+  },
+  {
+   "id": "skills-watch",
+   "group": "analysis",
+   "label": "Watch videos (learn from top creators)",
+   "kind": "skills",
+   "repo": "bradautomates/claude-video",
+   "skills": [
+    "watch"
+   ]
+  },
+  {
+   "id": "skills-verify",
+   "group": "analysis",
+   "label": "Verify and stop (the checker proves the work is done, adds nothing)",
+   "kind": "skills",
+   "repo": "JuliusBrussee/caveman",
+   "skills": [
+    "verify-and-stop"
+   ]
+  },
+  {
+   "id": "skills-observer",
+   "group": "analysis",
+   "label": "Task observer (learns from every run)",
+   "kind": "skills",
+   "repo": "rebelytics/one-skill-to-rule-them-all",
+   "skills": [
+    "task-observer"
+   ]
+  },
+  {
+   "id": "github",
+   "group": "connect",
+   "label": "GitHub (private backup of every channel)",
+   "kind": "connect",
+   "check_cmd": "gh auth status",
+   "login": {
+    "title": "Connect GitHub",
+    "action": "github",
+    "steps": [
+     "Make a free account at github.com if you don't have one.",
+     "Press Connect. Neesmo shows a short code: open github.com/login/device, type the code, and allow.",
+     "Neesmo makes one private repository per channel, so nothing is ever lost."
+    ]
+   }
+  }
+ ],
+ "account_guides": {
+  "youtube": {
+   "title": "Connect YouTube",
+   "action": "youtube",
+   "steps": [
+    "Open console.cloud.google.com, make a project (free), and turn on 'YouTube Data API v3' and 'YouTube Analytics API'.",
+    "Under 'Google Auth Platform', set the app to External, add yourself as a test user, then make an OAuth client of type 'Desktop app' and download its JSON.",
+    "Upload that JSON here once (all your channels share it), press Connect, and allow access with the Google account that owns THIS channel."
+   ],
+   "label": "YouTube channel"
+  },
+  "instagram": {
+   "title": "Connect Instagram",
+   "action": "instagram",
+   "steps": [
+    "Instagram: in the app's Instagram API setup, generate a token for your account and paste it here. It lasts 60 days; Neesmo renews it by itself."
+   ],
+   "label": "Instagram account"
+  },
+  "facebook": {
+   "title": "Connect Facebook",
+   "action": "facebook",
+   "steps": [
+    "Facebook: open Graph API Explorer (https://developers.facebook.com/tools/explorer), pick your app, ask for pages_show_list, pages_manage_posts, pages_read_engagement and publish_video, choose your Page as the token, then paste the Page token and the Page ID here."
+   ],
+   "label": "Facebook Page (Reels)"
+  },
+  "meta": {
+   "title": "Set up Meta once (Instagram and Facebook)",
+   "action": "meta",
+   "label": "Meta developer app",
+   "steps": [
+    "Switch the Instagram account to Professional (Creator or Business). It is free: Instagram settings > Account type.",
+    "Create a Facebook Page and link it to that Instagram account. Reels on Facebook go to a Page, not a personal profile.",
+    "Make a free Meta developer account at https://developers.facebook.com and create one app, type \"Business\". Add the products \"Instagram API with Instagram Login\" and \"Facebook Login for Business\".",
+    "App roles: add yourself. While the app stays in Development mode it can post to your own accounts, no Meta review needed."
+   ],
+   "done": "Done: Neesmo posts at your time slots after you approve each video (Instagram allows about 50 API posts a day)."
+  }
+ }
 }

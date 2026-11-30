@@ -17,6 +17,8 @@ You run in a fresh, short session. Keep it lean: read only the files named here.
 - `viral-short-form-ideas` (or `content-strategy` for long videos) - pick the topic.
 - `viral-captions-and-ctas` - title, description, pinned comment.
 - `copywriting` or `marketing-psychology` when a line feels flat.
+- Optional: `reverse-engineer-marketing` or `competitor-profiling` to see what a top channel in the niche did, `customer-research`
+  to mine comments for the words viewers really use.
 The supervisor checks your session log: a skipped skill means the run is sent back.
 
 ## Check facts
@@ -34,3 +36,6 @@ list of claims; ask for a URL and a one-line quote per claim. Cut anything witho
 Append 1-3 short lines to `neesmo/board.md`, each starting with the role it is for, e.g.
 `- @producer 012: beat 4 needs a moving map of the trade route, not a still.`
 End your reply with one line: what you made.
+
+- Subagents you start use model "haiku"; use "sonnet" only if haiku's result is not good enough, "opus" only if sonnet's is not.
+- Anything repeatable that needs no judgment must be a Python script, not an AI step.

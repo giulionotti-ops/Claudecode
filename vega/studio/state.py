@@ -21,22 +21,26 @@ WARMUP_DAYS = 10     # use the new account like a normal person before posting
 TRIAL_DAYS = 7       # every video needs the owner's OK before it is scheduled
 
 # first-run steps, in order
-STEPS = ["install", "intro", "permissions", "name", "look", "warmup", "ready"]
+# (the per-agent setup - job, name, look, voice, accounts, warm-up - is the "New channel agent" wizard, see drafts below;
+# installs from before that kept step names like "name"/"look"/"warmup": they all count as "setup done")
+STEPS = ["install", "intro", "permissions", "ready"]
 
 DEFAULTS = {
     "edition": os.environ.get("NEESMO_EDITION", "youtube"),  # youtube | instagram | director (both; set by the license / build)
     "step": "install",
     "channel_name": "",
     "look": {},                    # {"style": ..., "avatar": path, "banner": path}
+    "voice": {},                   # {"mode": "clone", "ref": path} | {"mode": "stock"}
     "warmup_start": None,          # ISO date the 10 days started
     "warmup_done": None,           # ISO date the owner (or the clock) ended it
     "auto_permissions": None,      # True: agents don't ask before each step (fewer notifications)
     "notify": "important",         # important (videos + things that need you) | all | off
     "inspiration_hint_shown": False,
+    "drafts": {},                  # channel agents being set up in the wizard: {draft id: {...}}
 }
 
 
-EDITION_LABEL = {"youtube": "YouTube Studio", "instagram": "IG Studio", "director": "Director Studio"}
+EDITION_LABEL = {"youtube": "YouTube Studio", "instagram": "Socials Studio", "director": "Director Studio"}
 
 
 def platforms(edition: str | None = None) -> list[str]:
@@ -77,15 +81,35 @@ def save(**changes) -> dict:
     return s
 
 
-def warmup_left(s: dict | None = None) -> int | None:
-    """Days of warm-up still to go, 0 when over, None if it has not started."""
-    s = s or load()
-    if s.get("warmup_done"):
+def _left(w: dict) -> int | None:
+    if w.get("warmup_done"):
         return 0
-    if not s.get("warmup_start"):
+    if not w.get("warmup_start"):
         return None
-    start = dt.date.fromisoformat(s["warmup_start"])
+    start = dt.date.fromisoformat(w["warmup_start"])
     return max(0, WARMUP_DAYS - (dt.date.today() - start).days)
+
+
+def own_warmup(aid: str) -> bool:
+    raw = _read(channel_settings_path(aid), {})
+    return "warmup_start" in raw or "warmup_done" in raw
+
+
+def warmup_src(aid: str | None = None, s: dict | None = None) -> dict:
+    """Where the warm-up lives: the agent's own settings, or (agents made before per-agent setup) the global state."""
+    if aid:
+        if own_warmup(aid):
+            return _read(channel_settings_path(aid), {})
+    return s or load()
+
+
+def warmup_left(aid: str | None = None, s: dict | None = None) -> int | None:
+    """Days of warm-up still to go for this agent, 0 when over, None if it has not started."""
+    return _left(warmup_src(aid, s))
+
+
+def warmup_done(aid: str | None = None) -> bool:
+    return bool(warmup_src(aid).get("warmup_done"))
 
 
 def advance(step: str) -> dict:
@@ -118,6 +142,10 @@ CHANNEL_DEFAULTS = {
 }
 
 
+# set per agent by the wizard (absent on older agents, which then use the global values)
+CHANNEL_EXTRA = ("platforms", "job", "look", "voice", "warmup_start", "warmup_done")
+
+
 def channel(aid: str) -> dict:
     s = dict(CHANNEL_DEFAULTS)
     s.update(_read(channel_settings_path(aid), {}))
@@ -126,9 +154,70 @@ def channel(aid: str) -> dict:
 
 def save_channel(aid: str, **changes) -> dict:
     s = channel(aid)
-    s.update({k: v for k, v in changes.items() if k in CHANNEL_DEFAULTS})
+    s.update({k: v for k, v in changes.items() if k in CHANNEL_DEFAULTS or k in CHANNEL_EXTRA})
     _write(channel_settings_path(aid), s)
     return s
+
+
+def channel_platforms(aid: str) -> list[str]:
+    """What this agent posts to (youtube, instagram; Facebook rides along with instagram). Older agents: the edition's."""
+    p = _read(channel_settings_path(aid), {}).get("platforms")
+    return [x for x in p if x in ("youtube", "instagram")] if isinstance(p, list) and p else platforms()
+
+
+def channel_look(aid: str) -> dict:
+    raw = _read(channel_settings_path(aid), {})
+    return raw["look"] if isinstance(raw.get("look"), dict) else (load().get("look") or {})
+
+
+# ---------------------------------------------------------------- per-agent accounts (credentials)
+
+LEGACY_CRED = {"youtube": DIR / "youtube_token.json", "instagram": DIR / "instagram.json", "facebook": DIR / "facebook.json"}
+
+
+def connect_dir(aid: str) -> Path:
+    return channel_dir(aid) / "neesmo" / "connect"
+
+
+def cred_path(aid: str | None, platform: str) -> Path:
+    """The file holding this agent's login for a platform. Agents made before per-agent setup (no "platforms" in
+    their settings) keep using the old global file when they have none of their own."""
+    own = connect_dir(aid) / f"{platform}.json" if aid else LEGACY_CRED[platform]
+    if aid and not own.exists() and LEGACY_CRED[platform].exists() \
+            and "platforms" not in _read(channel_settings_path(aid), {}) and not _is_draft_aid(aid):
+        return LEGACY_CRED[platform]
+    return own
+
+
+def _is_draft_aid(aid: str) -> bool:
+    return any(d.get("aid") == aid for d in (load().get("drafts") or {}).values())
+
+
+# ---------------------------------------------------------------- drafts of the "New channel agent" wizard
+
+def drafts() -> dict:
+    return dict(load().get("drafts") or {})
+
+
+def draft(did: str) -> dict | None:
+    return drafts().get(did)
+
+
+def save_draft(did: str, **changes) -> dict:
+    d = drafts()
+    d[did] = {**d.get(did, {}), **changes}
+    save(drafts=d)
+    return d[did]
+
+
+def drop_draft(did: str) -> None:
+    d = drafts()
+    d.pop(did, None)
+    save(drafts=d)
+
+
+def draft_dir(did: str) -> Path:
+    return DIR / "drafts" / did
 
 
 def in_trial(aid: str) -> bool:

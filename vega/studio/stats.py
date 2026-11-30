@@ -11,24 +11,20 @@ from pathlib import Path
 from . import channel, state
 
 
-def platform(aid: str) -> str:
-    return state.load().get("edition", "youtube")
-
-
-def ids_of(v: dict) -> dict[str, str]:
-    """platform -> post id. Old videos only have platform_id (the install's single platform)."""
+def ids_of(v: dict, aid: str | None = None) -> dict[str, str]:
+    """platform -> post id. Old videos only have platform_id (the agent's first platform)."""
     ids = dict(v.get("platform_ids") or {})
     if v.get("platform_id") and not ids:
-        ids[state.platforms()[0]] = v["platform_id"]
+        ids[(state.channel_platforms(aid) if aid else state.platforms())[0]] = v["platform_id"]
     return ids
 
 
 def _api(name: str):
     if name == "instagram":
-        from . import instagram as api
-    else:
-        from . import youtube as api
-    return api
+        from . import instagram
+        return instagram
+    from . import youtube
+    return youtube
 
 
 def _history(aid: str, vid: str, plat: str, n: dict, today: str) -> None:
@@ -44,15 +40,15 @@ def _history(aid: str, vid: str, plat: str, n: dict, today: str) -> None:
 
 def pull(aid: str) -> dict:
     q = channel.queue(aid)
-    posted = [v for v in q if ids_of(v)]
+    posted = [v for v in q if ids_of(v, aid)]
     if not posted:
         return {}
     nums: dict[str, dict] = {}
-    for plat in state.platforms():
+    for plat in state.channel_platforms(aid):
         api = _api(plat)
-        ids = [ids_of(v)[plat] for v in posted if plat in ids_of(v)]
-        if ids and api.connected():
-            nums[plat] = api.stats(ids)
+        ids = [ids_of(v, aid)[plat] for v in posted if plat in ids_of(v, aid)]
+        if ids and api.connected(aid):
+            nums[plat] = api.stats(aid, ids)
     if not nums:          # no platform reachable: keep the numbers we have instead of writing zeros
         return channel.read_json(channel.paths(aid)["stats"], {})
     old = {r["id"]: r.get("platforms") or {} for r in channel.read_json(channel.paths(aid)["stats"], {}).get("videos", [])}
@@ -61,7 +57,7 @@ def pull(aid: str) -> dict:
     rows = []
     for v in posted:
         per = {}
-        for plat, pid in ids_of(v).items():
+        for plat, pid in ids_of(v, aid).items():
             n = (nums.get(plat) or {}).get(pid)
             if n:
                 per[plat] = n

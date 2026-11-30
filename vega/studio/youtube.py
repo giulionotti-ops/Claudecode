@@ -1,10 +1,11 @@
 """YouTube for channel agents: sign-in, scheduled uploads, banner, stats. Plain API calls, no tokens.
 
 The owner uses their own free Google Cloud "Desktop app" OAuth client (the setup guide walks them through it);
-its JSON goes to <conf>/studio/youtube_client.json, the sign-in token to <conf>/studio/youtube_token.json.
-Videos go up private with publishAt, so YouTube itself publishes them at the slot.
+its JSON goes to <conf>/studio/youtube_client.json (one Google Cloud app can sign in many channels, so it is shared).
+Each channel agent has its own sign-in token: <agent folder>/neesmo/connect/youtube.json (agents made before that
+keep using <conf>/studio/youtube_token.json). Videos go up private with publishAt, so YouTube itself publishes them.
 
-  python3 -m studio.youtube auth-url | auth-finish '<url>' | check | stats <aid>
+  python3 -m studio.youtube auth-url <aid> | auth-finish <aid> '<url>' | check <aid>
 """
 import datetime as dt
 import json
@@ -17,16 +18,22 @@ from zoneinfo import ZoneInfo
 from . import state
 
 SECRET = state.DIR / "youtube_client.json"
-TOKEN = state.DIR / "youtube_token.json"
-AUTH = state.DIR / "youtube_auth.json"
 SCOPES = ["https://www.googleapis.com/auth/youtube.upload", "https://www.googleapis.com/auth/youtube.force-ssl",
           "https://www.googleapis.com/auth/youtube.readonly", "https://www.googleapis.com/auth/yt-analytics.readonly"]
 REDIRECT = "http://localhost:8765/"
 LEAD = dt.timedelta(minutes=90)
 
 
-def connected() -> bool:
-    return TOKEN.exists()
+def _token(aid: str | None):
+    return state.cred_path(aid, "youtube")
+
+
+def _auth(aid: str | None) -> Path:
+    return (state.connect_dir(aid) if aid else state.DIR) / "youtube_auth.json"
+
+
+def connected(aid: str | None = None) -> bool:
+    return _token(aid).exists()
 
 
 def _flow():
@@ -36,43 +43,48 @@ def _flow():
     return Flow.from_client_secrets_file(str(SECRET), SCOPES, redirect_uri=REDIRECT)
 
 
-def auth_url() -> str:
+def auth_url(aid: str | None = None) -> str:
     f = _flow()
     url, st = f.authorization_url(prompt="consent", access_type="offline")
-    AUTH.write_text(json.dumps({"state": st, "code_verifier": getattr(f, "code_verifier", None)}))
-    os.chmod(AUTH, 0o600)
+    a = _auth(aid)
+    a.parent.mkdir(parents=True, exist_ok=True)
+    a.write_text(json.dumps({"state": st, "code_verifier": getattr(f, "code_verifier", None)}))
+    os.chmod(a, 0o600)
     return url
 
 
-def auth_finish(resp: str) -> dict:
-    st = json.loads(AUTH.read_text())
+def auth_finish(aid: str | None, resp: str) -> dict:
+    st = json.loads(_auth(aid).read_text())
     f = _flow()
     f.code_verifier = st.get("code_verifier")
     os.environ["OAUTHLIB_INSECURE_TRANSPORT"] = "1"   # localhost redirect; the code goes to Google over https
     f.fetch_token(authorization_response=resp.strip(), state=st["state"])
-    TOKEN.write_text(f.credentials.to_json())
-    os.chmod(TOKEN, 0o600)
-    AUTH.unlink(missing_ok=True)
-    return me()
+    tok = state.connect_dir(aid) / "youtube.json" if aid else state.DIR / "youtube_token.json"
+    tok.parent.mkdir(parents=True, exist_ok=True)
+    tok.write_text(f.credentials.to_json())
+    os.chmod(tok, 0o600)
+    _auth(aid).unlink(missing_ok=True)
+    return me(aid)
 
 
-def _creds():
+def _creds(aid: str | None = None):
     from google.auth.transport.requests import Request
     from google.oauth2.credentials import Credentials
-    creds = Credentials.from_authorized_user_file(str(TOKEN), SCOPES)
+    tok = _token(aid)
+    creds = Credentials.from_authorized_user_file(str(tok), SCOPES)
     if not creds.valid:
         creds.refresh(Request())
-        TOKEN.write_text(creds.to_json())
+        tok.write_text(creds.to_json())
     return creds
 
 
-def _yt():
+def _yt(aid: str | None = None):
     from googleapiclient.discovery import build
-    return build("youtube", "v3", credentials=_creds(), cache_discovery=False)
+    return build("youtube", "v3", credentials=_creds(aid), cache_discovery=False)
 
 
-def me() -> dict:
-    c = _yt().channels().list(part="snippet,statistics", mine=True).execute()["items"][0]
+def me(aid: str | None = None) -> dict:
+    c = _yt(aid).channels().list(part="snippet,statistics", mine=True).execute()["items"][0]
     return {"id": c["id"], "title": c["snippet"]["title"], "subscribers": c["statistics"].get("subscriberCount")}
 
 
@@ -90,7 +102,7 @@ def next_slot(times: list[str], taken: list[dt.datetime], tz: str = "") -> dt.da
         day += dt.timedelta(days=1)
 
 
-def upload(v: dict, when: dt.datetime | None) -> str:
+def upload(aid: str | None, v: dict, when: dt.datetime | None) -> str:
     """Upload one queue item (absolute paths). Returns the YouTube video id."""
     from googleapiclient.http import MediaFileUpload
     status = {"privacyStatus": "private", "selfDeclaredMadeForKids": False}
@@ -98,7 +110,7 @@ def upload(v: dict, when: dt.datetime | None) -> str:
         status["publishAt"] = when.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     body = {"snippet": {"title": (v.get("title") or "")[:100], "description": (v.get("description") or "")[:5000],
                         "tags": v.get("tags") or [], "categoryId": v.get("category", "27")}, "status": status}
-    yt = _yt()
+    yt = _yt(aid)
     req = yt.videos().insert(part="snippet,status", body=body,
                              media_body=MediaFileUpload(v["video"], mimetype="video/mp4", chunksize=8 << 20, resumable=True))
     resp, tries = None, 0
@@ -127,21 +139,21 @@ def upload(v: dict, when: dt.datetime | None) -> str:
     return vid
 
 
-def set_banner(path: str) -> bool:
+def set_banner(aid: str | None, path: str) -> bool:
     """Upload the chosen banner (2560x1440). The avatar has no API: the guide shows where to set it."""
     from googleapiclient.http import MediaFileUpload
-    yt = _yt()
+    yt = _yt(aid)
     url = yt.channelBanners().insert(media_body=MediaFileUpload(path, mimetype="image/jpeg")).execute()["url"]
-    cid = me()["id"]
+    cid = me(aid)["id"]
     yt.channels().update(part="brandingSettings", body={"id": cid, "brandingSettings": {"image": {"bannerExternalUrl": url}}}).execute()
     return True
 
 
-def stats(ids: list[str]) -> dict[str, dict]:
+def stats(aid: str | None, ids: list[str]) -> dict[str, dict]:
     """Views/likes/comments from the Data API plus % viewed and subs from the Analytics API."""
     from googleapiclient.discovery import build
     out: dict[str, dict] = {}
-    yt = _yt()
+    yt = _yt(aid)
     for i in range(0, len(ids), 50):
         r = yt.videos().list(part="statistics,snippet", id=",".join(ids[i:i + 50])).execute()
         for it in r.get("items", []):
@@ -149,7 +161,7 @@ def stats(ids: list[str]) -> dict[str, dict]:
             out[it["id"]] = {"views": int(s.get("viewCount", 0)), "likes": int(s.get("likeCount", 0)),
                              "comments": int(s.get("commentCount", 0)), "published": it["snippet"].get("publishedAt")}
     try:
-        ya = build("youtubeAnalytics", "v2", credentials=_creds(), cache_discovery=False)
+        ya = build("youtubeAnalytics", "v2", credentials=_creds(aid), cache_discovery=False)
         start = (dt.date.today() - dt.timedelta(days=90)).isoformat()
         for i in range(0, len(ids), 200):
             r = ya.reports().query(ids="channel==MINE", startDate=start, endDate=dt.date.today().isoformat(),
@@ -162,10 +174,10 @@ def stats(ids: list[str]) -> dict[str, dict]:
     return out
 
 
-def detail(video_id: str, days: int = 28) -> dict:
+def detail(aid: str | None, video_id: str, days: int = 28) -> dict:
     """Numbers for one video's detail page: totals, daily views/likes, traffic sources, search terms."""
     from googleapiclient.discovery import build
-    ya = build("youtubeAnalytics", "v2", credentials=_creds(), cache_discovery=False)
+    ya = build("youtubeAnalytics", "v2", credentials=_creds(aid), cache_discovery=False)
     end = dt.date.today().isoformat()
     start = (dt.date.today() - dt.timedelta(days=days)).isoformat()
     base = dict(ids="channel==MINE", startDate=start, endDate=end, filters=f"video=={video_id}")
@@ -191,10 +203,10 @@ def detail(video_id: str, days: int = 28) -> dict:
 if __name__ == "__main__":
     a = sys.argv[1:]
     if a[:1] == ["auth-url"]:
-        print(auth_url())
+        print(auth_url(a[1] if len(a) > 1 else None))
     elif a[:1] == ["auth-finish"]:
-        print(auth_finish(a[1]))
+        print(auth_finish(a[1], a[2]))
     elif a[:1] == ["check"]:
-        print(me())
+        print(me(a[1] if len(a) > 1 else None))
     else:
         print(__doc__)

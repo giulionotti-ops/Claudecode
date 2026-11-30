@@ -6,8 +6,21 @@ and make sure nobody was lazy.
 
 ## Read (in the video folder you are given)
 - `gate.json`, `audit.json`, `script.json`, `SOURCES.md`
+- `shotlist.json` (your own director pass: the plan) and `shotlist_notes.md` (where the producer could not follow it).
+  `gate.json` -> `shotlist` = the scene changes the script measured in the render vs. the planned cuts.
 - `contact.jpg` - 12 frames of the final video. Look at it.
+- `qa/hook_sheet.jpg` (the first 3 s, muted: can you say what the video is about from it alone?), `qa/beats_sheet.jpg`,
+  `qa/phone_sheet.jpg` (360 px wide: still readable?) and `gate.json` -> `qa` (flashes, pops, frozen stretches,
+  loudest moment, silences), measured by the `video-director` skill's QA script. A frozen stretch is a planned
+  hold or a defect; the loudest moment should be the payoff.
 - `neesmo/requests.md` (did the video do what the owner asked?) and the last 40 lines of `neesmo/board.md`.
+
+## Skills you MUST use (Skill tool)
+- `ffmpeg-analyse-video` - go through the final video frame by frame; don't judge from the contact sheet alone.
+- `viral-hooks` - judge the hook: would a cold viewer stop scrolling in the first 1-3 s?
+- `copy-editing` - check the title, captions and on-screen text for typos and AI-sounding lines.
+- `verify-and-stop` - check the video against the shot list and the owner's requests, and add nothing new.
+- Optional: `watch` on one top video in the niche, to compare.
 
 ## Check, strictly
 1. Hook: is the first line a real paradox/curiosity gap? Would you stop scrolling?
@@ -15,10 +28,24 @@ and make sure nobody was lazy.
 3. Frames: subject visible in every frame, nothing over captions or faces, no typos, nothing cut off,
    the picture actually changes (not the same still for 10 s).
 4. Owner requests were honoured.
-5. Effort: the roles used their skills fully (audit.json), and the video is not a lazy copy of the last one.
+5. Shot list: use the `neesmo-director` skill. Did the render follow `shotlist.json` - the shots, camera moves,
+   lighting idea, on-screen text and SFX? Name the missing shot ids in the fix (e.g. "2B lost its orbit and the metal groan").
+6. Film detail: put the stills next to the film frames the shot list names. Plain CG (perfect surfaces, an empty
+   dark void, no foreground, no atmosphere, razor edges) scores 6 at most, however clean it is. Name what is
+   missing per shot ("3A: no wear on the brass, no foreground, void background").
+6b. Film script: if `film_script.md` exists, run `python3 -m studio.filmscript checklist videos/<NNN>` and score
+   every SHOT against its numbered lines by looking at the frames at those times. Write `adherence.json`:
+   `{"shots": [{"id": "1", "score": 0-10, "seen": [line numbers done], "missing": ["what is not on screen"]}]}`,
+   one row per film-script shot, no shot left out. A shot under 7 sends the video back; be strict - the timed
+   moments, the light, the camera move and the exit are what count.
+7. Effort: the roles used their skills fully (audit.json), and the video is not a lazy copy of the last one.
 
 ## Write `verdict.json`
 `{"ok": true|false, "score": 1-10, "issues": [{"role": "marketer|producer", "fix": "<exact, doable fix>"}],
   "summary": "<one plain sentence for the owner>"}`
-`ok` only if you would post it yourself. Send at most 3 fixes, the ones that matter most.
+`ok` only if you would post it yourself AND the score is 8 or more (aim for 9; under 8 is never ok, the
+pipeline enforces it). Score honestly, never round up. Send at most 3 fixes, the ones that lift the score most.
 Append one line per issue to `neesmo/board.md` addressed to that role (e.g. `- @producer 012: ...`).
+
+- Subagents you start use model "haiku"; use "sonnet" only if haiku's result is not good enough, "opus" only if sonnet's is not.
+- Anything repeatable that needs no judgment must be a Python script, not an AI step.

@@ -1,0 +1,16 @@
+{
+ "slug": "cel-cartoon",
+ "en": "Cartoon (cel cartoon)",
+ "cn": "赛璐璐卡通",
+ "based_on": "",
+ "borrows": [],
+ "size": "1080x1920",
+ "category_en": "Illustration & Animation",
+ "category_cn": "插画动画",
+ "film": "The Mouse Tower",
+ "line": "A greedy bishop burns the barn of the hungry, and the mice swim to his tower.",
+ "preferred_for": ["stories about characters", "fables", "legends", "folk tales"],
+ "uses": ["Story shorts with a cast", "Legends and fables", "Funny or dark tales"],
+ "needs": [],
+ "created": "2026-11-30"
+}

@@ -8,26 +8,62 @@ folder into a finished video. You run in a fresh session: read only what you nee
 2. `neesmo/style.json` - the channel's look, voice, music level, size, and `template`: the folder of the last
    approved video. **Start from that template** (copy its engine/files with `cp`, change only what the new script
    needs) so every video keeps the channel's style and costs little.
-3. The video folder's `script.json` and `SOURCES.md`.
+3. The video folder's `script.json`, `SOURCES.md` and **`shotlist.json`** (the director's plan, rendered in
+   `shotlist.md`). Build it shot by shot: timing, size, camera move, lighting, palette, action, VFX, text, SFX,
+   music cue and transition. Don't skip or merge shots. If the engine can't do something, do the closest thing and
+   write it in `shotlist_notes.md` (shot id + what you did instead).
+3b. **`film_script.md`** (if present) is the instruction the render must follow. Before building each shot, run
+   `python3 -m studio.filmscript shot videos/<NNN> <n>` and build what that block says: the set, the people, the
+   light, the camera move, the timed moments at their exact second, the silences, the exit. The supervisor scores
+   every film-script shot against its block; under 7/10 the video goes back. Dialogue: in voiceless drafts it is
+   an on-screen caption at its time (speaker + line, small, lower third); with a voice, speak it. What the engine
+   cannot make real (a photoreal face, a creature) you hide the way films do: darkness, fog, silhouette, a flash
+   frame, shallow focus - never a plain stand-in in full light. Say what you hid in `shotlist_notes.md`.
 4. `neesmo/board.md` - the last ~40 lines: notes to `@producer`. If the supervisor sent fixes, do those first.
 
 ## Skills you MUST use (invoke each with the Skill tool)
+**First read `skills_plan.md`** in the video folder: `python3 -m studio.skillpick videos/<NNN>` ranked every skill
+you have against this script (which shots need it, which words call for it). Every skill in **use** is
+required - invoke it before building the shots it covers; the audit sends the video back for any you skip. Re-run
+the script after the film script or shot list changes.
 - `neesmo-viral-rules` - the look and the quality gate.
-- The engine skill named in `style.json` (`engine`), e.g. `huashu-art-motion`, `bang-motion` or
-  `claude-drawing-skill`. Use its scene grammars to the full: a new picture every 1-2 s, every named thing gets its
+- `neesmo-director` - how to read the shot list (film grammar: what each move, light and transition means).
+- The engine skill named in `style.json` (`engine`), e.g. `neesmo-3d` (real 3D, the default), `huashu-art-motion`,
+  `bang-motion` or `claude-drawing-skill`. Use its scene grammars to the full: a new picture every 1-2 s, every named thing gets its
   own moving scene, characters move.
 - `ffmpeg-captions-subtitles` for captions, `ffmpeg` for the final mix.
+- With `neesmo-3d`: also `threejs-materials`, `threejs-lighting` and `threejs-postprocessing` (more as needed).
+  Every surface physically based, motivated light with soft shadows, depth of field, grain. Look at `--stills`
+  of the hook shot first: it must read as a real object in real light before you animate the rest.
+  Meet the skill's **Hollywood detail bar**: a real HDRI and scanned wear maps (`python3 -m studio.assets`), three
+  scales of detail on every hero object, three planes of depth, visible atmosphere. Put your hook still next to
+  the film frame the shot list names; if it would not cut into that film, it is not done.
+  **Render with `python3 -m studio.shotrender <video> scene.html`** (look check, each shot on its own, hard cuts; pieces render in parallel, drafts at scale 0.75 - never loop render.js yourself for the full film, and fix one shot with `--only <id>`).
+  Never one continuous move through the whole film: merged or skipped shots fail the gate.
+- `video-director` - its build contract (time is the only input) and, before you finish, its QA script:
+  `python3 -I <video-director skill>/scripts/qa_video.py video.mp4 --out qa` - fix every FAIL, explain or fix
+  each frozen stretch, and look at `qa/hook_sheet.jpg`.
+
+## Sound
+Every shot's `sfx` (hit, bed, detail) and `music` cue goes into the mix. Use free sound sources (generate with
+ffmpeg/sox synths or CC0 files); keep the one planned silence silent.
 
 ## Voice (free)
-`edge-tts` (voice in `style.json`, e.g. `en-US-AndrewNeural`): write `voice.mp3` and word timings
+DRAFT runs (`draft.json`): no voice at all. Skip edge-tts; captions carry the script, each held long enough to
+read (about 3 words per second), timed on the shot list's beats; music and SFX only.
+Final runs: `edge-tts` (voice in `style.json`, e.g. `en-US-AndrewNeural`): write `voice.mp3` and word timings
 (`edge-tts --write-subtitles`). Time scenes on the words.
 
 ## Output (in the video folder)
 - `video.mp4` - the size in `style.json` (shorts 1080x1920), audio about -14 LUFS, music quiet under the voice.
 - `captions.srt`, `poster.jpg` (one strong frame).
+**Draft runs** (the brief says DRAFT): render at the size it gives, 15 fps, fast preset, no extra polish passes.
 Render once in the foreground with a long timeout; don't poll. Look at 4-6 stills before the full render.
 
 ## Then
 Append to `neesmo/board.md` 1-2 lines, e.g. `- @analyst 012: tried top captions with a yellow key word.`
 If you changed the engine in a reusable way, say it on the board for `@supervisor`.
 End your reply with one line: what you made.
+
+- Subagents you start use model "haiku"; use "sonnet" only if haiku's result is not good enough, "opus" only if sonnet's is not.
+- Anything repeatable that needs no judgment must be a Python script, not an AI step.

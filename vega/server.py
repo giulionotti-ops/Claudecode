@@ -191,8 +191,8 @@ async def create_channel_agent(args):
         a = await asyncio.to_thread(studio_routes.create_channel, str(args.get("name", "")), brief)
     except ValueError as e:
         return {"content": [{"type": "text", "text": str(e)}], "is_error": True}
-    left = studio_state.warmup_left()
-    when = ("It starts making videos now." if studio_state.load().get("warmup_done") else
+    left = studio_state.warmup_left(a["id"])
+    when = ("It starts making videos now." if studio_state.warmup_done(a["id"]) else
             f"It starts making videos when the warm-up is over ({left if left is not None else studio_state.WARMUP_DAYS} days).")
     return {"content": [{"type": "text", "text": f"Created the {a['name']} agent (id {a['id']}). {when}"}]}
 

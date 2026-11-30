@@ -104,8 +104,6 @@ def _project(root: Path, d: Path, vid: str, status: str = "") -> dict:
              else heading.rstrip(":").strip() if sp is not None and sp.suffix == ".json" and heading != d.name else slug[:1].upper() + slug[1:])
     stage = ("posted" if status in ("posted", "scheduled") else "final" if vf and vf.name.lower().startswith("final")
              else "test render" if vf else "scripting")
-    if status in ("making", "needs_owner", "approved") and stage == "scripting":
-        stage = "scripting"
     times = [f.stat().st_mtime for f in [sp, vf, *imgs] if f]
     mt = max(times) if times else d.stat().st_mtime
     poster = next((f for f in imgs if not f.name.lower().startswith("contact")), imgs[0] if imgs else None)

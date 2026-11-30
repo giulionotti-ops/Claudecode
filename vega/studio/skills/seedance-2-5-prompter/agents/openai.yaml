@@ -1,0 +1,3 @@
+interface:
+  display_name: "Seedance 2.5 Prompter"
+  short_description: "Writes ready-to-paste Seedance 2.5 video prompts with camera, timing, and reference details."

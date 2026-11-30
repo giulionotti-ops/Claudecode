@@ -11,7 +11,9 @@ REQUIRED = {
                  ["viral-captions-and-ctas"]],
     "producer": [["neesmo-viral-rules"], ["@engine"], ["ffmpeg-captions-subtitles", "ffmpeg"]],
     "analyst": [["analytics", "ab-testing"], ["neesmo-viral-rules"]],
+    "director": [["neesmo-director"], ["video-director"]],
 }
+FOLDER = {"director": "supervisor"}   # the director pass runs in the supervisor's folder
 
 
 def transcript(folder: Path, session_id: str) -> Path:
@@ -40,21 +42,24 @@ def skills_used(path: Path) -> list[str]:
     return used
 
 
-def audit(folder: Path, sessions: dict[str, list[str]], engine: str) -> dict:
-    """sessions: role -> session ids used for this video (latest round last)."""
+def audit(folder: Path, sessions: dict[str, list[str]], engine: str, picked: list[str] | None = None) -> dict:
+    """sessions: role -> session ids used for this video (latest round last).
+    picked: the producer's skills from studio.skillpick (skills_plan.json "use"); each one becomes required."""
     out: dict = {"ok": True, "roles": {}}
     for role, ids in sessions.items():
         if role not in REQUIRED:
             continue
         used: list[str] = []
-        rd = folder / ".roles" / role   # roles run in their own folder; older videos ran in the channel folder
+        rd = folder / ".roles" / FOLDER.get(role, role)   # roles run in their own folder; older videos ran in the channel folder
         for sid in ids:
             log = transcript(rd, sid) if rd.is_dir() else None
             if not log or not log.exists():
                 log = transcript(folder, sid)
             used += [s for s in skills_used(log) if s not in used]
         missing = []
-        for group in REQUIRED[role]:
+        need = REQUIRED[role] + ([[p] for p in picked or [] if not any(p in g for g in REQUIRED[role])]
+                                 if role == "producer" else [])
+        for group in need:
             group = [engine if g == "@engine" else g for g in group]
             if not any(g in used for g in group):
                 missing.append(" or ".join(group))

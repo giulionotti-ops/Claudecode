@@ -34,21 +34,31 @@ from . import state
 
 ROLES = ["marketer", "producer", "supervisor", "analyst"]
 ROLE_LABEL = {"marketer": "Hooks & scripts", "producer": "Video", "supervisor": "Quality check", "analyst": "Analysis"}
-# Skills by group. The channel folder links only the general ones (every role sees those); each role
-# runs in its own folder .roles/<role>/ that links its group's skills too, so a session loads only
-# what its job needs. Supervisor = general only.
+# Skills by group. The channel folder links only the general ones (every role, and the Director, sees
+# those); each role runs in its own folder .roles/<role>/ that links its group's skills too, so a session
+# loads only what its job needs.
 SKILL_GROUPS = {
-    "general": ["neesmo-viral-rules"],
+    "general": ["neesmo-viral-rules", "neesmo-director", "neesmo-automator", "video-director"],
+    # marketer: topic, hooks, script, title and caption
     "marketing": ["viral-hooks", "viral-captions-and-ctas", "viral-short-form", "viral-short-form-ideas",
                   "viral-youtube-shorts", "viral-instagram-reels", "content-strategy", "copywriting", "copy-editing",
-                  "marketing-psychology", "social", "marketing-ideas", "competitor-profiling"],
-    "content": ["claude-drawing-skill", "huashu-art-motion", "bang-motion", "short-editing", "clips",
-                "ffmpeg-captions-subtitles", "ffmpeg", "voicestudio", "moneyprinterturbo-video", "vox-explainer-skill"],
-    "analysis": ["analytics", "ab-testing", "ffmpeg-analyse-video", "watch", "task-observer"],
+                  "marketing-psychology", "social", "marketing-ideas", "competitor-profiling", "customer-research",
+                  "reverse-engineer-marketing"],
+    # producer: picture, voice, sound, render
+    "content": ["neesmo-3d", "threejs-fundamentals", "threejs-lighting", "threejs-materials", "threejs-textures",
+                "threejs-geometry", "threejs-animation", "threejs-shaders", "threejs-postprocessing",
+                "claude-drawing-skill", "huashu-art-motion", "bang-motion", "lemo-opuscar", "seedance-2-5-prompter",
+                "nano-banana-pro", "short-editing", "clips", "video-editing", "ffmpeg-captions-subtitles", "ffmpeg",
+                "voicestudio", "moneyprinterturbo-video", "vox-explainer-skill"],
+    # supervisor: checks the finished video, the hook and the words before the owner sees them
+    "quality": ["ffmpeg-analyse-video", "watch", "verify-and-stop", "viral-hooks", "copy-editing"],
+    # analyst: numbers -> lessons
+    "analysis": ["analytics", "ab-testing", "ffmpeg-analyse-video", "watch", "task-observer", "competitor-profiling",
+                 "reverse-engineer-marketing"],
 }
-SKILLS = [x for g in SKILL_GROUPS.values() for x in g]
+SKILLS = list(dict.fromkeys(x for g in SKILL_GROUPS.values() for x in g))
 # "editor" works in a video's own chat (#NNN): changes can touch the words and the picture
-ROLE_GROUPS = {"supervisor": [], "marketer": ["marketing"], "producer": ["content"], "analyst": ["analysis"],
+ROLE_GROUPS = {"supervisor": ["quality"], "marketer": ["marketing"], "producer": ["content"], "analyst": ["analysis"],
                "editor": ["marketing", "content"]}
 GENERAL_PLUGINS = {"caveman@caveman": True, "claude-mem@thedotmack": True}
 ROLE_PLUGINS = {r: {**GENERAL_PLUGINS, "superpowers@claude-plugins-official": r in ("producer", "editor")}
@@ -56,9 +66,14 @@ ROLE_PLUGINS = {r: {**GENERAL_PLUGINS, "superpowers@claude-plugins-official": r 
 PLUGINS = {**GENERAL_PLUGINS, "superpowers@claude-plugins-official": False}
 # which art style (from the avatar picker) maps to which video engine skill
 ENGINE_FOR_STYLE = {"chalk": "claude-drawing-skill", "papercut": "claude-drawing-skill", "flat": "claude-drawing-skill",
-                    "synthwave": "bang-motion", "bold": "huashu-art-motion"}
-PLATFORM_NAME = {"youtube": "YouTube", "instagram": "Instagram", "director": "YouTube and Instagram (one video, both versions)"}
-WHERE = {"youtube": "YouTube channel", "instagram": "Instagram account", "director": "YouTube channel and Instagram account"}
+                    "synthwave": "bang-motion", "bold": "huashu-art-motion", "real": "neesmo-3d"}
+PLATFORM_NAME = {"youtube": "YouTube", "instagram": "Instagram and Facebook", "director": "YouTube, Instagram and Facebook (one video, every version)"}
+WHERE = {"youtube": "YouTube channel", "instagram": "Instagram account and Facebook Page", "director": "YouTube channel, Instagram account and Facebook Page"}
+
+
+def edition_of(platforms: list[str]) -> str:
+    """The PLATFORM_NAME / WHERE key for a list of platforms."""
+    return "director" if len(platforms) > 1 else (platforms[0] if platforms else "youtube")
 VOICES = {"youtube": "en-US-AndrewNeural", "instagram": "en-US-AvaNeural"}
 
 
@@ -173,7 +188,7 @@ def role_dir(aid: str, role: str) -> Path:
         link = r / name
         if not (link.is_symlink() or link.exists()):
             link.symlink_to(Path("..") / ".." / name)
-    _link(r, [x for g in ROLE_GROUPS[role] for x in SKILL_GROUPS[g]])
+    _link(r, list(dict.fromkeys(x for g in ROLE_GROUPS[role] for x in SKILL_GROUPS[g])))
     return r
 
 
@@ -186,6 +201,9 @@ def _link_skills(d: Path) -> list[str]:
     if (d / "neesmo").exists() and d.parent == state.AGENT_HOME:
         for role in ROLE_GROUPS:
             role_dir(d.name, role)
+    if gi.exists() and "neesmo/connect/" not in gi.read_text():   # logins must never reach the GitHub backup
+        with gi.open("a") as f:
+            f.write("neesmo/connect/\n")
     return linked
 
 
@@ -209,10 +227,22 @@ def _write_claude_md(p: dict) -> None:
         "with its brief in `neesmo/prompts/`:\n"
         "- **Marketer**: ideas, hooks, script, title.\n"
         "- **Producer**: makes the video (voice, picture, sound, render).\n"
-        "- **Supervisor**: checks every video before the owner sees it and sends it back with fixes when needed.\n"
+        "- **Supervisor**: directs before production (reviews the script, writes `shotlist.json`, a shot-by-shot plan\n"
+        "  with camera, light, VFX and sound, from `neesmo/prompts/director.md`), then checks every video before the\n"
+        "  owner sees it and sends it back with fixes when needed. It learns from `neesmo/director/playbook.md`.\n"
         "- **Analyst**: reads the views and writes what works into `neesmo/lessons.md`.\n"
         "The Director steers them through `neesmo/board.md` (one line, `@role NNN: ...` or `@marketer next: ...`)\n"
         "and turns owner wishes into open items in `neesmo/requests.md`. It does not make videos itself.\n\n"
+        "## Voice\n"
+        "If `neesmo/style.json` has `\"voice\": \"clone\"`, the owner's own voice is used: the Producer uses the `voicestudio`\n"
+        "skill to make (once) a Voice Studio profile from `voice_ref` and speaks every video with it. If Voice Studio is\n"
+        "not reachable, fall back to the stock voice and write a line on `neesmo/board.md`.\n\n"
+        "## Automations are scripts\n"
+        "When the owner wants something to happen by itself (on a schedule, after each video, after each post), the\n"
+        "Director writes it once as a Python script, so it runs with no AI and no tokens. Use the `neesmo-automator` skill:\n"
+        "`python3 -m studio.automations add <channel> <name> <hourly|daily|weekly|after_video|after_post|manual> \"<what>\"`,\n"
+        "fill in `neesmo/automations/<name>.py`, then `python3 -m studio.automations check <channel> <name>` until it says ok.\n"
+        "Only work that needs judgment or writing (ideas, scripts, shot lists, reviews) stays with an AI role.\n\n"
         "## Rules for every session\n"
         "- Open requests in `neesmo/requests.md` come first, then `neesmo/lessons.md`, then `neesmo/style.json`.\n"
         "- Talk to the other roles only through `neesmo/board.md` (one line, `@role NNN: ...`).\n"
@@ -226,31 +256,43 @@ def refresh(aid: str) -> None:
     p = paths(aid)
     p["prompts"].mkdir(parents=True, exist_ok=True)
     _write_claude_md(p)
-    for r in ROLES:
+    for r in ROLES + ["director"]:   # director.md = the supervisor's pre-production brief
         shutil.copy(state.STUDIO / "roles" / f"{r}.md", p["prompts"] / f"{r}.md")
     _link_skills(p["dir"])
     _claude_settings(p["dir"])
 
 
 def create(name: str, brief: str, edition: str | None = None, style: str | None = None, aid: str | None = None,
-           color: str | None = None) -> dict:
-    """Make the folder, the brief, the style, and the home-screen card. Returns the agent entry."""
+           color: str | None = None, look: dict | None = None, voice: dict | None = None,
+           platforms: list[str] | None = None, job: str | None = None, warmup_start: str | None = None) -> dict:
+    """Make the folder, the brief, the style, and the home-screen card. Returns the agent entry.
+    From the "New channel agent" wizard the agent gets its own platforms, look, voice and warm-up (stored in its
+    settings); without them (older callers) it takes the global ones."""
     import agents  # vega/agents.py (the server's card list)
+    if platforms:
+        edition = edition_of(platforms)
     edition = edition or state.load()["edition"]
     aid = aid or re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:24] or "channel"
     p = paths(aid)
     for k in ("n", "videos", "inspiration"):
         p[k].mkdir(parents=True, exist_ok=True)
     s = state.load()
-    style = style or (s.get("look") or {}).get("style") or "bold"
+    style = style or (look if look is not None else s.get("look") or {}).get("style") or "bold"
     if not p["brief"].exists():
         p["brief"].write_text(f"# {name}\n\nPlatform: {PLATFORM_NAME.get(edition, 'YouTube')}\n\n"
                               f"## What the owner asked\n{brief.strip()}\n\n"
                               "## Audience\n(the marketer fills this in after the first research run)\n")
     if not p["style"].exists():
+        vs = (voice if voice is not None else s.get("voice")) or {}
+        vextra = {}
+        if vs.get("mode") == "clone" and vs.get("ref") and Path(vs["ref"]).is_file():
+            vd = p["n"] / "voice"
+            vd.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(vs["ref"], vd / Path(vs["ref"]).name)
+            vextra = {"voice_ref": f"neesmo/voice/{Path(vs['ref']).name}"}
         write_json(p["style"], {
-            "format": "short", "size": "1080x1920", "max_seconds": 58, "engine": ENGINE_FOR_STYLE.get(style, "huashu-art-motion"),
-            "art_style": style, "voice": VOICES.get(edition, "en-US-AndrewNeural"), "music_level": 0.3,
+            "format": "short", "size": "1080x1920", "max_seconds": 58, "engine": ENGINE_FOR_STYLE.get(style, "neesmo-3d"),
+            "art_style": style, "voice": "clone" if vextra else VOICES.get(edition, "en-US-AndrewNeural"), **vextra, "music_level": 0.3,
             "captions": "top, key word highlighted", "accent": color or "#ff6b35", "template": None})
     for k, text in (("lessons", "# Lessons\n\nNot enough data yet. Follow neesmo-viral-rules.\n"),
                     ("board", "# Board: notes between the roles (newest at the bottom)\n"),
@@ -260,6 +302,18 @@ def create(name: str, brief: str, edition: str | None = None, style: str | None 
     if not p["queue"].exists():
         save_queue(aid, [])
     state.save_channel(aid)  # write defaults
+    if platforms:   # set up by the wizard: this agent's own platforms, look, voice and warm-up
+        for kind in ("avatar", "banner"):
+            src = (look or {}).get(kind)
+            if src and Path(src).is_file() and Path(src).suffix.lower() in (".png", ".jpg", ".webp"):
+                shutil.copy2(src, p["n"] / (kind + Path(src).suffix.lower()))
+        state.save_channel(aid, platforms=platforms, job=job, look={k: v for k, v in (look or {}).items() if k in ("style", "label")},
+                           voice={"mode": (voice or {}).get("mode", "stock")}, warmup_start=warmup_start, warmup_done=None)
+    elif "platforms" not in state._read(state.channel_settings_path(aid), {}):
+        # made outside the wizard (e.g. the agent tool): still its own logins and its own warm-up, never another agent's
+        gdone = bool(s.get("warmup_done"))
+        state.save_channel(aid, platforms=state.platforms(edition), warmup_start=None if gdone else dt.date.today().isoformat(),
+                           warmup_done=True if gdone else None)
     refresh(aid)
     _git_init(p["dir"], aid)
     items = [a for a in agents._raw() if a.get("id") != aid]
@@ -275,7 +329,7 @@ def _git_init(d: Path, aid: str) -> None:
     """Local history always; a private GitHub backup when the owner connected GitHub."""
     if not (d / ".git").exists():
         subprocess.run(["git", "init", "-q"], cwd=d)
-        (d / ".gitignore").write_text("*.mp4\n*.mov\n*.wav\n*.mp3\nnode_modules/\n.cache/\n.roles/\n")
+        (d / ".gitignore").write_text("*.mp4\n*.mov\n*.wav\n*.mp3\nnode_modules/\n.cache/\n.roles/\nneesmo/connect/\n")
     if shutil.which("gh") and subprocess.run(["gh", "auth", "status"], capture_output=True).returncode == 0:
         has_remote = subprocess.run(["git", "remote"], cwd=d, capture_output=True, text=True).stdout.strip()
         if not has_remote:
@@ -305,5 +359,5 @@ def summary(aid: str) -> dict:
     last = next((v for v in reversed(q) if v.get("poster")), None)
     return {"id": aid, "settings": c, "counts": counts, "running": running, "videos": q[-12:],
             "last_poster": last and last.get("poster"), "in_trial": state.in_trial(aid),
-            "needs_approval": state.needs_approval(aid), "warmup_left": state.warmup_left(),
+            "needs_approval": state.needs_approval(aid), "warmup_left": state.warmup_left(aid),
             "events": events(aid, 30), "roles": [{"id": r, "label": ROLE_LABEL[r]} for r in ROLES]}
