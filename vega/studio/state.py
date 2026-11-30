@@ -143,7 +143,7 @@ CHANNEL_DEFAULTS = {
 
 
 # set per agent by the wizard (absent on older agents, which then use the global values)
-CHANNEL_EXTRA = ("platforms", "job", "look", "voice", "warmup_start", "warmup_done")
+CHANNEL_EXTRA = ("platforms", "job", "look", "voice", "warmup_start", "warmup_done", "kickoff_done")
 
 
 def channel(aid: str) -> dict:
@@ -163,6 +163,16 @@ def channel_platforms(aid: str) -> list[str]:
     """What this agent posts to (youtube, instagram; Facebook rides along with instagram). Older agents: the edition's."""
     p = _read(channel_settings_path(aid), {}).get("platforms")
     return [x for x in p if x in ("youtube", "instagram")] if isinstance(p, list) and p else platforms()
+
+
+def kickoff_done(aid: str) -> bool:
+    """The owner told Neesmo what the channel is about and picked a style. Agents made before kickoff existed
+    (no `kickoff_done` key) and agents that already have videos count as done."""
+    raw = _read(channel_settings_path(aid), {})
+    if "kickoff_done" not in raw or raw["kickoff_done"]:
+        return True
+    q = _read(channel_dir(aid) / "neesmo" / "queue.json", [])
+    return bool(q)
 
 
 def channel_look(aid: str) -> dict:

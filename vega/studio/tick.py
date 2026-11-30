@@ -106,6 +106,8 @@ def _reviews(aid: str, review) -> None:
 
 
 def _buffer(aid: str) -> None:
+    if not state.kickoff_done(aid):   # kickoff first: the owner says what it is about and picks a style
+        return
     c = state.channel(aid)
     if pipeline.busy(aid):
         return
@@ -207,7 +209,7 @@ def _warm(aid: str, notify) -> bool:
         state.save_channel(aid, warmup_done=True)
         import agents
         name = next((a["name"] for a in agents.load() if a["id"] == aid), aid)
-        notify("important", "Warm-up done", f"The 10 days are over for {name}. Neesmo can start making videos now.", {"agent": aid})
+        notify("important", "Warm-up done", f"The 10 days are over for {name}. Tell Neesmo what it is about, so it can suggest a style. Videos start after you pick one.", {"agent": aid})
     return not state.warmup_done(aid)
 
 

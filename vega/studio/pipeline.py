@@ -61,6 +61,10 @@ def _run_once(aid: str, role: str, vdir: Path | None, extra: str, brief: str | N
     sid = str(uuid.uuid4())
     brief = brief or role
     where = f"The video folder is `{vdir.relative_to(d)}`." if vdir else ""
+    if vdir:
+        from . import styles
+        fmt = next((v.get("format") for v in channel.queue(aid) if v["id"] == vdir.name), None) or "short"
+        where += " " + styles.format_line(aid, fmt)
     if vdir and channel.read_json(vdir / "draft.json", {}).get("draft"):
         where += (f" DRAFT run: a cheap test render at {DRAFT_SIZE}, 15 fps, fast preset; keep it short and lean."
                   " NO VOICE in drafts: no voiceover, no edge-tts; captions carry the script, timed at reading speed;"
@@ -109,8 +113,9 @@ def _new_video(aid: str) -> tuple[str, Path]:
     vdir = p["videos"] / vid
     vdir.mkdir(parents=True)
     q = channel.queue(aid)
+    from . import styles
     q.append({"id": vid, "status": "making", "created": state.now().isoformat(timespec="seconds"),
-              "dir": str(vdir), "sessions": {}, "rounds": 0})
+              "dir": str(vdir), "sessions": {}, "rounds": 0, "format": styles.next_format(aid, q)})
     channel.save_queue(aid, q)
     from . import video_chat
     video_chat.open_chat(aid, vid)      # every video gets its own chat, "video#<number>"
@@ -363,6 +368,8 @@ def _owner_script(vdir: Path, src: Path) -> str | None:
 
 
 def make(aid: str, draft: bool = False, script: Path | None = None) -> dict:
+    if not state.kickoff_done(aid):
+        return {"ok": False, "msg": "Kickoff first: tell Neesmo what the channel is about and pick a style."}
     vid, vdir = _new_video(aid)
     if draft:
         channel.write_json(vdir / "draft.json", {"draft": True, "size": DRAFT_SIZE, "fps": 15})

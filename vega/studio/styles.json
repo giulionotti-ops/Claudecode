@@ -1,0 +1,29 @@
+{
+ "_note": "Style catalog for the kickoff. Plain data: add a family by adding an object. skill = folder in studio/skills; preview = file relative to studio/skills (or null).",
+ "styles": [
+  {"id": "cel-cartoon", "name": "Cel cartoon", "skill": "neesmo-cel-cartoon",
+   "look": "Old hand-inked cartoon cel, drawn in code: bold outlines, flat colours, a cast of characters.",
+   "best_for": "stories with characters: fables, legends, folk tales, funny or dark tales",
+   "preview": "neesmo-cel-cartoon/examples/styleframe.jpg", "formats": ["short", "long"]},
+  {"id": "blocky-3d", "name": "Blocky 3D", "skill": "neesmo-blocky-3d",
+   "look": "Soft toy cartoon in 3D: rounded-box people with big faces, bright flat colours, one-word pop captions, punch-in cuts.",
+   "best_for": "funny or cute stories, games, everyday-life skits, the Instagram reel look",
+   "preview": "neesmo-blocky-3d/examples/style_frame.png", "formats": ["short", "long"]},
+  {"id": "real-3d", "name": "Real 3D", "skill": "neesmo-3d",
+   "look": "Looks like real footage with a filter: real 3D objects, real lighting and shadows, depth of field, film grain.",
+   "best_for": "machines, products, physics, x-ray and cutaway views, science and how-things-work",
+   "preview": null, "formats": ["short", "long"]},
+  {"id": "blender-blockout", "name": "Blender cinematic", "skill": "neesmo-blender",
+   "look": "Moody cinematic 3D from Blender: dark scenes, camera moves, creatures and places.",
+   "best_for": "horror, mystery, atmospheric stories and scenes",
+   "preview": "neesmo-blender/examples/the-thing-in-the-woods_blockout_sheet.jpg", "formats": ["short"]},
+  {"id": "vox-explainer", "name": "Vox-style explainer", "skill": "vox-explainer-skill",
+   "look": "Clean documentary explainer: keyframe pictures, gentle animation, voiceover, music, maps and diagrams.",
+   "best_for": "explaining a topic, news, history, business, how the world works",
+   "preview": null, "formats": ["short", "long"]},
+  {"id": "motion-graphics", "name": "Motion graphics", "skill": "video-director",
+   "look": "Typography and shapes in motion, written as code: kinetic text, charts, product films.",
+   "best_for": "facts, lists, tips, data, promos, products and apps",
+   "preview": null, "formats": ["short", "long"]}
+ ]
+}

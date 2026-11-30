@@ -278,10 +278,14 @@ def create(name: str, brief: str, edition: str | None = None, style: str | None 
         p[k].mkdir(parents=True, exist_ok=True)
     s = state.load()
     style = style or (look if look is not None else s.get("look") or {}).get("style") or "bold"
+    fresh = not p["queue"].exists()
     if not p["brief"].exists():
+        from . import styles
+        yt = "youtube" in platforms if platforms else edition in ("youtube", "director")
         p["brief"].write_text(f"# {name}\n\nPlatform: {PLATFORM_NAME.get(edition, 'YouTube')}\n\n"
                               f"## What the owner asked\n{brief.strip()}\n\n"
-                              "## Audience\n(the marketer fills this in after the first research run)\n")
+                              "## Audience\n(the marketer fills this in after the first research run)\n\n"
+                              f"## Strategy\n{styles.strategy_text(yt)}\n")
     if not p["style"].exists():
         vs = (voice if voice is not None else s.get("voice")) or {}
         vextra = {}
@@ -302,6 +306,8 @@ def create(name: str, brief: str, edition: str | None = None, style: str | None 
     if not p["queue"].exists():
         save_queue(aid, [])
     state.save_channel(aid)  # write defaults
+    if fresh:   # new agents start in kickoff after the warm-up (agents without this key count as done)
+        state.save_channel(aid, kickoff_done=False)
     if platforms:   # set up by the wizard: this agent's own platforms, look, voice and warm-up
         for kind in ("avatar", "banner"):
             src = (look or {}).get(kind)
@@ -360,4 +366,5 @@ def summary(aid: str) -> dict:
     return {"id": aid, "settings": c, "counts": counts, "running": running, "videos": q[-12:],
             "last_poster": last and last.get("poster"), "in_trial": state.in_trial(aid),
             "needs_approval": state.needs_approval(aid), "warmup_left": state.warmup_left(aid),
+            "kickoff": not state.kickoff_done(aid) and not state.warmup_left(aid),
             "events": events(aid, 30), "roles": [{"id": r, "label": ROLE_LABEL[r]} for r in ROLES]}

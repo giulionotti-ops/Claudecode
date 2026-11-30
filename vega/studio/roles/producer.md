@@ -67,3 +67,6 @@ End your reply with one line: what you made.
 
 - Subagents you start use model "haiku"; use "sonnet" only if haiku's result is not good enough, "opus" only if sonnet's is not.
 - Anything repeatable that needs no judgment must be a Python script, not an AI step.
+
+## Long and short
+The video's format is in your prompt: short = 60 s or less, vertical 9:16 (1080x1920); long = 8 to 15 min, horizontal 16:9 (1920x1080). Set `size` and length to match, whatever `style.json` says for the default. Shorts and long videos complement each other (strategy in `neesmo/strategy.json`): a short may tease or cut down a long video and point to it; a long video goes deep. Never tag a long video as a Short.
