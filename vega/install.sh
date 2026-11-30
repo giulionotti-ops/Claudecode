@@ -122,8 +122,12 @@ if ask "Install graphify (code knowledge graph, Apache-2.0)?"; then
 fi
 
 if have npx; then  # claude-mem (long-term memory, Apache-2.0) is one of the general plugins
-  run npx -y claude-mem install --ide claude-code
-  run npx -y claude-mem start
+  node_major=$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0)
+  if [ "$node_major" -lt 20 ]; then warn "claude-mem needs Node 20+, skipped"
+  else
+    run npx -y claude-mem install --ide claude-code || warn "claude-mem install failed, skipped"
+    run npx -y claude-mem start || warn "claude-mem install failed, skipped"
+  fi
 fi
 
 if have npx && ask "Install the skill pack ($(grep -vc '^#' "$HERE/skills.txt") skills: engineering, review, video, link reading, skill finder)?"; then

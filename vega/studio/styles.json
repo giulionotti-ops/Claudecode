@@ -33,7 +33,7 @@
    "skill": "neesmo-3d",
    "look": "Looks like real footage with a filter: real 3D objects, real lighting and shadows, depth of field, film grain.",
    "best_for": "machines, products, physics, x-ray and cutaway views, science and how-things-work",
-   "preview": null,
+   "preview": "styles/real-3d.webp",
    "formats": [
     "short",
     "long"
@@ -58,7 +58,7 @@
    "skill": "vox-explainer-skill",
    "look": "Clean documentary explainer: keyframe pictures, gentle animation, voiceover, music, maps and diagrams.",
    "best_for": "explaining a topic, news, history, business, how the world works",
-   "preview": null,
+   "preview": "styles/vox-explainer.webp",
    "formats": [
     "short",
     "long"
@@ -71,7 +71,7 @@
    "skill": "video-director",
    "look": "Typography and shapes in motion, written as code: kinetic text, charts, product films.",
    "best_for": "facts, lists, tips, data, promos, products and apps",
-   "preview": null,
+   "preview": "styles/motion-graphics.webp",
    "formats": [
     "short",
     "long"
