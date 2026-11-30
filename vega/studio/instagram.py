@@ -1,7 +1,7 @@
 """Instagram for channel agents: publish Reels and read insights through the official Instagram API (free).
 
 The owner makes a free Meta developer app with "Instagram API with Instagram Login" (the setup guide walks
-them through it) and pastes the long-lived token; <conf>/studio/instagram.json = {"token", "user_id"}.
+them through it) and pastes the long-lived token; <agent folder>/neesmo/connect/instagram.json = {"token", "user_id"}.
 Instagram's API cannot schedule, so Neesmo's tick publishes at the slot time itself.
 """
 import json
@@ -12,17 +12,26 @@ from pathlib import Path
 
 from . import state
 
-CONF = state.DIR / "instagram.json"
+
 API = "https://graph.instagram.com/v21.0"
 RUPLOAD = "https://rupload.facebook.com/ig-api-upload/v21.0"
 
 
-def connected() -> bool:
-    return CONF.exists()
+def _path(aid: str | None) -> Path:
+    return state.cred_path(aid, "instagram")
 
 
-def _conf() -> dict:
-    return json.loads(CONF.read_text())
+def connected(aid: str | None = None) -> bool:
+    return _path(aid).exists()
+
+
+def _own(aid: str | None) -> Path:
+    """Where a new login is saved: this agent's own file (no agent: the old global one)."""
+    return state.connect_dir(aid) / "instagram.json" if aid else state.LEGACY_CRED["instagram"]
+
+
+def _conf(aid: str | None) -> dict:
+    return json.loads(_path(aid).read_text())
 
 
 def _call(method: str, url: str, params: dict | None = None, data: bytes | None = None, headers: dict | None = None) -> dict:
@@ -34,28 +43,29 @@ def _call(method: str, url: str, params: dict | None = None, data: bytes | None 
         return json.loads(r.read() or b"{}")
 
 
-def save_token(token: str) -> dict:
+def save_token(aid: str | None, token: str) -> dict:
     me = _call("GET", f"{API}/me", {"fields": "user_id,username", "access_token": token.strip()})
-    CONF.parent.mkdir(parents=True, exist_ok=True)
-    CONF.write_text(json.dumps({"token": token.strip(), "user_id": me.get("user_id") or me.get("id"),
-                                "username": me.get("username")}))
-    CONF.chmod(0o600)
+    p = _own(aid)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps({"token": token.strip(), "user_id": me.get("user_id") or me.get("id"),
+                             "username": me.get("username")}))
+    p.chmod(0o600)
     return {"username": me.get("username")}
 
 
-def refresh_token() -> None:
+def refresh_token(aid: str | None = None) -> None:
     """Long-lived tokens last 60 days; refresh weekly from the tick."""
-    c = _conf()
+    c = _conf(aid)
     r = _call("GET", f"{API.rsplit('/', 1)[0]}/refresh_access_token",
               {"grant_type": "ig_refresh_token", "access_token": c["token"]})
     if r.get("access_token"):
         c["token"] = r["access_token"]
-        CONF.write_text(json.dumps(c))
+        _path(aid).write_text(json.dumps(c))
 
 
-def publish(v: dict) -> str:
+def publish(aid: str | None, v: dict) -> str:
     """Upload the local video as a Reel and publish it now. Returns the media id."""
-    c = _conf()
+    c = _conf(aid)
     tok, uid = c["token"], c["user_id"]
     caption = (v.get("description") or v.get("title") or "")[:2200]
     box = _call("POST", f"{API}/{uid}/media", {"media_type": "REELS", "upload_type": "resumable",
@@ -79,8 +89,8 @@ def publish(v: dict) -> str:
     return mid
 
 
-def stats(ids: list[str]) -> dict[str, dict]:
-    tok = _conf()["token"]
+def stats(aid: str | None, ids: list[str]) -> dict[str, dict]:
+    tok = _conf(aid)["token"]
     out: dict[str, dict] = {}
     for mid in ids:
         try:

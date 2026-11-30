@@ -4,7 +4,7 @@ const S = { st: null, ch: {}, chd: null, timer: 0 };
 window.studioSt = () => S.st;   // read by index.html
 const J = (path, body, method = 'POST') => api('/api/studio' + path, body instanceof FormData ? { method, body }
   : { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body ?? {}) }).then(r => r.json());
-const chp = id => chp(id);
+const chp = id => '/channels/' + encodeURIComponent(id);
 const G = path => api('/api/studio' + path).then(r => r.json());
 const lines = x => Array.isArray(x) ? x.join('\n') : x;
 const yt = () => S.st?.edition !== 'instagram';
@@ -32,34 +32,38 @@ async function refresh() {
   settingsBlock();
 }
 
-// ------------------------------------------------------------------ first-run setup
-const STEP_N = ['install', 'intro', 'permissions', 'name', 'look', 'voice', 'warmup', 'ready'];
-const dots = s => `<div class="dots" aria-hidden="true">${STEP_N.map((x, i) => `<i class="${i <= STEP_N.indexOf(s) ? 'on' : ''}"></i>`).join('')}</div>`;
-let hideWarm = sessionStorage.getItem('neesmo-warm-hide') === '1';
+// ------------------------------------------------------------------ first-run setup (once) + "New channel agent" wizard (per agent)
+const STEP_N = ['install', 'intro', 'permissions'];
+const dots = (s, list = STEP_N) => `<div class="dots" aria-hidden="true">${list.map((x, i) => `<i class="${i <= list.indexOf(s) ? 'on' : ''}"></i>`).join('')}</div>`;
 const step = s => J('/step', { step: s }).then(refresh);
+const lnk = t => esc(t).replace(/https?:\/\/[^\s)]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
+const GLOBAL = ['install', 'intro', 'permissions'];
 
 function onboarding() {
   const st = S.st, box = $('#onb-b'), onb = $('#onb');
-  let s = st.step || 'install';
-  const noChannel = !(st.channels || []).length && localStorage.getItem('neesmo-chan-later') !== '1';
-  const show = s !== 'ready' || noChannel;
-  $('#warm-pill').hidden = !(s === 'warmup' && st.warmup_left != null && hideWarm);
-  $('#warm-pill').textContent = `Warm-up: ${st.warmup_left} day${st.warmup_left === 1 ? '' : 's'} left`;
-  if (!show || (s === 'warmup' && hideWarm)) { onb.hidden = true; return; }
-  const typing = (box.contains(document.activeElement) && document.activeElement.matches('input,textarea'))
-    || [...box.querySelectorAll('input:not([type=file]),textarea')].some(i => i.value);
-  if (box.dataset.step === s && (typing || (s !== 'install' && s !== 'look' && s !== 'warmup'))) { onb.hidden = false; return; }   // don't wipe typing
-  if (box.dataset.step !== s) { S.polls = 0; clearInterval(S.gh); }
-  box.dataset.step = s; onb.hidden = false;
-  ({ install: vInstall, intro: vIntro, permissions: vPerm, name: vName, look: vLook, voice: vVoice, warmup: vWarm, ready: vReady }[s] || vInstall)(box, st);
+  $('#warm-pill').hidden = true;
+  const s = st.step || 'install';
+  if (GLOBAL.includes(s)) {   // install + intro + permissions: once for the whole app
+    S.wiz = false;
+    const typing = box.contains(document.activeElement) && document.activeElement.matches('input,textarea');
+    if (box.dataset.step === s && !typing && s !== 'install') { onb.hidden = false; return; }
+    if (box.dataset.step === s && typing) { onb.hidden = false; return; }
+    if (box.dataset.step !== s) { S.polls = 0; clearInterval(S.gh); }
+    box.dataset.step = s; box.dataset.aid = ''; onb.hidden = false;
+    ({ install: vInstall, intro: vIntro, permissions: vPerm }[s])(box, st);
+    return;
+  }
+  // first agent: open the wizard by itself (older installs that already have agents are left alone)
+  if (!S.wiz && !(st.channels || []).length && localStorage.getItem('neesmo-chan-later') !== '1' && !S.autoWiz) { S.autoWiz = true; openWizard(); }
+  if (!S.wiz) onb.hidden = true;
 }
 
 function vInstall(box, st) {
   const inst = st.install || {}, items = inst.items || [], c = st.connectors || {};
-  const groups = { general: 'Basics', marketing: 'Marketing skills', content: 'Video skills', analysis: 'Learning skills', connect: 'Your accounts' };
+  const groups = { general: 'Basics', marketing: 'Marketing skills', content: 'Video skills', analysis: 'Learning skills', connect: 'GitHub' };
   const started = items.length > 0, done = inst.done && !st.install.running;
   const okReq = items.filter(i => i.required).every(i => i.status === 'ok');
-  const conn = { github: c.github, youtube: c.youtube, instagram: c.instagram, facebook: c.facebook, snapchat: c.snapchat };
+  const conn = { github: c.github };
   const list = Object.entries(groups).map(([g, label]) => {
     const rows = items.filter(i => i.group === g); if (!rows.length) return '';
     return `<div class="grp">${label}</div><ul class="inst">${rows.map(i => {
@@ -68,16 +72,16 @@ function vInstall(box, st) {
     }).join('')}</ul>`;
   }).join('');
   const logins = items.filter(i => i.login && i.login.action);
-  const guides = logins.map(i => guide(i, conn[i.id])).join('');
+  const guides = logins.map(i => guide(i.login, conn[i.id])).join('');
   const free = items.find(i => i.id === 'omniroute')?.login;
   box.innerHTML = `${dots('install')}<h2>Setting up Neesmo</h2>
     <p>Neesmo installs everything it needs by itself: free tools, memory, marketing skills and video skills. Nothing here needs paid credits.</p>
     ${started ? list : '<p>This takes a few minutes. You can watch it happen.</p>'}
-    ${done ? `<p><b>Now connect your accounts.</b> Each one takes a minute. Neesmo walks you through it.</p>${guides}` : ''}
+    ${done ? `<p><b>Connect GitHub</b> (optional, a private backup of every channel). Your YouTube, Instagram and Facebook accounts are connected later, one set for each channel agent.</p>${guides}` : ''}
     ${free && done ? `<details class="guide"><summary>${esc(free.title)}</summary><ol>${free.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol></details>` : ''}
     <p class="err" id="onb-err"></p>
     <div class="btns">${!started || (done && !okReq) ? `<button type="button" class="main" id="ob-run">${started ? 'Try again' : 'Start setup'}</button>` : ''}
-    ${done ? `<button type="button" class="${conn.github && (yt() ? conn.youtube : conn.instagram) ? 'main' : ''}" id="ob-next">${conn.github && (yt() ? conn.youtube : conn.instagram) ? 'Continue' : 'Skip for now'}</button>` : ''}</div>`;
+    ${done ? `<button type="button" class="${conn.github ? 'main' : ''}" id="ob-next">${conn.github ? 'Continue' : 'Skip for now'}</button>` : ''}</div>`;
   $('#ob-run') && ($('#ob-run').onclick = async () => { await J('/install'); poll(); });
   $('#ob-next') && ($('#ob-next').onclick = () => step('intro'));
   wireGuides(box);
@@ -89,16 +93,17 @@ function poll() {
     const e = $('#onb-b').querySelector('.err') || $('#onb-b').appendChild(Object.assign(document.createElement('p'), { className: 'err' }));
     e.textContent = 'This is taking too long. Reload the page; if it still hangs, press "Draw new ones" or restart Neesmo.'; return;
   }
-  S.timer = setTimeout(refresh, 2500);
+  S.timer = setTimeout(S.wiz ? renderWiz : refresh, 2500);
 }
 
-function guide(i, ok) {
-  const l = i.login, a = l.action;
+// one account guide. `l` = {title, action, steps, ...}; `start` = number of its first step (the steps run 1..7 across the Meta guides)
+function guide(l, ok, start = 1) {
+  const a = l.action;
   let act = '';
   if (ok) act = '<p>✓ Connected.</p>';
   else if (a === 'github') act = `<div class="btns"><button type="button" data-act="github">Connect GitHub</button></div><div data-out="github"></div>`;
   else if (a === 'youtube') act = `
-    <label>1. The OAuth client file (JSON)</label><input type="file" accept=".json,application/json" data-act="yt-file">
+    <label>1. The OAuth client file (JSON). All your channels share it, so you upload it only once.</label><input type="file" accept=".json,application/json" data-act="yt-file">
     <div class="btns"><button type="button" data-act="yt-url">2. Open Google sign-in</button></div>
     <label>3. After you allow, the page will not load. That's fine: copy its full address and paste it here.</label>
     <input data-in="yt-back" placeholder="http://localhost:8765/?code=..." autocomplete="off">
@@ -106,15 +111,15 @@ function guide(i, ok) {
   else if (a === 'instagram') act = `<input data-in="ig" placeholder="Paste your access token" autocomplete="off">
     <div class="btns"><button type="button" data-act="ig">Connect</button></div>`;
   else if (a === 'facebook') act = `<input data-in="fb" placeholder="Paste your Page access token" autocomplete="off">
-    <input data-in="fb-page" placeholder="Page id (optional)" autocomplete="off">
+    <input data-in="fb-page" placeholder="Page ID" autocomplete="off">
     <div class="btns"><button type="button" data-act="fb">Connect</button></div>`;
-  else if (a === 'snapchat') act = `<input data-in="sc" placeholder="Partner token (optional, only with Snap partner access)" autocomplete="off">
-    <p><small>Optional. Without partner access, Neesmo prepares each video and pings you to post it.</small></p>
-    <div class="btns"><button type="button" data-act="sc">Connect</button></div>`;
-  return `<div class="guide${ok ? ' done' : ''}"><b>${esc(l.title)}</b>${ok ? '' : `<ol>${l.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`}${act}</div>`;
+  const steps = ok || !l.steps ? '' : `<ol start="${start}">${l.steps.map(x => `<li>${lnk(x)}</li>`).join('')}</ol>`;
+  return `<div class="guide${ok ? ' done' : ''}"><b>${esc(l.title)}</b>${steps}${act}</div>`;
 }
-function wireGuides(box) {
+function wireGuides(box, onDone) {
   const err = t => { const e = box.querySelector('#onb-err') || box.querySelector('.err'); if (e) e.textContent = t || ''; };
+  const A = () => encodeURIComponent(box.dataset.aid || '');
+  const after = onDone || refresh;
   box.onclick = async e => {
     const b = e.target.closest('[data-act]'); if (!b || b.tagName === 'INPUT') return;
     err(''); b.disabled = true;
@@ -125,15 +130,13 @@ function wireGuides(box) {
         clearInterval(S.gh); let n = 0;
         S.gh = setInterval(async () => { if (++n > 150) return clearInterval(S.gh); try { const st = await G('/state'); if (st.connectors.github) { clearInterval(S.gh); refresh(); } } catch {} }, 4000);
       } else if (b.dataset.act === 'yt-url') {
-        const r = await G('/youtube/auth-url'); window.open(r.url, '_blank', 'noopener');
+        const r = await G(`/connect/${A()}/youtube/auth-url`); window.open(r.url, '_blank', 'noopener');
       } else if (b.dataset.act === 'yt-finish') {
-        await J('/youtube/auth-finish', { url: box.querySelector('[data-in="yt-back"]').value.trim() }); refresh();
+        await J(`/connect/${A()}/youtube/auth-finish`, { url: box.querySelector('[data-in="yt-back"]').value.trim() }); after();
       } else if (b.dataset.act === 'ig') {
-        await J('/instagram', { token: box.querySelector('[data-in="ig"]').value.trim() }); refresh();
+        await J(`/connect/${A()}/instagram`, { token: box.querySelector('[data-in="ig"]').value.trim() }); after();
       } else if (b.dataset.act === 'fb') {
-        await J('/facebook', { token: box.querySelector('[data-in="fb"]').value.trim(), page_id: box.querySelector('[data-in="fb-page"]').value.trim() }); refresh();
-      } else if (b.dataset.act === 'sc') {
-        await J('/snapchat', { token: box.querySelector('[data-in="sc"]').value.trim() }); refresh();
+        await J(`/connect/${A()}/facebook`, { token: box.querySelector('[data-in="fb"]').value.trim(), page_id: box.querySelector('[data-in="fb-page"]').value.trim() }); after();
       }
     } catch (x) { err(x.message); }
     b.disabled = false;
@@ -147,7 +150,7 @@ function wireGuides(box) {
 
 function vIntro(box) {
   box.innerHTML = `${dots('intro')}<h2>Everything is ready.</h2>
-    <p>One honest thing before we start. Neesmo is built for one job: to help your ${yt() ? 'channel' : 'account'} go viral.</p>
+    <p>One honest thing before we start. Neesmo is built for one job: to help your channels and accounts go viral.</p>
     <p>That doesn't happen by luck. It comes from small steps done right, in the right order. Some of them feel slow (like waiting 10 days before the first post). They are there for a reason.</p>
     <p>Neesmo can use paid tools if you have them, like Higgsfield (video) or ElevenLabs (voice). But the setup works just as well with no extra subscriptions.</p>
     <p><b>So my advice: follow every step.</b> I'll keep it simple and tell you what to do each time.</p>
@@ -155,9 +158,92 @@ function vIntro(box) {
   $('#ob-go').onclick = () => step('permissions');
 }
 
-function vVoice(box) {
-  box.innerHTML = `${dots('voice')}<h2>Your channel's voice</h2>
-    <p>Do you want to clone your own voice with Voice Studio? Your videos will speak in it.</p>
+function vPerm(box) {
+  box.innerHTML = `${dots('permissions')}<h2>Fewer interruptions?</h2>
+    <p>Your agents do many small steps for each video (write a file, run a render...). By default, Claude asks before each step, and every question becomes a notification.</p>
+    <p><b>Auto permissions</b> lets safe steps run by themselves, so you only hear about videos and important things. You can change this any time in Settings › System.</p>
+    <div class="btns"><button type="button" id="ob-no">No, ask me every time</button><button type="button" class="main" id="ob-yes">Yes, use auto (recommended)</button></div>`;
+  const go = async auto => { await J('/settings', { auto_permissions: auto, notify: 'important' }); step('ready'); };
+  $('#ob-yes').onclick = () => go(true); $('#ob-no').onclick = () => go(false);
+}
+
+// ---- the wizard: one draft per new channel agent (its own job, name, look, voice, accounts, warm-up)
+const WSTEPS = ['job', 'name', 'look', 'voice', 'connect', 'snapchat', 'warmup', 'brief'];
+const JOB_LABEL = { youtube: ['YouTube channel', 'Videos on one YouTube channel.'], socials: ['Socials', 'Reels on one Instagram account and its Facebook Page.'], both: ['Both', 'One video on a YouTube channel, Instagram and Facebook.'] };
+const wdots = s => dots(s, WSTEPS);
+const wlook = (aid, p) => `/api/studio/drafts/${S.did}/looks/${encodeURIComponent(p.split('/').pop())}`;
+const wstep = async s => { await J(`/drafts/${S.did}/step`, { step: s }); renderWiz(); };
+
+async function openWizard() {
+  S.wiz = true; $('#onb').hidden = false; $('#onb-b').dataset.step = 'wiz';
+  let did = localStorage.getItem('neesmo-draft');
+  if (did) { try { await G('/drafts/' + did); } catch { did = ''; } }
+  if (!did) {
+    const jobs = S.st.allowed_jobs || [];
+    const d = await J('/drafts', jobs.length === 1 ? { job: jobs[0] } : {});
+    did = d.id; localStorage.setItem('neesmo-draft', did);
+  }
+  S.did = did; renderWiz();
+}
+function closeWizard() { S.wiz = false; $('#onb').hidden = true; localStorage.setItem('neesmo-chan-later', '1'); }
+
+async function renderWiz() {
+  if (!S.wiz) return;
+  const box = $('#onb-b'), d = await G('/drafts/' + S.did).catch(() => null);
+  if (!d) { localStorage.removeItem('neesmo-draft'); return openWizard(); }
+  const typing = box.contains(document.activeElement) && document.activeElement.matches('input,textarea');
+  if (typing && box.dataset.wstep === d.step && d.step !== 'look') return;
+  box.dataset.wstep = d.step; box.dataset.aid = d.aid || ''; $('#onb').hidden = false;
+  ({ job: wJob, name: wName, look: wLook, voice: wVoice, connect: wConnect, snapchat: wSnap, warmup: wWarm, brief: wBrief }[d.step] || wJob)(box, d);
+  const close = box.querySelector('.btns'); if (close) close.insertAdjacentHTML('afterbegin', '<button type="button" id="w-close">Close</button>');
+  const c = $('#w-close'); if (c) c.onclick = closeWizard;
+}
+
+function wJob(box, d) {
+  const jobs = d.allowed_jobs || [];
+  box.innerHTML = `${wdots('job')}<h2>New channel agent</h2><p>What should this agent run? Each agent has its own accounts, voice and look.</p>
+    <div class="looks">${jobs.map(j => `<button type="button" class="look" data-job="${j}"><b>${esc(JOB_LABEL[j][0])}</b><small>${esc(JOB_LABEL[j][1])}</small></button>`).join('')}</div><p class="err" id="onb-err"></p><div class="btns"></div>`;
+  box.querySelector('.looks').onclick = async e => { const b = e.target.closest('[data-job]'); if (!b) return;
+    try { await J(`/drafts/${S.did}/job`, { job: b.dataset.job }); renderWiz(); } catch (x) { $('#onb-err').textContent = x.message; } };
+}
+
+function wName(box, d) {
+  const ytJob = (d.platforms || []).includes('youtube');
+  box.innerHTML = `${wdots('name')}<h2>What's this ${ytJob ? 'channel' : 'account'} called?</h2>
+    <p>Pick the name people will see. Short and easy to say works best. Not sure yet? Write the topic and you can change it later.</p>
+    <input id="ob-name" maxlength="40" placeholder="e.g. Tiny Facts" value="${esc(d.name || '')}">
+    <p class="err" id="onb-err"></p>
+    <div class="btns"><button type="button" class="main" id="ob-ok">Draw my ${ytJob ? 'avatar and banner' : 'avatar'}</button></div>`;
+  const ok = async () => { try { await J(`/drafts/${S.did}/name`, { name: $('#ob-name').value }); renderWiz(); } catch (x) { $('#onb-err').textContent = x.message; } };
+  $('#ob-ok').onclick = ok; $('#ob-name').onkeydown = e => { if (e.key === 'Enter') ok(); };
+  $('#ob-name').focus();
+}
+
+async function wLook(box, d) {
+  const L = await G(`/drafts/${S.did}/looks`).catch(() => ({ ready: false, looks: [] }));
+  const ytJob = (d.platforms || []).includes('youtube');
+  const img = (p, v, cls) => p ? `<img class="${cls}" src="${wlook(d.aid, p)}?v=${esc(v)}" alt="">` : '';
+  if (!L.ready) {
+    box.innerHTML = `${wdots('look')}<h2>Drawing "${esc(d.name)}"…</h2><p>Neesmo is drawing one ${ytJob ? 'avatar and banner' : 'avatar'} in each style. Each picture is made by code, in a different art style, so you can pick your favourite.</p><p>About a minute.</p><div class="btns"></div>`;
+    return poll();
+  }
+  box.innerHTML = `${wdots('look')}<h2>Pick your look</h2>
+    <p>One per style. Tap the one you like most: it also sets the style of this agent's videos.${ytJob ? ' If YouTube is connected, the banner goes straight onto the channel.' : ''}</p>
+    ${L.error ? `<p class="err">${esc(L.error)}</p>` : !L.looks.length ? '<p class="err">No pictures came out this time. Press "Draw new ones".</p>' : ''}
+    <div class="looks">${L.looks.map(l => `<button type="button" class="look" data-style="${esc(l.style)}">${img(l.avatar, l.v, 'av')}${img(l.banner, l.v, 'bn')}<b>${esc(l.label)}</b></button>`).join('')}</div>
+    <p class="err" id="onb-err"></p>
+    <div class="btns"><button type="button" id="ob-again">Draw new ones</button><button type="button" id="ob-rename">Change the name</button></div>`;
+  box.querySelector('.looks').onclick = async e => {
+    const b = e.target.closest('.look'); if (!b) return;
+    try { await J(`/drafts/${S.did}/look`, { style: b.dataset.style }); renderWiz(); } catch (x) { $('#onb-err').textContent = x.message; }
+  };
+  $('#ob-again').onclick = async () => { await J(`/drafts/${S.did}/name`, { name: d.name }); renderWiz(); };
+  $('#ob-rename').onclick = () => wstep('name');
+}
+
+function wVoice(box) {
+  box.innerHTML = `${wdots('voice')}<h2>This agent's voice</h2>
+    <p>Do you want to clone your own voice with Voice Studio? This agent's videos will speak in it.</p>
     <p><small>Only clone your own voice, or one you have the rights to.</small></p>
     <div class="btns"><button type="button" class="main" id="vo-yes">Yes, clone my voice</button><button type="button" id="vo-no">No, use a ready voice</button></div>
     <div id="vo-form" hidden>
@@ -168,98 +254,78 @@ function vVoice(box) {
     </div><p class="err" id="onb-err"></p>`;
   const err = t => { $('#onb-err').textContent = t || ''; };
   $('#vo-yes').onclick = () => { $('#vo-form').hidden = false; };
-  $('#vo-no').onclick = async () => { try { const fd = new FormData(); fd.append('mode', 'stock'); await J('/voice', fd); await step('warmup'); } catch (x) { err(x.message); } };
+  $('#vo-no').onclick = async () => { try { const fd = new FormData(); fd.append('mode', 'stock'); await J(`/drafts/${S.did}/voice`, fd); renderWiz(); } catch (x) { err(x.message); } };
   $('#vo-send').onclick = async () => {
     const f = $('#vo-file').files[0]; if (!f) return err('Pick an audio file first.');
     const b = $('#vo-send'); b.disabled = true;
-    try { const fd = new FormData(); fd.append('mode', 'clone'); fd.append('file', f); await J('/voice', fd); await step('warmup'); } catch (x) { err(x.message); b.disabled = false; }
+    try { const fd = new FormData(); fd.append('mode', 'clone'); fd.append('file', f); await J(`/drafts/${S.did}/voice`, fd); renderWiz(); } catch (x) { err(x.message); b.disabled = false; }
   };
 }
 
-function vPerm(box) {
-  box.innerHTML = `${dots('permissions')}<h2>Fewer interruptions?</h2>
-    <p>Your agents do many small steps for each video (write a file, run a render...). By default, Claude asks before each step, and every question becomes a notification.</p>
-    <p><b>Auto permissions</b> lets safe steps run by themselves, so you only hear about videos and important things. You can change this any time in Settings › System.</p>
-    <div class="btns"><button type="button" id="ob-no">No, ask me every time</button><button type="button" class="main" id="ob-yes">Yes, use auto (recommended)</button></div>`;
-  const go = async auto => { await J('/settings', { auto_permissions: auto, notify: 'important' }); step('name'); };
-  $('#ob-yes').onclick = () => go(true); $('#ob-no').onclick = () => go(false);
-}
-
-function vName(box, st) {
-  box.innerHTML = `${dots('name')}<h2>What's your ${yt() ? 'channel' : 'account'} called?</h2>
-    <p>Pick the name people will see. Short and easy to say works best. Not sure yet? Write the topic and you can change it later.</p>
-    <input id="ob-name" maxlength="40" placeholder="e.g. Tiny Facts" value="${esc(st.channel_name || '')}">
-    <p class="err" id="onb-err"></p>
-    <div class="btns"><button type="button" class="main" id="ob-ok">Draw my ${yt() ? 'avatar and banner' : 'avatar'}</button></div>`;
-  const ok = async () => { try { await J('/name', { name: $('#ob-name').value }); refresh(); } catch (x) { $('#onb-err').textContent = x.message; } };
-  $('#ob-ok').onclick = ok; $('#ob-name').onkeydown = e => { if (e.key === 'Enter') ok(); };
-  $('#ob-name').focus();
-}
-
-async function vLook(box, st) {
-  const L = await G('/looks').catch(() => ({ ready: false, looks: [] }));
-  const img = (p, v, cls) => p ? `<img class="${cls}" src="${lookUrl(p)}?v=${esc(v)}" alt="">` : '';
-  if (!L.ready) {
-    box.innerHTML = `${dots('look')}<h2>Drawing "${esc(st.channel_name)}"…</h2><p>Neesmo is drawing one ${yt() ? 'avatar and banner' : 'avatar'} in each style. Each picture is made by code, in a different art style, so you can pick your favourite.</p><p>About a minute.</p>`;
-    return poll();
+function wConnect(box, d) {
+  const g = S.st.guides || {}, c = d.connected || {}, plats = d.platforms || [];
+  const metaDone = c.instagram && c.facebook;
+  let html = `${wdots('connect')}<h2>Connect this agent's accounts</h2><p>These logins are saved for <b>${esc(d.name)}</b> only, so your other agents keep their own accounts. You can skip now and connect later.</p>`;
+  if (plats.includes('youtube')) html += guide({ ...g.youtube, title: 'YouTube: ' + (g.youtube?.title || '') }, c.youtube);
+  if (plats.includes('instagram')) {
+    if (g.meta && !metaDone) html += `<div class="guide"><b>${esc(g.meta.title)}</b><ol>${g.meta.steps.map(x => `<li>${lnk(x)}</li>`).join('')}</ol></div>`;
+    html += guide(g.instagram || {}, c.instagram, 5) + guide(g.facebook || {}, c.facebook, 6);
+    if (g.meta?.done) html += `<p><small>${esc(g.meta.done)}</small></p>`;
   }
-  box.innerHTML = `${dots('look')}<h2>Pick your look</h2>
-    <p>One per style. Tap the one you like most: it also sets the style of your videos.${yt() && st.connectors?.youtube ? ' The banner goes straight onto your channel.' : ''}</p>
-    ${L.error ? `<p class="err">${esc(L.error)}</p>` : !L.looks.length ? '<p class="err">No pictures came out this time. Press "Draw new ones".</p>' : ''}
-    <div class="looks">${L.looks.map(l => `<button type="button" class="look" data-style="${esc(l.style)}">${img(l.avatar, l.v, 'av')}${img(l.banner, l.v, 'bn')}<b>${esc(l.label)}</b></button>`).join('')}</div>
-    <p class="err" id="onb-err"></p>
-    <div class="btns"><button type="button" id="ob-again">Draw new ones</button><button type="button" id="ob-rename">Change the name</button></div>`;
-  box.querySelector('.looks').onclick = async e => {
-    const b = e.target.closest('.look'); if (!b) return;
-    try { const r = await J('/look', { style: b.dataset.style }); if (r.banner_set) say('Your new banner is on YouTube.', 'vega'); refresh(); }
-    catch (x) { $('#onb-err').textContent = x.message; }
-  };
-  $('#ob-again').onclick = async () => { await J('/name', { name: st.channel_name }); refresh(); };
-  $('#ob-rename').onclick = () => step('name');
+  box.innerHTML = html + `<p class="err" id="onb-err"></p><div class="btns"><button type="button" class="main" id="ob-next">${(plats.includes('youtube') ? c.youtube : true) && (plats.includes('instagram') ? c.instagram : true) ? 'Continue' : 'Skip for now'}</button></div>`;
+  wireGuides(box, renderWiz);
+  $('#ob-next').onclick = () => wstep('snapchat');
 }
 
-function vWarm(box, st) {
-  const look = st.look || {};
-  const av = look.avatar ? `<p>Download your ${yt() ? 'avatar and banner' : 'avatar'} and add ${yt() ? 'them' : 'it'} to the account: <a href="${lookUrl(look.avatar)}" download>avatar</a>${look.banner ? ` · <a href="${lookUrl(look.banner)}" download>banner</a>` : ''}</p>` : '';
-  if (!st.warmup_start) {
-    box.innerHTML = `${dots('warmup')}<h2>First, 10 days as a normal viewer</h2>
-      <p>New ${yt() ? 'channels' : 'accounts'} that post on day one often get treated like spam. So for ${st.warmup_days} days, use it like anyone would:</p>
-      <ul class="tips"><li>Watch videos in your topic for 10-20 minutes a day, to the end.</li><li>Like and leave a real comment on a few.</li>
-      <li>Follow or subscribe to 5-10 creators you'd want to be like.</li><li>Fill in your bio${yt() ? ', avatar and banner' : ' and avatar'}.</li><li>Don't post yet.</li></ul>
-      ${av}<p>Neesmo counts the days and tells you when it's time. Then it starts making videos.</p>
-      <div class="btns"><button type="button" class="main" id="ob-start">Start the 10 days</button></div>`;
-    $('#ob-start').onclick = async () => { await J('/warmup/start'); refresh(); };
-    return;
-  }
-  box.innerHTML = `${dots('warmup')}<h2>Warm-up</h2><div class="big">${st.warmup_left}</div><p>day${st.warmup_left === 1 ? '' : 's'} left. Keep watching, liking and following like a normal viewer. No posts yet.</p>
-    ${av}<p>Meanwhile you can send Neesmo pictures or videos you like (in the chat, or on the agent's card): it uses them as inspiration.</p>
-    <div class="btns"><button type="button" id="ob-over">The 10 days are over</button><button type="button" class="main" id="ob-hide">OK, close</button></div>`;
-  $('#ob-hide').onclick = () => { hideWarm = true; sessionStorage.setItem('neesmo-warm-hide', '1'); onboarding(); };
-  $('#ob-over').onclick = async () => { if (st.warmup_left > 0 && !confirm(`There are still ${st.warmup_left} days to go. Skipping them can hurt your reach. Start anyway?`)) return; await J('/warmup/done'); refresh(); };
+function wSnap(box) {
+  box.innerHTML = `${wdots('snapchat')}<h2>One more idea</h2>
+    <div class="guide"><b>Snapchat</b><p>Also open a Snapchat public profile and post your videos to Spotlight by hand. Snapchat can pay creators for views once eligible.</p></div>
+    <div class="btns"><button type="button" class="main" id="ob-next">Got it</button></div>`;
+  $('#ob-next').onclick = () => wstep('warmup');
 }
-$('#warm-pill').onclick = () => { hideWarm = false; sessionStorage.removeItem('neesmo-warm-hide'); $('#onb-b').dataset.step = ''; onboarding(); };
 
-function vReady(box, st) {
-  box.innerHTML = `${dots('ready')}<h2>Time to make videos</h2>
-    <p>Neesmo now makes a <b>channel agent</b> for "${esc(st.channel_name || 'your channel')}". It runs the ${yt() ? 'channel' : 'account'} for you: a marketer writes hooks and scripts, a producer makes the video, a supervisor checks it and an analyst learns from the numbers. It shows up on your home screen as a card.</p>
-    <p>For the first ${st.trial_days} days, every video waits for your OK before it's scheduled.</p>
+function wWarm(box, d) {
+  const ytJob = (d.platforms || []).includes('youtube'), look = d.look || {};
+  const av = look.avatar ? `<p>Download your ${ytJob ? 'avatar and banner' : 'avatar'} and add ${ytJob ? 'them' : 'it'} to the account: <a href="${wlook(d.aid, look.avatar)}" download>avatar</a>${look.banner ? ` · <a href="${wlook(d.aid, look.banner)}" download>banner</a>` : ''}</p>` : '';
+  box.innerHTML = `${wdots('warmup')}<h2>First, 10 days as a normal viewer</h2>
+    <p>New ${ytJob ? 'channels' : 'accounts'} that post on day one often get treated like spam. So for ${d.warmup_days} days, use it like anyone would:</p>
+    <ul class="tips"><li>Watch videos in your topic for 10-20 minutes a day, to the end.</li><li>Like and leave a real comment on a few.</li>
+    <li>Follow or subscribe to 5-10 creators you'd want to be like.</li><li>Fill in your bio${ytJob ? ', avatar and banner' : ' and avatar'}.</li><li>Don't post yet.</li></ul>
+    ${av}<p>This agent counts its own ${d.warmup_days} days and tells you when it's time. Then it starts making videos. You can send it inspiration meanwhile.</p>
+    <div class="btns"><button type="button" class="main" id="ob-start">Start the 10 days</button></div>`;
+  $('#ob-start').onclick = async () => { await J(`/drafts/${S.did}/warmup`); renderWiz(); };
+}
+
+function wBrief(box, d) {
+  const ytJob = (d.platforms || []).includes('youtube');
+  box.innerHTML = `${wdots('brief')}<h2>Time to make a channel agent</h2>
+    <p>Neesmo now makes a <b>channel agent</b> for "${esc(d.name || 'your channel')}". It runs the ${ytJob ? 'channel' : 'account'} for you: a marketer writes hooks and scripts, a producer makes the video, a supervisor checks it and an analyst learns from the numbers. It shows up on your home screen as a card. Its 10 days started${d.warmup_left != null ? ` (${d.warmup_left} left)` : ''}.</p>
+    <p>For the first ${S.st.trial_days} days of videos, every one waits for your OK before it's scheduled.</p>
     <label for="ob-brief">What is it about? Who is it for? (a few words is fine)</label>
     <textarea id="ob-brief" rows="3" placeholder="e.g. surprising science facts in 30 seconds, for curious teens"></textarea>
     <p class="err" id="onb-err"></p>
-    <div class="btns"><button type="button" id="ob-later">Later</button><button type="button" class="main" id="ob-make">Create my channel agent</button></div>`;
-  $('#ob-later').onclick = () => { localStorage.setItem('neesmo-chan-later', '1'); $('#onb').hidden = true; };
+    <div class="btns"><button type="button" class="main" id="ob-make">Create my channel agent</button></div>`;
   $('#ob-make').onclick = async () => {
     const brief = $('#ob-brief').value.trim(); if (!brief) { $('#onb-err').textContent = 'Write a few words about the topic.'; return; }
     $('#ob-make').disabled = true;
-    try { await J('/channels', { name: st.channel_name, brief }); $('#onb').hidden = true; await refresh(); loadAgents(); say('Your channel agent is on the home screen. Tap its card to watch it work.', 'vega'); }
+    try { await J(`/drafts/${S.did}/create`, { brief }); localStorage.removeItem('neesmo-draft'); S.wiz = false; $('#onb').hidden = true; await refresh(); loadAgents(); say('Your channel agent is on the home screen. Tap its card to watch it work.', 'vega'); }
     catch (x) { $('#onb-err').textContent = x.message; $('#ob-make').disabled = false; }
   };
 }
+window.studioNewAgent = () => { localStorage.removeItem('neesmo-chan-later'); openWizard(); };
 
 // ------------------------------------------------------------------ channel cards = dashboards
 const isChan = id => (S.st?.channels || []).includes(id);
 async function enhance() {
   if (!S.st?.studio) return;
+  const GS = GLOBAL.includes(S.st.step || 'install');
+  if (!GS) {   // "+ New channel agent" next to the cards (also the empty-home card)
+    const fa = $('#first-agent'); if (fa) fa.onclick = e => { e.stopPropagation(); window.studioNewAgent(); };
+    else if (!$('#new-chan') && $('#agents-r')) {
+      $('#agents-r').insertAdjacentHTML('beforeend', '<button type="button" class="card" id="new-chan" style="--a:#3dff8f"><span class="st">new</span><b>+ New channel agent</b><small>YouTube, Instagram or Facebook</small></button>');
+      $('#new-chan').onclick = e => { e.stopPropagation(); window.studioNewAgent(); };
+    }
+  }
   for (const el of document.querySelectorAll('.agent')) {
     const id = el.dataset.id; if (!isChan(id)) continue;
     el.classList.add('chan');
@@ -298,7 +364,7 @@ async function openChd(id, soft) {
   const sub = d.warmup_left ? `Warm-up: ${d.warmup_left} days left` : d.in_trial ? `Trial week: every video waits for your OK` : s.auto_schedule ? 'Schedules by itself' : 'Every video waits for your OK';
   const vids = (d.videos || []).slice().reverse();
   if (soft && document.activeElement?.closest?.('#chd form')) return;   // don't redraw under typing
-  box.innerHTML = `<header><div><h2 id="chd-t">${esc(a.name)}</h2><small>${esc(sub)}${s.paused ? ' · paused' : ''}</small></div>
+  box.innerHTML = `<header><div><h2 id="chd-t">${esc(a.name)}</h2><small>${esc(sub)}${s.paused ? ' · paused' : ''}${d.warmup_left ? ' · <a href="#" id="chd-skipw">end warm-up</a>' : ''}</small></div>
     <div class="hb"><button type="button" id="chd-make" class="main">Make a video now</button><button type="button" id="chd-dash">Dashboard</button><button type="button" id="chd-set">Settings</button><button type="button" id="chd-full">${dlg.classList.contains('full') ? 'Exit full screen' : 'Full screen'}</button><button type="button" id="chd-x" aria-label="Close">✕</button></div></header>
     <div class="kp">
       <div class="k hero o"><span class="kh"><i class="ri" data-i="eye"></i><small>Views</small></span><b>${kfmt(st.views)}</b><small>across ${(d.platforms || ['youtube']).length} platform${(d.platforms || []).length > 1 ? 's' : ''}</small></div>
@@ -323,6 +389,7 @@ async function openChd(id, soft) {
   q('#chd-full').onclick = () => { dlg.classList.toggle('full'); openChd(id, true); };
   q('#chd-dash').onclick = () => openDash(id);
   q('#chd-set').onclick = async () => { dlg.close(); await loadAgentCfg(); const i = agCfg.agents.findIndex(x => x.id === id); if (i >= 0) { openAgentEditor(i); showAgTab('channel'); } };
+  q('#chd-skipw') && (q('#chd-skipw').onclick = async e => { e.preventDefault(); if (!confirm(`There are still ${d.warmup_left} days to go. Skipping them can hurt your reach. Start anyway?`)) return; await J(chp(id) + '/warmup/done'); openChd(id, true); });
   q('#chd-make').onclick = async () => { try { const r = await J(chp(id) + `/make`); say(r.ok ? `${a.name} started a new video.` : r.msg, 'vega'); openChd(id, true); } catch (x) { say(x.message, 'vega'); } };
   q('#chd-insp').onchange = async e => { for (const f of e.target.files) { const fd = new FormData(); fd.append('file', f);
     try { await J(chp(id) + `/inspiration`, fd); } catch (x) { say(x.message, 'vega'); } } say('Thanks, the team will use it.', 'vega'); openChd(id, true); };

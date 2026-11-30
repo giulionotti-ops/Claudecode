@@ -67,8 +67,13 @@ PLUGINS = {**GENERAL_PLUGINS, "superpowers@claude-plugins-official": False}
 # which art style (from the avatar picker) maps to which video engine skill
 ENGINE_FOR_STYLE = {"chalk": "claude-drawing-skill", "papercut": "claude-drawing-skill", "flat": "claude-drawing-skill",
                     "synthwave": "bang-motion", "bold": "huashu-art-motion", "real": "neesmo-3d"}
-PLATFORM_NAME = {"youtube": "YouTube", "instagram": "Instagram, Facebook and Snapchat", "director": "YouTube, Instagram, Facebook and Snapchat (one video, every version)"}
-WHERE = {"youtube": "YouTube channel", "instagram": "Instagram account, Facebook Page and Snapchat Spotlight", "director": "YouTube channel, Instagram account, Facebook Page and Snapchat Spotlight"}
+PLATFORM_NAME = {"youtube": "YouTube", "instagram": "Instagram and Facebook", "director": "YouTube, Instagram and Facebook (one video, every version)"}
+WHERE = {"youtube": "YouTube channel", "instagram": "Instagram account and Facebook Page", "director": "YouTube channel, Instagram account and Facebook Page"}
+
+
+def edition_of(platforms: list[str]) -> str:
+    """The PLATFORM_NAME / WHERE key for a list of platforms."""
+    return "director" if len(platforms) > 1 else (platforms[0] if platforms else "youtube")
 VOICES = {"youtube": "en-US-AndrewNeural", "instagram": "en-US-AvaNeural"}
 
 
@@ -196,6 +201,9 @@ def _link_skills(d: Path) -> list[str]:
     if (d / "neesmo").exists() and d.parent == state.AGENT_HOME:
         for role in ROLE_GROUPS:
             role_dir(d.name, role)
+    if gi.exists() and "neesmo/connect/" not in gi.read_text():   # logins must never reach the GitHub backup
+        with gi.open("a") as f:
+            f.write("neesmo/connect/\n")
     return linked
 
 
@@ -255,22 +263,27 @@ def refresh(aid: str) -> None:
 
 
 def create(name: str, brief: str, edition: str | None = None, style: str | None = None, aid: str | None = None,
-           color: str | None = None) -> dict:
-    """Make the folder, the brief, the style, and the home-screen card. Returns the agent entry."""
+           color: str | None = None, look: dict | None = None, voice: dict | None = None,
+           platforms: list[str] | None = None, job: str | None = None, warmup_start: str | None = None) -> dict:
+    """Make the folder, the brief, the style, and the home-screen card. Returns the agent entry.
+    From the "New channel agent" wizard the agent gets its own platforms, look, voice and warm-up (stored in its
+    settings); without them (older callers) it takes the global ones."""
     import agents  # vega/agents.py (the server's card list)
+    if platforms:
+        edition = edition_of(platforms)
     edition = edition or state.load()["edition"]
     aid = aid or re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:24] or "channel"
     p = paths(aid)
     for k in ("n", "videos", "inspiration"):
         p[k].mkdir(parents=True, exist_ok=True)
     s = state.load()
-    style = style or (s.get("look") or {}).get("style") or "bold"
+    style = style or (look if look is not None else s.get("look") or {}).get("style") or "bold"
     if not p["brief"].exists():
         p["brief"].write_text(f"# {name}\n\nPlatform: {PLATFORM_NAME.get(edition, 'YouTube')}\n\n"
                               f"## What the owner asked\n{brief.strip()}\n\n"
                               "## Audience\n(the marketer fills this in after the first research run)\n")
     if not p["style"].exists():
-        vs = s.get("voice") or {}
+        vs = (voice if voice is not None else s.get("voice")) or {}
         vextra = {}
         if vs.get("mode") == "clone" and vs.get("ref") and Path(vs["ref"]).is_file():
             vd = p["n"] / "voice"
@@ -289,6 +302,18 @@ def create(name: str, brief: str, edition: str | None = None, style: str | None 
     if not p["queue"].exists():
         save_queue(aid, [])
     state.save_channel(aid)  # write defaults
+    if platforms:   # set up by the wizard: this agent's own platforms, look, voice and warm-up
+        for kind in ("avatar", "banner"):
+            src = (look or {}).get(kind)
+            if src and Path(src).is_file() and Path(src).suffix.lower() in (".png", ".jpg", ".webp"):
+                shutil.copy2(src, p["n"] / (kind + Path(src).suffix.lower()))
+        state.save_channel(aid, platforms=platforms, job=job, look={k: v for k, v in (look or {}).items() if k in ("style", "label")},
+                           voice={"mode": (voice or {}).get("mode", "stock")}, warmup_start=warmup_start, warmup_done=None)
+    elif "platforms" not in state._read(state.channel_settings_path(aid), {}):
+        # made outside the wizard (e.g. the agent tool): still its own logins and its own warm-up, never another agent's
+        gdone = bool(s.get("warmup_done"))
+        state.save_channel(aid, platforms=state.platforms(edition), warmup_start=None if gdone else dt.date.today().isoformat(),
+                           warmup_done=True if gdone else None)
     refresh(aid)
     _git_init(p["dir"], aid)
     items = [a for a in agents._raw() if a.get("id") != aid]
@@ -304,7 +329,7 @@ def _git_init(d: Path, aid: str) -> None:
     """Local history always; a private GitHub backup when the owner connected GitHub."""
     if not (d / ".git").exists():
         subprocess.run(["git", "init", "-q"], cwd=d)
-        (d / ".gitignore").write_text("*.mp4\n*.mov\n*.wav\n*.mp3\nnode_modules/\n.cache/\n.roles/\n")
+        (d / ".gitignore").write_text("*.mp4\n*.mov\n*.wav\n*.mp3\nnode_modules/\n.cache/\n.roles/\nneesmo/connect/\n")
     if shutil.which("gh") and subprocess.run(["gh", "auth", "status"], capture_output=True).returncode == 0:
         has_remote = subprocess.run(["git", "remote"], cwd=d, capture_output=True, text=True).stdout.strip()
         if not has_remote:
@@ -334,5 +359,5 @@ def summary(aid: str) -> dict:
     last = next((v for v in reversed(q) if v.get("poster")), None)
     return {"id": aid, "settings": c, "counts": counts, "running": running, "videos": q[-12:],
             "last_poster": last and last.get("poster"), "in_trial": state.in_trial(aid),
-            "needs_approval": state.needs_approval(aid), "warmup_left": state.warmup_left(),
+            "needs_approval": state.needs_approval(aid), "warmup_left": state.warmup_left(aid),
             "events": events(aid, 30), "roles": [{"id": r, "label": ROLE_LABEL[r]} for r in ROLES]}

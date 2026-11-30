@@ -12,17 +12,26 @@ from pathlib import Path
 
 from . import state
 
-CONF = state.DIR / "facebook.json"
+
 API = "https://graph.facebook.com/v21.0"
 RUPLOAD = "https://rupload.facebook.com/video-upload/v21.0"
 
 
-def connected() -> bool:
-    return CONF.exists()
+def _path(aid: str | None) -> Path:
+    return state.cred_path(aid, "facebook")
 
 
-def _conf() -> dict:
-    return json.loads(CONF.read_text())
+def connected(aid: str | None = None) -> bool:
+    return _path(aid).exists()
+
+
+def _own(aid: str | None) -> Path:
+    """Where a new login is saved: this agent's own file (no agent: the old global one)."""
+    return state.connect_dir(aid) / "facebook.json" if aid else state.LEGACY_CRED["facebook"]
+
+
+def _conf(aid: str | None) -> dict:
+    return json.loads(_path(aid).read_text())
 
 
 def _call(method: str, url: str, params: dict | None = None, data: bytes | None = None, headers: dict | None = None) -> dict:
@@ -34,20 +43,21 @@ def _call(method: str, url: str, params: dict | None = None, data: bytes | None 
         return json.loads(r.read() or b"{}")
 
 
-def save_token(token: str, page_id: str | None = None) -> dict:
+def save_token(aid: str | None, token: str, page_id: str | None = None) -> dict:
     """Check a Page access token (GET /me returns the Page itself for a Page token) and store it."""
     token = token.strip()
     me = _call("GET", f"{API}/me", {"fields": "id,name", "access_token": token})
     pid = (page_id or "").strip() or me.get("id")
-    CONF.parent.mkdir(parents=True, exist_ok=True)
-    CONF.write_text(json.dumps({"token": token, "page_id": pid, "name": me.get("name")}))
-    CONF.chmod(0o600)
+    p = _own(aid)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps({"token": token, "page_id": pid, "name": me.get("name")}))
+    p.chmod(0o600)
     return {"name": me.get("name"), "page_id": pid}
 
 
-def publish(v: dict) -> str:
+def publish(aid: str | None, v: dict) -> str:
     """Upload the local video as a Page Reel and publish it now. Returns the video id."""
-    c = _conf()
+    c = _conf(aid)
     tok, pid = c["token"], c["page_id"]
     caption = (v.get("description") or v.get("title") or "")[:2200]
     vid = _call("POST", f"{API}/{pid}/video_reels", {"upload_phase": "start", "access_token": tok})["video_id"]
@@ -68,9 +78,9 @@ def publish(v: dict) -> str:
     return vid
 
 
-def stats(ids: list[str]) -> dict[str, dict]:
+def stats(aid: str | None, ids: list[str]) -> dict[str, dict]:
     """Best effort: Page Reel insights; anything Facebook refuses is skipped."""
-    tok = _conf()["token"]
+    tok = _conf(aid)["token"]
     out: dict[str, dict] = {}
     for vid in ids:
         try:
