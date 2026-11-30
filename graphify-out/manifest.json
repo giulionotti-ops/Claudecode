@@ -6780,9 +6780,9 @@
     "semantic_hash": ""
   },
   "vega/studio/manifest.json": {
-    "mtime": 1796049552.2293634,
-    "seen": 1796049834.2706726,
-    "ast_hash": "6cff16fcf10d5b0a1142f3867a4e91ba",
+    "mtime": 1796051840.2659378,
+    "seen": 1796052470.7427459,
+    "ast_hash": "0383673290a4a0323fdd2b3dbf23ef6a",
     "semantic_hash": ""
   },
   "vega/studio/pipeline.py": {
@@ -19764,9 +19764,9 @@
     "semantic_hash": ""
   },
   "vega/studio/skills/neesmo-3d/SKILL.md": {
-    "mtime": 1795870318.5689192,
-    "seen": 1795870412.7514563,
-    "ast_hash": "965dbb423a7d4cb084281c3b4ea96bf8",
+    "mtime": 1796051840.2899377,
+    "seen": 1796052470.7494235,
+    "ast_hash": "e0ceecc3164368456358b274f2314fd2",
     "semantic_hash": ""
   },
   "vega/studio/skills/neesmo-3d/engine/scene.html": {
@@ -19842,9 +19842,9 @@
     "semantic_hash": ""
   },
   "vega/studio/skillpick.py": {
-    "mtime": 1796049552.2403634,
-    "seen": 1796049834.2706823,
-    "ast_hash": "60b52f0143e13ac7a5bd4f2b92dc6e75",
+    "mtime": 1796051840.2059376,
+    "seen": 1796052470.7427585,
+    "ast_hash": "5bf1ec38a095cfe2c6eaf7d9d2d9a9fd",
     "semantic_hash": ""
   },
   "vega/studio/skills/neesmo-blender/examples/woods_blockout.py": {
@@ -31751,6 +31751,168 @@
     "ast_hash": "243c02142745c84d8411f886823239e7",
     "semantic_hash": ""
   },
+  "vega/studio/skills/neesmo-blocky-3d/demo/brand.json": {
+    "mtime": 1796051372.8591695,
+    "seen": 1796052470.7427745,
+    "ast_hash": "d668bc429fd43f87ee70cc63c6db507f",
+    "semantic_hash": ""
+  },
+  "vega/studio/skills/neesmo-blocky-3d/demo/engine/kit.js": {
+    "mtime": 1796051472.4701347,
+    "seen": 1796052470.7427812,
+    "ast_hash": "0dc5a09e45964cbbfa0b94ca5a921f34",
+    "semantic_hash": ""
+  },
+  "vega/studio/skills/neesmo-blocky-3d/demo/engine/kit_more.js": {
+    "mtime": 1796051472.4781346,
+    "seen": 1796052470.7427866,
+    "ast_hash": "aee9ea48f93ae5da1f137efb660d932b",
+    "semantic_hash": ""
+  },
+  "vega/studio/skills/neesmo-blocky-3d/demo/engine/main.js": {
+    "mtime": 1796051372.8291695,
+    "seen": 1796052470.7427912,
+    "ast_hash": "c51a19b9fc0c6af7c94475594595066a",
+    "semantic_hash": ""
+  },
+  "vega/studio/skills/neesmo-blocky-3d/demo/engine/overlay.js": {
+    "mtime": 1796051420.0491543,
+    "seen": 1796052470.7427952,
+    "ast_hash": "2caa431e596e5c671c77481c33591fdc",
+    "semantic_hash": ""
+  },
+  "vega/studio/skills/neesmo-blocky-3d/demo/engine/scenes.js": {
+    "mtime": 1796051372.8291695,
+    "seen": 1796052470.7427986,
+    "ast_hash": "d8f046817fdb53c5d54d895265e83a33",
+    "semantic_hash": ""
+  },
+  "vega/studio/skills/neesmo-blocky-3d/demo/engine/sheet.js": {
+    "mtime": 1796051567.8970926,
+    "seen": 1796052470.7428012,
+    "ast_hash": "bc22fd666210ce930301a9ae1d98db6f",
+    "semantic_hash": ""
+  },
+  "vega/studio/skills/neesmo-blocky-3d/demo/engine/ui.js": {
+    "mtime": 1796051372.8371696,
+    "seen": 1796052470.742806,
+    "ast_hash": "3e49222bc3f2f3f504495d3d053c1a54",
+    "semantic_hash": ""
+  },
+  "vega/studio/skills/neesmo-blocky-3d/demo/episodes/demo-lost-key/script.json": {
+    "mtime": 1796051567.9090927,
+    "seen": 1796052470.7428095,
+    "ast_hash": "252b8e3ef37ba1e933843e0cc27fb875",
+    "semantic_hash": ""
+  },
+  "vega/studio/skills/neesmo-blocky-3d/demo/package.json": {
+    "mtime": 1796051372.8441696,
+    "seen": 1796052470.742813,
+    "ast_hash": "622d328629aa9553347df8adcbcf6c62",
+    "semantic_hash": ""
+  },
+  "vega/studio/skills/neesmo-blocky-3d/demo/tools/caption.py": {
+    "mtime": 1796051372.8371696,
+    "seen": 1796052470.7428164,
+    "ast_hash": "0bb91d97ffa26e2bb603595ec02d77fd",
+    "semantic_hash": ""
+  },
+  "vega/studio/skills/neesmo-blocky-3d/demo/tools/make.sh": {
+    "mtime": 1796051665.0060425,
+    "seen": 1796052470.7428224,
+    "ast_hash": "61fdda1e4ead098e7fcfcf44458fdd58",
+    "semantic_hash": ""
+  },
+  "vega/studio/skills/neesmo-blocky-3d/demo/tools/mix.py": {
+    "mtime": 1796051791.0409687,
+    "seen": 1796052470.7428255,
+    "ast_hash": "47d117d383a17f4a9c89076a67d49faa",
+    "semantic_hash": ""
+  },
+  "vega/studio/skills/neesmo-blocky-3d/demo/tools/render.mjs": {
+    "mtime": 1796051372.8381696,
+    "seen": 1796052470.7428305,
+    "ast_hash": "117313e46b8cc7d45907ef8d7a0b8005",
+    "semantic_hash": ""
+  },
+  "vega/studio/skills/neesmo-blocky-3d/demo/tools/serve.mjs": {
+    "mtime": 1796051372.8401697,
+    "seen": 1796052470.742834,
+    "ast_hash": "69e725763a30126033087306f5015dc9",
+    "semantic_hash": ""
+  },
+  "vega/studio/skills/neesmo-blocky-3d/demo/tools/sheet.mjs": {
+    "mtime": 1796051508.1981199,
+    "seen": 1796052470.7428367,
+    "ast_hash": "1c7c6173eb4423db592866d74f3d11d7",
+    "semantic_hash": ""
+  },
+  "vega/studio/skills/neesmo-blocky-3d/demo/tools/still.mjs": {
+    "mtime": 1796051372.8431697,
+    "seen": 1796052470.742839,
+    "ast_hash": "dd6a464722b7e0b822b6e9778794ac82",
+    "semantic_hash": ""
+  },
+  "vega/studio/skills/neesmo-blocky-3d/demo/tools/voice.py": {
+    "mtime": 1796051372.8441696,
+    "seen": 1796052470.7428434,
+    "ast_hash": "c9f113d3c5932f939e050e30b81865ed",
+    "semantic_hash": ""
+  },
+  "vega/studio/skills/neesmo-blocky-3d/style.json": {
+    "mtime": 1796051641.0920556,
+    "seen": 1796052470.7428465,
+    "ast_hash": "68388751669565a04ee666710f267bf4",
+    "semantic_hash": ""
+  },
+  "vega/studio/skills/neesmo-blocky-3d/SKILL.md": {
+    "mtime": 1796051641.1030555,
+    "seen": 1796052470.7494323,
+    "ast_hash": "ffa0dcfcceaa480d1b421b212dd21b5b",
+    "semantic_hash": ""
+  },
+  "vega/studio/skills/neesmo-blocky-3d/STYLE.md": {
+    "mtime": 1796051819.8709507,
+    "seen": 1796052470.7494352,
+    "ast_hash": "cf0bc65e2fd3ebd719235f55cd5b0c54",
+    "semantic_hash": ""
+  },
+  "vega/studio/skills/neesmo-blocky-3d/demo/engine/index.html": {
+    "mtime": 1796051372.8291695,
+    "seen": 1796052470.7494378,
+    "ast_hash": "154b3df1727ae90f44d1f19118757bc7",
+    "semantic_hash": ""
+  },
+  "vega/studio/skills/neesmo-blocky-3d/demo/engine/sheet.html": {
+    "mtime": 1796051496.7421248,
+    "seen": 1796052470.7494404,
+    "ast_hash": "9f079f07702151921a467eddb2326c38",
+    "semantic_hash": ""
+  },
+  "vega/studio/skills/neesmo-blocky-3d/examples/contact_sheet.jpg": {
+    "mtime": 1796051608.1340725,
+    "seen": 1796052470.7544982,
+    "ast_hash": "cbd460993ff4e75c03712e99e127eead",
+    "semantic_hash": ""
+  },
+  "vega/studio/skills/neesmo-blocky-3d/examples/design_sheet.png": {
+    "mtime": 1796051582.8940852,
+    "seen": 1796052470.7545047,
+    "ast_hash": "d3fb14a30985ddab123aec72ac340ba9",
+    "semantic_hash": ""
+  },
+  "vega/studio/skills/neesmo-blocky-3d/examples/style_frame.png": {
+    "mtime": 1796051614.8720691,
+    "seen": 1796052470.7545083,
+    "ast_hash": "40add27b12d9f5c243f7ef58a73cdf06",
+    "semantic_hash": ""
+  },
+  "vega/studio/skills/neesmo-blocky-3d/examples/demo_lost_key.mp4": {
+    "mtime": 1796052199.2716837,
+    "seen": 1796052470.7550933,
+    "ast_hash": "230efbc4a6c890192184c86b0fb5cb2b",
+    "semantic_hash": ""
+  },
   ".claude/skill-library/short-editing/engine/package-lock.json": {
     "mtime": 1795980548.522444,
     "seen": 1796049834.2797978,
@@ -31761,6 +31923,12 @@
     "mtime": 1795818242.282429,
     "seen": 1795818519.965089,
     "ast_hash": "ab366d934087e6fc49190acd9f7da8d0",
+    "semantic_hash": ""
+  },
+  "vega/studio/skills/neesmo-blocky-3d/demo/package-lock.json": {
+    "mtime": 1796051372.8441696,
+    "seen": 1796052470.7551088,
+    "ast_hash": "5c8280f812b81e771acd2dc9991d41b9",
     "semantic_hash": ""
   }
 }
