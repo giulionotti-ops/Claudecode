@@ -44,6 +44,10 @@ CATALOG = {
                             r"timeline|newspaper|document"),
     "seedance-2-5-prompter": ("reference-driven AI video prompt (Blender blockout, anchors)", r"seedance|blockout|"
                               r"reference video|camera path|ai video|character sheet"),
+    "neesmo-cel-cartoon": ("cartoon style: old hand-inked cel, preferred for stories about characters",
+                           r"cartoon|cel|story|fable|legend|folk ?tale|tale|character|bishop|king|villain|hero|mice|mouse"),
+    "sound-effects": ("designed sound effects on the impact frames", r"sfx|sound effect|whoosh|thud|splash|clang|squeak|"
+                      r"impact|hit|crash|footstep|door|explosion"),
     "lemo-opuscar": ("a short film made in code in a set film style", r"film style|short film|noir|anime|"
                      r"stop-motion|claymation|vhs|retro film"),
     "nano-banana-pro": ("AI stills: character sheets, anchor frames, key art", r"still|anchor|character sheet|"

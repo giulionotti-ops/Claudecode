@@ -944,6 +944,13 @@
       "sourceType": "github",
       "skillPath": "video-downloader/SKILL.md",
       "computedHash": "e8cf80fa6e26381eee5757792bb68baa1c154266432a47b48805a3dd15f0aeb6"
+    },
+    "sound-effects": {
+      "source": "owoevan-dev/sfx-skill",
+      "commit": "56d2136d2f794402feefa82786bc94a0e02bf73f",
+      "sourceType": "github",
+      "skillPath": "skills/sound-effects/SKILL.md",
+      "computedHash": "a438a43ba486be450507f0e091061ee1ab6561ccdce3d233ac2cd6dc98fc9784"
     }
   }
 }
