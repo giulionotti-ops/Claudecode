@@ -35,6 +35,10 @@ First use: `cd demo && npm ci` (three 0.170 + Baloo/Nunito fonts). Playwright Ch
    Write `episodes/<ep>/sheet.js` exporting `SHEET = {title, cast:[{name, make}], props:[{name, make}], palette}`
    using `kit.js` / `kit_more.js` (or new builders that follow the rules in `kit_more.js`), then
    `node tools/sheet.mjs episodes/<ep>/out/sheet.png --sheet episodes/<ep>/sheet.js`. Show it.
+   Design the story's own cast AND its own scenes (backgrounds) too: put story builders and scene
+   types in `episodes/<ep>/cast.js` (export `SCENES`) and set `"module": "cast.js"` in script.json.
+   If the user names a copyrighted character, make an original one in the same genre/mood instead.
+   Example: `episodes/survivor-ruins/` (survivor, spore-infected, ruined street).
 3. **New scene types** go in `scenes.js` (`make(p, ctx) → {scene, camera, update(t), overlay2d?}`) and the `SCENES` map.
 4. **Contact sheet.** `node tools/render.mjs <ep> --preview` → `build/preview.jpg`. Show it.
 5. **Voice** (optional): VoiceStudio (free) or `tools/voice.py` (needs ElevenLabs key) → `build/timeline.json`

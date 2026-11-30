@@ -9,5 +9,5 @@ const p = await b.newPage({ viewport: { width: 1600, height: 2400 } });
 p.on('pageerror', e => { console.error('[page error]', e.message); process.exitCode = 1; });
 await p.goto(`http://127.0.0.1:${srv.address().port}/engine/sheet.html${sheet ? '?sheet=/' + sheet : ''}`);
 await p.waitForFunction(() => window.READY, null, { timeout: 120000 });
-const d = await p.evaluate(() => document.getElementById('out').toDataURL('image/png'));
+const d = await p.evaluate(() => { const c = document.getElementById('out'), o = document.createElement('canvas'); o.width = c.width; o.height = window.SHEET_H; o.getContext('2d').drawImage(c, 0, 0); return o.toDataURL('image/png'); });
 fs.writeFileSync(out, Buffer.from(d.split(',')[1], 'base64')); await b.close(); srv.close(); console.log(out);

@@ -1,0 +1,2 @@
+{ "title": "Survivor in the ruins (design test)", "module": "cast.js", "tail": 1.0,
+  "lines": [ { "text": "Don't. Make. A sound.", "scene": { "type": "ruins", "scareAt": 2.0, "captionY": 1600 } } ] }

@@ -9,6 +9,8 @@ const EP = Q.get('ep') || 'esempio';
 const j = u => fetch(u).then(r => r.ok ? r.json() : null).catch(() => null);
 const [script, brandFile, tl0] = await Promise.all([j(`/episodes/${EP}/script.json`), j('/brand.json'), j(`/episodes/${EP}/build/timeline.json`)]);
 const B = { ...(brandFile || {}), ...(script.brand || {}) };
+// Story-specific cast and scene types live in the episode folder: "module": "cast.js" exporting SCENES.
+if (script.module) Object.assign(SCENES, (await import(`/episodes/${EP}/${script.module}`)).SCENES || {});
 await Promise.all(['800 40px Baloo', '900 40px Nunito', '800 40px Nunito', '700 40px Nunito'].map(f => document.fonts.load(f)));
 
 // Without a voice track yet, estimate word timings so the film can still be previewed.

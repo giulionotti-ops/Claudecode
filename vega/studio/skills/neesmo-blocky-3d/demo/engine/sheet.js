@@ -71,4 +71,4 @@ if (SHEET.palette?.length) {
   head('PALETTE', y); const n = SHEET.palette.length, sw = Math.min(140, (W - 80) / n);
   SHEET.palette.forEach((c, i) => { g.fillStyle = c; K.rrect(g, 40 + i * sw, y + 20, sw - 10, 80, 14); g.fill(); g.fillStyle = '#1d1d1d'; g.font = '800 18px Nunito'; g.fillText(c, 40 + i * sw + (sw - 10) / 2, y + 124); });
 }
-window.READY = true;
+window.SHEET_H = Math.min(H, y + (SHEET.palette?.length ? 160 : 20)); window.READY = true;
