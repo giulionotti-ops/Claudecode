@@ -17,6 +17,13 @@ the machine (user/global scope) is lost when the session ends.
 - **Tools that must be installed or started each session** (e.g. OmniRoute,
   the claude-mem worker) go in `.claude/hooks/session-start.sh`.
 
+## Skills wait in the library; subagents load them
+
+Only general skills load at chat start (graphify; caveman via its plugin). The rest wait in
+`.claude/skill-library/<name>/` (`ls` it for the list). The main thread never loads them: hand the
+job to a subagent whose prompt starts "First read `.claude/skill-library/<name>/SKILL.md` and
+follow it." New non-general skills go to the library.
+
 ## Replies
 
 Keep replies to the user short and simple: plain words, a few lines, no long reports.

@@ -1,5 +1,5 @@
 import sys, json, subprocess, math, os
-sys.path.insert(0, "/root/glazier-40k/.claude/skills/claude-drawing-skill/lib")
+sys.path.insert(0, "/root/glazier-40k/.claude/skill-library/claude-drawing-skill/lib")
 from chalk import Chalkboard, WHITE, YELLOW, PINK, BLUE
 S = json.load(open("script.json"))
 os.makedirs("frames", exist_ok=True)
