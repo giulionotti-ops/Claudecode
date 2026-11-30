@@ -54,7 +54,12 @@
   #mic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   #mic.on { color: var(--bg); background: var(--c2); border-color: var(--c2); box-shadow: 0 0 16px var(--c2); }
   select { padding: 4px; max-width: 180px; }
-  html.no-mark #wordmark { display: none; }
+  html.no-mark #wordmark, html.no-mark #studio-label { display: none; }
+  /* edition under the wordmark: YouTube Studio / IG Studio / Director Studio */
+  #studio-label { position: fixed; left: 50%; top: calc(50vh + min(13vw, 190px)); transform: translateX(-50%); pointer-events: none; z-index: 1;
+    font: 700 12px/1 system-ui, sans-serif; letter-spacing: .32em; text-transform: uppercase; color: rgba(var(--rgb), .55); white-space: nowrap; }
+  html.robot #studio-label { top: calc(84px + env(safe-area-inset-top) + min(21vw, 320px) * .82 + 8px); color: #B85F30; }
+  html.robot body.chat #studio-label { opacity: .25; }
   .icons { display: flex; gap: 8px; justify-content: flex-end; }
   .ic { position: relative; width: 40px; height: 40px; padding: 0; display: grid; place-items: center; }
   .ic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -169,7 +174,58 @@
   #report .rp > header { gap: 6px; }
   #ag .tabs { position: static; margin: 0 0 6px; padding: 0; background: none; } #ag-btns[hidden] { display: none; }
   .agtab[hidden] { display: none; } .agtab { display: flex; flex-direction: column; gap: 6px; }
-  #wel-row small { flex: 1; min-width: 0; } #wel-try { flex: none; white-space: nowrap; }
+  #wel-try { flex: none; white-space: nowrap; }
+  #agpg { position: fixed; z-index: 4; display: flex; align-items: center; justify-content: center; gap: 10px; height: 22px; pointer-events: none; }
+  #agpg[hidden], body.chat #agpg { display: none; } #agpg > * { pointer-events: auto; }
+  #agpg .dots { display: flex; gap: 6px; padding: 5px 8px; border-radius: 999px; background: rgba(255,250,243,.55); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  #agpg .dots button { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 999px; background: rgba(43,29,20,.28); cursor: pointer; transition: width .25s, background .25s; }
+  #agpg .dots button[aria-selected=true] { width: 20px; background: #EF8746; }
+  #agpg .pgar { width: 26px; height: 26px; padding: 0; border-radius: 999px; border: 1px solid rgba(255,255,255,.7); background: rgba(255,250,243,.6); color: #2B1D14; font: 700 16px/1 var(--sans, inherit); cursor: pointer; }
+  #agpg .pgar:disabled { opacity: .3; cursor: default; }
+  @media (hover: none) { #agpg .pgar { display: none; } }
+  #agplus { position: fixed; z-index: 4; width: 32px; height: 32px; padding: 0; display: grid; place-items: center; border-radius: 999px; border: 1px solid rgba(255,255,255,.7); background: rgba(255,250,243,.7); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: #2B1D14; font: 600 22px/1 var(--sans, inherit); cursor: pointer; box-shadow: 0 4px 14px rgba(60,35,20,.16); }
+  #agplus[hidden], body.chat #agplus { display: none; } html.night #agplus { background: rgba(38,29,24,.7); border-color: rgba(255,255,255,.12); color: #F3E9DF; }
+  .cards.paged { touch-action: pan-y; }
+  .card.folder { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; cursor: pointer; text-align: left; }
+  .card.folder .fgrid { display: grid; grid-template-columns: repeat(4, 18px); gap: 4px; }
+  .card.folder .fgrid i { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font: 800 normal 10px var(--sans, inherit); }
+  @media (max-width: 900px) { .card.folder { gap: 2px; } .card.folder .fgrid { grid-template-columns: repeat(4, 13px); gap: 3px; } .card.folder .fgrid i { width: 13px; height: 13px; font-size: 0; } .card.folder small { display: none; } }
+  .card.folder b { font-size: 14px; } .card.folder small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+  dialog#agfold { border: 0; padding: 0; width: min(560px, calc(100vw - 32px)); border-radius: 28px; background: rgba(255,250,243,.9); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); box-shadow: 0 30px 70px rgba(60,40,20,.3); color: var(--c); }
+  dialog#agfold::backdrop { background: rgba(214,203,192,.25); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+  dialog#agfold[open] { animation: foldin .28s cubic-bezier(.2,1.2,.4,1) both; } @keyframes foldin { from { opacity: 0; transform: scale(.88); } }
+  .agf { padding: 18px; } .agf header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .agf h2 { margin: 0; font: 900 italic 22px "Archivo", var(--sans, inherit); color: #EF8746; }
+  #agf-x { width: 40px; height: 40px; border-radius: 999px; border: 0; background: rgba(43,29,20,.08); color: var(--c); font-size: 15px; cursor: pointer; }
+  .agf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .agf-grid .card { position: relative; max-width: none; width: auto; }
+  html.night #agpg .dots, html.night #agpg .pgar { background: rgba(38,29,24,.7); border-color: rgba(255,255,255,.12); color: #F3E9DF; }
+  html.night #agpg .dots button { background: rgba(255,255,255,.3); } html.night #agpg .dots button[aria-selected=true] { background: #EF8746; }
+  html.night dialog#agfold { background: rgba(32,24,20,.94); color: #F3E9DF; } html.night dialog#agfold::backdrop { background: rgba(10,7,5,.4); }
+  html.night #agf-x { background: rgba(255,255,255,.1); color: #F3E9DF; }
+  .lay-ic { display: grid; gap: 2px; height: 18px; align-content: center; margin-bottom: 2px; }
+  .lay-ic.pages { grid-template-columns: repeat(3, 5px); } .lay-ic.pages i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .35; } .lay-ic.pages i:first-child { width: 10px; opacity: 1; border-radius: 3px; }
+  .lay-ic.folder { grid-template-columns: repeat(2, 7px); padding: 2px; border-radius: 4px; outline: 1.5px solid currentColor; } .lay-ic.folder i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .namebox { display: flex; gap: 6px; align-items: center; flex: 1; min-width: 0; justify-content: flex-end; } .namebox .tin { max-width: 190px; }
+  .flagbtn { flex: none; width: 40px; height: 34px; padding: 0; display: grid; place-items: center; border-radius: 10px; border: 1px solid rgba(var(--rgb),.25); background: rgba(255,255,255,.55); cursor: pointer; }
+  .langbtn { width: auto; padding: 0 10px; gap: 8px; display: inline-flex; align-items: center; font: inherit; font-size: .9em; color: inherit; }
+  .flagbtn svg, .wmenu svg { width: 24px; height: 16px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(0,0,0,.12); display: block; }
+  #wel-ed { min-height: 44px; line-height: 2; white-space: pre-wrap; word-break: break-word; outline: none; cursor: text; }
+  #wel-ed:focus { border-color: var(--a, #EF8746); box-shadow: 0 0 0 3px rgba(239,135,70,.18); }
+  #wel-ed .tok { display: inline; padding: 3px 9px; margin: 0 1px; border-radius: 999px; font-weight: 600; font-size: .92em; user-select: none; -webkit-user-select: none; white-space: nowrap; }
+  #wel-ed .tok-greeting { background: #FBE3D2; color: #9A4A16; cursor: pointer; } #wel-ed .tok-greeting::after { content: " ▾"; font-size: .8em; opacity: .7; }
+  #wel-ed .tok-name { background: #DCEBFA; color: #1F5B92; } #wel-ed .tok-name.empty { opacity: .6; font-style: italic; }
+  #wel-ed .tok-busy { background: #DDF2E2; color: #23663A; white-space: normal; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .wel-add { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; } .wel-add small { color: var(--dim); }
+  .wel-add button { font: 600 12px var(--sans, inherit); padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(var(--rgb),.22); background: rgba(255,255,255,.5); color: var(--c); cursor: pointer; }
+  .wmenu { position: fixed; z-index: 1000; min-width: 200px; max-height: 60vh; overflow: auto; padding: 6px; border-radius: 16px; background: rgba(255,250,243,.96); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: 0 18px 40px rgba(60,40,20,.22), 0 0 0 1px rgba(0,0,0,.06); animation: fadein .15s both; }
+  .wmenu[hidden] { display: none; }
+  .wmenu button { display: flex; width: 100%; gap: 10px; align-items: center; padding: 9px 12px; border: 0; border-radius: 10px; background: none; font: 500 14px var(--sans, inherit); color: #2a1d14; text-align: left; cursor: pointer; }
+  .wmenu button:hover, .wmenu button:focus-visible { background: rgba(239,135,70,.14); outline: none; } .wmenu button[aria-checked=true] { font-weight: 700; } .wmenu button[aria-checked=true]::after { content: "✓"; margin-left: auto; color: #EF8746; }
+  .wmenu small { color: #8a7a6c; font-size: 12px; }
+  html.night .flagbtn, html.night .wel-add button { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.16); color: #F3E9DF; }
+  html.night .wmenu { background: rgba(38,29,24,.97); box-shadow: 0 18px 40px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.08); } html.night .wmenu button { color: #F3E9DF; } html.night .wmenu small { color: #B9A898; }
+  html.night #wel-ed .tok-greeting { background: rgba(239,135,70,.24); color: #FFC9A3; } html.night #wel-ed .tok-name { background: rgba(92,160,230,.22); color: #B8DAFF; } html.night #wel-ed .tok-busy { background: rgba(80,190,120,.2); color: #B5EBC6; }
   #ag-pother summary, #pjob summary { cursor: pointer; color: var(--dim); font-size: 12px; margin-top: 10px; }
   dialog#report::backdrop { background: rgba(214,203,192,.2); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
   .rp { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
@@ -215,7 +271,7 @@
   #chathead { display: none; }
   body.chat #chathead { display: flex; position: fixed; z-index: 5; top: calc(var(--vvt, 0px) + 14px + env(safe-area-inset-top)); left: 50%; translate: -50% 0;
     gap: 8px; align-items: center; animation: fadein .35s both; }
-  #chathead button { height: 36px; font-size: 12px; } #chathead h2 { margin: 0 8px; font-size: 13px; letter-spacing: .35em; font-weight: 600; }
+  #chathead button { height: 36px; font-size: 12px; } #chathead h2 { display: none; margin: 0 8px; font-size: 13px; letter-spacing: .35em; font-weight: 600; }
   @media (max-width: 900px) { body.chat #chathead { left: 16px; translate: none; } body.chat .corner.tl { opacity: 0; pointer-events: none; } }
   .corner.tl { transition: opacity .3s; }
   body.chat #log { left: 50%; translate: -50% 0; width: min(760px, calc(100% - 32px)); top: calc(var(--vvt, 0px) + 64px + env(safe-area-inset-top));
@@ -306,7 +362,7 @@
   .thread .ask b { font-weight: 600; } .thread .ask button { text-align: left; padding: 8px 12px; font-size: 13px; border-radius: 10px; letter-spacing: 0; }
   .rlink { font: 10.5px var(--mono); color: var(--dim); align-self: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .licf { display: flex; gap: 6px; margin: 6px 0 2px; position: static; max-width: none; } .licf input { flex: 1; min-width: 0; padding: 7px 8px; font-size: max(16px, 1em); }
-  .licf button { padding: 6px 10px; } .licf[hidden] { display: none; } .licmsg { display: block; min-height: 1em; color: var(--err); }
+  .licf button { padding: 6px 10px; } .licf[hidden] { display: none; } #lic-form.licf { width: auto; } .licmsg { display: block; min-height: 1em; color: var(--err); }
   .links { display: flex; gap: 14px; margin: 4px 0 8px; font-size: 12px; } .links a { color: var(--c2); }
 
   /* motion (ideas from remocn: staggered reveals, text decode, count-ups, springy panels, light sweeps) */
@@ -381,7 +437,7 @@
   html.robot .card.agent:active { --ty: -2px; transition-duration: .15s; }
   html.robot .card.agent::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .4s; background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 0%), rgba(255,255,255,.55), transparent 60%); }
   html.robot .card.agent:hover::after { opacity: 1; }
-  html.robot .card .mono-a { position: absolute; top: 12px; right: 12px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font: 900 italic 15px "Archivo", var(--sans); color: #FFF8EF; background: #2B1D14; box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 6px 12px -4px rgba(43,29,20,.5); }
+  html.robot .card .mono-a { position: absolute; top: 12px; right: 12px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font: 900 italic 15px "Archivo", var(--sans); color: #FFF8EF; background: var(--a, #2B1D14); text-shadow: 0 1px 2px rgba(0,0,0,.35); box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 6px 12px -4px rgba(43,29,20,.5); }
   html.robot .card.s-working .mono-a::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid #2F8F5B; animation: ring 1.8s cubic-bezier(.2,.8,.2,1) infinite; }
   @keyframes ring { from { transform: scale(.85); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
   html.robot .card.s-working::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.5) 50%, transparent 65%) no-repeat; background-size: 250% 100%; animation: sweep 3.2s ease-in-out infinite; }
@@ -403,10 +459,12 @@
   html.robot body.chat #log p.vega { align-self: flex-start; max-width: 82%; padding: 12px 16px; border-radius: 18px 18px 18px 6px; color: var(--c); background: rgba(255,250,243,.55); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border: 1px solid rgba(255,255,255,.7); }
   html.robot body.chat #log p.you { background: #2B1D14; color: #FFF8EF; border: 0; border-radius: 18px 18px 6px 18px; }
   html.robot #log p pre { background: rgba(43,29,20,.08); }
-  @media (min-width: 901px) { html.robot body.chat #chathead { left: 4vw; translate: none; } html.robot body.chat #log { left: 4vw; translate: none; width: min(54vw, 760px); } html.robot body.chat .corner.tl { opacity: 0; pointer-events: none; } }
+  html.robot body.chat #chathead { top: calc(var(--vvt, 0px) + 19px + env(safe-area-inset-top)); }
+  @media (min-width: 901px) { html.robot body.chat #chathead { left: 4vw; translate: none; top: calc(var(--vvt, 0px) + 27px + env(safe-area-inset-top)); } html.robot body.chat #log { left: 4vw; translate: none; width: min(54vw, 760px); } html.robot body.chat .corner.tl { opacity: 0; pointer-events: none; } }
   @media (min-width: 901px) {
     #bot { right: -1vw; bottom: 0; width: min(46vw, 78vh, 760px); }
     html.robot #wordmark { top: 92px; font-size: min(19.5vw, 320px); }
+    html.robot #studio-label { top: calc(92px + min(19.5vw, 320px) * .82 + 6px); }
     html.robot #status { left: auto; right: calc(min(46vw, 78vh, 760px) * .55); bottom: calc(min(46vw, 78vh, 760px) * .8); max-width: 340px; border-radius: 20px 20px 6px 20px; }
     html.robot form { left: 4vw; right: auto; width: min(54vw, 760px); margin: 0; z-index: 3; }
     html.robot .cards { z-index: 3; justify-content: flex-start; overflow: visible; }
@@ -419,11 +477,46 @@
   }
 
   @media (max-width: 600px) { html.robot .card .mono-a { display: none; } html.robot .card b { font-size: 14px; } }
+  /* phone upright: the robot never climbs over NEESMO, the studio name or the speech bubble under it; it shrinks on short phones instead */
+  @media (max-width: 900px) and (orientation: portrait) {
+    html.robot { --labb: calc(84px + env(safe-area-inset-top) + min(21vw, 320px) * .82 + 30px); --bw: min(100vw, 460px, calc((100dvh - 196px - env(safe-area-inset-bottom) - var(--labb)) * .896)); }
+    #bot { width: var(--bw); }
+    html.robot #studio-label { z-index: 2; }
+    html.robot:not(#z) #status { top: calc(var(--labb) + 4px); bottom: auto; }
+  }
+  /* one agent only: its card takes both rows */
+  @media (max-width: 900px) { html.robot body:has(#agents-r:empty) #agents-l { bottom: calc(78px + env(safe-area-inset-bottom)); } }
+  @media (max-width: 900px), (orientation: landscape) and (max-height: 500px) {
+    html.robot body:has(#agents-r:empty) #agents-l .card.agent { min-height: 105px; display: flex; flex-direction: column; justify-content: center; }
+    html.robot body:has(#agents-r:empty) #agents-l .card.agent b { font-size: 26px !important; }
+    html.robot body:has(#agents-r:empty) #agents-l .card.agent .st { font-size: 12.5px; }
+    html.robot body:has(#agents-r:empty) #agents-l .card.agent .mono-a { display: grid; top: 50%; translate: 0 -50%; width: 44px; height: 44px; font-size: 20px; }
+  }
+  /* phone turned sideways: short screen. NEESMO top left, robot on the right under the top bar, cards in two rows over its legs, chat uses the full height */
+  @media (orientation: landscape) and (max-height: 500px) {
+    html.robot { --sl: max(16px, env(safe-area-inset-left)); --sr: max(16px, env(safe-area-inset-right)); --bw: min(40vw, calc((100dvh - 60px) * .896)); }
+    html.robot .corner { z-index: 6; margin: 10px var(--sr) 0 var(--sl); }
+    #bot { right: env(safe-area-inset-right); bottom: 0; width: var(--bw); }
+    html.robot #wordmark { top: calc(58px + env(safe-area-inset-top)); left: var(--sl); transform: none; font-size: min(12vw, 22vh); }
+    html.robot #studio-label { top: calc(58px + env(safe-area-inset-top) + min(12vw, 22vh) * .82 + 6px); left: var(--sl); transform: none; }
+    html.robot #welcome { left: var(--sl); translate: none; top: calc(64px + min(12vw, 22vh)); width: min(56vw, 560px); text-align: left; }
+    html.robot #status { left: auto; top: calc(62px + env(safe-area-inset-top)); bottom: auto; right: calc(env(safe-area-inset-right) + var(--bw) * .62); max-width: 40vw; }
+    html.robot form { left: var(--sl); right: var(--sr); width: auto; max-width: none; margin: 0; z-index: 3; bottom: max(calc(10px + env(safe-area-inset-bottom)), calc(var(--kb, 0px) + 8px)); }
+    html.robot .cards { z-index: 3; overflow: visible; justify-content: flex-start; }
+    html.robot .cards.l, html.robot .cards.r { left: var(--sl); right: var(--sr); width: auto; }
+    html.robot .cards.l { bottom: calc(126px + env(safe-area-inset-bottom)); } html.robot .cards.r, html.robot body:has(#agents-r:empty) #agents-l { bottom: calc(70px + env(safe-area-inset-bottom)); }
+    html.robot .card { flex: 1 1 0; max-width: none; padding: 7px 12px; border-radius: 16px; } html.robot .card b { font-size: 16px; } html.robot .card small { display: none; }
+    html.robot .card .mono-a { top: 50%; translate: 0 -50%; width: 26px; height: 26px; font-size: 13px; }
+    html.robot body.chat #chathead { left: var(--sl); translate: none; top: calc(var(--vvt, 0px) + 12px + env(safe-area-inset-top)); }
+    html.robot body.chat .corner.tl { opacity: 0; pointer-events: none; }
+    html.robot body.chat #log { left: var(--sl); right: var(--sr); translate: none; width: auto; max-width: 900px; top: calc(var(--vvt, 0px) + 64px + env(safe-area-inset-top)); bottom: calc(70px + env(safe-area-inset-bottom)); max-height: none; }
+    .pop { top: calc(58px + env(safe-area-inset-top)); max-height: calc(100dvh - 68px - env(safe-area-inset-top)); width: min(420px, calc(100vw - 32px)); }
+  }
   /* map pop-up */
-  dialog#mapdlg { position: fixed; inset: 0; margin: calc(env(safe-area-inset-top, 0px) + 8px) auto calc(env(safe-area-inset-bottom, 0px) + 8px) !important; width: min(1100px, calc(100vw - 16px)); height: calc(100dvh - 16px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); padding: 0; border: 1px solid rgba(255,255,255,.7); border-radius: 22px; overflow: hidden; background: #0E0D12; }
+  dialog#mapdlg { position: fixed; inset: 0; margin: calc(env(safe-area-inset-top, 0px) + 8px) auto calc(env(safe-area-inset-bottom, 0px) + 8px) !important; width: min(1100px, calc(100vw - 16px)); height: calc(100dvh - 16px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); padding: 0; border: 1px solid rgba(255,255,255,.7); border-radius: 22px; overflow: hidden; background: #17110E; }
   dialog#mapdlg::backdrop { background: rgba(214,203,192,.2); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
   #map-f { width: 100%; height: 100%; border: 0; display: block; }
-  #map-x { position: absolute; top: 12px; right: 12px; z-index: 5; width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255,255,255,.3); background: rgba(30,27,34,.7); color: #F4EDE4; font-size: 17px; cursor: pointer; }
+  #map-x { position: absolute; top: 12px; right: 12px; z-index: 5; width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255,255,255,.3); background: rgba(30,23,19,.7); color: #F4EDE4; font-size: 17px; cursor: pointer; }
   /* agent chat: clearer header, readable bubbles, a disguised mini Neesmo in the corner */
   #report .rp > header { align-items: center; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--a) 22%, rgba(255,250,243,.9)); border: 1px solid color-mix(in srgb, var(--a) 55%, transparent); }
   #report .rp > header h2 { font-size: 20px; color: var(--c); }
@@ -439,15 +532,69 @@
   #report .thread { border-top: 0; }
   @media (max-width: 700px) { #report .rp > header h2 { font-size: 17px; } }
   @media (max-width: 600px) {   /* phone: Back / Chat / New chat sit under the Approvals-Map-Settings bar, not over it */
-    html.robot body.chat #chathead { top: calc(var(--vvt, 0px) + 70px + env(safe-area-inset-top)); }
-    html.robot body.chat #log { top: calc(var(--vvt, 0px) + 122px + env(safe-area-inset-top)); }
+    html.robot body.chat #chathead { top: calc(var(--vvt, 0px) + 19px + env(safe-area-inset-top)); }
+    html.robot body.chat #log { top: calc(var(--vvt, 0px) + 80px + env(safe-area-inset-top)); }
     html.robot #status { bottom: calc(196px + min(86vw, 420px) * 1.06 + env(safe-area-inset-bottom)); }   /* bubble above the robot head */
   }
+
+  /* ── frosted glass, Apple style: thinner frames, deeper blur, iOS controls ── */
+  html.robot { --glass: rgba(255,255,255,.34); --glass-hi: rgba(255,255,255,.62); --edge: rgba(255,255,255,.66); --blur: blur(30px) saturate(1.9);
+    --lift: inset 0 1px 0 rgba(255,255,255,.9), inset 0 0 0 .5px rgba(255,255,255,.4), 0 24px 48px -22px rgba(43,29,20,.38), 0 2px 6px -2px rgba(43,29,20,.12); }
+  html.robot :is(.card, #f > *, #log p, #status, .pill, .icons) { background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); border: .5px solid var(--edge); box-shadow: var(--lift); }
+  html.robot #agents-l .card:nth-child(n), html.robot #agents-r .card:nth-child(n) { background: linear-gradient(160deg, color-mix(in srgb, var(--a) 16%, rgba(255,255,255,.5)), rgba(255,255,255,.26)); }
+  html.robot .card.agent:hover { box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 34px 60px -24px rgba(43,29,20,.48); }
+  html.robot :is(.pop, dialog, dialog#ag, dialog#ap) { background: rgba(250,246,241,.66); -webkit-backdrop-filter: blur(40px) saturate(2); backdrop-filter: blur(40px) saturate(2);
+    border: .5px solid rgba(255,255,255,.75); border-radius: 26px; box-shadow: 0 50px 100px -30px rgba(43,29,20,.5); }
+  html.robot .pop { border-radius: 22px; }
+  html.robot dialog::backdrop { background: rgba(60,40,25,.12); -webkit-backdrop-filter: blur(20px) saturate(1.3); backdrop-filter: blur(20px) saturate(1.3); }
+  /* iOS segmented control for settings tabs */
+  html.robot .tabs { margin: 10px 0 12px; top: 10px; display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: rgba(118,98,82,.12); border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; overflow-x: auto; scrollbar-width: none; }
+  html.robot .tabs button { flex: 1 0 auto; border: 0; border-radius: 9px; padding: 6px 12px; font: 600 12.5px var(--sans); letter-spacing: 0; text-transform: none; color: rgba(43,29,20,.7); background: none; transition: background .25s, color .25s, box-shadow .25s; }
+  html.robot .tabs button[aria-selected="true"] { background: rgba(255,255,255,.92); color: var(--c); box-shadow: 0 3px 8px -2px rgba(43,29,20,.18), 0 0 0 .5px rgba(43,29,20,.06); }
+  /* iOS switch */
+  html.robot .tog { width: 51px; height: 31px; padding: 0; border: 0; border-radius: 999px; background: rgba(120,104,92,.22); transition: background .25s; box-shadow: none; }
+  html.robot .tog::after { top: 2px; left: 2px; width: 27px; height: 27px; background: #fff; box-shadow: 0 3px 8px rgba(0,0,0,.15), 0 1px 1px rgba(0,0,0,.08); transition: transform .3s cubic-bezier(.3,1.3,.5,1); }
+  html.robot .tog[aria-checked="true"] { background: #34C759; } html.robot .tog[aria-checked="true"]::after { transform: translateX(20px); background: #fff; }
+  /* inputs and buttons: soft fields, pill buttons */
+  html.robot :is(.pop, dialog) :is(input:not([type=file]), select, textarea) { border-radius: 12px; border: .5px solid rgba(43,29,20,.14); background: rgba(255,255,255,.62); color: var(--c); }
+  html.robot :is(.pop, dialog) :is(input, select, textarea):focus { border-color: rgba(var(--rgb),.7); box-shadow: 0 0 0 4px rgba(var(--rgb),.16); }
+  html.robot :is(.pop, dialog) button:not(.tog):not(.sw):not([role=tab]):not(.look):not(.vid) { border-radius: 999px; }
+  html.robot :is(#ag-save, #c-save, #b-save) { background: #2B1D14; color: #FFF8EF; border: 0; font-weight: 600; }
+  html.robot .pop .row { border-top: .5px solid rgba(43,29,20,.1); }
+  html.robot .pop h3 { color: rgba(43,29,20,.55); font: 700 11px var(--sans); letter-spacing: .08em; }
+  html.robot .sw { width: 30px; height: 30px; border: 0; box-shadow: inset 0 0 0 .5px rgba(43,29,20,.2), 0 3px 8px -3px rgba(43,29,20,.4); transition: transform .2s; }
+  html.robot .sw[aria-pressed="true"] { transform: scale(1.12); box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--s), 0 4px 10px -3px rgba(43,29,20,.4); }
+  /* ── Espresso background (Settings → Appearance → Background): warm near-black, green eye glow ── */
+  html.robot.night:not(#z) { --c: #F3E9DF; --bg: #17110E; --dim: rgba(243,233,223,.62); background-color: #17110E; color-scheme: dark;
+    --glass: rgba(255,255,255,.06); --edge: rgba(255,255,255,.12); --lift: inset 0 1px 0 rgba(255,255,255,.12), 0 24px 48px -22px rgba(0,0,0,.7); }
+  html.robot.night, html.robot.night body { background: radial-gradient(60% 50% at 78% 60%, rgba(20,226,161,.10), transparent 70%), radial-gradient(55% 45% at 18% 20%, rgba(239,135,70,.10), transparent 70%),
+    radial-gradient(120% 90% at 50% 35%, #241A15, #17110E 55%, #0D0A08) fixed; }
+  html.robot.night:not(#z) body, html.robot.night:not(#z) :is(.card, .card b, .card small, #status, #log p, .pop, dialog, .tabs, h1, h2, h3, label, small, p) { color: var(--c); }
+  html.robot.night:not(#z) :is(.card small, .sub, .pop small, dialog small, .muted) { color: var(--dim); }
+  html.robot.night:not(#z) #wordmark { text-shadow: 1px 1px 0 #D9773F, 2px 2px 0 #C86A36, 3px 3px 0 #B85F30, 16px 22px 50px rgba(0,0,0,.55); }
+  html.robot.night:not(#z) #agents-l .card:nth-child(n), html.robot.night:not(#z) #agents-r .card:nth-child(n) { background: linear-gradient(160deg, color-mix(in srgb, var(--a) 22%, rgba(255,255,255,.05)), rgba(255,255,255,.03)); }
+  html.robot.night:not(#z) .card.agent:hover { box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 34px 60px -24px rgba(0,0,0,.8); }
+  html.robot.night:not(#z) :is(.pop, dialog, dialog#ag, dialog#ap) { background: rgba(30,23,19,.78); border-color: rgba(255,255,255,.12); box-shadow: 0 50px 100px -30px rgba(0,0,0,.8); }
+  html.robot.night:not(#z) dialog::backdrop { background: rgba(0,0,0,.35); }
+  html.robot.night:not(#z) .tabs { background: rgba(255,255,255,.08); }
+  html.robot.night:not(#z) .tabs button { color: rgba(243,233,223,.7); } html.robot.night:not(#z) .tabs button[aria-selected="true"] { background: rgba(255,255,255,.16); color: #fff; box-shadow: 0 3px 8px -2px rgba(0,0,0,.4); }
+  html.robot.night:not(#z) .tog { background: rgba(255,255,255,.16); }
+  html.robot.night:not(#z) :is(.tin, #ap-note, #ap .pre, select, input:not([type=file]), textarea), html.robot.night:not(#z) :is(.pop, dialog) :is(input:not([type=file]), select, textarea) { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.14); color: var(--c); }
+  html.robot.night:not(#z) ::placeholder { color: rgba(243,233,223,.4); }
+  html.robot.night:not(#z) :is(#ag-save, #c-save, #b-save, #send, button[type=submit]) { background: #F3E9DF; color: #17110E; }
+  html.robot.night:not(#z) :is(.pop .row, dialog .row) { border-top-color: rgba(255,255,255,.08); }
+  html.robot.night:not(#z) .pop h3 { color: rgba(243,233,223,.5); }
+  html.robot.night:not(#z) :is(.pop, dialog) button:not(.tog):not(.sw):not([role=tab]):not(.look):not(.vid):not(#ag-save):not(#c-save):not(#b-save):not([type=submit]):not(.main) { color: var(--c); }
+  html.robot.night:not(#z) button:where(:not(.tog, .sw, [role=tab])) { background-color: rgba(255,255,255,.08); }
+  html.robot.night:not(#z) :is(#ag-save, #c-save, #b-save, #send, button[type=submit], .pop button.main, .lic button) { background: #F3E9DF; color: #17110E; }
+  html.robot.night:not(#z) #r-q { background: rgba(255,255,255,.07); color: var(--c); }
+  html.robot.night:not(#z) .live, html.robot.night:not(#z) .dot.on { background: #14E2A1; box-shadow: 0 0 10px rgba(20,226,161,.6); }
 </style>
 <link rel="stylesheet" href="/static/studio.css">
 </head>
 <body class="boot">
 <div id="wordmark" aria-hidden="true">NEESMO</div>
+<div id="studio-label" hidden></div>
 <div id="bot" aria-hidden="true"><canvas width="560" height="625"></canvas></div>
 <div class="corner tl"><span class="pill" id="busy" data-n="0"><i></i><span>Agents</span></span><span id="busytip"></span></div>
 <div class="corner tr"><div class="icons">
@@ -457,54 +604,94 @@
 </div></div>
 <div class="pop wide" id="pop-s" hidden role="dialog" aria-label="Settings">
   <div class="tabs" role="tablist" aria-label="Settings sections">
-    <button type="button" role="tab" data-tab="general" aria-selected="true">General</button><button type="button" role="tab" data-tab="look" aria-selected="false">Appearance</button><button type="button" role="tab" data-tab="agents" aria-selected="false">Agents</button><button type="button" role="tab" data-tab="system" aria-selected="false">System</button><button type="button" role="tab" data-tab="license" aria-selected="false">License</button>
+    <button type="button" role="tab" data-tab="general" aria-selected="true"><i data-i="home"></i>General</button><button type="button" role="tab" data-tab="look" aria-selected="false"><i data-i="palette"></i>Look</button><button type="button" role="tab" data-tab="agents" aria-selected="false"><i data-i="users"></i>Agents</button><button type="button" role="tab" data-tab="system" aria-selected="false"><i data-i="cpu"></i>System</button>
   </div>
   <section class="tab" data-tab="general" role="tabpanel">
     <h3>Welcome</h3>
-    <div class="row"><div><label id="l-wel">Greet me when Neesmo opens</label></div><button type="button" class="tog" role="switch" id="t-wel" aria-labelledby="l-wel"></button></div>
-    <div class="row"><label for="wel-name">Your name</label><input id="wel-name" class="tin" maxlength="30" placeholder="optional" autocomplete="given-name"></div>
-    <div class="row col"><label for="wel-text">Message</label><input id="wel-text" class="tin" maxlength="160"><small>Use {greeting} (good morning…), {name} and {busy} (what your agents are doing).</small></div>
-    <div class="row"><div><label id="l-welv">Say it out loud</label><small class="sub">If the browser blocks sound, it speaks on your first tap.</small></div><button type="button" class="tog" role="switch" id="t-welv" aria-labelledby="l-welv"></button></div>
-    <div class="row" id="wel-row"><small id="wel-prev"></small><button type="button" id="wel-try">Try it</button></div>
+    <div class="grp">
+      <div class="row"><i class="ri" data-i="wave"></i><div class="rl"><label id="l-wel">Greet me when Neesmo opens</label></div><button type="button" class="tog" role="switch" id="t-wel" aria-labelledby="l-wel"></button></div>
+      <div class="row"><i class="ri" data-i="user"></i><label for="wel-name" class="rl">Your name</label><div class="namebox"><input id="wel-name" class="tin" maxlength="30" placeholder="optional" autocomplete="given-name"><button type="button" id="wel-lang" class="flagbtn" aria-haspopup="menu" aria-label="Language"></button></div></div>
+      <div class="row col"><div class="rh"><i class="ri" data-i="chat"></i><span class="rl" id="l-weltext">Message</span></div><div id="wel-ed" class="tin" contenteditable="true" role="textbox" aria-labelledby="l-weltext" spellcheck="false"></div><div class="wel-add"><small>Add</small><button type="button" data-add="greeting">+ Greeting</button><button type="button" data-add="name">+ Name</button><button type="button" data-add="busy">+ Agents now</button></div></div>
+      <div class="row"><i class="ri" data-i="speaker"></i><div class="rl"><label id="l-welv">Say it out loud</label><small class="sub">If the browser blocks sound, it speaks on your first tap.</small></div><button type="button" class="tog" role="switch" id="t-welv" aria-labelledby="l-welv"></button></div>
+      <div class="row" id="wel-row"><i class="ri" data-i="play"></i><span class="rl">Hear the greeting</span><button type="button" id="wel-try" class="ib"><i data-i="play"></i>Try it</button></div>
+    </div>
     <h3>Voice</h3>
-    <div class="row"><label for="voice">Voice</label><select id="voice"><option>loading…</option></select></div>
-    <div class="row"><small>Status</small><small id="vs">voice: …</small></div>
+    <div class="grp">
+      <div class="row"><i class="ri" data-i="mic"></i><label for="voice" class="rl">Voice</label><select id="voice"><option>loading…</option></select></div>
+      <div class="row"><i class="ri" data-i="info"></i><small class="rl">Status</small><small id="vs">voice: …</small></div>
+    </div>
+    <h3>Approvals</h3>
+    <div class="grp">
+      <div class="row"><i class="ri" data-i="shield"></i><div class="rl"><label id="l-aph">Suggest auto permissions</label><small class="sub">When approval requests keep coming, Neesmo offers to switch on auto permissions.</small></div><button type="button" class="tog" role="switch" id="t-aph" aria-labelledby="l-aph"></button></div>
+    </div>
   </section>
   <section class="tab" data-tab="look" role="tabpanel" hidden>
-    <h3>Appearance</h3>
-    <div class="row"><label for="fsize">Text size</label><select id="fsize"><option value="13px">Small</option><option value="14px">Medium</option><option value="16px">Large</option></select></div>
-    <div class="row"><div><label id="l-mark">NEESMO lettering</label><small class="sub">The big orange name behind the robot.</small></div><button type="button" class="tog" role="switch" id="t-mark" aria-labelledby="l-mark"></button></div>
-    <div class="row"><div><label id="l-calm">Calm motion</label><small class="sub">Fewer and shorter animations.</small></div><button type="button" class="tog" role="switch" id="t-calm" aria-labelledby="l-calm"></button></div>
-    <small class="sub">Saved on this device only.</small>
+    <h3>Background</h3>
+    <div class="swatches" role="radiogroup" aria-label="Background">
+      <button type="button" class="sw-bg" role="radio" data-bg="beige" aria-checked="true"><span class="sw-prev beige"><i></i><i></i><i></i></span><b>Beige</b></button>
+      <button type="button" class="sw-bg" role="radio" data-bg="night" aria-checked="false"><span class="sw-prev night"><i></i><i></i><i></i></span><b>Espresso</b></button>
+    </div>
+    <h3>Text size</h3>
+    <div class="seg" role="radiogroup" aria-label="Text size" id="fsize">
+      <button type="button" role="radio" data-fs="13px" aria-label="Small"><span style="font-size:12px">Aa</span>Small</button><button type="button" role="radio" data-fs="14px" aria-label="Medium"><span style="font-size:15px">Aa</span>Medium</button><button type="button" role="radio" data-fs="16px" aria-label="Large"><span style="font-size:19px">Aa</span>Large</button>
+    </div>
+    <h3>More than 6 agents</h3>
+    <div class="seg" role="radiogroup" aria-label="More than 6 agents" id="aglay">
+      <button type="button" role="radio" data-lay="pages"><span class="lay-ic pages"><i></i><i></i><i></i></span>Swipe pages</button><button type="button" role="radio" data-lay="folder"><span class="lay-ic folder"><i></i><i></i><i></i><i></i></span>Folder</button>
+    </div>
+    <h3>Extras</h3>
+    <div class="grp">
+      <div class="row"><i class="ri" data-i="type"></i><div class="rl"><label id="l-mark">NEESMO lettering</label><small class="sub">The big orange name behind the robot.</small></div><button type="button" class="tog" role="switch" id="t-mark" aria-labelledby="l-mark"></button></div>
+      <div class="row"><i class="ri" data-i="wind"></i><div class="rl"><label id="l-calm">Calm motion</label><small class="sub">Fewer and shorter animations.</small></div><button type="button" class="tog" role="switch" id="t-calm" aria-labelledby="l-calm"></button></div>
+    </div>
+    <small class="sub foot-note">Saved on this device only.</small>
   </section>
   <section class="tab" data-tab="agents" role="tabpanel" hidden>
-    <div class="nhead"><h3>Agents</h3><button type="button" id="ag-add">+ Add</button></div>
+    <div class="nhead"><h3>Agents</h3><button type="button" id="ag-add" class="ib"><i data-i="plus"></i>Add</button></div>
     <small class="sub">Tap to edit. Drag to change the order (hold, then move on a phone). You can also drag the cards on the home screen.</small>
     <ul class="nlist aglist" id="aglist"></ul>
   </section>
   <section class="tab" data-tab="system" role="tabpanel" hidden>
-    <div class="links"><a href="/guide" target="_blank" rel="noopener">Guide</a><a href="/welcome" target="_blank" rel="noopener">Website</a><a href="#notices" id="to-notices">Licenses</a></div>
-    <h3>Plugins</h3>
-    <ul class="xlist" id="plist"><li><small>loading…</small></li></ul>
-    <details id="pjob" hidden><summary></summary><small class="sub">Made for some jobs only (code, git, GitHub, web). Switched on here, they run in every chat. Better: switch them off here and on for the agents that need them (agent chat → gear → Plugins).</small><ul class="xlist" id="plist2"></ul></details>
-    <h3>Skills</h3>
-    <ul class="xlist" id="slist"><li><small>loading…</small></li></ul>
-    <small class="sub" id="x-note">The list on top is the universal ones every Claude session on this server gets. Changes apply to sessions started after the switch.</small>
+    <div id="lang-sys"><h3>Language</h3>
+    <div class="grp">
+      <div class="row"><i class="ri" data-i="globe"></i><span class="rl"><b>App language</b><small class="sub">The whole app uses this language. The flag next to your name changes only the greeting and how your name is said.</small></span><button type="button" id="app-lang" class="flagbtn langbtn" aria-haspopup="menu" aria-label="App language"></button></div>
+    </div></div>
+    <h3>Add-ons</h3>
+    <div class="grp">
+      <details class="xd-plug"><summary class="row"><i class="ri" data-i="puzzle"></i><span class="rl"><b>Plugins</b><small class="sub" id="pcount"></small></span><i class="chev" data-i="chev"></i></summary>
+        <ul class="xlist" id="plist"><li><small>loading…</small></li></ul>
+        <details id="pjob" hidden><summary></summary><small class="sub">Made for some jobs only (code, git, GitHub, web). Switched on here, they run in every chat. Better: switch them off here and on for the agents that need them (agent chat → gear → Plugins).</small><ul class="xlist" id="plist2"></ul></details>
+      </details>
+      <details class="xd-skill"><summary class="row"><i class="ri" data-i="spark"></i><span class="rl"><b>Skills</b><small class="sub" id="scount"></small></span><i class="chev" data-i="chev"></i></summary>
+        <ul class="xlist" id="slist"><li><small>loading…</small></li></ul>
+        <small class="sub" id="x-note">The list on top is the universal ones every Claude session on this server gets. Changes apply to sessions started after the switch.</small>
+      </details>
+    </div>
     <div id="acct" hidden>
-      <div class="nhead"><h3>Devices</h3><button type="button" id="logout">Sign out</button></div>
+      <div class="nhead"><h3>Devices</h3><button type="button" id="logout" class="ib"><i data-i="logout"></i>Sign out</button></div>
       <ul class="nlist" id="devlist"></ul>
     </div>
-    <h3>Open-source licenses</h3>
-    <small class="sub">Everything Neesmo ships or installs, and the license each one uses.</small>
-    <div id="notices"><small>loading…</small></div>
   </section>
   <section class="tab" data-tab="license" role="tabpanel" hidden>
-    <h3>Your key</h3>
-    <div class="row"><small>Status</small><small id="lic-state">…</small></div>
+    <div class="nhead back"><button type="button" class="ib bk" data-back><i data-i="back"></i>Back</button><h3>Your key</h3></div>
+    <div class="grp">
+      <div class="row"><i class="ri" data-i="key"></i><small class="rl">Status</small><small id="lic-state">…</small></div>
+    </div>
     <form id="lic-form" class="licf" hidden><input id="lic-key" placeholder="License key" aria-label="License key" autocomplete="off" spellcheck="false"><button type="submit">Activate</button></form>
     <small id="lic-msg" class="licmsg"></small>
     <div class="links"><a href="#" id="lic-buy" target="_blank" rel="noopener" hidden>Buy a key</a><a href="#" id="lic-rm" hidden>Remove key</a></div>
   </section>
+  <section class="tab" data-tab="notices" role="tabpanel" hidden>
+    <div class="nhead back"><button type="button" class="ib bk" data-back><i data-i="back"></i>Back</button><h3>Open-source licenses</h3></div>
+    <small class="sub">Everything Neesmo ships or installs, and the license each one uses.</small>
+    <div id="notices"><small>loading…</small></div>
+  </section>
+  <nav class="sfoot" aria-label="More">
+    <a href="/guide" target="_blank" rel="noopener"><i data-i="book"></i>Guide</a>
+    <a href="/welcome" target="_blank" rel="noopener"><i data-i="globe"></i>Website</a>
+    <button type="button" data-go="license" id="to-license"><i data-i="key"></i>License</button>
+    <button type="button" data-go="notices" id="to-notices"><i data-i="scroll"></i>Open source</button>
+  </nav>
 </div>
 <div class="pop" id="pop-n" hidden role="dialog" aria-label="Notifications">
   <div class="row"><label id="l-push">Notifications</label><button type="button" class="tog" role="switch" id="t-push" aria-labelledby="l-push"></button></div>
@@ -524,6 +711,9 @@
 </div></dialog>
 <div class="cards l" id="agents-l" aria-label="Agents"></div>
 <div class="cards r" id="agents-r" aria-label="Agents"></div>
+<button type="button" id="agplus" hidden aria-label="Add an agent" title="Add an agent">+</button>
+<div id="agpg" hidden><button type="button" class="pgar" data-pg="-1" aria-label="Previous agents">‹</button><span class="dots" role="tablist" aria-label="Agent pages"></span><button type="button" class="pgar" data-pg="1" aria-label="More agents">›</button></div>
+<dialog id="agfold" aria-labelledby="agf-t"><div class="agf"><header><h2 id="agf-t">More agents</h2><button type="button" id="agf-x" aria-label="Close">✕</button></header><div class="agf-grid" id="agf-grid"></div></div></dialog>
 <dialog id="ag" aria-labelledby="ag-title"><div class="rp">
   <header><div><h2 id="ag-title">Agent</h2><small>A box on the home screen with its own folder and its own dedicated agent.</small></div><button type="button" id="ag-close" aria-label="Close">✕</button></header>
   <div class="tabs" role="tablist" aria-label="Agent settings" id="ag-tabs">
@@ -549,8 +739,171 @@
     <div class="btns" id="ag-btns"><button type="button" id="ag-del">Delete</button><button type="submit" id="ag-save">Save</button></div>
   </form>
 </div></dialog>
+<style id="dash-css">
+  dialog#dash { --a: #EF8746; --ink: #2B1D14; --mut: rgba(43,29,20,.62); --gl: rgba(255,250,243,.62); --gl2: rgba(255,250,243,.82); --edge: rgba(255,255,255,.7); --sh: 0 14px 30px -14px rgba(43,29,20,.35);
+    position: fixed; inset: 0; margin: auto !important; width: min(1180px, calc(100vw - 32px)); height: min(860px, calc(100dvh - 32px)); max-height: none !important; padding: 0; overflow: hidden !important;
+    border: 1px solid var(--edge) !important; border-radius: 28px; color: var(--ink);
+    background: radial-gradient(60% 50% at 85% 0%, color-mix(in srgb, var(--a) 22%, transparent), transparent 70%), rgba(235,225,214,.78);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); box-shadow: 0 40px 90px -30px rgba(43,29,20,.55); }
+  dialog#dash::backdrop { background: rgba(214,203,192,.35); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  html.night dialog#dash { --ink: #F3E9DF; --mut: rgba(243,233,223,.62); --gl: rgba(255,255,255,.07); --gl2: rgba(255,255,255,.11); --edge: rgba(255,255,255,.12); --sh: 0 14px 30px -14px rgba(0,0,0,.7);
+    background: radial-gradient(60% 50% at 85% 0%, color-mix(in srgb, var(--a) 24%, transparent), transparent 70%), rgba(28,21,17,.9); }
+  html.night dialog#dash::backdrop { background: rgba(0,0,0,.45); }
+  #dash .dsh { display: flex; height: 100%; position: relative; font-family: var(--sans); }
+  #dash button { font: inherit; cursor: pointer; color: var(--ink); }
+  #dash svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  /* thin left rail */
+  #dash .drail { width: 64px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 0; border-right: 1px solid var(--edge); background: var(--gl); }
+  #dash .drail button { position: relative; width: 44px; height: 44px; border-radius: 14px; border: 0; background: transparent; display: grid; place-items: center; }
+  #dash .drail button:hover { background: color-mix(in srgb, var(--a) 22%, transparent); }
+  #dash .drail .bot { margin-top: auto; }
+  #dash .drail i { position: absolute; top: 4px; right: 4px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--a); color: #fff; font: 700 10px/16px var(--sans); text-align: center; font-style: normal; }
+  #dash .dmain { flex: 1; min-width: 0; overflow-y: auto; overscroll-behavior: contain; padding: 18px 22px 110px; scroll-behavior: smooth; }
+  /* header */
+  #dash .dhead { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: 14px; margin-bottom: 14px; }
+  #dash .dwho { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  #dash .dav { flex: none; width: 52px; height: 52px; border-radius: 18px; display: grid; place-items: center; background: var(--a); color: #fff; font: 900 italic 26px "Archivo", var(--sans); box-shadow: var(--sh); }
+  #dash .dwho > div { min-width: 0; }
+  #dash h2 { margin: 0; font: 900 italic 26px/1.05 "Archivo", var(--sans); color: var(--ink); letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #dash #d-sub { display: block; color: var(--mut); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #dash #d-sub .st { font-weight: 700; }
+  #dash .dpill { position: static; max-width: none; margin: 0; width: auto; inset: auto; display: flex; align-items: center; gap: 4px; height: 50px; padding: 0 6px 0 18px; border-radius: 26px; background: var(--gl2); border: 1px solid var(--edge); box-shadow: var(--sh); }
+  #dash .dpill input { flex: 1; min-width: 0; height: 100%; border: 0 !important; outline: 0; background: transparent !important; box-shadow: none !important; color: var(--ink); font: 500 16px var(--sans); padding: 0; }
+  #dash .dpill input::placeholder { color: var(--mut); }
+  #dash .dpill button { flex: none; width: 38px; height: 38px; border-radius: 50%; border: 0; background: transparent; display: grid; place-items: center; padding: 0; }
+  #dash .dpill #d-send { background: var(--a); color: #fff; } #dash .dpill #d-mic.on { background: var(--a); color: #fff; }
+  #dash #d-chan { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--edge); background: var(--gl2); color: var(--ink); display: grid; place-items: center; box-shadow: var(--sh); } #dash #d-chan[hidden] { display: none; } #dash .dbtns { justify-self: end; display: flex; gap: 8px; } #dash #d-close { justify-self: end; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--edge); background: var(--gl2); font-size: 16px; box-shadow: var(--sh); }
+  /* video picker */
+  #dash .dpick { display: flex; align-items: center; gap: 8px; overflow-x: auto; padding: 2px 2px 10px; margin-bottom: 4px; scrollbar-width: none; }
+  #dash .dpick::-webkit-scrollbar { display: none; }
+  #dash .dpick > span { flex: none; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--mut); font-weight: 600; }
+  #dash .dpick button { flex: none; max-width: 240px; padding: 9px 14px; border-radius: 18px; border: 1px solid var(--edge); background: var(--gl); font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #dash .dpick button[aria-selected=true] { background: var(--a); border-color: var(--a); color: #fff; box-shadow: var(--sh); }
+  /* bento grid */
+  #dash .dgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(104px, auto); gap: 14px; }
+  #dash .t { position: relative; min-width: 0; overflow: hidden; border-radius: 24px; padding: 16px; background: var(--gl); border: 1px solid var(--edge); box-shadow: var(--sh);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); transition: box-shadow .4s, transform .2s; }
+  #dash .t.flash { box-shadow: 0 0 0 3px var(--a), var(--sh); }
+  #dash .t h3 { margin: 0 0 8px; font: 900 italic 19px/1.1 "Archivo", var(--sans); color: var(--ink); letter-spacing: -.01em; }
+  #dash .t small, #dash .t .lab { color: var(--mut); font-size: 12px; }
+  #dash .t-play { grid-column: span 2; grid-row: span 3; padding: 0; background: #1d140f; color: #fff; display: flex; flex-direction: column; justify-content: flex-end; min-height: 300px; }
+  #dash .t-play .pic, #dash .t-play video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #dash .t-play::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(20,12,8,.88), rgba(20,12,8,.1) 55%); pointer-events: none; }
+  #dash .t-play.on::after { display: none; }
+  #dash .t-play .meta { position: relative; z-index: 1; padding: 18px; display: flex; align-items: center; gap: 12px; pointer-events: none; }
+  #dash .t-play .meta b { display: block; font: 900 italic 20px/1.1 "Archivo", var(--sans); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  #dash .t-play .meta small { color: rgba(255,255,255,.7); }
+  #dash .t-play .meta .txt { min-width: 0; flex: 1; }
+  #dash .t-play.on .meta { display: none; }
+  #dash .pbtn { position: absolute; z-index: 2; inset: 0; margin: auto; width: 68px; height: 68px; border-radius: 50%; border: 1px solid rgba(255,255,255,.5); background: rgba(255,255,255,.22); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #fff; display: grid; place-items: center; padding: 0; }
+  #dash .pbtn svg { width: 28px; height: 28px; fill: currentColor; stroke: none; }
+  #dash .t-play.on .pbtn { display: none; }
+  #dash .t-play .stg { position: absolute; z-index: 1; top: 14px; left: 14px; padding: 5px 12px; border-radius: 14px; background: rgba(255,255,255,.2); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+  #dash .t-play.on .stg { display: none; }
+  #dash .t-play.empty { background: var(--gl); color: var(--mut); align-items: center; justify-content: center; text-align: center; }
+  #dash .t-play.empty::after { display: none; }
+  #dash .t-stat { grid-row: span 2; background: color-mix(in srgb, var(--a) 78%, #fff 0%); color: #fff; border-color: transparent; display: flex; flex-direction: column; justify-content: space-between; }
+  #dash .t-stat h3, #dash .t-stat small { color: #fff; } #dash .t-stat small { opacity: .85; }
+  #dash .ring { position: relative; width: 104px; height: 104px; margin: 4px auto; }
+  #dash .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); stroke-width: 9; } #dash .ring circle { fill: none; }
+  #dash .ring .bg { stroke: rgba(255,255,255,.3); } #dash .ring .fg { stroke: #fff; transition: stroke-dashoffset .8s; }
+  #dash .ring b { position: absolute; inset: 0; display: grid; place-items: center; font: 900 italic 26px "Archivo", var(--sans); }
+  #dash .t-num { grid-row: span 2; background: #2B1D14; color: #fff; border-color: transparent; display: flex; flex-direction: column; justify-content: space-between; }
+  html.night #dash .t-num { background: rgba(255,255,255,.14); }
+  #dash .t-num h3 { color: #fff; } #dash .t-num small { color: rgba(255,255,255,.7); }
+  #dash .nums { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 10px; } #dash .nums b { display: block; font: 900 italic 26px/1 "Archivo", var(--sans); color: color-mix(in srgb, var(--a) 70%, #fff); }
+  #dash .t-script { grid-column: span 2; grid-row: span 2; cursor: pointer; display: flex; flex-direction: column; }
+  #dash .t-script .ex { flex: 1; min-height: 0; overflow: hidden; font-size: 14px; line-height: 1.55; white-space: pre-line; color: var(--ink); -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
+  #dash .t-script .more { margin-top: 8px; font-size: 13px; font-weight: 700; color: color-mix(in srgb, var(--a) 55%, var(--ink)); text-decoration: underline; }
+  #dash .t-frames { grid-column: span 2; grid-row: span 2; }
+  #dash .fgr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  #dash .fgr button { padding: 0; border: 0; border-radius: 14px; overflow: hidden; aspect-ratio: 1; background: rgba(0,0,0,.08); }
+  #dash .fgr img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #dash .t-reqs { grid-column: 1 / -1; background: color-mix(in srgb, var(--a) 14%, var(--gl)); }
+  #dash .t-reqs.none { background: var(--gl); }
+  #dash .rq-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+  #dash .rq { border-radius: 20px; padding: 12px; background: var(--gl2); border: 1px solid var(--edge); display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  #dash .rq .ims { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 6px; }
+  #dash .rq .ims img, #dash .rq .ims video { width: 100%; max-height: 220px; object-fit: cover; border-radius: 14px; display: block; background: rgba(0,0,0,.1); cursor: zoom-in; }
+  #dash .rq .ims video { cursor: auto; grid-column: 1 / -1; }
+  #dash .rq b { font: 900 italic 16px/1.2 "Archivo", var(--sans); } #dash .rq p { margin: 0; font-size: 13px; line-height: 1.45; color: var(--mut); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  #dash .rq .bt { display: flex; gap: 8px; } #dash .rq .bt button { flex: 1; padding: 11px 8px; border-radius: 14px; border: 1px solid var(--edge); background: var(--gl); font-weight: 700; font-size: 14px; }
+  #dash .rq .bt .ok { background: var(--a); border-color: var(--a); color: #fff; }
+  #dash .rq textarea { width: 100%; box-sizing: border-box; padding: 9px 11px; border-radius: 12px; border: 1px solid var(--edge); background: var(--gl); color: var(--ink); font: 16px var(--sans); resize: vertical; }
+  #dash .rq .err { color: var(--err); font-size: 12px; }
+  #dash .empty { color: var(--mut); font-size: 14px; }
+  /* floating tab bar */
+  #dash .dtabs { position: absolute; z-index: 5; left: 64px; right: 0; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); display: flex; justify-content: center; align-items: center; gap: 10px; pointer-events: none; }
+  #dash .dtabs > * { pointer-events: auto; }
+  #dash .seg { display: flex; gap: 2px; padding: 5px; border-radius: 28px; background: var(--gl2); border: 1px solid var(--edge); box-shadow: 0 16px 34px -12px rgba(43,29,20,.45);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); }
+  #dash .seg button { position: relative; padding: 11px 18px; border-radius: 22px; border: 0; background: transparent; font-weight: 700; font-size: 14px; white-space: nowrap; }
+  #dash .seg button[aria-selected=true] { background: var(--a); color: #fff; }
+  #dash .seg b { margin-left: 6px; min-width: 18px; padding: 1px 6px; border-radius: 9px; background: var(--a); color: #fff; font-size: 11px; display: inline-block; text-align: center; }
+  #dash .seg button[aria-selected=true] b { background: #fff; color: var(--a); }
+  #dash #d-chatbtn { width: 54px; height: 54px; border-radius: 50%; border: 0; background: var(--ink); color: var(--bg, #fff); display: grid; place-items: center; box-shadow: 0 14px 30px -10px rgba(43,29,20,.6); }
+  html.night #dash #d-chatbtn { background: #F3E9DF; color: #17110E; }
+  #dash #d-chatbtn { color: #fff !important; } html.night #dash #d-chatbtn { color: #17110E !important; }
+  /* expanded script / big frame */
+  #dash .dsheet { position: absolute; inset: 0; z-index: 8; background: rgba(20,12,8,.45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); display: grid; place-items: center; padding: 18px; }
+  #dash .dsheet[hidden] { display: none; }
+  #dash .dsheet-in { position: relative; width: min(760px, 100%); max-height: 100%; overflow: auto; border-radius: 26px; padding: 26px 24px 28px; background: rgba(250,244,237,.97); color: #2B1D14; box-shadow: 0 30px 70px -20px rgba(0,0,0,.6); }
+  html.night #dash .dsheet-in { background: rgba(34,26,21,.97); color: #F3E9DF; }
+  #dash .dsheet-in h3 { margin: 0 40px 12px 0; font: 900 italic 24px/1.1 "Archivo", var(--sans); }
+  #dash .dsheet-in pre { margin: 0; white-space: pre-wrap; word-wrap: break-word; font: 15px/1.6 var(--sans); color: inherit; }
+  #dash .dsheet-in img { width: 100%; display: block; border-radius: 16px; }
+  #dash #d-sheet-x { position: sticky; float: right; top: 0; z-index: 2; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(0,0,0,.12); color: inherit; margin: -10px -8px 0 0; }
+  #dash .dsheet.img .dsheet-in { background: transparent; box-shadow: none; padding: 0; width: min(900px, 100%); } #dash .dsheet.img #d-sheet-x { background: rgba(255,255,255,.85); color: #2B1D14; }
+  /* phone */
+  @media (max-width: 760px) {
+    dialog#dash { width: 100vw; max-width: 100vw; height: 100dvh; border-radius: 0; border: 0 !important; margin: 0 !important; }
+    #dash .drail { display: none; }
+    #dash .dmain { padding: calc(env(safe-area-inset-top, 0px) + 12px) 14px 170px; }
+    #dash .dhead { grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+    #dash .dpill { grid-column: 1 / -1; grid-row: 2; height: 48px; }
+    #dash .dav { width: 46px; height: 46px; font-size: 22px; border-radius: 16px; } #dash h2 { font-size: 22px; }
+    #dash .dgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; grid-auto-rows: auto; }
+    #dash .t { border-radius: 22px; padding: 14px; }
+    #dash .t-play { grid-column: 1 / -1; grid-row: auto; aspect-ratio: 4 / 3; min-height: 0; }
+    #dash .t-stat, #dash .t-num { grid-row: auto; min-height: 168px; }
+    #dash .t-script, #dash .t-frames { grid-column: 1 / -1; grid-row: auto; }
+    #dash .t-script .ex { max-height: 150px; font-size: 15px; }
+    #dash .fgr { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    #dash .dtabs { left: 0; padding: 0 12px; gap: 8px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+    #dash .seg { flex: 1; min-width: 0; } #dash .seg button { flex: 1; min-width: 0; padding: 10px 0; font-size: 12px; } #dash .seg button { padding-right: 8px; } #dash .seg b { position: absolute; top: 2px; right: -2px; margin: 0; min-width: 16px; padding: 0 4px; font-size: 10px; line-height: 16px; } #dash .dtabs { padding: 0 10px; gap: 8px; } #dash .seg { background: var(--gl2); } #dash #d-chatbtn { width: 46px; height: 46px; flex: none; }
+    #dash .rq-row { grid-template-columns: 1fr; }
+  }
+  /* chat back button */
+  #r-back { flex: none; min-width: 40px; min-height: 40px; padding: 4px 8px; font-size: 20px; line-height: 1; }
+  @media (prefers-reduced-motion: reduce) { #dash .dmain { scroll-behavior: auto; } }
+</style>
+<dialog id="dash" aria-label="Agent dashboard"><div class="dsh">
+  <nav class="drail" aria-label="Dashboard sections">
+    <button type="button" data-go="top" aria-label="Overview" title="Overview"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg></button>
+    <button type="button" data-go="script" aria-label="Script" title="Script"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg></button>
+    <button type="button" data-go="frames" aria-label="Frames" title="Frames"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg></button>
+    <button type="button" data-go="reqs" aria-label="Requests" title="Requests"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6zM10 19a2 2 0 0 0 4 0"/></svg><i id="d-rail-n" hidden></i></button>
+    <button type="button" id="d-gear" aria-label="Agent settings" title="Agent settings" class="bot"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
+  </nav>
+  <div class="dmain" id="d-main">
+    <header class="dhead">
+      <div class="dwho"><i class="dav" id="d-av">?</i><div><h2 id="d-name">Agent</h2><small id="d-sub"></small></div></div>
+      <form class="dpill" id="d-form" autocomplete="off"><input id="d-q" type="text" enterkeyhint="send" placeholder="Ask…" aria-label="Ask this agent">
+        <button type="button" id="d-mic" aria-label="Dictate" title="Dictate"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+        <button type="submit" id="d-send" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
+      <div class="dbtns"><button type="button" id="d-chan" aria-label="Channel settings" title="Channel details and settings" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></button>
+      <button type="button" id="d-close" aria-label="Close">✕</button></div>
+    </header>
+    <div class="dpick" id="d-pick" role="tablist" aria-label="Choose a video"></div>
+    <div class="dgrid" id="d-grid"></div>
+  </div>
+  <div class="dtabs" id="d-tabs"><div class="seg" role="tablist">
+    <button type="button" role="tab" data-go="top" aria-selected="true">Overview</button><button type="button" role="tab" data-go="script">Script</button><button type="button" role="tab" data-go="frames">Frames</button><button type="button" role="tab" data-go="reqs">Requests<b id="d-tab-n" hidden></b></button></div>
+    <button type="button" id="d-chatbtn" aria-label="Open chat" title="Open chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></button></div>
+  <div class="dsheet" id="d-sheet" hidden><div class="dsheet-in"><button type="button" id="d-sheet-x" aria-label="Close">✕</button><div id="d-sheet-b"></div></div></div>
+</div></dialog>
 <dialog id="report" aria-labelledby="r-name"><div class="rp">
-  <header><div><h2 id="r-name">Agent</h2><small id="r-sub"></small></div><button type="button" id="r-gear" aria-label="Agent settings" title="Agent settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button type="button" id="r-close" aria-label="Close">✕</button></header>
+  <header><button type="button" id="r-back" aria-label="Back to dashboard" title="Back to dashboard">‹</button><div><h2 id="r-name">Agent</h2><small id="r-sub"></small></div><button type="button" id="r-gear" aria-label="Agent settings" title="Agent settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button type="button" id="r-close" aria-label="Close">✕</button></header>
   <details id="r-more"><summary>Details</summary>
     <div class="strip" id="r-strip"></div>
     <div class="kpis" id="r-kpis"></div>
@@ -570,11 +923,12 @@
     <button type="submit" id="r-send">Send</button>
     <canvas id="r-mini" width="200" height="210" aria-hidden="true"></canvas>
   </form>
-  <div class="rfoot"><button type="button" id="r-new">New thread</button><span class="rlink" id="r-link"></span><button type="button" id="r-stop" hidden>Stop</button></div>
+  <div class="rfoot"><span class="rlink" id="r-link"></span><button type="button" id="r-stop" hidden>Stop</button></div>
 </div></dialog>
 <div id="welcome" hidden aria-hidden="true"></div>
 <div id="status" class="quiet" role="status" aria-live="polite">Standby</div>
-<div id="chathead"><button type="button" id="chat-back" aria-label="Back to the home screen">← Back</button><h2>CHAT</h2><button type="button" id="chat-new">New chat</button></div>
+<div id="wmenu" class="wmenu" role="menu" hidden></div>
+<div id="chathead"><button type="button" id="chat-back" aria-label="Back to the home screen">← Back</button><h2>CHAT</h2></div>
 <div id="log" aria-live="polite"></div>
 <div id="atts" aria-label="Attached files"></div>
 <form id="f">
@@ -641,11 +995,11 @@ function audio() {
 
 // ── appearance settings (this device only) ──
 const THEMES = { robot: ['#EF8746', '239,135,70', '#2F8F5B'] };
-let PREFS = { theme: 'robot', fs: '14px', mark: true, calm: false, wel: true, welName: '', welText: '{greeting}, {name}. {busy}', welVoice: false };
+let PREFS = { theme: 'robot', bg: 'beige', fs: '14px', mark: true, calm: false, wel: true, welName: '', welText: '{greeting}, {name}. {busy}', welVoice: false, welLang: 'en', appLang: 'en', agLay: 'pages', apHint: true };
 try { Object.assign(PREFS, JSON.parse(localStorage.getItem('neesmo-prefs') || '{}')); } catch {}
 PREFS.theme = 'robot';
 // The greeting (on/off, name, message, spoken) is kept on the server, so every device greets the same way.
-const WEL_KEYS = ['wel', 'welName', 'welText', 'welVoice'];
+const WEL_KEYS = ['wel', 'welName', 'welText', 'welVoice', 'welLang', 'appLang'];
 let welSent = null;
 const welNow = () => JSON.stringify(Object.fromEntries(WEL_KEYS.map(k => [k, PREFS[k]])));
 function syncWelcome() {
@@ -659,16 +1013,27 @@ const welLoaded = fetch('/api/welcome').then(r => r.ok ? r.json() : {}).catch(()
 function applyPrefs() {
   const [hex, rgb, c2] = THEMES.robot, root = document.documentElement;
   root.style.setProperty('--rgb', rgb); root.style.setProperty('--c2', c2); root.style.setProperty('--fs', PREFS.fs);
-  root.classList.toggle('no-mark', !PREFS.mark); root.classList.toggle('calm', !!PREFS.calm); root.classList.add('robot');
-  for (const [k, id] of [['mark', '#t-mark'], ['calm', '#t-calm'], ['wel', '#t-wel'], ['welVoice', '#t-welv']]) $(id).setAttribute('aria-checked', String(!!PREFS[k]));
-  $('#fsize').value = PREFS.fs;
+  root.classList.toggle('no-mark', !PREFS.mark); root.classList.toggle('calm', !!PREFS.calm); root.classList.toggle('night', PREFS.bg === 'night'); root.classList.add('robot');
+  for (const [k, id] of [['mark', '#t-mark'], ['calm', '#t-calm'], ['wel', '#t-wel'], ['welVoice', '#t-welv'], ['apHint', '#t-aph']]) $(id).setAttribute('aria-checked', String(!!PREFS[k]));
+  for (const b of document.querySelectorAll('#fsize [data-fs]')) b.setAttribute('aria-checked', String(b.dataset.fs === PREFS.fs));
+  for (const b of document.querySelectorAll('#aglay [data-lay]')) b.setAttribute('aria-checked', String(b.dataset.lay === (PREFS.agLay || 'pages')));
+  for (const b of document.querySelectorAll('.sw-bg')) b.setAttribute('aria-checked', String(b.dataset.bg === (PREFS.bg || 'beige')));
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', PREFS.bg === 'night' ? '#17110E' : '#D6CBC0');
   try { localStorage.setItem('neesmo-prefs', JSON.stringify(PREFS)); } catch {}
   syncWelcome();
+  if (window.i18nReady) setAppLang(PREFS.appLang);
   if (typeof reduce !== 'undefined') reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || PREFS.calm;
 }
-$('#fsize').onchange = e => { PREFS.fs = e.target.value; applyPrefs(); };
-for (const [k, id] of [['mark', '#t-mark'], ['calm', '#t-calm'], ['wel', '#t-wel'], ['welVoice', '#t-welv']]) $(id).onclick = () => { PREFS[k] = !PREFS[k]; applyPrefs(); };
+$('#aglay').onclick = e => { const b = e.target.closest('[data-lay]'); if (b) { PREFS.agLay = b.dataset.lay; agPage = 0; applyPrefs(); loadAgents(); } };
+$('#fsize').onclick = e => { const b = e.target.closest('[data-fs]'); if (b) { PREFS.fs = b.dataset.fs; applyPrefs(); } };
+for (const b of document.querySelectorAll('.sw-bg')) b.onclick = () => { PREFS.bg = b.dataset.bg; applyPrefs(); };
+for (const [k, id] of [['mark', '#t-mark'], ['calm', '#t-calm'], ['wel', '#t-wel'], ['welVoice', '#t-welv'], ['apHint', '#t-aph']]) $(id).onclick = () => { PREFS[k] = !PREFS[k]; applyPrefs(); };
 applyPrefs();
+// ── line icons: <i data-i="name"> gets an inline SVG ──
+const ICONS = { "eye":"<path d=\"M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "clock":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>", "inbox":"<path d=\"M3 13l3-8h12l3 8v6H3zM3 13h5l1 3h6l1-3h5\"/>", "coin":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M14.8 9.2c-.5-.8-1.5-1.2-2.8-1.2-1.7 0-2.8.8-2.8 2s1.2 1.6 2.8 2 2.8.8 2.8 2-1.1 2-2.8 2c-1.3 0-2.3-.4-2.8-1.2M12 6v2M12 16v2\"/>", "pen":"<path d=\"M4 20l1-4L16 5l3 3L8 19zM14 7l3 3\"/>", "film":"<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4\"/>", "check":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8 12.5l2.7 2.7L16 9.5\"/>", "chart":"<path d=\"M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3\"/>","home": "<path d=\"M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z\"/>", "palette": "<path d=\"M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-1.2-1-1.6-1-2.7 0-.9.7-1.7 1.7-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z\"/><circle cx=\"7.5\" cy=\"11\" r=\"1.2\"/><circle cx=\"10.5\" cy=\"7.2\" r=\"1.2\"/><circle cx=\"15\" cy=\"7.5\" r=\"1.2\"/>", "users": "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5\"/><path d=\"M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .7 3.2 2.5 3.6 5.2\"/>", "cpu": "<rect x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"2.5\"/><path d=\"M10 10h4v4h-4zM9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4\"/>", "wave": "<path d=\"M7 12V6.5a1.5 1.5 0 0 1 3 0V11M10 10.5V4.5a1.5 1.5 0 0 1 3 0v6M13 10V5.5a1.5 1.5 0 0 1 3 0V12M16 9.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-12.6 4.2L3.8 14.6a1.6 1.6 0 0 1 2.4-2L7 13.5\"/>", "user": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c1-4.2 4.2-6.5 8-6.5s7 2.3 8 6.5\"/>", "chat": "<path d=\"M4 5h16v11H9l-5 4z\"/>", "speaker": "<path d=\"M4 9.5h4l5-4v13l-5-4H4z\"/><path d=\"M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11\"/>", "play": "<path d=\"M7 4.5v15l12-7.5z\"/>", "mic": "<rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21\"/>", "info": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 11v5.5M12 7.6v.1\"/>", "shield": "<path d=\"M12 3l8 3v6c0 4.5-3.3 8-8 9-4.7-1-8-4.5-8-9V6z\"/><path d=\"M8.5 12l2.5 2.5 4.5-5\"/>", "type": "<path d=\"M5 7V5h14v2M12 5v14M9 19h6\"/>", "wind": "<path d=\"M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h7\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "puzzle": "<path d=\"M10 4a2 2 0 0 1 4 0v2h4v4h-2a2 2 0 0 0 0 4h2v4h-4v-2a2 2 0 0 0-4 0v2H6v-4h2a2 2 0 0 0 0-4H6V6h4z\"/>", "spark": "<path d=\"M12 3l1.9 5.6L19.5 10.5 13.9 12.4 12 18l-1.9-5.6L4.5 10.5l5.6-1.9z\"/><path d=\"M19 16v4M17 18h4\"/>", "chev": "<path d=\"M9 6l6 6-6 6\"/>", "back": "<path d=\"M15 6l-6 6 6 6\"/>", "logout": "<path d=\"M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10\"/>", "key": "<circle cx=\"8\" cy=\"15\" r=\"4\"/><path d=\"M11 12l8-8M16 7l2.5 2.5M14 9l2 2\"/>", "book": "<path d=\"M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5\"/>", "globe": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3c2.5 2.7 3.7 5.7 3.7 9s-1.2 6.3-3.7 9c-2.5-2.7-3.7-5.7-3.7-9S9.5 5.7 12 3z\"/>", "scroll": "<path d=\"M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6M9 12h6M9 16h4\"/>", "bell": "<path d=\"M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0\"/>", "refresh": "<path d=\"M20 11a8 8 0 0 0-14.5-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.5 4.5L20 16M20 20v-4h-4\"/>", "download": "<path d=\"M12 4v11M7 10l5 5 5-5M5 20h14\"/>", "tag": "<path d=\"M3 12V4h8l10 10-8 8z\"/><circle cx=\"7.5\" cy=\"8.5\" r=\"1.3\"/>", "phone": "<rect x=\"7\" y=\"2.5\" width=\"10\" height=\"19\" rx=\"2.5\"/><path d=\"M11 18.5h2\"/>"};
+window.paintIcons = paintIcons;
+function paintIcons(root = document) { for (const el of root.querySelectorAll('i[data-i]:not(.done)')) { const d = ICONS[el.dataset.i]; if (!d) continue; el.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`; el.classList.add('done'); } }
+paintIcons();
 
 // ── voices ──
 (async () => {
@@ -752,10 +1117,6 @@ $('#q').addEventListener('focus', openChat);
 logEl.addEventListener('click', e => { if (!chatOpen() && e.target.closest('p')) openChat(); });
 $('#chat-back').onclick = closeChat;
 addEventListener('keydown', e => { if (e.key === 'Escape' && chatOpen() && !document.querySelector('dialog[open]')) closeChat(); });
-$('#chat-new').onclick = async () => {
-  chatLog = []; try { localStorage.removeItem(CHAT_KEY); } catch {}
-  logEl.innerHTML = ''; await api('/api/chat/reset', { method: 'POST' }).catch(() => {}); $('#q').focus();
-};
 const pending = [];
 function renderAtts() {
   const box = $('#atts'); box.innerHTML = '';
@@ -791,8 +1152,10 @@ async function speak(text) {
       const ctx = audio(), src = ctx.createBufferSource();
       src.buffer = await ctx.decodeAudioData(await job);
       src.connect(analyser); analyser.connect(ctx.destination);
+      if (ctx.state !== 'running') await Promise.race([ctx.resume(), new Promise(r => setTimeout(r, 800))]).catch(() => {});
+      if (ctx.state !== 'running') break;   // iPhone blocks sound until the first tap: skip quietly instead of a stuck "Speaking"
       mode = 'speaking'; setStatus('Speaking');
-      await new Promise(res => { src.onended = res; src.start(); });
+      await new Promise(res => { src.onended = res; src.start(); setTimeout(res, src.buffer.duration * 1000 + 1500); });
       analyser.disconnect();
     }
   } catch (e) { setStatus('Voice: ' + e.message, true); }
@@ -806,7 +1169,7 @@ const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let sr = null, useServerSTT = !SR;
 function startBrowserRec() {
   if (sr || mode === 'thinking') return;
-  sr = new SR(); sr.lang = navigator.language || 'en-US'; sr.interimResults = false; sr.maxAlternatives = 1;
+  sr = new SR(); sr.lang = PREFS.appLang && PREFS.appLang !== 'en' ? A().v : (navigator.language || 'en-US'); sr.interimResults = false; sr.maxAlternatives = 1;
   let heard = '';
   sr.onresult = e => { heard = Array.from(e.results).map(r => r[0].transcript).join(' ').trim(); };
   sr.onerror = e => {
@@ -851,7 +1214,11 @@ addEventListener('keyup', e => { if (e.code === 'Space' && e.target === document
 // ── agent cards + report ──
 // label, colour and "in development" come from the agent config on the server (Settings → Agents)
 const AGENT_SHORT = {}, AGENT_COLORS = {}, AGENT_DEV = new Set();
-function learnAgents(list) { for (const a of list) { AGENT_SHORT[a.id] = a.short || a.name; AGENT_COLORS[a.id] = a.color || '#3dff8f'; a.dev ? AGENT_DEV.add(a.id) : AGENT_DEV.delete(a.id); } }
+const OLD_HUES = { '#ff6b6b': '#E5674F', '#ff7ac6': '#D9829B', '#5cc8ff': '#6E9CC9', '#b388ff': '#9D86C4', '#ffd166': '#E2AE4A', '#3dff8f': '#7FAF7A', '#ff9f43': '#EF8746', '#7ee8fa': '#5FA8A0' };
+const hue = c => OLD_HUES[(c || '').toLowerCase()] || c || '#EF8746';
+// letter colour for the agent's circle: dark on light colours, light on dark ones
+function inkFor(c) { const m = /^#?([0-9a-f]{6})$/i.exec(c || ''); if (!m) return '#FFF8EF'; const n = parseInt(m[1], 16), l = (.299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255)) / 255; return l > .55 ? '#17110E' : '#FFF8EF'; }
+function learnAgents(list) { for (const a of list) { AGENT_SHORT[a.id] = a.short || a.name; AGENT_COLORS[a.id] = hue(a.color); a.dev ? AGENT_DEV.add(a.id) : AGENT_DEV.delete(a.id); } }
 const fmt = n => n == null ? '—' : Number(n).toLocaleString();
 const kfmt = n => !n ? '0' : n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(n);
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -874,27 +1241,82 @@ function countUp(root) {
       b.textContent = Math.round(end * e).toLocaleString() + suf; if (k < 1) requestAnimationFrame(tick); })(t0);
   }
 }
+const AG_PER = 6;
+let agPage = 0, agFolder = [], agShown = [], agCard = null;
+const agLetter = a => (AGENT_SHORT[a.id] || a.name).trim()[0] || '?';
+function folderCard(extra) {
+  return `<button type="button" class="card folder" id="ag-folder" style="--a:#EF8746" aria-label="${extra.length} more agents" aria-haspopup="dialog">
+    <span class="fgrid" aria-hidden="true">${extra.slice(0, 4).map(a => `<i style="background:${AGENT_COLORS[a.id] || '#3dff8f'};color:${inkFor(AGENT_COLORS[a.id])}">${esc(agLetter(a))}</i>`).join('')}</span>
+    <b>+${extra.length} more</b><small>${esc(extra.map(a => AGENT_SHORT[a.id] || a.name).join(', '))}</small></button>`;
+}
+function placePager() {
+  const pg = $('#agpg'), rs = [$('#agents-l'), $('#agents-r')].map(e => e.getBoundingClientRect()).filter(r => r.height);
+  const plus = $('#agplus'); plus.hidden = !rs.length || !!$('#first-agent');   // the + sits just above the top-right corner of the agent cards
+  if (rs.length) Object.assign(plus.style, { top: Math.max(8, Math.min(...rs.map(r => r.top)) - 40) + 'px', left: (Math.max(...rs.map(r => r.right)) - 32) + 'px' });
+  if (pg.hidden || !rs.length) return;
+  const top = Math.min(...rs.map(r => r.top)), left = Math.min(...rs.map(r => r.left)), right = Math.max(...rs.map(r => r.right));
+  Object.assign(pg.style, { top: Math.max(8, top - 30) + 'px', left: left + 'px', width: (right - left) + 'px' });
+}
+function paintPager(pages) {
+  const pg = $('#agpg'); pg.hidden = pages < 2;
+  for (const c of [$('#agents-l'), $('#agents-r')]) c.classList.toggle('paged', pages > 1);
+  if (pages < 2) return;
+  pg.querySelector('.dots').innerHTML = Array.from({ length: pages }, (_, i) => `<button type="button" role="tab" aria-selected="${i === agPage}" aria-label="Agents page ${i + 1} of ${pages}" data-p="${i}"></button>`).join('');
+  pg.querySelector('[data-pg="-1"]').disabled = agPage === 0; pg.querySelector('[data-pg="1"]').disabled = agPage === pages - 1;
+  requestAnimationFrame(placePager);
+}
+function goPage(p) {
+  const pages = Math.ceil((lastAgents || []).length / AG_PER); p = Math.max(0, Math.min(pages - 1, p));
+  if (p === agPage || pages < 2) return;
+  const dir = p > agPage ? 1 : -1; agPage = p; loadAgents();
+  if (!reduce) for (const c of [$('#agents-l'), $('#agents-r')]) c.animate([{ transform: `translateX(${dir * 60}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.2,.9,.3,1)' });
+}
+$('#agpg').addEventListener('click', e => { const d = e.target.closest('[data-p]'), a = e.target.closest('[data-pg]'); if (d) goPage(+d.dataset.p); else if (a) goPage(agPage + +a.dataset.pg); });
+addEventListener('resize', () => requestAnimationFrame(placePager));
+for (const box of [$('#agents-l'), $('#agents-r')]) {   // swipe the cards left or right to change page
+  let sx = 0, sy = 0;
+  box.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  box.addEventListener('touchend', e => { if (dragOn || $('#agpg').hidden) return; const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) { goPage(agPage + (dx < 0 ? 1 : -1)); dragEndAt = performance.now(); } }, { passive: true });
+  box.addEventListener('wheel', e => { if ($('#agpg').hidden || Math.abs(e.deltaX) < Math.abs(e.deltaY) || Math.abs(e.deltaX) < 20) return; e.preventDefault();
+    if (performance.now() - (box._w || 0) > 500) { box._w = performance.now(); goPage(agPage + (e.deltaX > 0 ? 1 : -1)); } }, { passive: false });
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('#ag-folder')) { $('#agf-grid').innerHTML = agFolder.map(agCard).join(''); $('#agfold').showModal(); return; }
+  if (e.target.closest('#agfold .agent')) $('#agfold').close();
+});
+$('#agf-x').onclick = () => $('#agfold').close();
+$('#agfold').addEventListener('click', e => { if (e.target.id === 'agfold') e.target.close(); });
 async function loadAgents() {
   if (dragOn) return;   // never re-render under a finger mid-drag
   try {
-    const { agents } = await (await api('/api/agents')).json(), half = Math.ceil(agents.length / 2);
+    const { agents } = await (await api('/api/agents')).json();
     learnAgents(agents); lastAgents = agents;
     const busy = agents.filter(a => a.status === 'working').length;
     $('#busy').dataset.n = busy; $('#busy').classList.toggle('on', busy > 0); $('#busy span').textContent = busy ? `${busy} agent${busy > 1 ? 's' : ''} working` : 'All agents resting';
     const card = (a, i) => `<button type="button" class="card agent s-${AGENT_DEV.has(a.id) ? 'dev' : esc(a.status)}${AGENT_DEV.has(a.id) ? ' dev' : ''}" style="--a:${AGENT_COLORS[a.id] || '#3dff8f'};--i:${i}" data-id="${esc(a.id)}" aria-label="${esc(a.name)} report">
-      <i class="mono-a" aria-hidden="true">${esc((AGENT_SHORT[a.id] || a.name).trim()[0] || '?')}</i><span class="st">${esc(AGENT_SHORT[a.id] || a.name)}</span><b>${AGENT_DEV.has(a.id) ? 'In dev' : { working: 'Working', idle: 'Resting', offline: 'Offline' }[a.status] || esc(a.status)}</b>
+      <i class="mono-a" aria-hidden="true" style="color:${inkFor(AGENT_COLORS[a.id])}">${esc((AGENT_SHORT[a.id] || a.name).trim()[0] || '?')}</i><span class="st">${esc(AGENT_SHORT[a.id] || a.name)}</span><b>${AGENT_DEV.has(a.id) ? 'In dev' : { working: 'Working', idle: 'Resting', offline: 'Offline' }[a.status] || esc(a.status)}</b>
       <small>${esc(a.last_reply || a.role)}</small><i class="live" aria-hidden="true"></i></button>`;
-    $('#agents-l').innerHTML = agents.slice(0, half).map(card).join('')
+    // at most 6 cards on the home screen; more agents go on swipe pages or into a folder (Settings → Look)
+    const lay = PREFS.agLay === 'folder' ? 'folder' : 'pages', many = agents.length > AG_PER, pages = many && lay === 'pages' ? Math.ceil(agents.length / AG_PER) : 1;
+    agPage = Math.max(0, Math.min(agPage, pages - 1));
+    const shown = !many ? agents : lay === 'folder' ? agents.slice(0, AG_PER - 1) : agents.slice(agPage * AG_PER, agPage * AG_PER + AG_PER);
+    const extra = many && lay === 'folder' ? agents.slice(AG_PER - 1) : [];
+    agFolder = extra; agShown = shown.map(a => a.id); agCard = card;
+    const tiles = shown.map(card).concat(extra.length ? [folderCard(extra)] : []), half = Math.ceil(tiles.length / 2);
+    $('#agents-l').innerHTML = tiles.slice(0, half).join('')
       || '<button type="button" class="card" id="first-agent" style="--a:#3dff8f"><span class="st">start here</span><b>Add an agent</b><small>An agent is a helper with its own folder and job. Tap to make your first one.</small></button>';
     if ($('#first-agent')) $('#first-agent').onclick = e => { e.stopPropagation(); setTimeout(() => { if ($('#pop-s').hidden) $('#gear').click(); showTab('agents'); }, 0); };
-    $('#agents-r').innerHTML = agents.slice(half).map((a, i) => card(a, i + .5)).join('');
+    $('#agents-r').innerHTML = tiles.slice(half).join('');
+    paintPager(pages); requestAnimationFrame(placePager);
+    if (!$('#agfold').hidden && $('#agfold').open) $('#agf-grid').innerHTML = extra.map(card).join('');
     if (!loadAgents.done) { loadAgents.done = true; document.querySelectorAll('.agent b').forEach((b, i) => setTimeout(() => decode(b), 200 + i * 80)); setTimeout(() => document.body.classList.remove('boot'), 2500); }
     for (const a of agents) { const prev = loadAgents.seen?.[a.id]; if (prev && prev !== a.last_reply) document.querySelector(`.agent[data-id="${CSS.escape(a.id)}"]`)?.classList.add('flash'); }
     loadAgents.seen = Object.fromEntries(agents.map(a => [a.id, a.last_reply]));
   } catch (e) { $('#agents-l').innerHTML = '<div class="card"><span>Agents</span><small>offline</small></div>'; }
 }
 document.addEventListener('click', e => { if (dragEnded()) { e.preventDefault(); e.stopPropagation(); return; } }, true);
-document.addEventListener('click', e => { const b = e.target.closest('.agent'); if (b) { rSeen = ''; rPending = []; renderRAtts(); openReport(b.dataset.id); loadThread(b.dataset.id, true); } });
+document.addEventListener('click', e => { const b = e.target.closest('.agent'); if (b) openDash(b.dataset.id); });
 let reportFor = null;
 async function openReport(id) {
   reportFor = id; const dlg = $('#report');
@@ -942,7 +1364,7 @@ async function loadThread(id, force) {
   try {
     const d = await (await api(`/api/agents/${encodeURIComponent(id)}/chat`)).json(); if (reportFor !== id) return;
     const app = d.mode === 'terminal', key = JSON.stringify([d.messages.length, d.messages.at(-1)?.text?.length, d.busy, d.ask, d.mode]);
-    rBusy = d.busy; $('#r-stop').hidden = !d.busy || d.mode === 'app'; $('#r-send').disabled = app; rq.disabled = app; $('#r-new').disabled = app || d.mode === 'app';
+    rBusy = d.busy; $('#r-stop').hidden = !d.busy || d.mode === 'app'; $('#r-send').disabled = app; rq.disabled = app;
     $('#r-link').textContent = d.attach ? 'terminal: ' + d.attach : d.mode === 'app' ? 'also in the Claude app' : d.mode === 'terminal' ? 'open in a terminal' : '';
     $('#r-link').title = d.attach || '';
     clearTimeout(rPoll); rPoll = setTimeout(() => reportFor === id && loadThread(id), d.busy || d.ask ? 2000 : 6000);
@@ -981,12 +1403,8 @@ $('#r-form').onsubmit = async e => {
   loadThread(id, true);
 };
 $('#r-stop').onclick = () => reportFor && api(`/api/agents/${encodeURIComponent(reportFor)}/chat/stop`, { method: 'POST' }).then(() => loadThread(reportFor, true));
-$('#r-new').onclick = async () => {
-  if (!reportFor || !confirm('Clear this session (/clear)? Claude forgets this conversation.')) return;
-  try { await api(`/api/agents/${encodeURIComponent(reportFor)}/chat/reset`, { method: 'POST' }); } catch (err) { alert(err.message); }
-  loadThread(reportFor, true);
-};
-$('#r-close').onclick = () => $('#report').close();
+$('#r-close').onclick = () => { $('#report').close(); $('#dash').close(); };
+$('#r-back').onclick = () => $('#report').close();   // the dashboard is still open underneath
 $('#r-gear').onclick = async () => {   // this agent's settings, over its chat
   if (!agCfg.agents.length) await loadAgentCfg();
   const i = (agCfg?.agents || []).findIndex(a => a.id === reportFor); if (i >= 0) openAgentEditor(i);
@@ -1046,7 +1464,7 @@ async function loadAgentCfg() {
 }
 function openAgentEditor(i) {
   agEdit = i; const a = agCfg.agents[i] || {};
-  agColor = a.color || agCfg.colors[agCfg.agents.length % agCfg.colors.length] || '#3dff8f';
+  agColor = a.color ? hue(a.color) : agCfg.colors[agCfg.agents.length % agCfg.colors.length] || '#EF8746';
   $('#ag-title').textContent = i < 0 ? 'New agent' : a.name;
   $('#ag-name').value = a.name || ''; $('#ag-short').value = a.short || ''; $('#ag-role').value = a.role || '';
   $('#ag-folder').value = a.folder || ''; $('#ag-inst').value = a.instructions || '';
@@ -1098,11 +1516,14 @@ function showTab(t) {
   if (!document.querySelector(`.tab[data-tab="${t}"]`)) t = 'general';
   settingsTab = t; try { localStorage.setItem('neesmo-tab', t); } catch {}
   for (const b of document.querySelectorAll('.tabs [data-tab]')) b.setAttribute('aria-selected', String(b.dataset.tab === t));
+  for (const b of document.querySelectorAll('.sfoot [data-go]')) b.classList.toggle('on', b.dataset.go === t);
+  if (!['license', 'notices'].includes(t)) showTab.last = t;
   document.querySelector(`.tabs [data-tab="${t}"]`)?.scrollIntoView({ block: "nearest", inline: "nearest" });
   for (const p of document.querySelectorAll('.tab')) p.hidden = p.dataset.tab !== t;
-  ({ general: welPreview, agents: loadAgentCfg, system: () => { loadExtensions(); loadDevices(); loadNotices(); }, license: loadLicense }[t] || (() => {}))();
+  ({ general: welPreview, agents: loadAgentCfg, system: () => { loadExtensions(); loadDevices(); }, notices: loadNotices, license: loadLicense }[t] || (() => {}))();
 }
-$('#to-notices').onclick = e => { e.preventDefault(); $('#notices').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+$('.sfoot').onclick = e => { const b = e.target.closest('[data-go]'); if (b) { e.preventDefault(); showTab(settingsTab === b.dataset.go ? (showTab.last || 'general') : b.dataset.go); $('#pop-s').scrollTop = 0; } };
+$('#pop-s').addEventListener('click', e => { if (e.target.closest('[data-back]')) showTab(showTab.last || 'general'); });
 $('.tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) showTab(b.dataset.tab); };
 // ── skills and plugins (Settings → System) ──
 async function loadExtensions() {
@@ -1114,6 +1535,8 @@ async function loadExtensions() {
   $('#plist2').innerHTML = job.map(prow).join(''); $('#pjob').hidden = !job.length;
   $('#pjob summary').textContent = `Job plugins (${job.length}${jobOn ? `, ${jobOn} on in every chat` : ''})`;
   $('#plist').innerHTML = x.plugins.filter(p => !p.job).map(p => row('plugins', p.id, p.name, p.on, p.suggested ? p.description + ' · installs when switched on' : (p.version ? 'v' + p.version : ''), p.license)).join('') || '<li><small>No user-wide plugins installed.</small></li>';
+  const pOn = x.plugins.filter(p => p.on).length, sOn = x.skills.filter(k => k.on).length;
+  $('#pcount').textContent = `${pOn} of ${x.plugins.length} on`; $('#scount').textContent = `${sOn} of ${x.skills.length} on`;
   $('#slist').innerHTML = x.skills.map(k => row('skills', k.name, k.name, k.on, k.description, k.license)).join('')
     || `<li><small>No general skills in ${esc(x.skills_dir)}. Skills inside a project folder belong to that project.</small></li>`;
 }
@@ -1135,40 +1558,227 @@ async function loadNotices() {
   $('#notices').innerHTML = d.sections.map(s => `<h4>${esc(s.title)}</h4>${s.rows.length ? `<table>${s.rows.map(r => `<tr><td>${esc(r.item)}${r.source ? `<small>${esc(r.source)}</small>` : ''}</td><td><span class="lchip">${esc(r.license)}</span></td></tr>`).join('')}</table>` : ''}${s.notes.map(n => `<p>${esc(n)}</p>`).join('')}`).join('');
 }
 // ── welcome on open ──
-function welText(busy) {
-  const h = new Date().getHours(), greeting = h < 5 ? 'Good evening' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
-  return (PREFS.welText || '{greeting}, {name}. {busy}').replace(/\{greeting\}/g, greeting).replace(/\{name\}/g, (PREFS.welName || '').trim()).replace(/\{busy\}/g, busy)
+// languages: greeting words, the agents-status sentence and a matching voice (the browser's own voice speaks with the right accent)
+const LANGS = {
+  en: { n: 'English', v: 'en-GB', f: '<rect width="30" height="20" fill="#012169"/><path d="M0 0l30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0l30 20M30 0L0 20" stroke="#C8102E" stroke-width="1.6"/><path d="M15 0v20M0 10h30" stroke="#fff" stroke-width="6"/><path d="M15 0v20M0 10h30" stroke="#C8102E" stroke-width="3.4"/>',
+    g: ['Good morning', 'Good afternoon', 'Good evening', 'Hello', 'Hi', 'Hey', 'Welcome back'], auto: 'by time of day', you: 'your name',
+    b: { none: 'Add an agent in Settings to get started.', one: 'Your agent is standing by.', all: n => `All ${n} agents are standing by.`, w1: a => `${a} is working.`, w2: (a, c) => `${a} and ${c} are working.`, wn: n => `${n} agents are working.`, ap1: 'One approval is waiting for you.', apn: n => `${n} approvals are waiting for you.`, off: 'Systems online.' } },
+  it: { n: 'Italiano', v: 'it-IT', f: '<rect width="10" height="20" fill="#009246"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#CE2B37"/>',
+    g: ['Buongiorno', 'Buon pomeriggio', 'Buonasera', 'Salve', 'Ciao', 'Ehi', 'Bentornato'], auto: 'in base all’ora', you: 'il tuo nome',
+    b: { none: 'Aggiungi un agente nelle Impostazioni per iniziare.', one: 'Il tuo agente è in attesa.', all: n => `Tutti i ${n} agenti sono in attesa.`, w1: a => `${a} sta lavorando.`, w2: (a, c) => `${a} e ${c} stanno lavorando.`, wn: n => `${n} agenti stanno lavorando.`, ap1: 'Una richiesta di approvazione ti aspetta.', apn: n => `${n} richieste di approvazione ti aspettano.`, off: 'Sistemi attivi.' } },
+  fr: { n: 'Français', v: 'fr-FR', f: '<rect width="10" height="20" fill="#0055A4"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#EF4135"/>',
+    g: ['Bonjour', 'Bon après-midi', 'Bonsoir', 'Bonjour', 'Salut', 'Coucou', 'Bon retour'], auto: 'selon l’heure', you: 'votre prénom',
+    b: { none: 'Ajoutez un agent dans les Réglages pour commencer.', one: 'Votre agent est en attente.', all: n => `Les ${n} agents sont en attente.`, w1: a => `${a} travaille.`, w2: (a, c) => `${a} et ${c} travaillent.`, wn: n => `${n} agents travaillent.`, ap1: 'Une approbation vous attend.', apn: n => `${n} approbations vous attendent.`, off: 'Systèmes en ligne.' } },
+  de: { n: 'Deutsch', v: 'de-DE', f: '<rect width="30" height="7" fill="#000"/><rect y="6.6" width="30" height="6.8" fill="#DD0000"/><rect y="13.3" width="30" height="6.7" fill="#FFCE00"/>',
+    g: ['Guten Morgen', 'Guten Tag', 'Guten Abend', 'Hallo', 'Hi', 'Hey', 'Willkommen zurück'], auto: 'nach Tageszeit', you: 'dein Name',
+    b: { none: 'Füge in den Einstellungen einen Agenten hinzu.', one: 'Dein Agent ist bereit.', all: n => `Alle ${n} Agenten sind bereit.`, w1: a => `${a} arbeitet.`, w2: (a, c) => `${a} und ${c} arbeiten.`, wn: n => `${n} Agenten arbeiten.`, ap1: 'Eine Freigabe wartet auf dich.', apn: n => `${n} Freigaben warten auf dich.`, off: 'Systeme online.' } },
+  es: { n: 'Español', v: 'es-ES', f: '<rect width="30" height="20" fill="#AA151B"/><rect y="5" width="30" height="10" fill="#F1BF00"/>',
+    g: ['Buenos días', 'Buenas tardes', 'Buenas noches', 'Hola', 'Qué tal', 'Ey', 'Bienvenido de nuevo'], auto: 'según la hora', you: 'tu nombre',
+    b: { none: 'Añade un agente en Ajustes para empezar.', one: 'Tu agente está listo.', all: n => `Los ${n} agentes están listos.`, w1: a => `${a} está trabajando.`, w2: (a, c) => `${a} y ${c} están trabajando.`, wn: n => `${n} agentes están trabajando.`, ap1: 'Tienes una aprobación pendiente.', apn: n => `Tienes ${n} aprobaciones pendientes.`, off: 'Sistemas en línea.' } },
+  pt: { n: 'Português', v: 'pt-PT', f: '<rect width="30" height="20" fill="#FF0000"/><rect width="12" height="20" fill="#006600"/><circle cx="12" cy="10" r="3.6" fill="#FFCC00"/>',
+    g: ['Bom dia', 'Boa tarde', 'Boa noite', 'Olá', 'Oi', 'Ei', 'Bem-vindo de volta'], auto: 'conforme a hora', you: 'o teu nome',
+    b: { none: 'Adiciona um agente nas Definições para começar.', one: 'O teu agente está pronto.', all: n => `Os ${n} agentes estão prontos.`, w1: a => `${a} está a trabalhar.`, w2: (a, c) => `${a} e ${c} estão a trabalhar.`, wn: n => `${n} agentes estão a trabalhar.`, ap1: 'Tens uma aprovação pendente.', apn: n => `Tens ${n} aprovações pendentes.`, off: 'Sistemas online.' } },
+  nl: { n: 'Nederlands', v: 'nl-NL', f: '<rect width="30" height="7" fill="#AE1C28"/><rect y="6.6" width="30" height="6.8" fill="#fff"/><rect y="13.3" width="30" height="6.7" fill="#21468B"/>',
+    g: ['Goedemorgen', 'Goedemiddag', 'Goedenavond', 'Hallo', 'Hoi', 'Hé', 'Welkom terug'], auto: 'per tijd van de dag', you: 'je naam',
+    b: { none: 'Voeg een agent toe in Instellingen om te beginnen.', one: 'Je agent staat klaar.', all: n => `Alle ${n} agents staan klaar.`, w1: a => `${a} is aan het werk.`, w2: (a, c) => `${a} en ${c} zijn aan het werk.`, wn: n => `${n} agents zijn aan het werk.`, ap1: 'Er wacht één goedkeuring op je.', apn: n => `Er wachten ${n} goedkeuringen op je.`, off: 'Systemen online.' } },
+  pl: { n: 'Polski', v: 'pl-PL', f: '<rect width="30" height="10" fill="#fff"/><rect y="10" width="30" height="10" fill="#DC143C"/>',
+    g: ['Dzień dobry', 'Dzień dobry', 'Dobry wieczór', 'Witaj', 'Cześć', 'Hej', 'Witaj ponownie'], auto: 'zależnie od pory', you: 'twoje imię',
+    b: { none: 'Dodaj agenta w Ustawieniach, aby zacząć.', one: 'Twój agent jest gotowy.', all: n => `Wszyscy agenci (${n}) są gotowi.`, w1: a => `${a} pracuje.`, w2: (a, c) => `${a} i ${c} pracują.`, wn: n => `Pracujący agenci: ${n}.`, ap1: 'Czeka na ciebie jedna akceptacja.', apn: n => `Akceptacje czekające na ciebie: ${n}.`, off: 'Systemy działają.' } },
+  sv: { n: 'Svenska', v: 'sv-SE', f: '<rect width="30" height="20" fill="#006AA7"/><rect x="9" width="4" height="20" fill="#FECC00"/><rect y="8" width="30" height="4" fill="#FECC00"/>',
+    g: ['God morgon', 'God eftermiddag', 'God kväll', 'Hej', 'Hallå', 'Tjena', 'Välkommen tillbaka'], auto: 'efter tid på dagen', you: 'ditt namn',
+    b: { none: 'Lägg till en agent i Inställningar för att börja.', one: 'Din agent står redo.', all: n => `Alla ${n} agenter står redo.`, w1: a => `${a} arbetar.`, w2: (a, c) => `${a} och ${c} arbetar.`, wn: n => `${n} agenter arbetar.`, ap1: 'Ett godkännande väntar på dig.', apn: n => `${n} godkännanden väntar på dig.`, off: 'Systemen är igång.' } },
+};
+const GREETS = ['auto', 'hello', 'hi', 'hey', 'welcome'];
+const L = () => LANGS[PREFS.welLang] || LANGS.en;   // greeting and name voice
+const A = () => LANGS[PREFS.appLang] || LANGS.en;   // everything else
+const flagSvg = k => `<svg viewBox="0 0 30 20" aria-hidden="true">${(LANGS[k] || LANGS.en).f}</svg>`;
+function greetWord(g) {
+  const w = L().g, h = new Date().getHours();
+  if (!g || g === 'auto') return h < 5 ? w[2] : h < 12 ? w[0] : h < 18 ? w[1] : w[2];
+  return w[{ hello: 3, hi: 4, hey: 5, welcome: 6 }[g] ?? 3];
+}
+const WEL_DEF = '{greeting}, {name}. {busy}';
+function welText(busy, src = PREFS.welText || WEL_DEF) {
+  return src.replace(/\{greeting(?::(\w+))?\}/g, (_, g) => greetWord(g)).replace(/\{name\}/g, (PREFS.welName || '').trim()).replace(/\{busy\}/g, busy)
     .replace(/,\s*(?=[.!?]|$)/g, '').replace(/\s+([.,!?])/g, '$1').replace(/\s{2,}/g, ' ').trim();
 }
 var lastAgents = null;
+// what the agents are really doing right now: who is working, and approvals waiting
 async function welBusy() {
-  try {   // use the cards already loaded; never hold the greeting for more than 1.5 s
-    const agents = lastAgents || await Promise.race([api('/api/agents').then(r => r.json()).then(d => d.agents), new Promise((_, no) => setTimeout(no, 1500))]);
-    const working = agents.filter(a => /work|busy|run/i.test(a.status || ''));
-    if (!agents.length) return 'Add an agent in Settings to get started.';
-    if (!working.length) return `All ${agents.length} agents are standing by.`;
-    return working.length === 1 ? `${AGENT_SHORT[working[0].id] || working[0].name} is working.` : `${working.length} agents are working.`;
-  } catch { return 'Systems online.'; }
+  const b = A().b, race = p => Promise.race([p, new Promise((_, no) => setTimeout(no, 1500))]);
+  try {   // use what is already loaded; never hold the greeting for more than 1.5 s
+    const [agents, items] = await Promise.all([lastAgents || race(api('/api/agents').then(r => r.json()).then(d => d.agents)),
+      notes.length ? notes : race(api('/api/notifications').then(r => r.json()).then(d => d.items)).catch(() => [])]);
+    if (!agents.length) return b.none;
+    const name = a => AGENT_SHORT[a.id] || a.name, working = agents.filter(a => /work|busy|run/i.test(a.status || ''));
+    const ap = items.filter(n => n.status === 'pending').length;
+    const w = !working.length ? (agents.length === 1 ? b.one : b.all(agents.length)) : working.length === 1 ? b.w1(name(working[0])) : working.length === 2 ? b.w2(name(working[0]), name(working[1])) : b.wn(working.length);
+    return ap ? `${w} ${ap === 1 ? b.ap1 : b.apn(ap)}` : w;
+  } catch { return b.off; }
 }
-async function welPreview() { $('#wel-name').value = PREFS.welName || ''; $('#wel-text').value = PREFS.welText; $('#wel-prev').textContent = welText(await welBusy()); }
-$('#wel-name').oninput = $('#wel-text').oninput = async () => { PREFS.welName = $('#wel-name').value; PREFS.welText = $('#wel-text').value || '{greeting}, {name}. {busy}'; applyPrefs(); $('#wel-prev').textContent = welText(await welBusy()); };
+// the message editor: plain text with chips for the greeting, the name and the agents' status
+function tokEl(t, g) {
+  const c = document.createElement('span'); c.className = 'tok tok-' + t; c.contentEditable = 'false'; c.dataset.t = t;
+  if (g && g !== 'auto') c.dataset.g = g;
+  if (t === 'greeting') { c.tabIndex = 0; c.setAttribute('role', 'button'); c.setAttribute('aria-haspopup', 'menu'); c.title = 'Pick a greeting'; }
+  return c;
+}
+function edRender() {
+  const ed = $('#wel-ed'), src = PREFS.welText || WEL_DEF, re = /\{(greeting|name|busy)(?::(\w+))?\}/g; let m, i = 0;
+  ed.textContent = '';
+  while ((m = re.exec(src))) { if (m.index > i) ed.append(src.slice(i, m.index)); ed.append(tokEl(m[1], m[2])); i = re.lastIndex; }
+  if (i < src.length) ed.append(src.slice(i));
+  edFill();
+}
+async function edFill() {
+  const busy = await welBusy(), nm = (PREFS.welName || '').trim();
+  for (const c of document.querySelectorAll('#wel-ed .tok')) {
+    c.textContent = c.dataset.t === 'greeting' ? greetWord(c.dataset.g) : c.dataset.t === 'name' ? (nm || A().you) : busy;
+    c.classList.toggle('empty', c.dataset.t === 'name' && !nm);
+  }
+  const lb = $('#wel-lang'); lb.innerHTML = flagSvg(PREFS.welLang); lb.setAttribute('aria-label', 'Language and voice: ' + L().n); lb.title = L().n;
+}
+function edRead() {
+  let out = '';
+  for (const n of $('#wel-ed').childNodes) out += n.nodeType === 3 ? n.data : n.dataset?.t ? `{${n.dataset.t}${n.dataset.g ? ':' + n.dataset.g : ''}}` : n.textContent;
+  return out.replace(/ /g, ' ').replace(/\n/g, ' ').slice(0, 160);
+}
+function edSave() { PREFS.welText = edRead().trim() ? edRead() : WEL_DEF; applyPrefs(); }
+function menu(anchor, items, pick) {
+  const m = $('#wmenu'), r = anchor.getBoundingClientRect();
+  m.innerHTML = items.map((it, i) => `<button type="button" role="menuitemradio" aria-checked="${!!it.on}" data-i="${i}">${it.html}</button>`).join('');
+  m.hidden = false; m.style.visibility = 'hidden';
+  const w = m.offsetWidth, h = m.offsetHeight;
+  m.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left)) + 'px';
+  m.style.top = (r.bottom + 6 + h > innerHeight ? Math.max(8, r.top - h - 6) : r.bottom + 6) + 'px';
+  m.style.visibility = '';
+  m.onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; m.hidden = true; pick(items[+b.dataset.i]); };
+  m.querySelector('[aria-checked=true], button')?.focus();
+}
+document.addEventListener('pointerdown', e => { const m = $('#wmenu'); if (!m.hidden && !m.contains(e.target) && !e.target.closest('#wel-lang, #app-lang, .tok-greeting')) m.hidden = true; }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#wmenu').hidden) { $('#wmenu').hidden = true; e.stopPropagation(); } }, true);
+function greetMenu(chip) {
+  const cur = chip.dataset.g || 'auto';
+  menu(chip, GREETS.map(g => ({ g, on: g === cur, html: g === 'auto' ? `<span>${esc(greetWord())}<br><small>${esc(A().auto)}</small></span>` : `<span>${esc(greetWord(g))}</span>` })),
+    it => { if (it.g === 'auto') delete chip.dataset.g; else chip.dataset.g = it.g; edSave(); edFill(); });
+}
+const ed = $('#wel-ed');
+ed.addEventListener('click', e => { const c = e.target.closest('.tok-greeting'); if (c) { e.preventDefault(); greetMenu(c); } });
+ed.addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); const c = e.target.closest?.('.tok-greeting') || (document.activeElement?.classList.contains('tok-greeting') && document.activeElement); if (c) greetMenu(c); }
+});
+ed.addEventListener('paste', e => { e.preventDefault(); document.execCommand('insertText', false, (e.clipboardData?.getData('text/plain') || '').replace(/\s+/g, ' ')); });
+ed.addEventListener('input', () => { if (!ed.textContent.trim() && !ed.querySelector('.tok')) ed.textContent = ''; edSave(); });
+document.querySelector('.wel-add').addEventListener('click', e => {
+  const b = e.target.closest('[data-add]'); if (!b) return;
+  const c = tokEl(b.dataset.add), sel = getSelection();
+  if (sel.rangeCount && ed.contains(sel.anchorNode)) { const r = sel.getRangeAt(0); r.deleteContents(); r.insertNode(c); r.setStartAfter(c); r.collapse(true); sel.removeAllRanges(); sel.addRange(r); }
+  else { if (ed.textContent && !/\s$/.test(ed.textContent)) ed.append(' '); ed.append(c); }
+  edSave(); edFill();
+});
+$('#wel-lang').onclick = e => menu(e.currentTarget, Object.entries(LANGS).map(([k, v]) => ({ k, on: k === (PREFS.welLang || 'en'), html: `${flagSvg(k)}<span>${esc(v.n)}</span>` })),
+  it => { PREFS.welLang = it.k; applyPrefs(); edFill(); });
+// ── app language: swaps the interface text; agent names, chats and your own text stay as they are ──
+const I18N = { lang: 'en', dict: null, nodes: new Map(), attrs: new Map(), cache: {} };
+const I18N_ATTRS = ['placeholder', 'title', 'aria-label'];
+const I18N_SKIP = 'script,style,svg,#log,#wel-ed,.tok,textarea,input,[contenteditable=true],.xlist code', I18N_SKIP_ATTR = 'script,style,#log,#wel-ed,.tok';
+function trStr(s) {
+  const d = I18N.dict, t = s.replace(/\s+/g, ' ').trim();
+  if (!d || !t) return null;
+  const pad = m => s.match(m)?.[0] || '', wrap = x => pad(/^\s*/) + x + pad(/\s*$/);
+  if (d[t]) return wrap(d[t]);
+  const nums = t.match(/\d+/g);
+  if (nums) { const k = t.replace(/\d+/g, '#'); if (d[k]) { let i = 0; return wrap(d[k].replace(/#/g, () => nums[i++] ?? '')); } }
+  return null;
+}
+function trTree(root) {
+  if (!I18N.dict || !root) return;
+  if (root.nodeType === 3) root = root.parentElement ? { tn: root } : null;
+  if (!root) return;
+  const doText = n => {
+    const pe = n.parentElement; if (!pe || pe.closest(I18N_SKIP)) return;
+    const rec = I18N.nodes.get(n); if (rec && n.data === rec.out) return;
+    const out = trStr(n.data); if (out == null) return;
+    I18N.nodes.set(n, { src: n.data, out }); n.data = out;
+  };
+  const doEl = el => {
+    if (el.closest(I18N_SKIP_ATTR)) return;
+    for (const a of I18N_ATTRS) {
+      const v = el.getAttribute(a); if (!v) continue;
+      const m = I18N.attrs.get(el) || {}, rec = m[a]; if (rec && v === rec.out) continue;
+      const out = trStr(v); if (out == null) continue;
+      m[a] = { src: v, out }; I18N.attrs.set(el, m); el.setAttribute(a, out);
+    }
+  };
+  if (root.tn) return doText(root.tn);
+  if (root.nodeType !== 1) return;
+  doEl(root); root.querySelectorAll('[placeholder],[title],[aria-label]').forEach(doEl);
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
+  while ((n = w.nextNode())) doText(n);
+}
+function trRestore() {
+  for (const [n, r] of I18N.nodes) if (n.data === r.out) n.data = r.src;
+  for (const [el, m] of I18N.attrs) for (const a in m) if (el.getAttribute(a) === m[a].out) el.setAttribute(a, m[a].src);
+  I18N.nodes.clear(); I18N.attrs.clear();
+}
+new MutationObserver(ms => {
+  if (!I18N.dict) return;
+  for (const m of ms) {
+    if (m.type === 'childList') m.addedNodes.forEach(trTree);
+    else trTree(m.type === 'characterData' ? m.target : m.target);
+  }
+}).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: I18N_ATTRS });
+async function setAppLang(lang) {
+  lang = LANGS[lang] ? lang : 'en';
+  const b = $('#app-lang'); if (b) { b.innerHTML = `${flagSvg(lang)}<span>${esc(LANGS[lang].n)}</span>`; }
+  if (lang === I18N.lang) return;
+  I18N.lang = lang; document.documentElement.lang = lang;
+  trRestore(); I18N.dict = null;
+  if (lang === 'en') return edFill?.();
+  try { I18N.cache[lang] ||= await fetch(`/static/i18n/${lang}.json`).then(r => r.json()); } catch { return; }
+  if (I18N.lang !== lang) return;
+  I18N.dict = I18N.cache[lang]; trTree(document.body); edFill?.();
+}
+$('#app-lang').onclick = e => menu(e.currentTarget, Object.entries(LANGS).map(([k, v]) => ({ k, on: k === (PREFS.appLang || 'en'), html: `${flagSvg(k)}<span>${esc(v.n)}</span>` })),
+  it => { PREFS.appLang = it.k; applyPrefs(); });
+window.i18nReady = true; setAppLang(PREFS.appLang);
+async function welPreview() { $('#wel-name').value = PREFS.welName || ''; if (document.activeElement !== ed) edRender(); }
+$('#wel-name').oninput = () => { PREFS.welName = $('#wel-name').value; applyPrefs(); edFill(); };
 $('#wel-try').onclick = () => { try { audio().resume(); } catch {} togglePop($('#gear'), $('#pop-s'), false); welcome('voice'); };   // unlock sound inside the tap (iPhone), then say it
+function localVoice(lang) {
+  const vs = speechSynthesis.getVoices(), base = lang.slice(0, 2), score = v => (v.lang.replace('_', '-') === lang ? 4 : 0) + (/premium|enhanced|natural|google|neural/i.test(v.name) ? 2 : 0) + (v.localService ? 1 : 0);
+  return vs.filter(v => v.lang.toLowerCase().startsWith(base)).sort((a, b) => score(b) - score(a))[0];
+}
+async function speakLocal(text, lang) {
+  if (!('speechSynthesis' in window)) return speak(text);
+  if (!speechSynthesis.getVoices().length) await new Promise(r => { speechSynthesis.onvoiceschanged = r; setTimeout(r, 1200); });
+  const v = localVoice(lang);
+  if (!v) return speak(text);   // no voice for this language on this device: fall back to Neesmo's own voice
+  const u = new SpeechSynthesisUtterance(text); u.voice = v; u.lang = v.lang; u.rate = 1;
+  await new Promise(res => {
+    const quit = setTimeout(() => { speechSynthesis.cancel(); res(); }, 2000);   // never started (sound blocked until a tap): give up
+    u.onstart = () => { clearTimeout(quit); mode = 'speaking'; setStatus('Speaking'); };
+    u.onend = u.onerror = () => { clearTimeout(quit); res(); };
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  });
+  if (mode === 'speaking') { mode = 'idle'; setStatus('Standby'); }
+}
+// the greeting and the name are said in the name's language; the agents' status in the app's language
+function welParts(busy) {
+  const src = PREFS.welText || WEL_DEF, i = src.indexOf('{busy}'), wl = PREFS.welLang || 'en', al = PREFS.appLang || 'en';
+  if (i < 0 || wl === al) return [[welText(busy), wl]];
+  return [[welText(busy, src.slice(0, i)), wl], [welText(busy, src.slice(i)), al]].filter(p => p[0]);
+}
+const sayIn = (text, lang) => lang && lang !== 'en' ? speakLocal(text, (LANGS[lang] || LANGS.en).v) : speak(text);
 async function welcome(force) {
-  const text = welText(await welBusy()), el = $('#welcome');
+  const parts = welParts(await welBusy());
   if (PREFS.welVoice || force === 'voice') {   // spoken: just say it, no text on screen
-    const go = () => speak(text).catch(() => {});
+    const go = async () => { for (const [t, l] of parts) await sayIn(t, l).catch(() => {}); };
     try { await audio().resume(); } catch {}
     if (ac?.state === 'running') go(); else addEventListener('pointerdown', () => { audio().resume().then(go); }, { once: true });
     return;
   }
-  el.innerHTML = `<span></span><small>Neesmo online</small>`; el.hidden = false;
-  decode(el.firstChild, text, 900);
-  if (window.Motion && !reduce) Motion.animate(el, { opacity: [0, 1], scale: [.92, 1], filter: ['blur(8px)', 'blur(0px)'] }, { type: 'spring', stiffness: 220, damping: 20 });
-  clearTimeout(welcome.t);
-  welcome.t = setTimeout(() => {
-    const hide = () => { el.hidden = true; };
-    if (window.Motion && !reduce) Motion.animate(el, { opacity: 0, scale: 1.04, filter: 'blur(6px)' }, { duration: .5 }).then(hide); else hide();
-  }, 4200);
+  // the greeting is never written on screen; it is only spoken when Say it out loud is on
 }
 (() => { let seen = false; try { seen = sessionStorage.getItem('neesmo-welcomed'); sessionStorage.setItem('neesmo-welcomed', '1'); } catch {}
   welLoaded.then(() => { if (PREFS.wel && !seen) setTimeout(() => welcome(), 1300); }); })();
@@ -1240,12 +1850,17 @@ async function saveOrder(ids) {
   try { await api('/api/agents/order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids }) }); setStatus('Order saved'); }
   catch (e) { setStatus('Order: ' + e.message, true); }
 }
-sortable([$('#agents-l'), $('#agents-r')], '.agent', async els => { await saveOrder(els.map(x => x.dataset.id)); setTimeout(loadAgents, 450); });
+sortable([$('#agents-l'), $('#agents-r')], '.agent', async els => {
+  const vis = els.map(x => x.dataset.id), full = (lastAgents || []).map(a => a.id), slots = full.map((id, i) => vis.includes(id) ? i : -1).filter(i => i >= 0);
+  slots.forEach((slot, k) => { full[slot] = vis[k]; });
+  await saveOrder(full.length ? full : vis); setTimeout(loadAgents, 450);
+});
 sortable([$('#aglist')], 'li:has(> [data-ag])', async els => {
   await saveOrder(els.map(li => agCfg.agents[+li.firstElementChild.dataset.ag]?.id).filter(Boolean)); await loadAgentCfg(); loadAgents();
 });
 $('#aglist').addEventListener('click', e => { const b = e.target.closest('[data-ag]'); if (b) openAgentEditor(+b.dataset.ag); });
 $('#ag-add').onclick = () => openAgentEditor(-1);
+$('#agplus').onclick = async () => { await loadAgentCfg(); openAgentEditor(-1); };
 $('#ag-close').onclick = () => $('#ag').close();
 $('#ag-form').onsubmit = async e => {
   e.preventDefault();
@@ -1265,7 +1880,7 @@ function showLicense(l) {
   const txt = { owner: 'Owner copy · no key needed', licensed: `Licensed · ${l.plan || 'pro'}${l.to ? ' · ' + l.to : ''}${l.expires ? ' · until ' + l.expires : ''}`,
     trial: `Trial · ${l.days_left} day${l.days_left === 1 ? '' : 's'} left`, expired: 'Trial ended · add a key', invalid: 'Key problem: ' + (l.error || '') };
   $('#lic-state').textContent = txt[l.state] || l.state;
-  $('.tabs [data-tab="license"]').hidden = l.state === 'owner';
+  $('#to-license').hidden = l.state === 'owner';
   if (l.state === 'owner' && settingsTab === 'license' && !$('#pop-s').hidden) showTab('system');
   if (l.state === 'licensed' && /early/.test(l.plan || '')) $('#lic-state').textContent += ' · thank you for backing Neesmo early. Every update is yours, free.';
   const buy = $('#lic-buy'); buy.hidden = !l.buy || !['trial', 'expired', 'invalid'].includes(l.state); if (l.buy) buy.href = l.buy;
@@ -1286,24 +1901,42 @@ async function loadDevices() {
 $('#devlist').addEventListener('click', async e => { const b = e.target.closest('[data-dev]'); if (b) { await api('/api/devices/' + b.dataset.dev, { method: 'DELETE' }).catch(() => {}); loadDevices(); } });
 $('#logout').onclick = async () => { await api('/api/logout', { method: 'POST' }).catch(() => {}); location.replace('/login'); };
 $('#bell').onclick = () => togglePop($('#bell'), $('#pop-n'));
-document.addEventListener('click', e => { if (!e.target.closest('.pop, .ic, dialog')) { $('#pop-s').hidden = $('#pop-n').hidden = true; } });
+document.addEventListener('click', e => { if (!e.target.closest('.pop, .ic, dialog, #wmenu')) { $('#pop-s').hidden = $('#pop-n').hidden = true; } });
 addEventListener('keydown', e => { if (e.key === 'Escape') { $('#pop-s').hidden = $('#pop-n').hidden = true; } });
 
 // ── notification history ──
 let notes = [], seenId = +(localStorage.getItem('neesmo-seen') || 0);
 const chipText = { pending: 'needs approval', approved: 'approved', denied: 'denied', expired: 'expired', ignored: 'ignored', 'changes asked': 'changes asked' };
 const asks = n => n.kind === 'approval' || n.kind === 'review';
+// approvals keep coming and auto permissions is off: offer to switch it on (Settings → General turns this tip off)
+function apHintCard(pending) {
+  let snooze = 0; try { snooze = +(localStorage.getItem('neesmo-aphint') || 0); } catch {}
+  const st = window.studioSt?.(), approvals = notes.filter(n => n.kind === 'approval').length;
+  if (!PREFS.apHint || !st || st.auto_permissions === true || Date.now() < snooze || !(pending >= 2 || approvals >= 3)) return '';
+  return `<li class="aphint"><div><b>Turn on auto permissions?</b><span>Neesmo keeps asking you to approve steps. With auto permissions, safe steps run by themselves and you only get the important questions.</span>
+    <span class="aph-btns"><button type="button" class="main" data-aph="on">Turn on</button><button type="button" data-aph="later">Not now</button></span><small>You can turn this tip off in Settings → General.</small></div></li>`;
+}
 async function loadNotes() {
   try { notes = (await (await api('/api/notifications')).json()).items; } catch { return; }
   const pending = notes.filter(n => n.status === 'pending').length, unread = notes.filter(n => n.id > seenId).length;
+  if (!loadNotes.done) { loadNotes.done = true; botAsked = pending; }   // approvals already waiting when the app opens: no point gesture, the wave says hi
   botPending = pending;
   const badge = $('#badge'); badge.hidden = !(pending || unread); badge.textContent = pending || unread;
   try { (pending || unread) ? navigator.setAppBadge?.(pending || unread) : navigator.clearAppBadge?.(); } catch {}  // home-screen icon badge
-  $('#nlist').innerHTML = notes.map(n => `<li><button type="button" data-n="${n.id}" class="${n.id > seenId ? 'unread' : ''}" style="--a:${AGENT_COLORS[n.agent] || 'var(--dim)'}">
+  $('#nlist').innerHTML = apHintCard(pending) + notes.map(n => `<li><button type="button" data-n="${n.id}" class="${n.id > seenId ? 'unread' : ''}" style="--a:${AGENT_COLORS[n.agent] || 'var(--dim)'}">
     ${asks(n) ? `<em class="chip ${esc(n.status)}">${chipText[n.status] || esc(n.status)}</em>` : ''}<b>${esc(n.title)}</b><span>${esc(n.at)} · ${esc(n.body)}</span></button>${n.status === 'pending' ? `<button type="button" class="x ign" data-ign="${n.id}" aria-label="Ignore">Ignore</button>` : `<button type="button" class="x" data-del="${n.id}" aria-label="Delete">✕</button>`}</li>`).join('') || '<li><small>Nothing yet</small></li>';
   if (!$('#pop-n').hidden && notes.length) { seenId = Math.max(seenId, notes[0].id); try { localStorage.setItem('neesmo-seen', seenId); } catch {} }
 }
 $('#nlist').addEventListener('click', async e => {
+  const h = e.target.closest('[data-aph]');
+  if (h) {
+    if (h.dataset.aph === 'on') {
+      h.disabled = true;
+      try { await api('/api/studio/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ auto_permissions: true }) }); const st = window.studioSt?.(); if (st) st.auto_permissions = true; if ($('#s-ap')) $('#s-ap').setAttribute('aria-checked', 'true'); }
+      catch (x) { h.disabled = false; h.textContent = 'Try again'; return; }
+    } else { try { localStorage.setItem('neesmo-aphint', String(Date.now() + 3 * 864e5)); } catch {} }
+    return loadNotes();
+  }
   const g = e.target.closest('[data-ign]');
   if (g) { await api('/api/notifications/' + g.dataset.ign + '/ignore', { method: 'POST' }).catch(() => {}); return loadNotes(); }
   const d = e.target.closest('[data-del]');
@@ -1341,8 +1974,9 @@ async function openNote(id) {
     : n.status === 'expired' ? 'No longer waiting here (over 2 days, or the chat moved on): answer it in the Claude app if it still needs you.' : `You ${n.status} this${n.decided_at ? ' at ' + n.decided_at : ''}.`;
   if (!dlg.open) dlg.showModal();
 }
+const postDecision = (id, d, note = '') => api('/api/approvals/' + id, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ decision: d, note }) });
 async function decide(d, note = '') {
-  try { await api('/api/approvals/' + apOpen, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ decision: d, note }) }); }
+  try { await postDecision(apOpen, d, note); }
   catch (e) { $('#ap-state').textContent = e.message; }
   openNote(apOpen);
 }
@@ -1425,12 +2059,13 @@ if (window.Motion) {
 }
 
 // ── robot companion: drawn frames blended into fluid motion. The body never moves; it only sways a hair, and the head tilts ──
-const BOT = { approve: 2.6, listening: 2.6, working: 2.2 };   // seconds per pass
+const BOT = { approve: 2.6, listening: 2.6, working: 2.2, wave: 2.4 };   // seconds per pass
 const HEAD = [[40,175],[150,55],[300,38],[335,38],[368,100],[368,215],[300,240],[250,262],[190,305],[95,302],[36,240]];   // head outline in still frames
 const botCv = $('#bot canvas'), botCx = botCv.getContext('2d'), botImgs = {};
 const off = () => Object.assign(document.createElement('canvas'), { width: 560, height: 625 });
 const bufA = off(), bufB = off(), bufP = off();
-for (const n of ['still', 'reading', 'approve', 'listening', 'working']) (botImgs[n] = new Image()).src = `/static/robot/${n}.webp`;
+for (const n of ['still', 'reading', 'approve', 'listening', 'working', 'wave']) (botImgs[n] = new Image()).src = `/static/robot/${n}.webp`;
+botImgs.wave.decode().then(() => { if (!botAct) { botAct = 'wave'; botActT = Date.now() + BOT.wave * 1000; } }).catch(() => {});   // opening: wave once, then back to idle
 let botPending = 0, botAsked = 0, botReply = 0, botAct = '', botActT = 0, botBlink = Date.now() + 3000;
 let botCur = '', botFrom = 0;   // current mood and when the crossfade into it began
 const bufT = [off(), off()];
@@ -1619,6 +2254,146 @@ var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || PREFS.cal
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { e.stopPropagation(); close(); } }, true);
   $('#report').addEventListener('close', close);
 })();
+// ── agent dashboard: the view a card opens (bento tiles for one video); the chat opens from its bar ──
+let dashFor = null, dashAgent = null, dashVids = [], dashChan = null, dashKey = '';
+const D_STAGE = { scripting: [25, 'Scripting'], 'test render': [55, 'Test render'], final: [85, 'Final'], posted: [100, 'Posted'] };
+const dUrl = (id, p) => `/api/agents/${encodeURIComponent(id)}/file?p=${encodeURIComponent(p)}`;
+const dAgo = ts => { const m = Math.round((Date.now() / 1000 - ts) / 60); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
+const dSel = id => { try { return localStorage.getItem('neesmo-dash-' + id) || ''; } catch { return ''; } };
+const dReqs = () => notes.filter(n => asks(n) && n.agent === dashFor && n.status === 'pending');
+const dShort = t => { t = String(t || ''); const m = /^(?:[\w-]+:\s*)?["“]?([^"”(]+)/.exec(t.replace(/^\d+[-\s]*/, '')); return (m ? m[1] : t).trim().slice(0, 60) || t.slice(0, 60); };
+function dOpenChat(text) {
+  const id = dashFor; if (!id) return;
+  rSeen = ''; rPending = []; renderRAtts(); openReport(id); loadThread(id, true);
+  if (text) { rq.value = text; grow(); if (!rq.disabled) $('#r-form').requestSubmit(); }
+}
+async function openDash(id) {
+  dashFor = id; dashKey = ''; $('#d-chan').hidden = !document.querySelector(`.agent.chan[data-id="${id}"]`); dashVids = []; dashChan = null;
+  const dlg = $('#dash'); dlg.style.setProperty('--a', AGENT_COLORS[id] || '#EF8746');
+  const ink = inkFor(AGENT_COLORS[id]); $('#d-av').style.color = ink;
+  $('#d-av').textContent = (AGENT_SHORT[id] || id).trim()[0] || '?';
+  $('#d-name').textContent = AGENT_SHORT[id] || id; $('#d-q').placeholder = `Ask ${AGENT_SHORT[id] || id}…`;
+  $('#d-grid').innerHTML = '<div class="t"><small>Loading…</small></div>'; $('#d-pick').innerHTML = '';
+  if (!dlg.open) { dlg.showModal(); $('#d-main').scrollTop = 0; }
+  dashLoad(id);
+}
+async function dashLoad(id) {
+  const [r, v] = await Promise.all([api('/api/agents/' + encodeURIComponent(id)).then(x => x.json()).catch(() => null),
+    api(`/api/agents/${encodeURIComponent(id)}/videos`).then(x => x.json()).catch(() => ({ videos: [] }))]);
+  if (dashFor !== id) return;
+  dashAgent = r; dashVids = v.videos || [];
+  if (window.studioSt?.()?.channels?.includes(id)) dashChan = await api('/api/studio/channels/' + encodeURIComponent(id)).then(x => x.json()).catch(() => null);
+  if (r) {
+    $('#d-name').textContent = AGENT_DEV.has(id) ? `${AGENT_SHORT[id]} (in development)` : r.name;
+    $('#d-sub').innerHTML = `<span class="st ${esc(r.status)}">${esc(r.status)}</span> · ${esc(r.role)} · last active ${esc(r.last_active_ago || '—')}`;
+  }
+  dashRender();
+}
+function dashRender() {
+  const id = dashFor; if (!id || !$('#dash').open) return;
+  const reqs = dReqs(), vids = dashVids, sel = vids.find(x => x.id === dSel(id)) || vids[0];
+  const key = JSON.stringify([id, sel && [sel.id, sel.updated, sel.stage], vids.map(x => x.id), reqs.map(n => n.id), dashAgent?.today?.requests, dashChan?.stats]);
+  const nTxt = reqs.length ? String(reqs.length) : '';
+  for (const e of [$('#d-tab-n'), $('#d-rail-n')]) { e.hidden = !nTxt; e.textContent = nTxt; }
+  if (key === dashKey) return; dashKey = key;
+  $('#d-pick').innerHTML = vids.length ? '<span>Overviewing</span>' + vids.map(x => `<button type="button" role="tab" data-v="${esc(x.id)}" aria-selected="${x === sel}" title="${esc(x.title)}">${esc(x.title || x.id)}</button>`).join('') : '';
+  const t = dashAgent?.today || {}, g = dashAgent?.git || {};
+  const ctx = Math.min(100, Math.round((dashAgent?.context_tokens || 0) / 1e6 * 100));
+  let h = '';
+  if (sel) {
+    const [pct, label] = D_STAGE[sel.stage] || [10, sel.stage], C = 2 * Math.PI * 44;
+    const pic = sel.poster || sel.frames[0];
+    h += sel.video || pic ? `<section class="t t-play" id="d-t-top" data-vid="${esc(sel.video)}">${pic ? `<img class="pic" alt="" src="${esc(dUrl(id, pic))}">` : ''}
+        <span class="stg">${esc(label)}</span>${sel.video ? '<button type="button" class="pbtn" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>' : ''}
+        <div class="meta"><div class="txt"><b>${esc(sel.title)}</b><small>${esc(sel.slug)}${sel.size_mb ? ' · ' + sel.size_mb + ' MB' : ''} · ${dAgo(sel.updated)}</small></div></div></section>`
+      : `<section class="t t-play empty" id="d-t-top"><div><h3>No render yet</h3><small>It shows here once the agent makes one.</small></div></section>`;
+    h += `<section class="t t-stat"><h3>Status</h3><div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct / 100)}" stroke-linecap="round"/></svg><b>${pct}%</b></div><small><b style="font-size:15px">${esc(label)}</b><br>updated ${dAgo(sel.updated)}</small></section>`;
+  } else h += `<section class="t t-play empty" id="d-t-top"><div><h3>No videos yet</h3><small>Scripts and renders in this agent's folder show up here.</small></div></section>`;
+  const st = dashChan?.stats;
+  h += st ? `<section class="t t-num"><h3>Channel</h3><div class="nums"><div><b>${kfmt(st.views)}</b><small>views</small></div><div><b>${kfmt(st.likes)}</b><small>likes</small></div><div><b>${kfmt(st.subs)}</b><small>subs</small></div><div><b>${fmt(st.videos)}</b><small>videos</small></div></div></section>`
+    : `<section class="t t-num"><h3>Today</h3><div class="nums"><div><b>${fmt(t.requests || 0)}</b><small>requests</small></div><div><b>${ctx}%</b><small>context</small></div><div><b>${fmt(t.tool_calls || 0)}</b><small>tool calls</small></div><div><b>${fmt(g.uncommitted || 0)}</b><small>unsaved</small></div></div></section>`;
+  if (sel) {
+    h += `<section class="t t-script" id="d-t-script" tabindex="0" role="button" aria-label="Open the script"><h3>${esc(sel.title.slice(0, 70))}</h3>${sel.script_excerpt ? `<div class="ex">${esc(sel.script_excerpt)}</div><span class="more">Tap to read all</span>` : '<div class="empty">No script yet.</div>'}</section>`;
+    h += `<section class="t t-frames" id="d-t-frames"><h3>Frames</h3>${sel.frames.length ? `<div class="fgr">${sel.frames.map((f, i) => `<button type="button" data-f="${i}" aria-label="Open frame ${i + 1}"><img loading="lazy" alt="" src="${esc(dUrl(id, f))}"></button>`).join('')}</div>` : '<div class="empty">No frames yet.</div>'}</section>`;
+  }
+  h += `<section class="t t-reqs${reqs.length ? '' : ' none'}" id="d-t-reqs"><h3>Requests${reqs.length ? ' · ' + reqs.length : ''}</h3>${reqs.length ? `<div class="rq-row">${reqs.map(n => `<article class="rq" data-n="${n.id}">
+      ${(n.media || []).length ? `<div class="ims">${n.media.map((m, i) => { const s = `/api/approvals/${n.id}/media/${i}`; return m.video ? `<video src="${s}" controls playsinline preload="metadata"></video>` : `<img loading="lazy" alt="${esc(m.name)}" src="${s}" data-big="${s}">`; }).join('')}</div>` : ''}
+      <b>${esc(n.kind === 'approval' ? `${n.agent_name} wants to ${n.action}` : n.title)}</b><p>${esc(n.kind === 'review' ? n.body + (n.details ? ' · ' + n.details : '') : n.details || '')}</p>
+      <textarea hidden rows="2" placeholder="What should change?"></textarea><span class="err"></span>
+      <div class="bt"><button type="button" class="no">${n.kind === 'review' ? 'Ask for changes' : 'Deny'}</button><button type="button" class="ok">Approve</button></div></article>`).join('')}</div>`
+      : '<div class="empty">Nothing waiting. When the agent is unsure, its questions show up here with pictures.</div>'}</section>`;
+  const play = $('#d-grid .t-play.on video'), keep = play && !play.paused;
+  if (!keep) $('#d-grid').innerHTML = h;
+  else dashKey = '';
+}
+const dSheet = (html, img) => { $('#d-sheet').classList.toggle('img', !!img); $('#d-sheet-b').innerHTML = html; $('#d-sheet').hidden = false; $('#d-sheet .dsheet-in').scrollTop = 0; };
+async function dScript() {
+  const v = dashVids.find(x => x.id === (dSel(dashFor) || dashVids[0]?.id)) || dashVids[0]; if (!v?.script_path) return;
+  dSheet(`<h3>${esc(v.title)}</h3><pre>Loading…</pre>`);
+  try {
+    let txt = await (await api(dUrl(dashFor, v.script_path))).text();
+    if (v.script_path.endsWith('.json')) { try { txt = JSON.stringify(JSON.parse(txt), null, 2); } catch {} }
+    dSheet(`<h3>${esc(v.title)}</h3><pre>${esc(txt)}</pre>`);
+  } catch (e) { dSheet(`<h3>${esc(v.title)}</h3><pre>${esc(e.message)}</pre>`); }
+}
+function dGo(where) {
+  if (!$('#d-sheet').hidden) $('#d-sheet').hidden = true;
+  const el = $(where === 'top' ? '#d-main' : '#d-t-' + where); if (!el) return;
+  where === 'top' ? $('#d-main').scrollTo({ top: 0, behavior: 'smooth' }) : el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (where !== 'top') { el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1400); }
+  document.querySelectorAll('#d-tabs [role=tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.go === where));
+  if (where === 'script') dScript();
+}
+$('#dash').addEventListener('click', async e => {
+  const t = e.target;
+  if (t === $('#dash')) return $('#dash').close();
+  const go = t.closest('[data-go]'); if (go) return dGo(go.dataset.go);
+  const pk = t.closest('[data-v]'); if (pk) { try { localStorage.setItem('neesmo-dash-' + dashFor, pk.dataset.v); } catch {} dashKey = ''; return dashRender(); }
+  const pb = t.closest('.pbtn');
+  if (pb) { const box = pb.closest('.t-play'); box.classList.add('on'); box.insertAdjacentHTML('afterbegin', `<video controls autoplay playsinline src="${esc(dUrl(dashFor, box.dataset.vid))}"></video>`); return; }
+  if (t.closest('.t-script')) return dScript();
+  const fr = t.closest('[data-f]');
+  if (fr) { const v = dashVids.find(x => x.id === (dSel(dashFor) || dashVids[0]?.id)) || dashVids[0]; return dSheet(`<img alt="" src="${esc(dUrl(dashFor, v.frames[+fr.dataset.f]))}">`, true); }
+  const big = t.closest('[data-big]'); if (big) return dSheet(`<img alt="" src="${esc(big.dataset.big)}">`, true);
+  const rq = t.closest('.rq');
+  if (rq && t.closest('.bt button')) {
+    const n = notes.find(x => x.id === +rq.dataset.n), ta = rq.querySelector('textarea'), err = rq.querySelector('.err');
+    const yes = t.closest('.ok'), rv = n?.kind === 'review';
+    let d, note = '';
+    if (yes && rv && !ta.hidden) { if (!ta.value.trim()) { err.textContent = 'Write what to change first.'; return ta.focus(); } d = 'changes'; note = ta.value; }
+    else if (yes) d = 'allow';
+    else if (rv) { ta.hidden = !ta.hidden; rq.querySelector('.ok').textContent = ta.hidden ? 'Approve' : 'Send changes'; rq.querySelector('.no').textContent = ta.hidden ? 'Ask for changes' : 'Back'; if (!ta.hidden) ta.focus(); return; }
+    else d = 'deny';
+    rq.querySelectorAll('button').forEach(b => b.disabled = true);
+    try { await postDecision(+rq.dataset.n, d, note); } catch (x) { err.textContent = x.message; rq.querySelectorAll('button').forEach(b => b.disabled = false); return; }
+    await loadNotes(); dashKey = ''; dashRender();
+  }
+});
+$('#d-sheet-x').onclick = () => { $('#d-sheet').hidden = true; };
+$('#dash').addEventListener('close', () => { dashFor = null; $('#d-sheet').hidden = true; $('#d-grid').innerHTML = ''; });
+$('#dash').addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#d-sheet').hidden) { e.preventDefault(); $('#d-sheet').hidden = true; } });
+$('#d-close').onclick = () => $('#dash').close();
+$('#d-chan').onclick = () => { if (dashFor) openChd(dashFor); };
+$('#d-chatbtn').onclick = () => dOpenChat('');
+$('#d-gear').onclick = async () => {
+  if (!agCfg.agents.length) await loadAgentCfg();
+  const i = (agCfg?.agents || []).findIndex(a => a.id === dashFor); if (i >= 0) openAgentEditor(i);
+};
+$('#d-form').onsubmit = e => { e.preventDefault(); const q = $('#d-q'), text = q.value.trim(); if (!text) return q.focus(); q.value = ''; dOpenChat(text); };
+(() => {   // dictate into the pill (browsers without speech recognition: no mic button)
+  const mic = $('#d-mic'); if (!SR) { mic.hidden = true; return; }
+  let r = null;
+  mic.onclick = () => {
+    if (r) return r.stop();
+    r = new SR(); r.lang = navigator.language || 'en-US'; r.interimResults = true;
+    r.onresult = ev => { $('#d-q').value = [...ev.results].map(x => x[0].transcript).join(''); };
+    r.onend = () => { r = null; mic.classList.remove('on'); }; r.onerror = () => {};
+    mic.classList.add('on'); r.start();
+  };
+})();
+setInterval(() => { if (dashFor && !document.hidden) { dashRender(); } }, 4000);
+setInterval(() => { if (dashFor && !document.hidden && !$('#dash .t-play.on')) dashLoad(dashFor); }, 30000);
+document.querySelectorAll('#d-tabs [role=tab]').forEach(b => b.type = 'button');
 </script>
 <script src="/static/studio.js"></script>
 </body>
