@@ -2088,9 +2088,9 @@
     "semantic_hash": ""
   },
   "vega/agents.py": {
-    "mtime": 1796047599.1763477,
-    "seen": 1796049834.2705815,
-    "ast_hash": "65f1e12cdd3228e9ec5acabae8133065",
+    "mtime": 1796062662.877563,
+    "seen": 1796062814.3238592,
+    "ast_hash": "602cb5f5cf0e0ac48ae54ea4e00a8a2c",
     "semantic_hash": ""
   },
   "vega/approval_hook.py": {
@@ -2100,9 +2100,9 @@
     "semantic_hash": ""
   },
   "vega/notes.py": {
-    "mtime": 1794843040.4567668,
-    "seen": 1795458116.811855,
-    "ast_hash": "5fa06344697db1cb191c442c69e56db1",
+    "mtime": 1796062662.8905628,
+    "seen": 1796062814.3238735,
+    "ast_hash": "95ebd2eeadddd71b02097cbb229fd93b",
     "semantic_hash": ""
   },
   "vega/push.py": {
@@ -5688,9 +5688,9 @@
     "semantic_hash": ""
   },
   "vega/index.html": {
-    "mtime": 1796048947.0500379,
-    "seen": 1796049834.27533,
-    "ast_hash": "17ba555f8a63867d675ac83851cd5185",
+    "mtime": 1796062662.8835628,
+    "seen": 1796062814.3330529,
+    "ast_hash": "c8fa6b392c042245d5fd341f4c8055d2",
     "semantic_hash": ""
   },
   "vega/requirements.txt": {
@@ -6462,9 +6462,9 @@
     "semantic_hash": ""
   },
   "vega/auth.py": {
-    "mtime": 1794832421.1186235,
-    "seen": 1795458116.8118436,
-    "ast_hash": "ea3206405d5cbd5512090334e3430cdf",
+    "mtime": 1796062662.878563,
+    "seen": 1796062814.3238637,
+    "ast_hash": "f941807bc3c8f3dd326f2722358ff0dd",
     "semantic_hash": ""
   },
   "vega/install.sh": {
@@ -6480,9 +6480,9 @@
     "semantic_hash": ""
   },
   "vega/THIRD_PARTY_NOTICES.md": {
-    "mtime": 1795818231.8854535,
-    "seen": 1795818519.961641,
-    "ast_hash": "444c50b7625c8f0e795c193587485183",
+    "mtime": 1796062662.8765628,
+    "seen": 1796062814.3330498,
+    "ast_hash": "a3740bb0256f2a6274e029eee8970166",
     "semantic_hash": ""
   },
   "vega/login.html": {
@@ -6498,15 +6498,15 @@
     "semantic_hash": ""
   },
   "vega/agent_chat.py": {
-    "mtime": 1794864909.7660441,
-    "seen": 1795458116.8118346,
-    "ast_hash": "a4972724ae93b3422354279b7d669918",
+    "mtime": 1796062662.877563,
+    "seen": 1796062814.323855,
+    "ast_hash": "1b0499f1685434538af86a9a6f102fc4",
     "semantic_hash": ""
   },
   "vega/license.py": {
-    "mtime": 1794832920.340686,
-    "seen": 1795458116.8118522,
-    "ast_hash": "7e80a8f9e8c06d2cff7ddb96d847dc84",
+    "mtime": 1796062662.8875628,
+    "seen": 1796062814.3238719,
+    "ast_hash": "8f0616058e45887756fdd3eae41e55eb",
     "semantic_hash": ""
   },
   "vega/static/guide.html": {
@@ -6540,93 +6540,15 @@
     "semantic_hash": ""
   },
   "vega/extensions.py": {
-    "mtime": 1794827507.9627032,
-    "seen": 1795458116.8118465,
-    "ast_hash": "2e39c732c805f257b5d189299513fb83",
-    "semantic_hash": ""
-  },
-  "site/assets/backgrounds/backgrounds.js": {
-    "mtime": 1794786620.1390226,
-    "seen": 1795458116.8118086,
-    "ast_hash": "addbc522bccf5b00d644bf02377d0192",
-    "semantic_hash": ""
-  },
-  "site/assets/layout/layout.js": {
-    "mtime": 1794786621.1410196,
-    "seen": 1795458116.811811,
-    "ast_hash": "80c8e3b5876e2b0d8394f50e825b5b33",
-    "semantic_hash": ""
-  },
-  "site/assets/moments/letters-assemble/moment.js": {
-    "mtime": 1794786621.1940196,
-    "seen": 1795458116.8118138,
-    "ast_hash": "da799242b4e9881fe81a2284e4f333b4",
-    "semantic_hash": ""
-  },
-  "site/assets/moments/lib.js": {
-    "mtime": 1794786621.1940196,
-    "seen": 1795458116.8118162,
-    "ast_hash": "73f48dd375df1de26fcc71349cd93ed5",
-    "semantic_hash": ""
-  },
-  "site/assets/moments/moments.js": {
-    "mtime": 1794786621.2090194,
-    "seen": 1795458116.8118181,
-    "ast_hash": "274702695c122c8cc5f884f0ef6ea414",
-    "semantic_hash": ""
-  },
-  "site/assets/motion/motion.js": {
-    "mtime": 1794786621.2850192,
-    "seen": 1795458116.8118207,
-    "ast_hash": "37f5401f9ea77424bd9f3f81ce8a8581",
-    "semantic_hash": ""
-  },
-  "site/assets/system.js": {
-    "mtime": 1794786621.9120173,
-    "seen": 1795458116.8118238,
-    "ast_hash": "8e0053b10e34e7162f77014b193144cc",
-    "semantic_hash": ""
-  },
-  "site/assets/ui/ui.js": {
-    "mtime": 1794786622.1490166,
-    "seen": 1795458116.8118274,
-    "ast_hash": "b89ec13bdecccd4094cec5278b476c5d",
+    "mtime": 1796062662.8805628,
+    "seen": 1796062814.3238683,
+    "ast_hash": "dbba1e285a58c961664d9c7514f9906b",
     "semantic_hash": ""
   },
   "docs/neesmo-selling.md": {
     "mtime": 1794789085.5292187,
     "seen": 1795458116.8144364,
     "ast_hash": "c4c0d6316b5772c2f5c94c761f9cc6c0",
-    "semantic_hash": ""
-  },
-  "site/assets/icons/android.svg": {
-    "mtime": 1794787240.8639114,
-    "seen": 1795458116.8183908,
-    "ast_hash": "43e9856af5d3b33f09a5da2542e95246",
-    "semantic_hash": ""
-  },
-  "site/assets/icons/apple.svg": {
-    "mtime": 1794787240.8119116,
-    "seen": 1795458116.8183937,
-    "ast_hash": "661ac793103ef0d63ee576ad928999fe",
-    "semantic_hash": ""
-  },
-  "site/assets/icons/claude-code.svg": {
-    "mtime": 1794787240.8829112,
-    "seen": 1795458116.818397,
-    "ast_hash": "328f1e77685c99b562733d49dd37ec56",
-    "semantic_hash": ""
-  },
-  "site/assets/icons/cloudflare.svg": {
-    "mtime": 1794787240.8659112,
-    "seen": 1795458116.8183992,
-    "ast_hash": "ca670f08865709b0862c3e259e62ee49",
-    "semantic_hash": ""
-  },
-  "site/assets/icons/linux-tux.svg": {
-    "mtime": 1794787240.8789113,
-    "seen": 1795458116.8184013,
-    "ast_hash": "b1e7a761eb4e4a2c5f12119fcc076091",
     "semantic_hash": ""
   },
   "site/img/hud-phone.webp": {
@@ -6639,12 +6561,6 @@
     "mtime": 1795788996.8450115,
     "seen": 1795790790.3741312,
     "ast_hash": "65c5e4e678fac5436a2a93d2dbc32bf7",
-    "semantic_hash": ""
-  },
-  "site/assets/icons/tmux.svg": {
-    "mtime": 1794786941.021241,
-    "seen": 1795458116.8184035,
-    "ast_hash": "658b0cd346d9e56716bcf5d94e84eb96",
     "semantic_hash": ""
   },
   "site/share.jpg": {
@@ -6671,12 +6587,6 @@
     "ast_hash": "eac1fa6530ae3687bc2a7c380e134a23",
     "semantic_hash": ""
   },
-  "vega/static/robot/hero_cut.webp": {
-    "mtime": 1795381961.9522164,
-    "seen": 1795458116.8184285,
-    "ast_hash": "07e56dcf9469da5abf40f4d7cbed4bba",
-    "semantic_hash": ""
-  },
   "vega/static/robot/listening.webp": {
     "mtime": 1795433804.428965,
     "seen": 1795458116.8184304,
@@ -6701,16 +6611,10 @@
     "ast_hash": "3ca92be8717527e075abadc6b9b1d5ce",
     "semantic_hash": ""
   },
-  "vega/static/vendor/3d-force-graph.min.js": {
-    "mtime": 1795433804.4789648,
-    "seen": 1795458116.8118768,
-    "ast_hash": "50aec5f1d1de2b5de9af195262dbb285",
-    "semantic_hash": ""
-  },
   "vega/tools/graph_json.py": {
-    "mtime": 1795433804.4789648,
-    "seen": 1795458116.8119123,
-    "ast_hash": "7091598ea728ea031454aa6dbd99891a",
+    "mtime": 1796062662.9175627,
+    "seen": 1796062814.3244038,
+    "ast_hash": "6f56db06950a3081f1ba87f7102b04bc",
     "semantic_hash": ""
   },
   "scripts/publish_update.py": {
@@ -6744,9 +6648,9 @@
     "semantic_hash": ""
   },
   "vega/studio/art.py": {
-    "mtime": 1795464743.7894669,
-    "seen": 1795557356.2727349,
-    "ast_hash": "170ac79d8fa49f462355bf7d74196923",
+    "mtime": 1796062662.8935628,
+    "seen": 1796062814.32392,
+    "ast_hash": "eb22274ef181de5a555b2b069326efb1",
     "semantic_hash": ""
   },
   "vega/studio/audit.py": {
@@ -6774,9 +6678,9 @@
     "semantic_hash": ""
   },
   "vega/studio/install.py": {
-    "mtime": 1795795110.362109,
-    "seen": 1795818519.959016,
-    "ast_hash": "9003c2dacb069849124a1f50ed96060a",
+    "mtime": 1796062662.9125628,
+    "seen": 1796062814.3239443,
+    "ast_hash": "856ea40dc920dea53f4fe94cc077559a",
     "semantic_hash": ""
   },
   "vega/studio/manifest.json": {
@@ -6804,21 +6708,21 @@
     "semantic_hash": ""
   },
   "vega/studio/stats.py": {
-    "mtime": 1795556786.9446762,
-    "seen": 1795557356.2727618,
-    "ast_hash": "edae507eaffdef692893552aca7393ca",
+    "mtime": 1796062662.9155626,
+    "seen": 1796062814.324389,
+    "ast_hash": "21b270659444815e20bdf16af0f4b6de",
     "semantic_hash": ""
   },
   "vega/studio/tick.py": {
-    "mtime": 1795791382.1081429,
-    "seen": 1795791579.6692688,
-    "ast_hash": "c514c22dbaa15e5b46febccddfb68cac",
+    "mtime": 1796062662.9165628,
+    "seen": 1796062814.3243918,
+    "ast_hash": "e169d4b20d179af2e106c1d1203ac2b8",
     "semantic_hash": ""
   },
   "vega/studio/update.py": {
-    "mtime": 1795458273.835571,
-    "seen": 1795459148.6827638,
-    "ast_hash": "741af31d4559231665a260ad3c5d7c14",
+    "mtime": 1796062662.9165628,
+    "seen": 1796062814.3243954,
+    "ast_hash": "b7dbc0b42ac393c78c9fd8254ddf22bb",
     "semantic_hash": ""
   },
   "vega/studio/youtube.py": {
@@ -6876,9 +6780,9 @@
     "semantic_hash": ""
   },
   "vega/static/studio.js": {
-    "mtime": 1796048938.8400602,
-    "seen": 1796049834.270634,
-    "ast_hash": "318ad3739cda181236bc80202508b4ca",
+    "mtime": 1796062662.8925629,
+    "seen": 1796062814.3239102,
+    "ast_hash": "29d5d693ea5c2ec9c280a6aea14247e2",
     "semantic_hash": ""
   },
   "vega/studio/skills/vox-explainer-skill/README.md": {
@@ -19607,18 +19511,6 @@
     "ast_hash": "20203c0ed4b336edcc06481e59f43240",
     "semantic_hash": ""
   },
-  "vega/static/robot/app-dashboard.webp": {
-    "mtime": 1795641757.9651952,
-    "seen": 1795642558.487201,
-    "ast_hash": "057ce9bd83f18a23082749ebb838efb6",
-    "semantic_hash": ""
-  },
-  "vega/static/robot/app-desktop.webp": {
-    "mtime": 1795641757.9651952,
-    "seen": 1795642558.4872031,
-    "ast_hash": "ad88054bfdca1fbf13b4643db0c24d32",
-    "semantic_hash": ""
-  },
   "vega/static/robot/app-phone.webp": {
     "mtime": 1795647459.1981542,
     "seen": 1795719346.4460127,
@@ -19812,9 +19704,9 @@
     "semantic_hash": ""
   },
   "vega/studio/artrefs.py": {
-    "mtime": 1795859058.0649686,
-    "seen": 1795859138.5279987,
-    "ast_hash": "a4611ef181fae97a1428cc2f3b0b9de2",
+    "mtime": 1796062662.9115627,
+    "seen": 1796062814.323923,
+    "ast_hash": "20d42bcc737c70661ee20d101e62c143",
     "semantic_hash": ""
   },
   "vega/studio/assets.py": {
@@ -19842,9 +19734,9 @@
     "semantic_hash": ""
   },
   "vega/studio/skillpick.py": {
-    "mtime": 1796051840.2059376,
-    "seen": 1796052470.7427585,
-    "ast_hash": "5bf1ec38a095cfe2c6eaf7d9d2d9a9fd",
+    "mtime": 1796062662.9145627,
+    "seen": 1796062814.3239603,
+    "ast_hash": "ce42c35270f36ec94f618f21d6764b50",
     "semantic_hash": ""
   },
   "vega/studio/skills/neesmo-blender/examples/woods_blockout.py": {
@@ -23058,9 +22950,9 @@
     "semantic_hash": ""
   },
   "vega/dash.py": {
-    "mtime": 1796048352.63962,
-    "seen": 1796049834.2705882,
-    "ast_hash": "49832e0940c9290dd14915cf91d43b6e",
+    "mtime": 1796062662.878563,
+    "seen": 1796062814.323866,
+    "ast_hash": "3bc8189f87d953f4c77aaae2b29ffbbd",
     "semantic_hash": ""
   },
   "vega/studio/skills/neesmo-cel-cartoon/demo/build.sh": {
@@ -31770,9 +31662,9 @@
     "semantic_hash": ""
   },
   "vega/studio/skills/neesmo-blocky-3d/demo/engine/main.js": {
-    "mtime": 1796051372.8291695,
-    "seen": 1796052470.7427912,
-    "ast_hash": "c51a19b9fc0c6af7c94475594595066a",
+    "mtime": 1796062804.5208845,
+    "seen": 1796062814.3239832,
+    "ast_hash": "e6933fc6645143ae020c4bfb7b98747e",
     "semantic_hash": ""
   },
   "vega/studio/skills/neesmo-blocky-3d/demo/engine/overlay.js": {

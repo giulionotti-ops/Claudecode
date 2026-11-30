@@ -16,10 +16,9 @@ HOME = Path.home()
 NEESMO_DIR = Path(os.environ.get("NEESMO_DIR", HOME / ".config" / "neesmo"))
 CONFIG = NEESMO_DIR / "agents.json"   # made by the setup wizard / Settings → Agents
 AGENT_HOME = Path(os.environ.get("NEESMO_AGENT_HOME", HOME / "neesmo-agents"))  # default folder for new agents
-# warm palette that sits on the beige glass look: orange, tomato, amber, sage, teal, dusty blue, lavender, rose
 COLORS = ["#EF8746", "#E5674F", "#E2AE4A", "#7FAF7A", "#5FA8A0", "#6E9CC9", "#9D86C4", "#D9829B"]
-# Without agents.json a product copy starts with no agents. The owner's own install keeps its setup in
-# private.json ({"agents": [...], "prompt": "..."}), a file that is never shipped.
+
+
 def _private() -> dict:
     try:
         d = json.loads((NEESMO_DIR / "private.json").read_text())
@@ -28,12 +27,10 @@ def _private() -> dict:
         return {}
 
 
-PRIVATE = _private()
+PRIVATE = _private()   # the owner's own setup (never shipped); without agents.json a product copy has no agents
 DEFAULTS = PRIVATE.get("agents") if isinstance(PRIVATE.get("agents"), list) else []
 _ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,23}$")
-
-
-ORDER = NEESMO_DIR / "agent_order.json"  # card order from drag and drop, kept apart from agents.json
+ORDER = NEESMO_DIR / "agent_order.json"  # drag-and-drop card order
 
 
 def _raw() -> list[dict]:
@@ -169,22 +166,29 @@ def _entries(path: Path) -> list[dict]:
     return out
 
 
-def _online(folder: Path) -> bool:
-    """A Claude session is running in this folder: a Remote Control worker or an interactive terminal session."""
+def scan(folder: Path) -> tuple[bool, list[str]]:
+    """(a Remote Control worker runs here, terminals of interactive claude sessions here: not -p runs, not Remote Control)."""
+    worker, ttys = False, []
     for pid in filter(str.isdigit, os.listdir("/proc")):
         try:
             if os.readlink(f"/proc/{pid}/cwd") != str(folder):
                 continue
-            argv = Path(f"/proc/{pid}/cmdline").read_bytes().split(b"\0")
-            if b"--sdk-url" in argv:
-                return True
-            # an interactive claude in a terminal (the tmux sessions Neesmo chats through)
-            if b"claude" in b" ".join(argv[:2]) and not {b"-p", b"--print", b"remote-control"} & set(argv) \
-                    and os.readlink(f"/proc/{pid}/fd/0").startswith("/dev/pts/"):
-                return True
+            raw = Path(f"/proc/{pid}/cmdline").read_bytes()
+            argv = raw.split(b"\0")
+            if b"--sdk-url" in raw:
+                worker = True
+            elif b"claude" in b" ".join(argv[:2]) and not {b"-p", b"--print", b"remote-control"} & set(argv):
+                tty = os.readlink(f"/proc/{pid}/fd/0")
+                if tty.startswith("/dev/pts/"):
+                    ttys.append(tty)
         except OSError:
             continue
-    return False
+    return worker, ttys
+
+
+def _online(folder: Path) -> bool:
+    worker, ttys = scan(folder)
+    return worker or bool(ttys)
 
 
 def _git(folder: Path, *args: str) -> str:
@@ -262,11 +266,14 @@ def _tool_label(b: dict) -> str:
     return f"{b.get('name', '?')}: {str(detail)[:90]}".rstrip(": ")
 
 
+def _hm(ts: datetime.datetime | None, fmt: str) -> str:
+    return ts.strftime(fmt) if ts else ""
+
+
 def _summarise(aid: str, name: str, folder: Path, role: str) -> dict:
-    log = _log_file(folder)
-    online = _online(folder)
+    log, online = _log_file(folder), _online(folder)
     rep: dict = {"id": aid, "name": name, "role": role, "folder": str(folder), "online": online,
-                 "status": "offline" if not online else "idle"}
+                 "status": "idle" if online else "offline"}
     if log is None:
         return rep
     entries = _entries(log)
@@ -296,7 +303,7 @@ def _summarise(aid: str, name: str, folder: Path, role: str) -> dict:
             if not txt:
                 continue
             last_request, last_request_at = txt, ts
-            requests.append({"at": ts.strftime("%d %b %H:%M") if ts else "", "text": txt[:400]})
+            requests.append({"at": _hm(ts, "%d %b %H:%M"), "text": txt[:400]})
             if ts and ts.date() == today:
                 day["requests"] += 1
         else:
@@ -316,7 +323,7 @@ def _summarise(aid: str, name: str, folder: Path, role: str) -> dict:
                 if b.get("type") == "text" and b.get("text", "").strip():
                     last_reply, last_reply_at = b["text"].strip(), ts
                 elif b.get("type") == "tool_use":
-                    tools.append({"at": ts.strftime("%H:%M") if ts else "", "label": _tool_label(b)})
+                    tools.append({"at": _hm(ts, "%H:%M"), "label": _tool_label(b)})
                     if ts and ts.date() == today:
                         tool_counts[b.get("name", "?")] += 1
                         day["tool_calls"] += 1
@@ -331,8 +338,8 @@ def _summarise(aid: str, name: str, folder: Path, role: str) -> dict:
         "last_active": last_ts.isoformat() if last_ts else None,
         "last_active_ago": _ago(age),
         "model": model, "context_tokens": context,
-        "last_reply": last_reply[:2000], "last_reply_at": last_reply_at.strftime("%d %b %H:%M") if last_reply_at else "",
-        "last_request": last_request[:600], "last_request_at": last_request_at.strftime("%d %b %H:%M") if last_request_at else "",
+        "last_reply": last_reply[:2000], "last_reply_at": _hm(last_reply_at, "%d %b %H:%M"),
+        "last_request": last_request[:600], "last_request_at": _hm(last_request_at, "%d %b %H:%M"),
         "requests": requests[-6:][::-1], "tools": tools[-12:][::-1],
         "today": dict(day), "tool_counts": tool_counts.most_common(6),
         "git": {"branch": _git(folder, "branch", "--show-current"), "commits": commits,

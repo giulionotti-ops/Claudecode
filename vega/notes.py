@@ -10,6 +10,7 @@ import os
 import secrets
 import threading
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
 DIR = Path(os.environ.get("NEESMO_DIR", Path.home() / ".config" / "neesmo"))
@@ -34,13 +35,12 @@ def hook_token() -> str:
 
 def _load() -> None:
     global _loaded
-    if _loaded:
-        return
-    try:
-        _items.extend(json.loads(FILE.read_text()))
-    except (OSError, ValueError):
-        pass
-    _loaded = True
+    if not _loaded:
+        try:
+            _items.extend(json.loads(FILE.read_text()))
+        except (OSError, ValueError):
+            pass
+        _loaded = True
 
 
 def _save() -> None:
@@ -52,20 +52,32 @@ def _save() -> None:
     os.replace(tmp, FILE)
 
 
-def _expire_old() -> None:
-    """A pending approval whose hook has given up (or was cancelled) is answered in the Claude app instead."""
-    now = time.time()
-    for i in _items:
-        if i.get("status") == "pending" and i["kind"] == "approval" and now - i["ts"] > WAIT_S + 15:
-            i["status"] = "expired"
+def _now() -> str:
+    return datetime.datetime.now().strftime("%d %b %H:%M")
+
+
+def _find(nid: int, kinds: tuple | None = None) -> dict | None:
+    return next((i for i in _items if i["id"] == nid and (kinds is None or i["kind"] in kinds)), None)
+
+
+@contextmanager
+def _locked(expire: bool = True):
+    """Hold the lock with the items loaded; a pending approval whose hook has given up (or was cancelled) is
+    marked expired, so it is answered in the Claude app instead."""
+    with _lock:
+        _load()
+        if expire:
+            now = time.time()
+            for i in _items:
+                if i.get("status") == "pending" and i["kind"] == "approval" and now - i["ts"] > WAIT_S + 15:
+                    i["status"] = "expired"
+        yield
 
 
 def add(kind: str, title: str, body: str, **extra) -> dict:
-    with _lock:
-        _load()
+    with _locked(False):
         nid = max((i["id"] for i in _items), default=0) + 1
-        item = {"id": nid, "kind": kind, "title": title, "body": body[:4000], "ts": time.time(),
-                "at": datetime.datetime.now().strftime("%d %b %H:%M"), **extra}
+        item = {"id": nid, "kind": kind, "title": title, "body": body[:4000], "ts": time.time(), "at": _now(), **extra}
         _items.append(item)
         del _items[:-KEEP]
         _save()
@@ -73,36 +85,28 @@ def add(kind: str, title: str, body: str, **extra) -> dict:
 
 
 def history() -> list[dict]:
-    with _lock:
-        _load()
-        _expire_old()
+    with _locked():
         return list(reversed(_items))
 
 
 def get(nid: int) -> dict | None:
-    with _lock:
-        _load()
-        _expire_old()
-        return next((i for i in _items if i["id"] == nid), None)
+    with _locked():
+        return _find(nid)
 
 
 def flag(nid: int, key: str) -> None:
     """Mark a request, e.g. once its answer was typed into the agent's session."""
-    with _lock:
-        _load()
-        for i in _items:
-            if i["id"] == nid:
-                i[key] = True
-                _save()
+    with _locked(False):
+        if item := _find(nid):
+            item[key] = True
+            _save()
 
 
 def decide(nid: int, decision: str, note: str = "") -> dict:
     """Answer a pending request. Raises ValueError if it is no longer pending.
     approval (permission prompt): allow / deny.  review (e.g. a new short to post): allow / changes, with a note."""
-    with _lock:
-        _load()
-        _expire_old()
-        item = next((i for i in _items if i["id"] == nid and i["kind"] in ("approval", "review")), None)
+    with _locked():
+        item = _find(nid, ("approval", "review"))
         if item is None:
             raise ValueError("no such request")
         ok = ("allow", "changes") if item["kind"] == "review" else ("allow", "deny")
@@ -115,43 +119,37 @@ def decide(nid: int, decision: str, note: str = "") -> dict:
         item["status"] = {"allow": "approved", "deny": "denied", "changes": "changes asked"}[decision]
         if note.strip():
             item["note"] = note.strip()[:2000]
-        item["decided_at"] = datetime.datetime.now().strftime("%d %b %H:%M")
+        item["decided_at"] = _now()
         item["decided_ts"] = time.time()
         _save()
         return item
 
 
 def expire(nid: int) -> None:
-    with _lock:
-        _load()
-        for i in _items:
-            if i["id"] == nid and i.get("status") == "pending":
-                i["status"] = "expired"
-                _save()
+    with _locked(False):
+        if (item := _find(nid)) and item.get("status") == "pending":
+            item["status"] = "expired"
+            _save()
 
 
 def ignore(nid: int) -> dict:
     """Skip a pending request without opening it. An approval goes back to the Claude app's own prompt
     (the hook stops waiting); an ignored review just sits and can still be answered later."""
-    with _lock:
-        _load()
-        _expire_old()
-        item = next((i for i in _items if i["id"] == nid), None)
+    with _locked():
+        item = _find(nid)
         if item is None:
             raise ValueError("no such request")
         if item.get("status") != "pending":
             raise ValueError(f"already {item.get('status')}")
         item["status"] = "ignored"
-        item["decided_at"] = datetime.datetime.now().strftime("%d %b %H:%M")
+        item["decided_at"] = _now()
         _save()
         return item
 
 
 def remove(nid: int | None = None) -> int:
     """Delete one notification, or all of them (nid None). A still-pending approval is kept: its chat is waiting on it."""
-    with _lock:
-        _load()
-        _expire_old()
+    with _locked():
         keep = [i for i in _items if i.get("status") == "pending" or (nid is not None and i["id"] != nid)]
         gone = len(_items) - len(keep)
         _items[:] = keep

@@ -988,6 +988,8 @@ async function api(path, opts) {
   if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || r.statusText);
   return r;
 }
+const JH = { 'Content-Type': 'application/json' };
+const apiJ = (path, method, body) => api(path, { method, headers: JH, body: JSON.stringify(body) });
 function audio() {
   if (!ac) { ac = new AudioContext(); analyser = ac.createAnalyser(); analyser.fftSize = 256; analyser.smoothingTimeConstant = .55; }
   return ac;
@@ -1005,7 +1007,7 @@ const welNow = () => JSON.stringify(Object.fromEntries(WEL_KEYS.map(k => [k, PRE
 function syncWelcome() {
   if (welSent === null || welNow() === welSent) return;   // not loaded yet, or nothing changed
   clearTimeout(syncWelcome.t);
-  syncWelcome.t = setTimeout(() => { welSent = welNow(); api('/api/welcome', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: welSent }).catch(() => {}); }, 600);
+  syncWelcome.t = setTimeout(() => { welSent = welNow(); api('/api/welcome', { method: 'PUT', headers: JH, body: welSent }).catch(() => {}); }, 600);
 }
 const welLoaded = fetch('/api/welcome').then(r => r.ok ? r.json() : {}).catch(() => ({})).then(w => {
   Object.assign(PREFS, w); welSent = welNow(); if (typeof applyPrefs === 'function') applyPrefs();
@@ -1067,8 +1069,7 @@ async function ask(text, { typed = false } = {}) {
       const fd = new FormData(); fd.append('file', f.file, f.name);
       paths.push((await (await api('/api/upload', { method: 'POST', body: fd })).json()).path);
     }
-    const { reply } = await (await api('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, typed, files: paths }) })).json();
+    const { reply } = await (await apiJ('/api/chat', 'POST', { text, typed, files: paths })).json();
     typing(false); say(reply, 'vega'); botReply = Date.now() + Math.min(6000, 1500 + reply.length * 25);
     if (!typed) await speak(reply);   // spoken questions get a spoken answer; typed chat stays quiet
   } catch (e) { typing(false); setStatus(e.message, true); if (chatOpen()) say('⚠ ' + e.message, 'vega', { restore: true }); }
@@ -1144,7 +1145,7 @@ function sentences(text) {
   return out;
 }
 async function speak(text) {
-  const tts = t => api('/api/speak', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: t, voice: voiceSel.value }) }).then(r => r.arrayBuffer());
+  const tts = t => apiJ('/api/speak', 'POST', { text: t, voice: voiceSel.value }).then(r => r.arrayBuffer());
   const jobs = sentences(text).map(tts);   // all requested at once; played in order as each one is ready
   jobs.forEach(j => j.catch(() => {}));
   try {
@@ -1351,7 +1352,7 @@ async function openReport(id) {
 }
 // chat with the agent: the box is the agent's real Claude Code session (a tmux pane on the server)
 const rq = $('#r-q'); let rPending = [], rBusy = false, rPoll = null, rSeen = '';
-const rkey = k => api(`/api/agents/${encodeURIComponent(reportFor)}/chat/key`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: k }) })
+const rkey = k => apiJ(`/api/agents/${encodeURIComponent(reportFor)}/chat/key`, 'POST', { key: k })
   .then(() => setTimeout(() => reportFor && loadThread(reportFor, true), 600)).catch(e => alert(e.message));
 // videos, voice lines and pictures a message names play right in the chat
 const rMedia = (id, list) => (list || []).map(f => {
@@ -1370,8 +1371,7 @@ async function loadThread(id, force) {
     clearTimeout(rPoll); rPoll = setTimeout(() => reportFor === id && loadThread(id), d.busy || d.ask ? 2000 : 6000);
     if (key === rSeen && !force) return; rSeen = key;
     const th = $('#r-thread'), near = th.scrollHeight - th.scrollTop - th.clientHeight < 80;
-    th.innerHTML = d.messages.map(m => m.who === 'note' ? `<p class="tool">${esc(m.text)}</p>` : m.who === 'tool'
-        ? `<p class="tool">▸ ${esc(m.text)}${m.steps > 1 ? ` <small>+${m.steps - 1} steps</small>` : ''}</p>`
+    th.innerHTML = d.messages.map(m => m.who === 'note' ? `<p class="tool">${esc(m.text)}</p>`
         : `<p class="${m.who === 'you' ? 'you' : 'bot'}">${m.who === 'you' ? esc(m.text) : md(m.text)}${rMedia(id, m.media)}<small>${esc(m.at || '')}</small></p>`).join('')
       + (d.ask ? `<div class="ask"><b>${esc(d.ask.question || 'Claude is asking')}</b>${d.ask.options.map(o => `<button type="button" data-k="${esc(o.key)}">${esc(o.key)}. ${esc(o.label)}</button>`).join('')}</div>`
         : d.busy ? '<div class="typing"><i></i><i></i><i></i> working… you can close this, Neesmo will notify you</div>' : '')
@@ -1397,7 +1397,7 @@ $('#r-form').onsubmit = async e => {
   try {
     const files = [];
     for (const f of rPending) { const fd = new FormData(); fd.append('file', f); files.push((await (await api('/api/upload', { method: 'POST', body: fd })).json()).path); }
-    await api(`/api/agents/${encodeURIComponent(id)}/chat`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, files }) });
+    await apiJ(`/api/agents/${encodeURIComponent(id)}/chat`, 'POST', { text, files });
     rq.value = ''; grow(); rPending = []; renderRAtts();
   } catch (err) { alert('Could not send: ' + err.message); }
   loadThread(id, true);
@@ -1434,12 +1434,12 @@ $('#t-push').onclick = async () => {   // must run from a tap on iPhone
   try {
     if (t.getAttribute('aria-checked') === 'true') {
       const sub = await swReg.pushManager.getSubscription();
-      if (sub) { await api('/api/push/unsubscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: sub.endpoint }) }); await sub.unsubscribe(); }
+      if (sub) { await apiJ('/api/push/unsubscribe', 'POST', { endpoint: sub.endpoint }); await sub.unsubscribe(); }
     } else {
       if (await Notification.requestPermission() !== 'granted') { $('#push-note').textContent = 'Blocked in system settings.'; return; }
       const { key } = await (await api('/api/push/key')).json();
       const sub = await swReg.pushManager.getSubscription() || await swReg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(key) });
-      await api('/api/push/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(sub) });
+      await apiJ('/api/push/subscribe', 'POST', sub);
     }
   } catch (e) { $('#push-note').textContent = e.message; }
   pushState();
@@ -1499,13 +1499,13 @@ $('#ag').addEventListener('click', async e => {
   const on = t.getAttribute('aria-checked') !== 'true', name = t.getAttribute('aria-label');
   t.setAttribute('aria-busy', 'true'); t.setAttribute('aria-checked', String(on));
   if (on && t.closest('li')?.textContent.includes('installs for')) $('#ag-pnote').textContent = `Installing ${name}… this can take a minute.`;
-  try { await api(`/api/agents/${encodeURIComponent(a.id)}/plugins/${encodeURIComponent(t.dataset.ap)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ on }) });
+  try { await apiJ(`/api/agents/${encodeURIComponent(a.id)}/plugins/${encodeURIComponent(t.dataset.ap)}`, 'POST', { on });
     $('#ag-pnote').textContent = `${name} ${on ? 'on' : 'off'} for ${a.name}. Its next session picks it up (New thread starts one).`; }
   catch (err) { t.setAttribute('aria-checked', String(!on)); $('#ag-pnote').textContent = err.message; }
   t.removeAttribute('aria-busy');
 });
 async function saveAgents(list) {
-  try { await api('/api/agents-config', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(list) }); }
+  try { await apiJ('/api/agents-config', 'PUT', list); }
   catch (e) { $('#ag-err').textContent = e.message; return false; }
   await loadAgentCfg(); loadAgents(); return true;
 }
@@ -1545,7 +1545,7 @@ document.querySelector('#pop-s').addEventListener('click', async e => {
   const on = t.getAttribute('aria-checked') !== 'true';
   t.setAttribute('aria-busy', 'true'); t.setAttribute('aria-checked', String(on));
   if (on && t.closest('li')?.textContent.includes('installs when')) $('#x-note').textContent = `Installing ${t.getAttribute('aria-label')}… this can take a minute.`;
-  try { await api(`/api/${t.dataset.kind}/${encodeURIComponent(t.dataset.x)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ on }) });
+  try { await apiJ(`/api/${t.dataset.kind}/${encodeURIComponent(t.dataset.x)}`, 'POST', { on });
     $('#x-note').textContent = `${t.getAttribute('aria-label')} ${on ? 'on' : 'off'}. New Claude sessions pick it up; running ones keep what they started with.`; }
   catch (err) { t.setAttribute('aria-checked', String(!on)); $('#x-note').textContent = err.message; }
   t.removeAttribute('aria-busy');
@@ -1847,7 +1847,7 @@ function sortable(boxes, itemSel, onDrop) {
   addEventListener('pointerup', end); addEventListener('pointercancel', end);
 }
 async function saveOrder(ids) {
-  try { await api('/api/agents/order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids }) }); setStatus('Order saved'); }
+  try { await apiJ('/api/agents/order', 'POST', { ids }); setStatus('Order saved'); }
   catch (e) { setStatus('Order: ' + e.message, true); }
 }
 sortable([$('#agents-l'), $('#agents-r')], '.agent', async els => {
@@ -1889,7 +1889,7 @@ function showLicense(l) {
 async function loadLicense() { try { showLicense(await (await api('/api/license')).json()); } catch { $('#lic-state').textContent = 'unknown'; } }
 $('#lic-form').onsubmit = async e => {
   e.preventDefault(); $('#lic-msg').textContent = '';
-  try { showLicense(await (await api('/api/license', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: $('#lic-key').value }) })).json()); $('#lic-key').value = ''; }
+  try { showLicense(await (await apiJ('/api/license', 'POST', { key: $('#lic-key').value })).json()); $('#lic-key').value = ''; }
   catch (err) { $('#lic-msg').textContent = err.message; }
 };
 $('#lic-rm').onclick = async e => { e.preventDefault(); if (confirm('Remove the license key from this server?')) showLicense(await (await api('/api/license', { method: 'DELETE' })).json()); };
@@ -1932,7 +1932,7 @@ $('#nlist').addEventListener('click', async e => {
   if (h) {
     if (h.dataset.aph === 'on') {
       h.disabled = true;
-      try { await api('/api/studio/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ auto_permissions: true }) }); const st = window.studioSt?.(); if (st) st.auto_permissions = true; if ($('#s-ap')) $('#s-ap').setAttribute('aria-checked', 'true'); }
+      try { await apiJ('/api/studio/settings', 'POST', { auto_permissions: true }); const st = window.studioSt?.(); if (st) st.auto_permissions = true; if ($('#s-ap')) $('#s-ap').setAttribute('aria-checked', 'true'); }
       catch (x) { h.disabled = false; h.textContent = 'Try again'; return; }
     } else { try { localStorage.setItem('neesmo-aphint', String(Date.now() + 3 * 864e5)); } catch {} }
     return loadNotes();
@@ -1974,7 +1974,7 @@ async function openNote(id) {
     : n.status === 'expired' ? 'No longer waiting here (over 2 days, or the chat moved on): answer it in the Claude app if it still needs you.' : `You ${n.status} this${n.decided_at ? ' at ' + n.decided_at : ''}.`;
   if (!dlg.open) dlg.showModal();
 }
-const postDecision = (id, d, note = '') => api('/api/approvals/' + id, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ decision: d, note }) });
+const postDecision = (id, d, note = '') => apiJ('/api/approvals/' + id, 'POST', { decision: d, note });
 async function decide(d, note = '') {
   try { await postDecision(apOpen, d, note); }
   catch (e) { $('#ap-state').textContent = e.message; }
@@ -2099,7 +2099,6 @@ let botLvl = 0;
 const DISGUISE = ['stache', 'tophat', 'cap', 'stache+beret', 'cowboy', 'beret'];
 const mini = { id: '', color: '', hue: 0, sat: 1, kind: '', working: false, blink: Date.now() + 2000, last: 0, from: Date.now(), cur: '' };
 const mBig = off(), mSm = Object.assign(document.createElement('canvas'), { width: 200, height: 210 });
-const mBufs = [off(), off(), off()];
 function rgb2hsv(r, g, b) { const m = Math.max(r, g, b), d = m - Math.min(r, g, b); let h = 0;
   if (d) h = m === r ? ((g - b) / d + 6) % 6 : m === g ? (b - r) / d + 2 : (r - g) / d + 4; return [h * 60, m ? d / m : 0, m / 255]; }
 function hsv2rgb(h, s, v) { const f = n => { const k = (n + h / 60) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); }; return [f(5) * 255, f(3) * 255, f(1) * 255]; }
@@ -2261,7 +2260,6 @@ const dUrl = (id, p) => `/api/agents/${encodeURIComponent(id)}/file?p=${encodeUR
 const dAgo = ts => { const m = Math.round((Date.now() / 1000 - ts) / 60); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
 const dSel = id => { try { return localStorage.getItem('neesmo-dash-' + id) || ''; } catch { return ''; } };
 const dReqs = () => notes.filter(n => asks(n) && n.agent === dashFor && n.status === 'pending');
-const dShort = t => { t = String(t || ''); const m = /^(?:[\w-]+:\s*)?["“]?([^"”(]+)/.exec(t.replace(/^\d+[-\s]*/, '')); return (m ? m[1] : t).trim().slice(0, 60) || t.slice(0, 60); };
 function dOpenChat(text) {
   const id = dashFor; if (!id) return;
   rSeen = ''; rPending = []; renderRAtts(); openReport(id); loadThread(id, true);

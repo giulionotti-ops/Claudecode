@@ -11,10 +11,6 @@ from pathlib import Path
 from . import channel, state
 
 
-def platform(aid: str) -> str:
-    return state.load().get("edition", "youtube")
-
-
 def ids_of(v: dict) -> dict[str, str]:
     """platform -> post id. Old videos only have platform_id (the install's single platform)."""
     ids = dict(v.get("platform_ids") or {})
@@ -25,10 +21,10 @@ def ids_of(v: dict) -> dict[str, str]:
 
 def _api(name: str):
     if name == "instagram":
-        from . import instagram as api
-    else:
-        from . import youtube as api
-    return api
+        from . import instagram
+        return instagram
+    from . import youtube
+    return youtube
 
 
 def _history(aid: str, vid: str, plat: str, n: dict, today: str) -> None:

@@ -1,8 +1,7 @@
-"""Settings → System and License: the general (user-wide) Claude Code skills and plugins, with on/off
-switches, and the third-party license list.
+"""Settings -> System and License: general Claude Code skills and plugins with on/off switches, and the license list.
 
-A skill is switched off by moving its folder out of ~/.claude/skills into NEESMO_DIR/skills-off, and back
-to switch it on. Plugins use `claude plugin enable/disable -s user`. Both apply to new Claude sessions.
+A skill is switched off by moving its folder from ~/.claude/skills to NEESMO_DIR/skills-off (and back). Plugins use
+`claude plugin enable/disable -s user`. Both apply to new Claude sessions.
 """
 import json
 import re
@@ -48,12 +47,13 @@ def notices() -> list[dict]:
     return out
 
 
+def _rows() -> list[dict]:
+    return [r for s in notices() for r in s["rows"]]
+
+
 def _license_for(repo: str, rows: list[dict]) -> str:
     repo = repo.lower()
-    for r in rows:
-        if repo and repo in r["source"].lower():
-            return r["license"]
-    return ""
+    return next((r["license"] for r in rows if repo and repo in r["source"].lower()), "")
 
 
 def _pack() -> dict[str, str]:
@@ -83,8 +83,7 @@ def _describe(d: Path) -> str:
 
 
 def skills() -> list[dict]:
-    rows = [r for s in notices() for r in s["rows"]]
-    pack, out = _pack(), []
+    rows, pack, out = _rows(), _pack(), []
     for base, on in ((SKILLS, True), (OFF, False)):
         if not base.is_dir():
             continue
@@ -126,8 +125,7 @@ def _claude(*args: str, timeout: int = 60, cwd: Path | None = None) -> str:
     return r.stdout
 
 
-# Popular general plugins from Anthropic's official marketplace. Shown switched off until installed;
-# switching one on installs it at user scope, so every new session gets it.
+# Plugins from Anthropic's official marketplace, shown off until installed; switching one on installs it.
 SUGGESTED = {
     "superpowers": "Brainstorming, planning and subagent-driven development",
     "frontend-design": "Distinctive, production-grade web interfaces",
@@ -148,8 +146,7 @@ OFFICIAL = "claude-plugins-official"
 
 
 def plugins(fresh: bool = False) -> list[dict]:
-    """User-scope plugins (the ones every session gets), one row per plugin id, then the suggested ones
-    not installed yet."""
+    """User-scope plugins (the ones every session gets), then the suggested ones not installed yet."""
     global _plugins_cache
     if not fresh and _plugins_cache and time.time() - _plugins_cache[0] < 30:
         return _plugins_cache[1]
@@ -157,7 +154,7 @@ def plugins(fresh: bool = False) -> list[dict]:
         raw = json.loads(_claude("plugin", "list", "--json"))
     except (RuntimeError, ValueError, subprocess.TimeoutExpired):
         return []
-    rows = [r for s in notices() for r in s["rows"]]
+    rows = _rows()
     seen, out = set(), []
     for p in raw:
         pid = p.get("id", "")
@@ -171,8 +168,7 @@ def plugins(fresh: bool = False) -> list[dict]:
     names = {o["name"] for o in out}
     out += [{"id": f"{n}@{OFFICIAL}", "name": n, "on": False, "version": "", "license": "", "description": d,
              "suggested": True} for n, d in SUGGESTED.items() if n not in names]
-    # Universal plugins suit every chat. Job plugins (code, git, GitHub, web) belong in each agent's
-    # settings; an installed one still shows here, marked, so it can be switched off for every chat.
+    # job plugins belong in each agent's settings; an installed one still shows here, marked
     for o in out:
         o["job"] = "general" not in TAGS.get(o["name"], {"general"})
     out = [o for o in out if not (o["job"] and o.get("suggested"))]
@@ -195,11 +191,8 @@ def set_plugin(pid: str, on: bool) -> None:
     _plugins_cache = None
 
 
-# ── per-agent plugins ─────────────────────────────────────────────────────────────────────────────
-# Each agent's card shows only the plugins that fit its job. A job is a set of tags read from the
-# agent's folder (code files, git, a GitHub remote, a web project) and from its name, role and brief.
-# Switches write the agent folder's local settings (.claude/settings.local.json, never committed), so
-# other agents and the general list in Settings → System are not touched.
+# Per-agent plugins: each agent card shows the plugins that fit its job, a set of tags read from its folder and
+# its name, role and brief. Switches write the folder's .claude/settings.local.json only.
 TAGS = {
     "caveman": {"general"}, "claude-mem": {"general"}, "superpowers": {"general"},
     "claude-md-management": {"general"}, "skill-creator": {"general"}, "ralph-loop": {"general"},
@@ -226,7 +219,7 @@ def agent_job(folder: Path, text: str) -> set[str]:
         names = [p.name for p in folder.iterdir()][:400]
     except OSError:
         names = []
-    sub = []   # project manifests one folder down (an app kept in ./app, ./vega, ...)
+    sub = []   # project manifests one folder down
     for n in names:
         d = folder / n
         if not n.startswith(".") and n != "node_modules" and d.is_dir():
@@ -301,9 +294,3 @@ def set_agent_plugin(folder: Path, text: str, pid: str, on: bool) -> None:
     else:
         _claude("plugin", "enable" if on else "disable", pid, "-s", "local", cwd=folder)
     _agent_cache.pop(str(folder), None)
-
-
-if __name__ == "__main__":
-    for s in notices():
-        print(s["title"], len(s["rows"]), len(s["notes"]))
-    print(len(skills()), "skills;", plugins())

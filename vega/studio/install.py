@@ -52,7 +52,7 @@ def present(i: dict) -> bool:
         return subprocess.run(i["check_cmd"], shell=True, capture_output=True).returncode == 0
     if i["kind"] == "skills":
         return all((skills_dir() / s).exists() for s in i["skills"] + extra_skills(i))
-    if i["kind"] in ("git-skill",):
+    if i["kind"] == "git-skill":
         return (skills_dir() / i["name"]).exists()
     if i["kind"] == "local-skill":
         return (skills_dir() / Path(i["path"]).name).exists()
@@ -139,7 +139,7 @@ def do(i: dict, r: Runner) -> str:
         dest.parent.mkdir(parents=True, exist_ok=True)
         if not r.dry:
             if dest.is_symlink() or dest.exists():
-                shutil.rmtree(dest, ignore_errors=True) if not dest.is_symlink() else dest.unlink()
+                dest.unlink() if dest.is_symlink() else shutil.rmtree(dest, ignore_errors=True)
             shutil.copytree(src, dest)
         if (src / "engine" / "package.json").exists():   # a skill with a JS engine (neesmo-3d): its packages
             if not have("npm"):

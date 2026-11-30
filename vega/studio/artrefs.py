@@ -80,16 +80,6 @@ def commons(q: str, n: int) -> list[dict]:
     return out
 
 
-def artic(q: str, n: int) -> list[dict]:
-    p = {"q": q, "limit": n, "fields": "id,title,artist_display,date_display,image_id,is_public_domain"}
-    data = _json("https://api.artic.edu/api/v1/artworks/search?" + urllib.parse.urlencode(p)).get("data", [])
-    return [{"src": "Art Institute of Chicago", "title": d.get("title", ""), "artist": (d.get("artist_display") or "")[:160],
-             "date": d.get("date_display", ""), "license": "public domain" if d.get("is_public_domain") else "reference only",
-             "page": f"https://www.artic.edu/artworks/{d['id']}",
-             "img": f"https://www.artic.edu/iiif/2/{d['image_id']}/full/{THUMB},/0/default.jpg"}
-            for d in data if d.get("image_id")]
-
-
 def cleveland(q: str, n: int) -> list[dict]:
     p = {"q": q, "has_image": 1, "limit": n}
     data = _json("https://openaccess-api.clevelandart.org/api/artworks/?" + urllib.parse.urlencode(p)).get("data", [])
@@ -104,7 +94,7 @@ def cleveland(q: str, n: int) -> list[dict]:
     return out
 
 
-SOURCES = (commons, cleveland)   # artic(): its image server refuses scripts (403), kept for reference only
+SOURCES = (commons, cleveland)
 
 
 def _slug(s: str) -> str:

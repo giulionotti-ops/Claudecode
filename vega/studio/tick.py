@@ -9,7 +9,6 @@ Each tick:
 The server passes `notify(kind, title, body, data)` and `review(aid, video)` so notes reach the phone.
 """
 import datetime as dt
-import json
 import subprocess
 import sys
 from pathlib import Path
