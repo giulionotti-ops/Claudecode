@@ -17,7 +17,7 @@ import sys
 import traceback
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFont
 
 AV = 800                    # avatar size
 BW, BH = 2560, 1440         # YouTube banner
@@ -128,7 +128,7 @@ def _as_img(x):
 
 def style_synthwave(name, kind, seed):
     from synthwave import Synthwave
-    W, H = (AV, AV) if kind == "avatar" else (BW // 2, BH // 2)
+    W, H = _canvas(kind)
     s = Synthwave(W, H, seed=seed, horizon=int(H * (0.62 if kind == "avatar" else 0.6)))
     s.sky()
     s.stars(n=500 if kind == "avatar" else 1200)
@@ -143,12 +143,12 @@ def style_synthwave(name, kind, seed):
             f = _font(size)
     s.chrome_text(t, W / 2, H * (0.5 if kind == "avatar" else 0.48), size)
     img = _as_img(s.composite())
-    return img if kind == "avatar" else img.resize((BW, BH), Image.LANCZOS)
+    return _up(img, kind)
 
 
 def style_papercut(name, kind, seed):
     from papercut import Collage
-    W, H = (AV, AV) if kind == "avatar" else (BW // 2, BH // 2)
+    W, H = _canvas(kind)
     c = Collage(W, H, seed=seed)
     c.background("#232d66", texture="kraft")
     r = min(W, H) * (0.36 if kind == "avatar" else 0.17)
@@ -158,31 +158,29 @@ def style_papercut(name, kind, seed):
     if kind == "banner":
         c.face(cx, H / 2 + r * 0.05, r * 0.85, mood="smile")
     img = _as_img(c.composite())
+    d = ImageDraw.Draw(img)
     if kind == "avatar":
         t = initials(name)
-        d = ImageDraw.Draw(img)
         f = _font(_fit(t, int(r * 1.5), 300))
         d.text((W / 2 + 8, H / 2 + 12), t, font=f, fill="#8a5a2b", anchor="mm")   # cut-paper drop shadow
         d.text((W / 2, H / 2 + 4), t, font=f, fill="#232d66", anchor="mm")
-    if kind == "banner":
-        d = ImageDraw.Draw(img)
+    else:
         size = _fit(name, SAFE[0] // 2 - 80, 130)
         d.text((W / 2 + 6, H / 2 + 6), name, font=_font(size), fill="#141a40", anchor="mm")   # cut-paper shadow
         d.text((W / 2, H / 2), name, font=_font(size), fill="#fbf3e4", anchor="mm")
-        img = img.resize((BW, BH), Image.LANCZOS)
-    return img
+    return _up(img, kind)
 
 
 def style_flat(name, kind, seed):
     from flatvector import FlatVector
-    W, H = (AV, AV) if kind == "avatar" else (BW // 2, BH // 2)
+    W, H = _canvas(kind)
     f = FlatVector(W, H, seed=seed)
     f.backdrop("#1c2541")
     f.stars(n=60 if kind == "avatar" else 140)
     f.moon(W * (0.8 if kind == "avatar" else 0.86), H * (0.2 if kind == "avatar" else 0.24), min(W, H) * (0.07 if kind == "avatar" else 0.12))
     f.mountain((W * 0.3, H * 0.55), (-W * 0.1, H), (W * 0.75, H), "#3a506b", snow=0.25, seed=seed)
     f.mountain((W * 0.72, H * 0.62), (W * 0.35, H), (W * 1.1, H), "#5bc0be", snow=0.0, seed=seed + 1)
-    img = _as_img(getattr(f, "img"))
+    img = _as_img(f.img)
     d = ImageDraw.Draw(img)
     if kind == "avatar":
         t = initials(name)
@@ -190,7 +188,7 @@ def style_flat(name, kind, seed):
                stroke_width=8, stroke_fill="#1c2541")
         return img
     d.text((W / 2, H / 2), name, font=_font(_fit(name, SAFE[0] // 2 - 80, 130)), fill="#fbf3e4", anchor="mm", stroke_width=3, stroke_fill="#1c2541")
-    return img.resize((BW, BH), Image.LANCZOS)
+    return _up(img, kind)
 
 
 def _txt(img, text, xy, size, fill, anchor="mm", stroke=0, stroke_fill=None, shadow=None):
@@ -284,19 +282,14 @@ def _pix_text(p, text, cx, cy, size, fill, edge):
     d = ImageDraw.Draw(box)
     d.fontmode = "1"
     d.text((cx, cy), text, font=f, fill=1, anchor="mm")
-    m = box if hasattr(box, "load") else box
     import numpy as np
-    a = np.asarray(m, bool)
+    from pixelart import hexc
+    a = np.asarray(box, bool)
     grow = a | np.roll(a, 1, 0) | np.roll(a, -1, 0) | np.roll(a, 1, 1) | np.roll(a, -1, 1)
     sh = np.roll(np.roll(grow, 1, 0), 1, 1)
-    p.buf[sh & ~grow] = p_c(edge) * 0.55
-    p.buf[grow & ~a] = p_c(edge)
-    p.buf[a] = p_c(fill)
-
-
-def p_c(c):
-    from pixelart import hexc
-    return hexc(c)
+    p.buf[sh & ~grow] = hexc(edge) * 0.55
+    p.buf[grow & ~a] = hexc(edge)
+    p.buf[a] = hexc(fill)
 
 
 def style_pixel(name, kind, seed):
@@ -327,15 +320,9 @@ def style_pixel(name, kind, seed):
     p.rect(0, ground, w, h, "#0b0822")
     p.line(0, ground, w, ground, "#6a3d9a")
     t = initials(name) if av else name.upper()
-    size = _fit(t, int(w * 0.62), 60) if av else 0
-    if not av:
-        size = 34
-        while size > 10 and _font(size).getlength(t) > 180:
-            size -= 2
-    else:
-        size = int(size / 1.0)
-        while size > 10 and _font(size).getlength(t) > w * 0.62:
-            size -= 2
+    size, limit = (_fit(t, int(w * 0.62), 60), w * 0.62) if av else (34, 180)
+    while size > 10 and _font(size).getlength(t) > limit:
+        size -= 2
     _pix_text(p, t, w / 2, h * (0.4 if av else 0.46), size, "#fff3d0", "#2a0f45")
     return p.composite().convert("RGB")
 
@@ -363,12 +350,12 @@ def style_comic(name, kind, seed):
             f = _font(size)
         c.sfx(t, cx, cy, int(size * 0.95), rot=-3, width=5)
     c.brown_edges(width=40, amount=0.6)
-    img = _as_img(c.render()) if not hasattr(c, "composite") else _as_img(c.composite())
+    img = _as_img((c.composite if hasattr(c, "composite") else c.render)())
     return _up(img, kind)
 
 
 def style_cyberpunk(name, kind, seed):
-    from cyberpunk import Cyberpunk, MAGENTA, CYAN, AMBER
+    from cyberpunk import Cyberpunk, MAGENTA
     W, H = _canvas(kind)
     av = kind == "avatar"
     c = Cyberpunk(W, H, seed=seed, focal=W * 0.6 if av else 1150.0 / 2, wall=16.0 if av else 26.0)
@@ -386,7 +373,7 @@ def style_cyberpunk(name, kind, seed):
             size -= 4
         c.neon_text(t, W / 2, H * 0.47, int(size * 0.9), MAGENTA, 30)
     c.rain()
-    img = _as_img(c.render()) if not hasattr(c, "composite") else _as_img(c.composite())
+    img = _as_img((c.composite if hasattr(c, "composite") else c.render)())
     return _up(img, kind)
 
 

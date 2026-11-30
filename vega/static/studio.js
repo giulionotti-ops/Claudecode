@@ -1,15 +1,16 @@
 // Neesmo Studio UI: first-run setup, channel agent dashboards, @tags on the home composer, Studio settings.
-// Uses the main page's helpers ($, api, esc, say, loadAgents, openReport, openNote, notes, agCfg ...).
-// Does nothing on a plain Neesmo install (no studio/state.json on the server).
 (() => {
 const S = { st: null, ch: {}, chd: null, timer: 0 };
-window.studioSt = () => S.st;   // read by the auto-permission tip in index.html
+window.studioSt = () => S.st;   // read by index.html
 const J = (path, body, method = 'POST') => api('/api/studio' + path, body instanceof FormData ? { method, body }
   : { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body ?? {}) }).then(r => r.json());
+const chp = id => chp(id);
 const G = path => api('/api/studio' + path).then(r => r.json());
+const lines = x => Array.isArray(x) ? x.join('\n') : x;
 const yt = () => S.st?.edition !== 'instagram';
 const platform = () => S.st?.edition === 'director' ? 'Director' : yt() ? 'YouTube' : 'Instagram';
 const PLAT = { youtube: 'YouTube', instagram: 'Instagram' };
+const lookUrl = p => '/api/studio/looks/' + encodeURIComponent(p.split('/').pop());
 const media = (aid, p) => `/api/studio/channels/${encodeURIComponent(aid)}/media?p=${encodeURIComponent(p)}`;
 const ago = ts => { if (!ts) return ''; const m = Math.round((Date.now() - new Date(ts)) / 6e4);
   return m < 1 ? 'now' : m < 60 ? m + 'm' : m < 1440 ? Math.round(m / 60) + 'h' : Math.round(m / 1440) + 'd'; };
@@ -165,7 +166,7 @@ function vName(box, st) {
 
 async function vLook(box, st) {
   const L = await G('/looks').catch(() => ({ ready: false, looks: [] }));
-  const img = (p, v, cls) => p ? `<img class="${cls}" src="/api/studio/looks/${encodeURIComponent(p.split('/').pop())}?v=${esc(v)}" alt="">` : '';
+  const img = (p, v, cls) => p ? `<img class="${cls}" src="${lookUrl(p)}?v=${esc(v)}" alt="">` : '';
   if (!L.ready) {
     box.innerHTML = `${dots('look')}<h2>Drawing "${esc(st.channel_name)}"…</h2><p>Neesmo is drawing one ${yt() ? 'avatar and banner' : 'avatar'} in each style. Each picture is made by code, in a different art style, so you can pick your favourite.</p><p>About a minute.</p>`;
     return poll();
@@ -187,7 +188,7 @@ async function vLook(box, st) {
 
 function vWarm(box, st) {
   const look = st.look || {};
-  const av = look.avatar ? `<p>Download your ${yt() ? 'avatar and banner' : 'avatar'} and add ${yt() ? 'them' : 'it'} to the account: <a href="/api/studio/looks/${encodeURIComponent(look.avatar.split('/').pop())}" download>avatar</a>${look.banner ? ` · <a href="/api/studio/looks/${encodeURIComponent(look.banner.split('/').pop())}" download>banner</a>` : ''}</p>` : '';
+  const av = look.avatar ? `<p>Download your ${yt() ? 'avatar and banner' : 'avatar'} and add ${yt() ? 'them' : 'it'} to the account: <a href="${lookUrl(look.avatar)}" download>avatar</a>${look.banner ? ` · <a href="${lookUrl(look.banner)}" download>banner</a>` : ''}</p>` : '';
   if (!st.warmup_start) {
     box.innerHTML = `${dots('warmup')}<h2>First, 10 days as a normal viewer</h2>
       <p>New ${yt() ? 'channels' : 'accounts'} that post on day one often get treated like spam. So for ${st.warmup_days} days, use it like anyone would:</p>
@@ -231,12 +232,11 @@ async function enhance() {
     const id = el.dataset.id; if (!isChan(id)) continue;
     el.classList.add('chan');
     let d = S.ch[id];
-    if (!d || Date.now() - d._t > 14000) { try { d = S.ch[id] = { ...(await G('/channels/' + encodeURIComponent(id))), _t: Date.now() }; } catch { continue; } }
+    if (!d || Date.now() - d._t > 14000) { try { d = S.ch[id] = { ...(await G(chp(id))), _t: Date.now() }; } catch { continue; } }
     const c = d.counts || {}, r = d.running || {};
     const run = d.busy && r.role ? `${(d.roles.find(x => x.id === r.role) || {}).label || r.role} · video ${r.video || ''}` : d.warmup_left ? `Warm-up: ${d.warmup_left} days` : d.settings?.paused ? 'Paused' : 'Waiting for the next slot';
     const pic = d.banner ? media(id, d.banner) + '&v=' + d.banner_v : d.last_poster ? media(id, d.last_poster) : '';
     if (d.avatar && el.querySelector('.mono-a')) el.querySelector('.mono-a').innerHTML = `<img src="${media(id, d.avatar)}&v=${d.avatar_v}" alt="">`;
-    // compact card; the banner, numbers and current step unfold on hover (desktop) or keyboard focus
     el.querySelector('small').insertAdjacentHTML('afterend', `<span class="more"><span class="more-in">${pic ? `<img class="pv${d.banner ? ' bn' : ''}" src="${pic}" alt="">` : ''}
       <span class="dash"><span><b>${(c.ready_for_review || 0) + (c.needs_owner || 0)}</b>review</span><span><b>${c.scheduled || 0}</b>sched.</span><span><b>${c.posted || 0}</b>live</span><span><b>${kfmt(d.stats?.views)}</b>views</span></span>
       <span class="run${d.busy ? ' on' : ''}">${esc(run)}</span></span></span>`);
@@ -253,14 +253,13 @@ document.addEventListener('click', e => {
 }, true);
 
 const ROLE_ICON = { marketer: 'pen', producer: 'film', supervisor: 'check', main: 'check', analyst: 'chart' };
-// ring progress: share of the channel's videos that are live
 function ring(n, of) {
   const p = of ? n / of : 0, C = 2 * Math.PI * 24;
   return `<span class="ring" role="img" aria-label="${Math.round(p * 100)}% of videos live"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="24"/><circle cx="30" cy="30" r="24" class="on" stroke-dasharray="${(p * C).toFixed(1)} ${C.toFixed(1)}"/></svg><b>${Math.round(p * 100)}%</b><small>live</small></span>`;
 }
 async function openChd(id, soft) {
   S.chd = id; const dlg = $('#chd'), box = $('#chd-b');
-  let d; try { d = S.ch[id] = { ...(await G('/channels/' + encodeURIComponent(id))), _t: Date.now() }; } catch (x) { return say(x.message, 'vega'); }
+  let d; try { d = S.ch[id] = { ...(await G(chp(id))), _t: Date.now() }; } catch (x) { return say(x.message, 'vega'); }
   const a = (lastAgents || []).find(x => x.id === id) || { name: id };
   dlg.style.setProperty('--a', AGENT_COLORS[id] || 'var(--c)');
   const c = d.counts || {}, s = d.settings || {}, r = d.running || {}, st = d.stats || {};
@@ -281,8 +280,8 @@ async function openChd(id, soft) {
     <div class="cols">
       <section class="vlist"><h3>Videos</h3><div class="vids">${vids.map(v => vRow(id, v, d.platforms || ['youtube'])).join('') || '<small>No videos yet.</small>'}</div></section>
       <section><h3>Timeline</h3><ol class="ev">${(d.events || []).slice().reverse().map(e => `<li><small>${esc(ago(e.ts))}</small>${esc(e.text)}</li>`).join('') || '<li>Nothing yet.</li>'}</ol></section>
-      <section><h3>Team board</h3><pre>${esc((Array.isArray(d.board) ? d.board.join('\n') : d.board) || 'The agents write to each other here.')}</pre>
-        <h3 style="margin-top:12px">What it learned</h3><pre>${esc((Array.isArray(d.lessons) ? d.lessons.join('\n') : d.lessons) || 'Lessons appear after the first videos have numbers.')}</pre>
+      <section><h3>Team board</h3><pre>${esc(lines(d.board) || 'The agents write to each other here.')}</pre>
+        <h3 style="margin-top:12px">What it learned</h3><pre>${esc(lines(d.lessons) || 'Lessons appear after the first videos have numbers.')}</pre>
         <h3 style="margin-top:12px">Inspiration</h3><small>Pictures or clips you like. The marketer and producer use them as reference.</small>
         <input type="file" id="chd-insp" accept="image/*,video/mp4" multiple></section>
     </div>`;
@@ -292,9 +291,9 @@ async function openChd(id, soft) {
   q('#chd-full').onclick = () => { dlg.classList.toggle('full'); openChd(id, true); };
   q('#chd-dash').onclick = () => openDash(id);
   q('#chd-set').onclick = async () => { dlg.close(); await loadAgentCfg(); const i = agCfg.agents.findIndex(x => x.id === id); if (i >= 0) { openAgentEditor(i); showAgTab('channel'); } };
-  q('#chd-make').onclick = async () => { try { const r = await J(`/channels/${encodeURIComponent(id)}/make`); say(r.ok ? `${a.name} started a new video.` : r.msg, 'vega'); openChd(id, true); } catch (x) { say(x.message, 'vega'); } };
+  q('#chd-make').onclick = async () => { try { const r = await J(chp(id) + `/make`); say(r.ok ? `${a.name} started a new video.` : r.msg, 'vega'); openChd(id, true); } catch (x) { say(x.message, 'vega'); } };
   q('#chd-insp').onchange = async e => { for (const f of e.target.files) { const fd = new FormData(); fd.append('file', f);
-    try { await J(`/channels/${encodeURIComponent(id)}/inspiration`, fd); } catch (x) { say(x.message, 'vega'); } } say('Thanks, the team will use it.', 'vega'); openChd(id, true); };
+    try { await J(chp(id) + `/inspiration`, fd); } catch (x) { say(x.message, 'vega'); } } say('Thanks, the team will use it.', 'vega'); openChd(id, true); };
   box.querySelector('.vids').onclick = e => { const b = e.target.closest('.vid'); if (b) openVideo(id, b.dataset.v); };
   if (!dlg.open) dlg.showModal();
 }
@@ -341,8 +340,8 @@ function chatHtml(c) {
     + (c.busy ? `<p class="vega wait">${c.busy === 'compacting' ? 'Tidying up this chat to keep it cheap…' : 'Working on it…'}</p>` : '');
 }
 async function openVideo(aid, vid, tab) {
-  const box = $('#chd-b');
-  let d; try { d = await G(`/channels/${encodeURIComponent(aid)}/videos/${encodeURIComponent(vid)}`); } catch (x) { return say(x.message, 'vega'); }
+  const box = $('#chd-b'), vp = chp(aid) + '/videos/' + encodeURIComponent(vid);
+  let d; try { d = await G(vp); } catch (x) { return say(x.message, 'vega'); }
   const v = d.video, plats = Object.keys(d.platforms);
   tab = tab && plats.includes(tab) ? tab : plats[0];
   box.innerHTML = `<header><div><h2 id="chd-t"><span class="vno">${esc(d.chat.name)}</span> ${esc(v.title || 'Video ' + v.id)}</h2>
@@ -366,9 +365,9 @@ async function openVideo(aid, vid, tab) {
   box.querySelectorAll('.ptabs button').forEach(b => b.onclick = () => { box.querySelectorAll('.ptabs button').forEach(x => x.setAttribute('aria-selected', String(x === b))); q('#vd-pane').innerHTML = platPane(b.dataset.p, d.platforms[b.dataset.p]); });
   const paint = c => { log.innerHTML = chatHtml(c); log.scrollTop = log.scrollHeight; q('.ctx').textContent = c.ctx_pct ? `Chat memory ${c.ctx_pct}% full` : '';
     clearTimeout(S.vt); if (c.busy) S.vt = setTimeout(poll, 3000); };
-  const poll = async () => { if (S.vd !== vid || !$('#chd').open) return; try { paint(await G(`/channels/${encodeURIComponent(aid)}/videos/${encodeURIComponent(vid)}/chat`)); } catch {} };
+  const poll = async () => { if (S.vd !== vid || !$('#chd').open) return; try { paint(await G(vp + '/chat')); } catch {} };
   q('#vd-f').onsubmit = async e => { e.preventDefault(); const t = q('#vd-q').value.trim(); if (!t) return; q('#vd-q').value = '';
-    try { paint(await J(`/channels/${encodeURIComponent(aid)}/videos/${encodeURIComponent(vid)}/chat`, { text: t })); } catch (x) { say(x.message, 'vega'); } };
+    try { paint(await J(vp + '/chat', { text: t })); } catch (x) { say(x.message, 'vega'); } };
   S.vd = vid; if (d.chat.busy) S.vt = setTimeout(poll, 3000);
   if (!$('#chd').open) $('#chd').showModal();
 }
@@ -452,7 +451,7 @@ openAgentEditor = i => {
   $('#ag-tabs [data-agtab="channel"]').hidden = !on;
   if (!on) return;
   $('#ag-form').dataset.chan = a.id;
-  G('/channels/' + encodeURIComponent(a.id)).then(d => {
+  G(chp(a.id)).then(d => {
     const s = d.settings || {};
     showBrand(a, d);
     tog($('#c-auto'), s.auto_schedule); tog($('#c-pause'), s.paused);
@@ -468,7 +467,7 @@ for (const t of ['#c-times', '#c-tz']) $(t).addEventListener('keydown', e => { i
 $('#c-save').onclick = async () => {
   const id = $('#ag-form').dataset.chan;
   try {
-    await J(`/channels/${encodeURIComponent(id)}/settings`, {
+    await J(chp(id) + `/settings`, {
       auto_schedule: $('#c-auto').getAttribute('aria-checked') === 'true', paused: $('#c-pause').getAttribute('aria-checked') === 'true',
       videos_per_day: +$('#c-per').value, post_times: $('#c-times').value.split(/[,\s]+/).filter(Boolean),
       timezone: $('#c-tz').value.trim() || Intl.DateTimeFormat().resolvedOptions().timeZone }, 'PUT');
@@ -478,7 +477,7 @@ $('#c-save').onclick = async () => {
 
 // channel brand: name, avatar and banner, previewed before saving
 function showBrand(a, d) {
-  for (const k of ['av', 'bn']) { $(`#c-${k}f`).value = ''; }
+  for (const k of ['av', 'bn']) $(`#c-${k}f`).value = '';
   const set = (img, p, v) => { img.hidden = !p; if (p) img.src = media(a.id, p) + '&v=' + v; };
   set($('#c-av'), d.avatar, d.avatar_v); set($('#c-bn'), d.banner, d.banner_v);
   $('#c-avl').textContent = (a.short || a.name || '?').trim()[0] || '?'; $('#c-avl').hidden = !!d.avatar;
@@ -496,7 +495,7 @@ $('#b-save').onclick = async () => {
   if ($('#c-bnf').files[0]) fd.append('banner', $('#c-bnf').files[0]);
   $('#b-save').disabled = true; $('#b-err').textContent = 'Saving…';
   try {
-    const r = await J(`/channels/${encodeURIComponent(id)}/brand`, fd);
+    const r = await J(chp(id) + `/brand`, fd);
     const a = agCfg.agents.find(x => x.id === id);
     if (r.name) { $('#ag-title').textContent = r.name; $('#ag-name').value = r.name; if (a) a.name = r.name; }
     showBrand(a || { id, name: r.name }, r); $('#b-err').textContent = 'Saved.'; delete S.ch[id]; await loadAgents();

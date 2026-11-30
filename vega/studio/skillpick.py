@@ -127,7 +127,7 @@ def plan(vdir: Path, skills_dir: Path, style: dict) -> dict:
         rows.append({"skill": sk, "score": score, "for": why, "shots": [w for w in where if w != "notes"][:20],
                      "words": sorted(hits, key=lambda w: -hits[w])[:8]})
     rows.sort(key=lambda r: -r["score"])
-    use = [s for s in ALWAYS]
+    use = list(ALWAYS)
     if engine and engine in available and engine not in use:
         use.append(engine)   # the channel's engine always
     for r in rows:
@@ -146,7 +146,7 @@ def plan(vdir: Path, skills_dir: Path, style: dict) -> dict:
 
 def _md(p: dict) -> str:
     out = [f"# Skills plan (from {p['source'] or 'nothing: no script found'})",
-           f"Use every skill in **use** with the Skill tool before you build the shots it covers; the audit checks.",
+           "Use every skill in **use** with the Skill tool before you build the shots it covers; the audit checks.",
            "", "**use:** " + ", ".join(p["use"]), "", "| skill | score | for | shots | words |", "|---|---|---|---|---|"]
     for r in p["ranked"]:
         out.append(f"| {'**' + r['skill'] + '**' if r['use'] else r['skill']} | {r['score']:g} | {r['for']} | "

@@ -1,28 +1,24 @@
 """License keys, checked offline.
 
-A key is "NEESMO-<payload>.<signature>" (base64url). The payload is JSON like {"id": "...", "plan": "pro", "to": "...",
-"issued": "2026-11-15"}; the signature is Ed25519 over the payload bytes. Only the seller holds the private key, so the
-app can check a key with no server to call.
+A key is "NEESMO-<payload>.<signature>" (base64url): payload JSON like {"id", "plan", "to", "issued"}, signature
+Ed25519 over the payload bytes. Only the seller holds the private key, so no server is needed to check a key.
 
-Every copy runs as a trial until it has a key. The seller's own server holds an owner key (owner.key): a signed key
-tied to that one machine, so it works nowhere else and nobody without the private key can make one.
-
+Every copy is a trial until it has a key. The seller's server holds owner.key: a signed key tied to that one machine.
 Two kinds of key:
-- Store keys (a UUID from Lemon Squeezy, which takes the payment and sends the key). Activated once online on this
-  server (one seat; the store sets how many servers a key may use), then re-checked about once a week. If the store
-  can't be reached the copy keeps working for 30 days. Removing the key frees the seat for another server.
-- Signed keys (below) for gifts, press and manual sales; checked offline, never call home.
-
-Early-access buyers keep their key for good: every update, including the full release, is free.
+- Store keys (a Lemon Squeezy UUID): activated once online (one seat), re-checked weekly, 30 days of grace offline.
+  Removing the key frees the seat.
+- Signed keys (gifts, press, manual sales): checked offline, never call home.
 
 Seller side (keep the private key off the repo):
-    python3 license.py issue --plan pro --to "Buyer name"        # prints a key
-    python3 license.py check NEESMO-...                          # checks one
+    python3 license.py issue --plan pro --to "Buyer name"
+    python3 license.py check NEESMO-...
 """
 import base64
 import datetime
+import hashlib
 import json
 import os
+import re
 import sys
 import threading
 import time
@@ -34,18 +30,16 @@ DIR = Path(os.environ.get("NEESMO_DIR", Path.home() / ".config" / "neesmo"))
 FILE = DIR / "license.json"
 TRIAL_DAYS = 14
 STORE = "https://api.lemonsqueezy.com/v1/licenses"
-# Seller: fill these two in once the store exists (see SELLING.md).
 STORE_PRODUCT = os.environ.get("NEESMO_STORE_PRODUCT", "")   # Lemon Squeezy product id; keys for other products are refused
 BUY_URL = os.environ.get("NEESMO_BUY_URL", "")               # the checkout page, shown as "Buy a key" in Settings
 RECHECK_DAYS, GRACE_DAYS = 7, 30
-_UUID = __import__("re").compile(r"^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$")
+_UUID = re.compile(r"^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$")
 OWNER_FILE = DIR / "owner.key"
 MARK = Path.home() / ".local" / "state" / "neesmo" / "first"   # second copy of the trial start, outside the settings folder
 
 
 def _host() -> str:
     """A fingerprint of this machine, so an owner key copied to another server is refused."""
-    import hashlib
     for f in ("/etc/machine-id", "/var/lib/dbus/machine-id"):
         try:
             return hashlib.sha256(("neesmo:" + Path(f).read_text().strip()).encode()).hexdigest()[:24]
@@ -58,16 +52,16 @@ def _b64d(s: str) -> bytes:
     return base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
 
 
+def _b64e(b: bytes) -> str:
+    return base64.urlsafe_b64encode(b).decode().rstrip("=")
+
+
 def _owner() -> bool:
     try:
         p = verify(OWNER_FILE.read_text().strip())
         return p.get("plan") == "owner" and bool(p.get("host"))
     except (OSError, ValueError):
         return False
-
-
-def _b64e(b: bytes) -> str:
-    return base64.urlsafe_b64encode(b).decode().rstrip("=")
 
 
 def verify(key: str) -> dict:
@@ -84,11 +78,15 @@ def verify(key: str) -> dict:
         data = json.loads(raw)
     except (InvalidSignature, ValueError):
         raise ValueError("this key is not valid")
-    if data.get("expires") and data["expires"] < datetime.date.today().isoformat():
+    if data.get("expires") and data["expires"] < _today():
         raise ValueError(f"this key expired on {data['expires']}")
     if data.get("host") and data["host"] != _host():
         raise ValueError("this key belongs to another server")
     return data
+
+
+def _today() -> str:
+    return datetime.date.today().isoformat()
 
 
 PRODUCT = not _owner()   # every copy is a product copy unless it holds the seller's owner key for this machine
@@ -104,8 +102,8 @@ def _store(action: str, **form) -> dict:
     try:
         d = r.json()
     except ValueError:
-        raise OSError(f"the store answered {r.status_code}")
-    if r.status_code >= 500 or r.status_code in (401, 403, 408, 429):   # store trouble, not a verdict on the key
+        d = None
+    if d is None or r.status_code >= 500 or r.status_code in (401, 403, 408, 429):   # store trouble, not a verdict on the key
         raise OSError(f"the store answered {r.status_code}")
     if d.get("error") or not d.get("valid", d.get("activated", d.get("deactivated", False))):
         raise ValueError(d.get("error") or "this key is not valid")
@@ -121,10 +119,6 @@ def _plan(meta: dict) -> str:
     return "early access" if "early" in v else "pro"
 
 
-def _today() -> str:
-    return datetime.date.today().isoformat()
-
-
 def _load() -> dict:
     try:
         return json.loads(FILE.read_text())
@@ -134,7 +128,7 @@ def _load() -> dict:
 
 def _save(d: dict) -> None:
     DIR.mkdir(parents=True, exist_ok=True)
-    tmp = FILE.with_suffix(".tmp")   # holds the license key: owner-only, like auth.json
+    tmp = FILE.with_suffix(".tmp")   # holds the license key: owner-only
     with os.fdopen(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as f:
         json.dump(d, f, indent=1)
     os.replace(tmp, FILE)
@@ -280,7 +274,7 @@ def issue(plan: str, to: str, expires: str | None = None, host: str = "") -> str
     import secrets
     from cryptography.hazmat.primitives import serialization
     k = serialization.load_pem_private_key(PRIVATE_KEY.read_bytes(), password=None)
-    p = {"id": secrets.token_hex(4), "plan": plan, "to": to, "issued": datetime.date.today().isoformat()}
+    p = {"id": secrets.token_hex(4), "plan": plan, "to": to, "issued": _today()}
     if expires:
         p["expires"] = expires
     if host:

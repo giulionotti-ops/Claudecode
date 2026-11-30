@@ -1,17 +1,12 @@
 """An agent's chat box is its real Claude Code session.
 
-Each agent is an interactive `claude` running in a tmux pane in the agent's folder: the same session you would get by
-opening a terminal there. Neesmo finds that pane (or starts one: `tmux new-session -s neesmo-<id> claude --resume <its last conversation>`),
-types your message into it, and shows the conversation from the session's own transcript
-(~/.claude/projects/<folder>/<session>.jsonl). You can attach to the same session in a terminal at any time
-(`tmux attach -t neesmo-<id>`), and the chat box and the terminal stay in step.
+Each agent is an interactive `claude` in a tmux pane in the agent's folder. Neesmo finds that pane (or starts
+`tmux new-session -s neesmo-<id> claude --resume <last conversation>`), types your message into it, and shows the
+conversation from the session's transcript (~/.claude/projects/<folder>/<session>.jsonl). Attach any time with
+`tmux attach -t neesmo-<id>`. Stop sends Esc, New thread sends /clear; numbered questions on screen become buttons.
 
-Stop sends Esc and New thread sends /clear, just like in the terminal. When Claude asks a numbered question
-(a permission prompt, a choice), the choices are read from the screen and offered as buttons.
-
-A folder driven by a Claude app Remote Control worker (`claude remote-control`) has no terminal to type into, so
-Neesmo hands the message to that session through Claude Code's own session-to-session mail (see _relay).
-Stop, New thread and option buttons need a terminal: start agents with `claude --remote-control` in tmux for those.
+A folder driven by a Claude app Remote Control worker has no terminal, so the message goes by Claude Code's
+session-to-session mail (see _relay); Stop, New thread and option buttons need a terminal.
 NEESMO_RC=1 makes the sessions Neesmo starts join Remote Control too.
 """
 import asyncio
@@ -41,34 +36,11 @@ def _tmux(*args: str, input: str | None = None) -> str:
 
 
 def _claude_ttys(folder: Path) -> list[str]:
-    """Terminals of interactive claude processes working in this folder (not -p runs, not Remote Control)."""
-    out = []
-    for pid in filter(str.isdigit, os.listdir("/proc")):
-        try:
-            if os.readlink(f"/proc/{pid}/cwd") != str(folder):
-                continue
-            argv = Path(f"/proc/{pid}/cmdline").read_bytes().split(b"\0")
-            if b"claude" not in b" ".join(argv[:2]):
-                continue
-            if {b"-p", b"--print", b"--sdk-url", b"remote-control"} & set(argv):
-                continue
-            tty = os.readlink(f"/proc/{pid}/fd/0")
-            if tty.startswith("/dev/pts/"):
-                out.append(tty)
-        except OSError:
-            continue
-    return out
+    return agents.scan(folder)[1]
 
 
 def _app_worker(folder: Path) -> bool:
-    """A Claude app Remote Control worker (claude --sdk-url ...) owns this folder."""
-    for pid in filter(str.isdigit, os.listdir("/proc")):
-        try:
-            if os.readlink(f"/proc/{pid}/cwd") == str(folder) and b"--sdk-url" in Path(f"/proc/{pid}/cmdline").read_bytes():
-                return True
-        except OSError:
-            continue
-    return False
+    return agents.scan(folder)[0]
 
 
 def _pane(aid: str, folder: Path) -> str | None:
@@ -187,7 +159,7 @@ def _messages(folder: Path) -> tuple[list[dict], bool]:
     for e in agents._entries(log):
         t, m = e.get("type"), e.get("message") or {}
         ts = agents._ts(e)
-        at = ts.strftime("%H:%M") if ts else ""
+        stamp = {"at": agents._hm(ts, "%H:%M"), "ts": ts.timestamp() if ts else 0}
         if t == "user" and not e.get("isMeta"):
             c = m.get("content")
             if isinstance(c, list) and any(isinstance(b, dict) and b.get("type") == "tool_result" for b in c):
@@ -202,11 +174,11 @@ def _messages(folder: Path) -> tuple[list[dict], bool]:
                 continue
             note = agents._note(raw)
             if note:
-                msgs.append({"who": "note", "text": note, "at": at, "ts": ts.timestamp() if ts else 0})
+                msgs.append({"who": "note", "text": note, **stamp})
             text = agents._clean_prompt(raw)
             if not text:
                 continue
-            msgs.append({"who": "you", "text": text, "at": at, "ts": ts.timestamp() if ts else 0})
+            msgs.append({"who": "you", "text": text, **stamp})
             busy = True
         elif t == "assistant":
             for b in m.get("content") or []:
@@ -216,19 +188,10 @@ def _messages(folder: Path) -> tuple[list[dict], bool]:
                     if msgs and msgs[-1]["who"] == "agent":
                         msgs[-1]["text"] += "\n\n" + b["text"]
                     else:
-                        msgs.append({"who": "agent", "text": b["text"], "at": at, "ts": ts.timestamp() if ts else 0})
-                # tool steps (Bash, Read ...) are left out: the chat shows what was said, not the machinery
+                        msgs.append({"who": "agent", "text": b["text"], **stamp})
             busy = m.get("stop_reason") not in ("end_turn", "stop_sequence", None) or (
                 m.get("stop_reason") is None and any(b.get("type") == "tool_use" for b in m.get("content") or [] if isinstance(b, dict)))
-    # fold runs of tool steps into one line so the chat stays readable
-    out: list[dict] = []
-    for x in msgs:
-        if x["who"] == "tool" and out and out[-1]["who"] == "tool":
-            out[-1]["steps"] = out[-1].get("steps", 1) + 1
-            out[-1]["text"] = x["text"]
-        else:
-            out.append(dict(x))
-    out = out[-KEEP:]
+    out = msgs[-KEEP:]
     for x in out:
         if x["who"] in ("you", "agent") and (md := _media(folder, x["text"])):
             x["media"] = md
@@ -350,7 +313,6 @@ async def send(aid: str, name: str, text: str, notify=None) -> None:
         await _relay(agents.folders()[aid], text)
         _sent.setdefault(aid, []).append({"who": "you", "text": text, "at": time.strftime("%H:%M"), "ts": time.time()})
     else:
-        # a message typed while Claude works is queued by Claude Code, same as in the terminal
         await asyncio.to_thread(_paste, pane, text)
     if notify:
         old = _watch.get(aid)

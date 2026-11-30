@@ -34,8 +34,7 @@ def _load() -> dict:
 def _save(d: dict) -> None:
     DIR.mkdir(parents=True, exist_ok=True)
     tmp = FILE.with_suffix(".tmp")
-    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    with os.fdopen(fd, "w") as f:
+    with os.fdopen(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as f:
         json.dump(d, f, indent=1)
     os.replace(tmp, FILE)
 
@@ -66,9 +65,12 @@ def limited(ip: str) -> bool:
     return len(_fails[ip]) >= 5
 
 
+def _fail(key: str) -> None:
+    _fails.setdefault(key, []).append(time.time())
+
+
 def _new_device(d: dict, name: str) -> str:
-    tok = secrets.token_urlsafe(32)
-    now = time.time()
+    tok, now = secrets.token_urlsafe(32), time.time()
     d["devices"].append({"id": secrets.token_hex(6), "name": (name or "Device")[:60], "hash": _tok_hash(tok),
                          "created": now, "seen": now})
     return tok
@@ -85,7 +87,7 @@ def setup(code: str, pw: str, name: str) -> str:
         if limited("setup"):   # one shared counter: the code can't be guessed from many addresses
             raise ValueError("too many tries, wait 10 minutes")
         if not hmac.compare_digest(code.strip().lower().encode(), SETUP_CODE.encode()):
-            _fails.setdefault("setup", []).append(time.time())
+            _fail("setup")
             raise ValueError("wrong setup code (see the Neesmo server log)")
         d["password"] = _hash_pw(pw)
         tok = _new_device(d, name)
@@ -99,7 +101,7 @@ def login(ip: str, pw: str, name: str) -> str:
     with _lock:
         d = _load()
         if not d.get("password") or not _check_pw(pw, d["password"]):
-            _fails.setdefault(ip, []).append(time.time())
+            _fail(ip)
             raise ValueError("wrong password")
         tok = _new_device(d, name)
         _save(d)
@@ -130,10 +132,11 @@ def devices(current: dict | None) -> list[dict]:
 def forget(dev_id: str) -> bool:
     with _lock:
         d = _load()
-        n = len(d["devices"])
-        d["devices"] = [x for x in d["devices"] if x["id"] != dev_id]
+        kept = [x for x in d["devices"] if x["id"] != dev_id]
+        found = len(kept) < len(d["devices"])
+        d["devices"] = kept
         _save(d)
-        return len(d["devices"]) < n
+        return found
 
 
 def change_password(old: str, new: str, keep: str | None = None) -> None:
@@ -145,7 +148,7 @@ def change_password(old: str, new: str, keep: str | None = None) -> None:
     with _lock:
         d = _load()
         if not d.get("password") or not _check_pw(old, d["password"]):
-            _fails.setdefault("password", []).append(time.time())
+            _fail("password")
             raise ValueError("wrong password")
         d["password"] = _hash_pw(new)
         d["devices"] = [x for x in d["devices"] if x["id"] == keep]

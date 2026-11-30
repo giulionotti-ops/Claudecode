@@ -210,7 +210,7 @@ html.robot.night:not(#z) :is(.chd .kp div, .chd .vlist .vid, .chd .vid, .chd .ro
 html.robot.night:not(#z) .chd .vlist .vid:hover { background: rgba(255,255,255,.11); }
 html.robot.night:not(#z) .chd .roles span.on { background: color-mix(in srgb, var(--a, #14E2A1) 30%, transparent); }
 html.robot.night:not(#z) .chd :is(small, .sub, .when, time) { color: var(--dim); }
-html.robot.night:not(#z) .agent.chan :is(.tag, .short, .kicker) { color: var(--dim); }
+html.robot.night:not(#z) .agent.chan :is(.tag, .short) { color: var(--dim); }
 html.robot.night:not(#z) .chd .main, html.robot.night:not(#z) #onb .btns .main { background: #14E2A1; color: #0d1712; }
 html.robot.night:not(#z) .card .run { color: rgba(243,233,223,.62); }
 html.robot.night:not(#z) .card .st { color: #FFF8EF; }
