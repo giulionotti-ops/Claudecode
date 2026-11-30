@@ -183,6 +183,8 @@
   #agpg .pgar { width: 26px; height: 26px; padding: 0; border-radius: 999px; border: 1px solid rgba(255,255,255,.7); background: rgba(255,250,243,.6); color: #2B1D14; font: 700 16px/1 var(--sans, inherit); cursor: pointer; }
   #agpg .pgar:disabled { opacity: .3; cursor: default; }
   @media (hover: none) { #agpg .pgar { display: none; } }
+  #agplus { position: fixed; z-index: 4; width: 32px; height: 32px; padding: 0; display: grid; place-items: center; border-radius: 999px; border: 1px solid rgba(255,255,255,.7); background: rgba(255,250,243,.7); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: #2B1D14; font: 600 22px/1 var(--sans, inherit); cursor: pointer; box-shadow: 0 4px 14px rgba(60,35,20,.16); }
+  #agplus[hidden], body.chat #agplus { display: none; } html.night #agplus { background: rgba(38,29,24,.7); border-color: rgba(255,255,255,.12); color: #F3E9DF; }
   .cards.paged { touch-action: pan-y; }
   .card.folder { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; cursor: pointer; text-align: left; }
   .card.folder .fgrid { display: grid; grid-template-columns: repeat(4, 18px); gap: 4px; }
@@ -709,6 +711,7 @@
 </div></dialog>
 <div class="cards l" id="agents-l" aria-label="Agents"></div>
 <div class="cards r" id="agents-r" aria-label="Agents"></div>
+<button type="button" id="agplus" hidden aria-label="Add an agent" title="Add an agent">+</button>
 <div id="agpg" hidden><button type="button" class="pgar" data-pg="-1" aria-label="Previous agents">‹</button><span class="dots" role="tablist" aria-label="Agent pages"></span><button type="button" class="pgar" data-pg="1" aria-label="More agents">›</button></div>
 <dialog id="agfold" aria-labelledby="agf-t"><div class="agf"><header><h2 id="agf-t">More agents</h2><button type="button" id="agf-x" aria-label="Close">✕</button></header><div class="agf-grid" id="agf-grid"></div></div></dialog>
 <dialog id="ag" aria-labelledby="ag-title"><div class="rp">
@@ -1084,9 +1087,10 @@ function folderCard(extra) {
     <b>+${extra.length} more</b><small>${esc(extra.map(a => AGENT_SHORT[a.id] || a.name).join(', '))}</small></button>`;
 }
 function placePager() {
-  const pg = $('#agpg'); if (pg.hidden) return;
-  const rs = [$('#agents-l'), $('#agents-r')].map(e => e.getBoundingClientRect()).filter(r => r.height);
-  if (!rs.length) return;
+  const pg = $('#agpg'), rs = [$('#agents-l'), $('#agents-r')].map(e => e.getBoundingClientRect()).filter(r => r.height);
+  const plus = $('#agplus'); plus.hidden = !rs.length || !!$('#first-agent');   // the + sits just above the top-right corner of the agent cards
+  if (rs.length) Object.assign(plus.style, { top: Math.max(8, Math.min(...rs.map(r => r.top)) - 40) + 'px', left: (Math.max(...rs.map(r => r.right)) - 32) + 'px' });
+  if (pg.hidden || !rs.length) return;
   const top = Math.min(...rs.map(r => r.top)), left = Math.min(...rs.map(r => r.left)), right = Math.max(...rs.map(r => r.right));
   Object.assign(pg.style, { top: Math.max(8, top - 30) + 'px', left: left + 'px', width: (right - left) + 'px' });
 }
@@ -1141,7 +1145,7 @@ async function loadAgents() {
       || '<button type="button" class="card" id="first-agent" style="--a:#3dff8f"><span class="st">start here</span><b>Add an agent</b><small>An agent is a helper with its own folder and job. Tap to make your first one.</small></button>';
     if ($('#first-agent')) $('#first-agent').onclick = e => { e.stopPropagation(); setTimeout(() => { if ($('#pop-s').hidden) $('#gear').click(); showTab('agents'); }, 0); };
     $('#agents-r').innerHTML = tiles.slice(half).join('');
-    paintPager(pages);
+    paintPager(pages); requestAnimationFrame(placePager);
     if (!$('#agfold').hidden && $('#agfold').open) $('#agf-grid').innerHTML = extra.map(card).join('');
     if (!loadAgents.done) { loadAgents.done = true; document.querySelectorAll('.agent b').forEach((b, i) => setTimeout(() => decode(b), 200 + i * 80)); setTimeout(() => document.body.classList.remove('boot'), 2500); }
     for (const a of agents) { const prev = loadAgents.seen?.[a.id]; if (prev && prev !== a.last_reply) document.querySelector(`.agent[data-id="${CSS.escape(a.id)}"]`)?.classList.add('flash'); }
@@ -1692,6 +1696,7 @@ sortable([$('#aglist')], 'li:has(> [data-ag])', async els => {
 });
 $('#aglist').addEventListener('click', e => { const b = e.target.closest('[data-ag]'); if (b) openAgentEditor(+b.dataset.ag); });
 $('#ag-add').onclick = () => openAgentEditor(-1);
+$('#agplus').onclick = async () => { await loadAgentCfg(); openAgentEditor(-1); };
 $('#ag-close').onclick = () => $('#ag').close();
 $('#ag-form').onsubmit = async e => {
   e.preventDefault();
@@ -1750,6 +1755,7 @@ function apHintCard(pending) {
 async function loadNotes() {
   try { notes = (await (await api('/api/notifications')).json()).items; } catch { return; }
   const pending = notes.filter(n => n.status === 'pending').length, unread = notes.filter(n => n.id > seenId).length;
+  if (!loadNotes.done) { loadNotes.done = true; botAsked = pending; }   // approvals already waiting when the app opens: no point gesture, the wave says hi
   botPending = pending;
   const badge = $('#badge'); badge.hidden = !(pending || unread); badge.textContent = pending || unread;
   try { (pending || unread) ? navigator.setAppBadge?.(pending || unread) : navigator.clearAppBadge?.(); } catch {}  // home-screen icon badge
@@ -1888,12 +1894,13 @@ if (window.Motion) {
 }
 
 // ── robot companion: drawn frames blended into fluid motion. The body never moves; it only sways a hair, and the head tilts ──
-const BOT = { approve: 2.6, listening: 2.6, working: 2.2 };   // seconds per pass
+const BOT = { approve: 2.6, listening: 2.6, working: 2.2, wave: 2.4 };   // seconds per pass
 const HEAD = [[40,175],[150,55],[300,38],[335,38],[368,100],[368,215],[300,240],[250,262],[190,305],[95,302],[36,240]];   // head outline in still frames
 const botCv = $('#bot canvas'), botCx = botCv.getContext('2d'), botImgs = {};
 const off = () => Object.assign(document.createElement('canvas'), { width: 560, height: 625 });
 const bufA = off(), bufB = off(), bufP = off();
-for (const n of ['still', 'reading', 'approve', 'listening', 'working']) (botImgs[n] = new Image()).src = `/static/robot/${n}.webp`;
+for (const n of ['still', 'reading', 'approve', 'listening', 'working', 'wave']) (botImgs[n] = new Image()).src = `/static/robot/${n}.webp`;
+botImgs.wave.decode().then(() => { if (!botAct) { botAct = 'wave'; botActT = Date.now() + BOT.wave * 1000; } }).catch(() => {});   // opening: wave once, then back to idle
 let botPending = 0, botAsked = 0, botReply = 0, botAct = '', botActT = 0, botBlink = Date.now() + 3000;
 let botCur = '', botFrom = 0;   // current mood and when the crossfade into it began
 const bufT = [off(), off()];
