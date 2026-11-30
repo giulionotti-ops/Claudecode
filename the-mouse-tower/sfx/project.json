@@ -1,0 +1,19 @@
+{"schema": "sound-effects/1", "title": "Mouse Tower test scene", "variants": 2,
+ "style": {"space": {"size": 0.5, "decay": 0.9, "mix": 0.12}, "tilt_db": -2},
+ "sounds": [
+  {"id": "squeak", "category": "foley", "layers": [
+    {"source": {"type": "osc", "wave": "sine"}, "start": 0, "length": 0.16, "pitch": [[0, 2600], [0.05, 3700], [0.16, 2900]],
+     "vibrato": {"rate_hz": 28, "depth_cents": 60}, "env": {"attack": 0.006, "decay": 0.15}},
+    {"source": {"type": "osc", "wave": "sine"}, "start": 0.2, "length": 0.11, "pitch": [[0, 3000], [0.04, 4000], [0.11, 3300]],
+     "vibrato": {"rate_hz": 30, "depth_cents": 50}, "env": {"attack": 0.005, "decay": 0.1}, "gain_db": -4}],
+   "vary": {"pitch_cents": 120}, "trim_db": -4, "notes": "mice squeak"},
+  {"id": "whoosh", "category": "impact", "recipe": "impact.swing", "params": {"peak_hz": 700, "length": 0.32, "tone": 1.6}, "trim_db": -3, "notes": "camera whip"},
+  {"id": "whoomp", "category": "impact", "recipe": "impact.thud", "params": {"base_hz": 55, "length": 0.5, "hardness": 0.7}, "notes": "fire bursts on 'burned'"},
+  {"id": "laugh_sting", "category": "magic", "recipe": "magic.curse", "params": {"base_hz": 98, "length": 1.0, "roughness": 0.6}, "trim_db": -3, "notes": "Hatto laughs"},
+  {"id": "splash", "category": "foley", "trim_db": -2, "layers": [
+    {"source": {"type": "noise", "color": "white"}, "start": 0, "length": 0.45, "filter": {"type": "bandpass", "cutoff": [[0, 2500], [0.45, 900]], "q": 0.8},
+     "env": {"attack": 0.004, "decay": 0.44}},
+    {"source": {"type": "noise", "color": "pink"}, "start": 0, "length": 0.25, "filter": {"type": "lowpass", "cutoff": 400}, "env": {"attack": 0.002, "decay": 0.24}, "gain_db": -6}],
+   "notes": "mice hit the water"},
+  {"id": "shock_clang", "category": "impact", "recipe": "impact.metal_clang", "params": {"base_hz": 190, "ring": 0.8, "hardness": 0.8}, "trim_db": -2, "notes": "Hatto sees them"}
+ ]}

@@ -1,29 +1,36 @@
 {
-  "version": 1,
+  "version": 2,
   "skills": {
     "caveman": {
       "source": "JuliusBrussee/caveman",
       "sourceType": "github",
       "skillPath": "skills/caveman/SKILL.md",
-      "computedHash": "71b600c88c8d1d36f18c4875db23b53c5d6cb9ba3195e19451d6b1bb67db07c4"
+      "computedHash": ""
     },
     "moneyprinterturbo-video": {
       "source": "harry0703/MoneyPrinterTurbo",
       "sourceType": "github",
       "skillPath": "docs/skill/SKILL.md",
-      "computedHash": "6fa6b305e45276f76942257987cd4354b97ef72a7d00236a74dfcfe706060410"
+      "computedHash": ""
+    },
+    "sound-effects": {
+      "source": "owoevan-dev/sfx-skill",
+      "commit": "56d2136d2f794402feefa82786bc94a0e02bf73f",
+      "sourceType": "github",
+      "skillPath": "skills/sound-effects/SKILL.md",
+      "computedHash": "a438a43ba486be450507f0e091061ee1ab6561ccdce3d233ac2cd6dc98fc9784"
     },
     "task-observer": {
       "source": "rebelytics/one-skill-to-rule-them-all",
       "sourceType": "github",
       "skillPath": "SKILL.md",
-      "computedHash": "2903e23de02231da173ccee7b09db56107b2f365168e9e9043ddba78c048fede"
+      "computedHash": ""
     },
     "voicestudio": {
       "source": "debpalash/VoiceStudio",
       "sourceType": "github",
       "skillPath": "skills/voicestudio/SKILL.md",
-      "computedHash": "24c22dc99b617db1258e5424050ff17590b294b4003f2d57f2d906898fddcedd"
+      "computedHash": ""
     }
   }
 }
