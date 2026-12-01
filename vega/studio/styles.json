@@ -48,7 +48,8 @@
    "best_for": "horror, mystery, atmospheric stories and scenes",
    "preview": "styles/blender-blockout.webp",
    "formats": [
-    "short"
+    "short",
+    "long"
    ],
    "source": "neesmo"
   },
@@ -86,7 +87,8 @@
    "best_for": "interactive story series, choose-what-happens-next reels, monster and trainer adventures, game-like fiction",
    "preview": "styles/trainer-quest.webp",
    "formats": [
-    "short"
+    "short",
+    "long"
    ],
    "source": "neesmo"
   },
