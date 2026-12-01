@@ -1,0 +1,7 @@
+{
+  "support_email": "neesmostudio@gmail.com",
+  "editions": {
+    "youtube":   {"payment_links": ["plink_REPLACE_YOUTUBE"],   "prices": [], "zip": "/root/neesmo-product/dist/neesmo-LATEST.zip"},
+    "instagram": {"payment_links": ["plink_REPLACE_SOCIALS"],   "prices": [], "zip": "/root/neesmo-product/dist/neesmo-LATEST.zip"}
+  }
+}

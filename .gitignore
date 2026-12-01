@@ -3,3 +3,4 @@ graphify-out/cache/
 dist/
 vega/studio/skills/neesmo-3d/engine/node_modules/
 vega/studio/skills/neesmo-3d/engine/package-lock.json
+scripts/seller/config.json

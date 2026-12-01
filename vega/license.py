@@ -7,7 +7,8 @@ Every copy is a trial until it has a key. The seller's server holds owner.key: a
 Two kinds of key:
 - Store keys (a Lemon Squeezy UUID): activated once online (one seat), re-checked weekly, 30 days of grace offline.
   Removing the key frees the seat.
-- Signed keys (gifts, press, manual sales): checked offline, never call home.
+- Signed keys (Stripe sales via scripts/seller, gifts, press, manual sales): checked offline, never call home.
+  Stripe keys carry an "edition" field (youtube | instagram); the edition itself is set by the build (NEESMO_EDITION).
 
 Seller side (keep the private key off the repo):
     python3 license.py issue --plan pro --to "Buyer name"
@@ -31,7 +32,9 @@ FILE = DIR / "license.json"
 TRIAL_DAYS = 14
 STORE = "https://api.lemonsqueezy.com/v1/licenses"
 STORE_PRODUCT = os.environ.get("NEESMO_STORE_PRODUCT", "")   # Lemon Squeezy product id; keys for other products are refused
-BUY_URL = os.environ.get("NEESMO_BUY_URL", "")               # the checkout page, shown as "Buy a key" in Settings
+BUY_URLS = {"youtube": "https://buy.stripe.com/8x29AT1Ih9YA0z70Ms0Fi06",     # Stripe Payment Links, one per edition
+            "instagram": "https://buy.stripe.com/8x200j86F4Eg2Hfdze0Fi05"}
+BUY_URL = os.environ.get("NEESMO_BUY_URL") or BUY_URLS.get(os.environ.get("NEESMO_EDITION", "youtube"), BUY_URLS["youtube"])   # "Buy a key" in Settings
 RECHECK_DAYS, GRACE_DAYS = 7, 30
 _UUID = re.compile(r"^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$")
 OWNER_FILE = DIR / "owner.key"
@@ -64,7 +67,32 @@ def _owner() -> bool:
         return False
 
 
-def verify(key: str) -> dict:
+def _edition_file() -> Path:
+    return DIR / "studio" / "state.json"
+
+
+def _edition() -> str:
+    """The install's edition, as the installer / app stores it (studio/state.json), else the build's env."""
+    try:
+        return json.loads(_edition_file().read_text()).get("edition") or os.environ.get("NEESMO_EDITION", "youtube")
+    except (OSError, ValueError):
+        return os.environ.get("NEESMO_EDITION", "youtube")
+
+
+def _set_edition(ed: str) -> None:
+    """A paid key decides the edition: a Socials key turns a copy installed as YouTube into Socials Studio."""
+    f = _edition_file()
+    try:
+        st = json.loads(f.read_text())
+    except (OSError, ValueError):
+        st = {}
+    if st.get("edition") != ed:
+        st["edition"] = ed
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(json.dumps(st, indent=1))
+
+
+def verify(key: str, check_edition: bool = True) -> dict:
     """The key's payload, or ValueError."""
     from cryptography.exceptions import InvalidSignature
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
@@ -82,6 +110,9 @@ def verify(key: str) -> dict:
         raise ValueError(f"this key expired on {data['expires']}")
     if data.get("host") and data["host"] != _host():
         raise ValueError("this key belongs to another server")
+    ed, mine = data.get("edition"), _edition()
+    if check_edition and ed and mine != "director" and ed != mine and data.get("plan") != "owner":
+        raise ValueError(f"this key is for {ed.title()} Studio, but this copy is {mine.title()} Studio")
     return data
 
 
@@ -180,7 +211,7 @@ def _status() -> dict:
         try:
             p = verify(d["key"])
             return {"state": "licensed", "plan": p.get("plan", "pro"), "to": p.get("to", ""), "id": p.get("id", ""),
-                    "expires": p.get("expires"), "key_end": d["key"][-6:]}
+                    "edition": p.get("edition"), "expires": p.get("expires"), "key_end": d["key"][-6:]}
         except ValueError as e:
             return {"state": "invalid", "error": str(e)}
     if not PRODUCT:
@@ -239,6 +270,9 @@ def _activate(key: str) -> None:
         d["key"], d["store"] = key, {"instance": (r.get("instance") or {}).get("id", ""), "checked": _today(),
                                      "plan": _plan(meta), "to": meta.get("customer_name", "")}
     else:
+        data = verify(key, check_edition=False)   # signature, expiry and host first
+        if data.get("edition") and data.get("plan") != "owner" and _edition() != "director":
+            _set_edition(data["edition"])
         verify(key)
         _release(d)
         d["key"] = key
@@ -270,7 +304,7 @@ def allowed() -> bool:
     return status()["state"] in ("owner", "licensed", "trial")
 
 
-def issue(plan: str, to: str, expires: str | None = None, host: str = "") -> str:
+def issue(plan: str, to: str, expires: str | None = None, host: str = "", edition: str = "") -> str:
     import secrets
     from cryptography.hazmat.primitives import serialization
     k = serialization.load_pem_private_key(PRIVATE_KEY.read_bytes(), password=None)
@@ -279,6 +313,8 @@ def issue(plan: str, to: str, expires: str | None = None, host: str = "") -> str
         p["expires"] = expires
     if host:
         p["host"] = host
+    if edition:
+        p["edition"] = edition
     raw = json.dumps(p, separators=(",", ":")).encode()
     return "NEESMO-" + _b64e(raw) + "." + _b64e(k.sign(raw))
 
