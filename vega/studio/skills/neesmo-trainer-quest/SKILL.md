@@ -26,6 +26,12 @@ Vertical 1080x1920 reel, 10-20 s per part. Each part ends on a vote (comment 1, 
 The default cast is original (Mira, Fizz, Tidewyrm). Design new original creatures and trainers per story with the same detail level.
 If the owner asks for characters from an existing franchise, tell them plainly that those characters belong to someone else, the rights and any risk are theirs, and that the channel can be struck or demonetised for it. If they still want them, they supply the character art or designs to use.
 
+## Long form (16:9, 3-12 min)
+- Set `W=1920,H=1080` in `world.js`, change the stage size in `scene3d.html` and the viewport ratio in `render.js` (`w*9/16`), and the layer centre in `layer()` to `(960,540)`. Scenery already spans x -900..1980; shift the camera `CAM.y` down about 400 so the horizon sits at the upper third.
+- Re-lay the UI for wide: HUD top-left, battle boxes left/right of centre, captions at y 950, vote card centred.
+- One episode = several parts in a row (walk, encounter, battle, twist), each 30-90 s, with a chapter title card between parts. Keep the camera moving in every shot and end on the vote.
+- Render in chunks of about 60 s (one `frame()` file per chunk), mix each, then join with ffmpeg concat.
+
 ## Steps
 1. Write the lines (hook, stakes, reveal, battle, low-HP cliffhanger, vote with 3 options). Make the voice with the channel's voice tool, speed 1.1x, save `voice/f1..fN.wav`, write `timing.json` + `timing.js` (`window.TM={lines,starts,end}`).
 2. Rewrite `shots3d.js` for the story. Render stills at 540 for each shot, check them, fix.
