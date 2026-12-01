@@ -14,7 +14,7 @@ from pathlib import Path
 from . import keys, stripe
 from .store import Store
 
-SUPPORT = "neesmostudio@gmail.com"
+SUPPORT = "assistance@neesmo.eu"
 DL_TTL = 3600
 
 _HITS: dict = {}            # ip -> [timestamps], a plain in-memory per-IP sliding window
