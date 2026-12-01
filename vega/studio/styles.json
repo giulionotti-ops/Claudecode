@@ -79,6 +79,18 @@
    "source": "neesmo"
   },
   {
+   "id": "trainer-quest",
+   "name": "Trainer Quest",
+   "skill": "neesmo-trainer-quest",
+   "look": "Creature-collector adventure in a 2.5D world: moving camera, flat 3D-lit characters, game HUD, monster battles, and a vote at the end so viewers choose the next part.",
+   "best_for": "interactive story series, choose-what-happens-next reels, monster and trainer adventures, game-like fiction",
+   "preview": "styles/trainer-quest.webp",
+   "formats": [
+    "short"
+   ],
+   "source": "neesmo"
+  },
+  {
    "id": "archive-lighttable",
    "name": "Archive lighttable",
    "look": "Old archive photos and scans laid out on a glowing light table.",
