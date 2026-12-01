@@ -1,0 +1,32 @@
+---
+name: neesmo-trainer-quest
+description: "Trainer Quest style: a creature-collector adventure reel where viewers vote on what happens next. 2.5D world (layered sky, sea, hills and ground at real depths) with a moving camera (truck, dolly, crane, roll, shake), flat billboard characters that always face the camera, 3D bevel lighting with drop shadows, one very thin black outline on scenery, game HUD (team HP, clock, storm timer), monster battle screen (HP bars, typed dialog), yellow-word punch captions and a vote card for the next part. Drawn fully in code (SVG in headless Chromium), no AI images. Use for interactive story series, 'choose what happens next' reels, monster/trainer adventures, game-like fiction."
+---
+
+# Trainer Quest
+
+Vertical 1080x1920 reel, 10-20 s per part. Each part ends on a vote (comment 1, 2 or 3); the next part opens with the result.
+
+## Engine (`engine/`)
+- `world.js` - defs (gradients, lighting filters f3d/f3b/f3c, drop shadow), camera `CAM={x,y,z,roll}` and `layer(z, svg)`, scenery (sky, sun, clouds, sea, islands, boat, headland with lighthouse and cottage, hills, path, dock, ledge, cliff top, fence, sign, rocks, tufts, flowers, blades), cast (`mira`, `fizz`, `wyrm`, `splash`, `flame`).
+- `ui_block.js` - `hud()`, `voteResult()`, `voteOptions()`, `battle()`, `caption()` (`*word*` = yellow, `|` = new line), `badge()`, `fireball()`, `rain()`.
+- `shots3d.js` - `frame(t)`: one block per shot, sets `CAM` and stacks layers far to near. Copy and rewrite this per video.
+- `scene3d.html` - loads timing.js + the three files. `render.js` - `SCENE=scene3d.html node render.js <width> <outdir> [t1,t2,...]` (no list = full 30 fps).
+- `mix.py` - music bed (synth), ducking, voice, synthesized SFX -> mix.wav. Reads `timing.json` and `voice/f1..fN.wav`.
+
+## Rules of the look
+- Depth: far layers z 40 (sky), 16/9 (clouds), 6 (sea), 4-5 (headland), 2.2 (hills), 1 (ground + characters), 0.55 (blurred foreground). Parallax comes from z, never fake it.
+- Every shot moves the camera: push in on reveals, truck with walking, pull back + crane up + shake on big moments, small roll on tension, crane down on the final vote.
+- Characters: flat billboards, thick dark outline, `lit()` bevel lighting, drop shadow. Lots of small shapes (seams, pockets, fluff, scales, highlights in the eyes).
+- Scenery and props: wrap in `scen(()=>...)` - rim light top-left, shade bottom-right, ONE very thin black outline, texture details in soft colours (not black).
+- Captions centred low (y 1520; 1650 in battle shots), 2 beats per line, key word yellow.
+- Battle: enemy box top-left, own creature box right, dialog box bottom, typed text, HP drains with ease, screen shake + white flash on hits.
+
+## Cast
+The default cast is original (Mira, Fizz, Tidewyrm). Design new original creatures and trainers per story with the same detail level.
+If the owner asks for characters from an existing franchise, tell them plainly that those characters belong to someone else, the rights and any risk are theirs, and that the channel can be struck or demonetised for it. If they still want them, they supply the character art or designs to use.
+
+## Steps
+1. Write the lines (hook, stakes, reveal, battle, low-HP cliffhanger, vote with 3 options). Make the voice with the channel's voice tool, speed 1.1x, save `voice/f1..fN.wav`, write `timing.json` + `timing.js` (`window.TM={lines,starts,end}`).
+2. Rewrite `shots3d.js` for the story. Render stills at 540 for each shot, check them, fix.
+3. Full render at the target width, `python3 mix.py`, then `ffmpeg -framerate 30 -i out/f%04d.png -i mix.wav -vf scale=W:H(even) -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest out.mp4`.
