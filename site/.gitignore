@@ -1,0 +1,5 @@
+# full kit and check output stay local
+shots/
+.taste-skill/
+img/*.png
+assets/
