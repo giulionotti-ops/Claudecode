@@ -19,7 +19,9 @@ and runs Neesmo as a systemd service on 127.0.0.1:8080. The skill pack list is `
 
 ## Run it (on the laptop/server where VoiceStudio runs)
 
-Needs: Python 3.11+, [uv](https://docs.astral.sh/uv/), Claude Code signed in (`claude` → log in), VoiceStudio running.
+Needs: Python 3.11+, [uv](https://docs.astral.sh/uv/), and Claude Code signed in with your own Claude plan or API key (`claude` → log in). Claude usage is billed by Anthropic — it is not included with Neesmo.
+
+Optional: [VoiceStudio](https://github.com/debpalash/VoiceStudio) running, only if you want to talk to Neesmo by voice. Without it, Neesmo still answers in text and the video studio works the same.
 
 ```bash
 cd vega
