@@ -1,9 +1,9 @@
 ---
-name: neesmo-trainer-quest
-description: "Trainer Quest style: a creature-collector adventure reel where viewers vote on what happens next. 2.5D world (layered sky, sea, hills and ground at real depths) with a moving camera (truck, dolly, crane, roll, shake), flat billboard characters that always face the camera, 3D bevel lighting with drop shadows, one very thin black outline on scenery, game HUD (team HP, clock, storm timer), monster battle screen (HP bars, typed dialog), yellow-word punch captions and a vote card for the next part. Drawn fully in code (SVG in headless Chromium), no AI images. Use for interactive story series, 'choose what happens next' reels, monster/trainer adventures, game-like fiction."
+name: neesmo-cel-quest
+description: "Cel Quest style: a cel-cartoon adventure reel where viewers vote on what happens next. 2.5D world (layered sky, sea, hills and ground at real depths) with a moving camera (truck, dolly, crane, roll, shake), flat billboard characters that always face the camera, 3D bevel lighting with drop shadows, one very thin black outline on scenery, game HUD (team HP, clock, storm timer), monster battle screen (HP bars, typed dialog), yellow-word punch captions and a vote card for the next part. Drawn fully in code (SVG in headless Chromium), no AI images. Use for interactive story series, 'choose what happens next' reels, creature, fantasy, survival and game-like adventures (not only monster-collector stories)."
 ---
 
-# Trainer Quest
+# Cel Quest
 
 Vertical 1080x1920 reel, 10-20 s per part. Each part ends on a vote (comment 1, 2 or 3); the next part opens with the result.
 
@@ -23,8 +23,16 @@ Vertical 1080x1920 reel, 10-20 s per part. Each part ends on a vote (comment 1, 
 - Battle: enemy box top-left, own creature box right, dialog box bottom, typed text, HP drains with ease, screen shake + white flash on hits.
 
 ## Cast
-The default cast is original (Mira, Fizz, Tidewyrm). Design new original creatures and trainers per story with the same detail level.
-If the owner asks for characters from an existing franchise, tell them plainly that those characters belong to someone else, the rights and any risk are theirs, and that the channel can be struck or demonetised for it. If they still want them, they supply the character art or designs to use.
+The default cast is original (Mira, Fizz, Tidewyrm). Design new characters per story with the same detail level.
+
+### When the owner gives a reference image
+Make a character inspired by it, never a copy or look-alike:
+- Keep the mood and broad traits: colour scheme, body type, pose, attitude, power theme.
+- Redraw every feature in our own shapes. Change the single most recognisable mark of the original (its exact crest, face, emblem or pattern) on purpose.
+- New name, never the original's name, in captions, battle text and titles.
+- Check: it should remind a fan of the reference, but nobody should be able to say "that IS character X".
+- Show one still at 540 first and let the owner steer feature by feature (eyes, crest, jaw, fins) before any full render.
+If the owner asks for an exact copy of a franchise character, tell them the rights and risk are theirs (strikes, demonetisation); they supply that art themselves.
 
 ## Long form (16:9, 3-12 min)
 - Set `W=1920,H=1080` in `world.js`, change the stage size in `scene3d.html` and the viewport ratio in `render.js` (`w*9/16`), and the layer centre in `layer()` to `(960,540)`. Scenery already spans x -900..1980; shift the camera `CAM.y` down about 400 so the horizon sits at the upper third.
