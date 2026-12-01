@@ -44,3 +44,7 @@ If the owner asks for an exact copy of a franchise character, tell them the righ
 1. Write the lines (hook, stakes, reveal, battle, low-HP cliffhanger, vote with 3 options). Make the voice with the channel's voice tool, speed 1.1x, save `voice/f1..fN.wav`, write `timing.json` + `timing.js` (`window.TM={lines,starts,end}`).
 2. Rewrite `shots3d.js` for the story. Render stills at 540 for each shot, check them, fix.
 3. Full render at the target width, `python3 mix.py`, then `ffmpeg -framerate 30 -i out/f%04d.png -i mix.wav -vf scale=W:H(even) -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest out.mp4`.
+
+## Harbour-dock look (engine/dock.js)
+
+Dusk harbour scene: big ship wall with tiers, portholes and lifeboats, wide dark plank deck, crates, soft-shaded thin-outlined characters, HUD boxes, dark-teal dialog box, smoke puff, bold white/yellow captions. Render with `SCENE=scene_dock.html node render.js 1080 out 1` (`?mode=b` for dialog + smoke). Stills in `examples/dock_a.png`, `dock_b.png`. Use original ship name, characters and creatures only.
