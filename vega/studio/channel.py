@@ -82,6 +82,7 @@ def paths(aid: str) -> dict[str, Path]:
     n = d / "neesmo"
     return {"dir": d, "n": n, "brief": n / "brief.md", "style": n / "style.json", "lessons": n / "lessons.md",
             "board": n / "board.md", "requests": n / "requests.md", "queue": n / "queue.json",
+            "feedback": n / "feedback.md",
             "events": n / "events.jsonl", "prompts": n / "prompts", "videos": d / "videos",
             "inspiration": d / "inspiration", "stats": n / "stats.json"}
 
@@ -141,6 +142,17 @@ def add_request(aid: str, text: str, source: str = "owner") -> None:
     with open(p, "a") as f:
         f.write(f"- [ ] {dt.datetime.now().strftime('%Y-%m-%d %H:%M')} ({source}): {text.strip()}\n")
     event(aid, "request", f"New request: {text.strip()[:140]}")
+
+
+def remember_feedback(aid: str, vid: str, decision: str, note: str = "") -> None:
+    """Keep the owner's verdict on a video as a lasting lesson, so the marketer writes the next script closer to
+    what the owner wants. Append-only; the marketer reads the last ~40 lines."""
+    verb = {"approve": "liked", "changes": "wanted changes", "reject": "rejected"}.get(decision, decision)
+    line = f"- [{dt.date.today().isoformat()}] {vid} {verb}" + (f": {note.strip()}" if note.strip() else "")
+    p = paths(aid)["feedback"]
+    p.parent.mkdir(parents=True, exist_ok=True)
+    with open(p, "a") as f:
+        f.write(line + "\n")
 
 
 def queue(aid: str) -> list[dict]:
@@ -227,9 +239,10 @@ def _write_claude_md(p: dict) -> None:
         "with its brief in `neesmo/prompts/`:\n"
         "- **Marketer**: ideas, hooks, script, title.\n"
         "- **Producer**: makes the video (voice, picture, sound, render).\n"
-        "- **Supervisor**: directs before production (reviews the script, writes `shotlist.json`, a shot-by-shot plan\n"
-        "  with camera, light, VFX and sound, from `neesmo/prompts/director.md`), then checks every video before the\n"
-        "  owner sees it and sends it back with fixes when needed. It learns from `neesmo/director/playbook.md`.\n"
+        "- **Supervisor**: directs before production (takes the marketer's script as written and turns it into\n"
+        "  `shotlist.json`, a shot-by-shot plan with camera, light, VFX and sound, from `neesmo/prompts/director.md`),\n"
+        "  then checks every finished video before the owner sees it and sends it back with fixes when needed. The\n"
+        "  script itself is never scored or sent back; the marketer learns from the owner's `neesmo/feedback.md`.\n"
         "- **Analyst**: reads the views and writes what works into `neesmo/lessons.md`.\n"
         "The Director steers them through `neesmo/board.md` (one line, `@role NNN: ...` or `@marketer next: ...`)\n"
         "and turns owner wishes into open items in `neesmo/requests.md`. It does not make videos itself.\n\n"
