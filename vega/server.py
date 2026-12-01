@@ -262,9 +262,20 @@ RL_API = int(os.environ.get("NEESMO_RL_API", "300"))    # general /api/* calls p
 RL_PAID = int(os.environ.get("NEESMO_RL_PAID", "40"))   # chat/speak/transcribe/upload per IP per minute (these cost money)
 
 
+TRUST_PROXY = os.environ.get("NEESMO_TRUST_PROXY") == "1"   # set to 1 only when behind Caddy/Cloudflare
+
+
 def _client_ip(request: Request) -> str:
-    xff = request.headers.get("x-forwarded-for", "")
-    return xff.split(",")[0].strip() if xff else (request.client.host if request.client else "?")
+    # Default (direct / localhost): trust only the socket peer — X-Forwarded-* is client-spoofable,
+    # so trusting it would let anyone slip the rate limit by rotating the header.
+    if TRUST_PROXY:
+        cf = request.headers.get("cf-connecting-ip", "").strip()
+        if cf:
+            return cf                                   # Cloudflare's verified client IP
+        xff = request.headers.get("x-forwarded-for", "")
+        if xff:
+            return xff.split(",")[-1].strip()           # nearest trusted proxy's hop, not the client's forged first entry
+    return request.client.host if request.client else "?"
 
 
 @app.middleware("http")

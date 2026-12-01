@@ -138,8 +138,13 @@ def make_handler(svc: Service):
                                  f"<p>Questions? Email {html.escape(svc.support)}.</p>"))
 
         def _ip(self) -> str:
-            fwd = self.headers.get("X-Forwarded-For", "")
-            return (fwd.split(",")[0].strip() if fwd else "") or (self.client_address[0] if self.client_address else "?")
+            # Trust X-Forwarded-For only behind a proxy (NEESMO_TRUST_PROXY=1), and take the nearest
+            # proxy's hop — the client's own forged first entry must never set the rate-limit key.
+            if os.environ.get("NEESMO_TRUST_PROXY") == "1":
+                fwd = self.headers.get("X-Forwarded-For", "")
+                if fwd:
+                    return fwd.split(",")[-1].strip()
+            return self.client_address[0] if self.client_address else "?"
 
         def do_GET(self):
             u = urllib.parse.urlparse(self.path)
