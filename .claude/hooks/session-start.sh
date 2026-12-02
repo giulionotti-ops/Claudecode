@@ -52,3 +52,17 @@ fi
 if ! command -v graphify >/dev/null 2>&1; then
   uv tool install graphifyy
 fi
+
+# Code Mode: experimental. Claude Code only reads this var from user settings.json
+# (it ignores it in project settings), and cloud containers wipe global config, so
+# write it here each session. Takes effect from the next Claude launch.
+python3 - <<'PY' || true
+import json, os
+p = os.path.expanduser("~/.claude/settings.json")
+try:
+    d = json.load(open(p))
+except Exception:
+    d = {}
+d.setdefault("env", {})["CLAUDE_CODE_EXPERIMENTAL_CODE_MODE"] = "1"
+json.dump(d, open(p, "w"), indent=2)
+PY
