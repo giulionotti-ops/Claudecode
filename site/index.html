@@ -70,7 +70,7 @@ section{padding:clamp(56px,8vw,112px) 0;position:relative}
 .intro__cue::after{content:"";position:absolute;left:50%;top:6px;width:4px;height:7px;margin-left:-2px;border-radius:3px;background:var(--ink);animation:wheel 1.6s infinite}
 .intro-on .hero:not(.go) .w,.intro-on .hero:not(.go) .fadein{animation-play-state:paused}
 .nav__links{display:flex;align-items:center;gap:2px}
-.nav__links a{text-decoration:none;color:var(--ink);font-size:14px;font-weight:500;padding:8px 13px;border-radius:999px;transition:background .2s}
+.nav__links a{text-decoration:none;color:var(--ink);font-size:14px;font-weight:500;padding:8px 13px;border-radius:999px;transition:background .2s;white-space:nowrap}
 .nav__links a:hover{background:rgba(255,255,255,.1)}
 .nav__links .btn{color:#17110E;margin-left:6px;padding:10px 20px}
 .nav__links .btn:hover{background:#fff;color:#17110E}
@@ -360,8 +360,8 @@ footer a{color:var(--mut)}footer a:hover{color:var(--green)}footer nav{display:f
   <div class="nav__bar glass">
     <a class="logo" href="#top">Neesmo</a>
     <nav class="nav__links" aria-label="Main">
-      <a href="#crew">The studio</a><a href="#pipeline">How it works</a><a href="#boss">You approve</a><a href="#setup">Setup</a><a href="#faq">FAQ</a>
-      <a class="btn" href="#pricing">Get your Studio</a>
+      <a href="#crew">Crew</a><a href="#pipeline">Pipeline</a><a href="#boss">Approval</a><a href="#setup" data-noi18n>Setup</a><a href="#faq">FAQ</a>
+      <a class="btn" href="#pricing">Get Studio</a>
       <button type="button" id="langbtn" class="langbtn" aria-label="Language" data-noi18n></button>
     </nav>
   </div>
@@ -412,6 +412,44 @@ footer a{color:var(--mut)}footer a:hover{color:var(--green)}footer nav{display:f
       <article class="card glass rv tilt" style="--i:3"><span class="role__n">04</span><div class="role__ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div><h3>Supervisor</h3><p>Directs every shot before filming, like a film set: camera, light, effects and sound. Then checks the cut.</p></article>
       <article class="card glass rv tilt" style="--i:4"><span class="role__n">05</span><div class="role__ic"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></div><h3>Analyst</h3><p>Reads the views and learns what works.</p></article>
     </div>
+  </div>
+</section>
+
+<!-- STYLES -->
+<style>
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin:14px 0 6px;align-items:start}
+.scard{margin:0;padding:0;border-radius:16px;overflow:hidden}
+.scard img{display:block;width:100%;height:auto;background:rgba(243,233,223,.04)}
+.scard figcaption{padding:10px 13px;font-weight:600;font-size:14px}
+.sh{margin:28px 0 4px;font-size:1.05rem;font-weight:700}
+.scredit{max-width:640px;margin:14px 0 0;font-size:13px}
+.scredit a{color:var(--or)}
+</style>
+<section id="styles" aria-labelledby="styles-h">
+  <div class="wrap">
+    <div class="head rv center"><span class="eyebrow">Styles</span><h2 id="styles-h">Pick a look for your channel.</h2><p class="lead">Neesmo draws your avatar, banner and posters in the style you choose. A few of them:</p></div>
+
+    <h3 class="sh rv">Made with Neesmo</h3>
+    <div class="sgrid">
+      <figure class="scard glass rv" style="--i:0"><img src="img/styles/mine/mouse-tower.webp" alt="Caricature Cartoon style" width="760" height="475" loading="lazy"><figcaption>Caricature Cartoon</figcaption></figure>
+      <figure class="scard glass rv" style="--i:1"><img src="img/styles/mine/trainer.webp" alt="2D Cast, 3D World style" width="760" height="475" loading="lazy"><figcaption>2D Cast, 3D World</figcaption></figure>
+      <figure class="scard glass rv" style="--i:2"><img src="img/styles/mine/blueprint.webp" alt="Blueprint Explainer style" width="760" height="475" loading="lazy"><figcaption>Blueprint Explainer</figcaption></figure>
+      <figure class="scard glass rv" style="--i:3"><img src="img/styles/mine/board.webp" alt="Stained Glass style" width="760" height="475" loading="lazy"><figcaption>Stained Glass</figcaption></figure>
+    </div>
+
+    <h3 class="sh rv">Style library</h3>
+    <div class="sgrid">
+      <figure class="scard glass rv" style="--i:0"><img src="img/styles/lib/ukiyoe.webp" alt="Ukiyo-e style" loading="lazy"><figcaption>Ukiyo-e</figcaption></figure>
+      <figure class="scard glass rv" style="--i:1"><img src="img/styles/lib/pixel-rpg.webp" alt="Pixel RPG style" loading="lazy"><figcaption>Pixel RPG</figcaption></figure>
+      <figure class="scard glass rv" style="--i:2"><img src="img/styles/lib/neon-tubes.webp" alt="Neon Tubes style" loading="lazy"><figcaption>Neon Tubes</figcaption></figure>
+      <figure class="scard glass rv" style="--i:3"><img src="img/styles/lib/engraving.webp" alt="Engraving style" loading="lazy"><figcaption>Engraving</figcaption></figure>
+      <figure class="scard glass rv" style="--i:4"><img src="img/styles/lib/isometric-picture-book.webp" alt="Isometric Picture Book style" loading="lazy"><figcaption>Isometric Picture Book</figcaption></figure>
+      <figure class="scard glass rv" style="--i:5"><img src="img/styles/lib/art-deco.webp" alt="Art Deco style" loading="lazy"><figcaption>Art Deco</figcaption></figure>
+      <figure class="scard glass rv" style="--i:6"><img src="img/styles/lib/pop-art.webp" alt="Pop Art style" loading="lazy"><figcaption>Pop Art</figcaption></figure>
+      <figure class="scard glass rv" style="--i:7"><img src="img/styles/lib/watercolor.webp" alt="Watercolour style" loading="lazy"><figcaption>Watercolour</figcaption></figure>
+      <figure class="scard glass rv" style="--i:8"><img src="img/styles/lib/comic-history.webp" alt="Comic History style" loading="lazy"><figcaption>Comic History</figcaption></figure>
+    </div>
+    <p class="scredit muted rv">Style-library previews from the Lemo-Opuscar pack, used under CC BY 4.0. <a href="https://github.com/lemomo-ai/lemo-opuscar" rel="noopener">github.com/lemomo-ai/lemo-opuscar</a></p>
   </div>
 </section>
 
@@ -553,44 +591,6 @@ footer a{color:var(--mut)}footer a:hover{color:var(--green)}footer nav{display:f
         <figure class="glass rv from-r" style="margin:18px 0 0;padding:10px;border-radius:22px"><img src="img/app-styles.webp" alt="Neesmo offers three video styles with poster pictures, hooks and voices. You pick one." width="1600" height="1349" loading="lazy" style="display:block;width:100%;height:auto;border-radius:14px"><figcaption class="muted" style="font-size:.9rem;padding:10px 6px 2px">After the warm-up Neesmo suggests 3 styles with poster pictures. You pick one, or ask for 3 others.</figcaption></figure>
       </div>
     </div>
-  </div>
-</section>
-
-<!-- STYLES -->
-<style>
-.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin:14px 0 6px}
-.scard{margin:0;padding:0;border-radius:16px;overflow:hidden}
-.scard img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:rgba(243,233,223,.04)}
-.scard figcaption{padding:10px 13px;font-weight:600;font-size:14px}
-.sh{margin:28px 0 4px;font-size:1.05rem;font-weight:700}
-.scredit{max-width:640px;margin:14px 0 0;font-size:13px}
-.scredit a{color:var(--or)}
-</style>
-<section id="styles" aria-labelledby="styles-h">
-  <div class="wrap">
-    <div class="head rv center"><span class="eyebrow">Styles</span><h2 id="styles-h">Pick a look for your channel.</h2><p class="lead">Neesmo draws your avatar, banner and posters in the style you choose. A few of them:</p></div>
-
-    <h3 class="sh rv">Made with Neesmo</h3>
-    <div class="sgrid">
-      <figure class="scard glass rv" style="--i:0"><img src="img/styles/mine/mouse-tower.webp" alt="Cel Cartoon style" width="760" height="475" loading="lazy"><figcaption>Cel Cartoon</figcaption></figure>
-      <figure class="scard glass rv" style="--i:1"><img src="img/styles/mine/trainer.webp" alt="Monster Battle style" width="760" height="475" loading="lazy"><figcaption>Monster Battle</figcaption></figure>
-      <figure class="scard glass rv" style="--i:2"><img src="img/styles/mine/blueprint.webp" alt="Blueprint Explainer style" width="760" height="475" loading="lazy"><figcaption>Blueprint Explainer</figcaption></figure>
-      <figure class="scard glass rv" style="--i:3"><img src="img/styles/mine/board.webp" alt="Stained Glass style" width="760" height="475" loading="lazy"><figcaption>Stained Glass</figcaption></figure>
-    </div>
-
-    <h3 class="sh rv">Style library</h3>
-    <div class="sgrid">
-      <figure class="scard glass rv" style="--i:0"><img src="img/styles/lib/ukiyoe.webp" alt="Ukiyo-e style" loading="lazy"><figcaption>Ukiyo-e</figcaption></figure>
-      <figure class="scard glass rv" style="--i:1"><img src="img/styles/lib/pixel-rpg.webp" alt="Pixel RPG style" loading="lazy"><figcaption>Pixel RPG</figcaption></figure>
-      <figure class="scard glass rv" style="--i:2"><img src="img/styles/lib/neon-tubes.webp" alt="Neon Tubes style" loading="lazy"><figcaption>Neon Tubes</figcaption></figure>
-      <figure class="scard glass rv" style="--i:3"><img src="img/styles/lib/engraving.webp" alt="Engraving style" loading="lazy"><figcaption>Engraving</figcaption></figure>
-      <figure class="scard glass rv" style="--i:4"><img src="img/styles/lib/isometric-picture-book.webp" alt="Isometric Picture Book style" loading="lazy"><figcaption>Isometric Picture Book</figcaption></figure>
-      <figure class="scard glass rv" style="--i:5"><img src="img/styles/lib/art-deco.webp" alt="Art Deco style" loading="lazy"><figcaption>Art Deco</figcaption></figure>
-      <figure class="scard glass rv" style="--i:6"><img src="img/styles/lib/pop-art.webp" alt="Pop Art style" loading="lazy"><figcaption>Pop Art</figcaption></figure>
-      <figure class="scard glass rv" style="--i:7"><img src="img/styles/lib/watercolor.webp" alt="Watercolour style" loading="lazy"><figcaption>Watercolour</figcaption></figure>
-      <figure class="scard glass rv" style="--i:8"><img src="img/styles/lib/comic-history.webp" alt="Comic History style" loading="lazy"><figcaption>Comic History</figcaption></figure>
-    </div>
-    <p class="scredit muted rv">Style-library previews from the Lemo-Opuscar pack, used under CC BY 4.0. <a href="https://github.com/lemomo-ai/lemo-opuscar" rel="noopener">github.com/lemomo-ai/lemo-opuscar</a></p>
   </div>
 </section>
 
