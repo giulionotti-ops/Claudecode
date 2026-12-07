@@ -341,7 +341,7 @@ const END=()=>VH*0.4,FLOOR=74,WALL=6,BEND=1100,STRIP=innerWidth<760?24:16,INTRO=
 // where the colour changes, both panels fade to the colour halfway between them
 for(let i=2;i<pns.length;i++){const c=[pns[i-1],pns[i]].map(p=>getComputedStyle(p).backgroundColor.match(/\d+/g).map(Number));
   if(c[0]+''!==c[1]+''){const m=`rgb(${c[0].map((v,k)=>(v+c[1][k])>>1)})`;pns[i-1].style.setProperty('--bot',m);pns[i].style.setProperty('--top',m)}}
-let hs=[],cum=[],total=0,strips=[],VH=innerHeight,VW=innerWidth,key='';
+let hs=[],cum=[],total=0,strips=[],VH=document.documentElement.clientHeight||innerHeight,VW=document.documentElement.clientWidth||innerWidth,key='';
 // floor lives in its own 3D layer, painted first: panels never depth-fight the curved floor (Safari flicker)
 const floor=document.createElement('div');floor.className='floor';{const fw=document.createElement('div');fw.className='world';fw.setAttribute('aria-hidden','true');fw.appendChild(floor);world.before(fw)}
 function measure(){
@@ -452,7 +452,8 @@ function goTo(sec){if(!sec){scrollTo({top:0,behavior:'smooth'});return}const i=p
 document.querySelectorAll('[data-go]').forEach(a=>a.onclick=ev=>{ev.preventDefault();goTo(+a.dataset.go)});
 
 // phones fire resize when the address bar slides: ignore small height-only changes
-const remeasure=()=>{const w=innerWidth,h=innerHeight;if(w===VW&&Math.abs(h-VH)<160&&strips.length)return;VW=w;VH=h;if(measure())draw();else dirty=true};
+// pinch-zoom (iOS reports the zoomed size as innerWidth): leave the layout alone while zoomed
+const remeasure=()=>{if(window.visualViewport&&visualViewport.scale>1.02)return;const de=document.documentElement,w=de.clientWidth||innerWidth,h=de.clientHeight||innerHeight;if(w===VW&&Math.abs(h-VH)<160&&strips.length)return;VW=w;VH=h;if(measure())draw();else dirty=true};
 addEventListener('resize',remeasure);addEventListener('load',()=>{if(measure())draw()});
 new ResizeObserver(()=>{if(measure())draw()}).observe(world.querySelector('.hero'));
 document.fonts&&document.fonts.ready.then(()=>{if(measure())draw()});
