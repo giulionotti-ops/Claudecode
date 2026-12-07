@@ -139,7 +139,7 @@ img{height:auto}
 .tier .tag{position:absolute;top:-13px;left:20px;background:var(--or);color:#1a0f08;font:600 12px "Geist Mono";padding:4px 10px;border-radius:999px;letter-spacing:.04em}
 .b-cr .buy.ghost{background:transparent;border:2px solid #1a0f08;color:#1a0f08}
 .fine{font-size:14px;opacity:.7;margin-top:16px}
-@media (max-width:820px){.tiers{grid-template-columns:1fr;gap:22px}}
+@media (max-width:820px){.tiers{grid-template-columns:1fr;gap:16px}.tier{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 12px;padding:14px 16px}.tier h3{font-size:15px;margin:0}.tier .amt{grid-column:2;grid-row:1/3;font-size:34px}.tier .amt s{font-size:15px}.tier p:not(.amt){font-size:12.5px;line-height:1.35}.tier .buy{grid-column:1/-1;margin-top:8px;min-height:0;padding:10px;font-size:15px}}
 .ok{font-size:44px;color:#0d9b6f}
 .hint{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);font:12px "Geist Mono";color:var(--mut);z-index:20;transition:opacity .4s}
 @media (max-width:760px){
@@ -163,7 +163,7 @@ img{height:auto}
 <div class="stage">
  <div class="world" id="world">
   <div class="pn hero" data-sec="0">
-   <div class="hero-in stand">
+   <div class="hero-in">
     <div>
      <h1>Reżyser.<br>Studia. <em>Mniej tokenów.</em></h1>
      <p class="kicker who">Neesmo dla Claude Code</p>
@@ -177,7 +177,7 @@ img{height:auto}
    </div>
   </div>
   <div class="pn b-lean" data-sec="1" id="lean">
-   <h2 class="ttl stand">Zwinny<span class="vh">: Claude Code, który używa mniej tokenów</span></h2>
+   <h2 class="ttl">Zwinny<span class="vh">: Claude Code, który używa mniej tokenów</span></h2>
    <p class="lead mut">Neesmo konfiguruje Claude, aby używał jak najmniej tokenów, dzięki czemu Twój plan starcza cały miesiąc.</p>
   </div>
   <div class="pn b-lean" data-sec="1">
@@ -197,17 +197,17 @@ img{height:auto}
    </div>
   </div>
   <div class="pn b-or" data-sec="2" id="director">
-   <h2 class="ttl stand">Reżyser<span class="vh">: AI reżyser wideo dla YouTube i Instagram</span></h2>
+   <h2 class="ttl">Reżyser<span class="vh">: AI reżyser wideo dla YouTube i Instagram</span></h2>
    <p class="lead mut">Reżyser twoich wideo. Planowane, deleguje zadania ekipie i pyta cię, zanim coś zostanie opublikowane.</p>
   </div>
   <div class="pn b-or" data-sec="2">
    <div class="boss">
     <div>
-     <h3 class="h3x stand">Zatwierdź ze swojego telefonu.</h3>
+     <h3 class="h3x">Zatwierdź ze swojego telefonu.</h3>
      <p class="lead">Przez pierwszy tydzień każdy film czeka na twoje OK. Potem Neesmo pyta, czy może sam planować. Możesz to w każdej chwili wyłączyć.</p>
      <ul class="ticks"><li>Powiadomienia tylko o tym, co ważne: nowe filmy i istotne rzeczy.</li><li>Dodaj go na ekran główny iPhone'a lub zainstaluj na Androidzie, z powiadomieniami push.</li><li>Dostęp przez tunel Cloudflare lub własną prywatną sieć. Każde urządzenie loguje się raz, na rok.</li></ul>
     </div>
-    <img class="lift stand" style="--z:0" src="/img/app-phone.webp" alt="Neesmo na iPhone: pierścień i karty agenta" width="780" height="1328" decoding="async" fetchpriority="low">
+    <img class="lift" style="--z:0" src="/img/app-phone.webp" alt="Neesmo na iPhone: pierścień i karty agenta" width="780" height="1328" decoding="async" fetchpriority="low">
    </div>
   </div>
   <div class="pn b-or" data-sec="2">
@@ -219,7 +219,7 @@ img{height:auto}
    </div>
   </div>
   <div class="pn b-or" data-sec="2">
-   <h3 class="h3x stand">Ekipa dowiaduje się, co działa.</h3>
+   <h3 class="h3x">Ekipa dowiaduje się, co działa.</h3>
    <div class="row">
     <div class="lessons">
      <div class="card lift" style="--z:30px"><p>Hooki zaczynające się od pytania utrzymują więcej widzów po 3 sekundach.</p><span class="badge">Przykładowa lekcja</span></div>
@@ -231,7 +231,7 @@ img{height:auto}
    </div>
   </div>
   <div class="pn b-or" data-sec="2">
-   <h3 class="h3x stand">Pełna kreatywna ekipa.</h3>
+   <h3 class="h3x">Pełna kreatywna ekipa.</h3>
    <p class="lead" style="margin:-6px 0 22px">Jeden film, zrobiony jak w kinie. Każdy krok ma swojego opiekuna.</p>
    <div class="flow">
     <div class="card lift" style="--z:20px"><span class="n">1</span><small>Marketer</small><h3>Pomysł</h3><p>Pokój scenarzystów znajduje kolejny pomysł na twój kanał.</p></div>
@@ -246,16 +246,16 @@ img{height:auto}
   </div>
   <div class="pn b-or" data-sec="2">
    <div class="row">
-    <img class="shot lift stand" style="--z:0" src="/img/app-desktop.webp" alt="Zrzut ekranu aplikacji Neesmo na pulpicie dla Claude Code" width="1600" height="1000" decoding="async" fetchpriority="low">
+    <img class="shot lift" style="--z:0" src="/img/app-desktop.webp" alt="Zrzut ekranu aplikacji Neesmo na pulpicie dla Claude Code" width="1600" height="1000" decoding="async" fetchpriority="low">
     <div><h3 class="h3x" style="margin-bottom:10px;font-size:clamp(28px,3vw,40px)">Ostatnie słowo należy do ciebie.</h3><p style="font-size:20px;line-height:1.4">Nic nie zostanie opublikowane bez twojej zgody.</p></div>
    </div>
   </div>
   <div class="pn b-gr" data-sec="3" id="studios">
-   <h2 class="ttl stand">Studia<span class="vh">: dziesiątki gotowych stylów wideo</span></h2>
+   <h2 class="ttl">Studia<span class="vh">: dziesiątki gotowych stylów wideo</span></h2>
    <p class="lead mut">Dziesiątki gotowych studiów. Wybierz wygląd, a ekipa nakręci w nim.</p>
   </div>
   <div class="pn b-gr" data-sec="3">
-   <h3 class="h3x stand">YouTube i Socials.</h3>
+   <h3 class="h3x">YouTube i Socials.</h3>
    <div class="two">
     <div class="card lift" style="--z:30px"><h3>YouTube Studio</h3><p>Agent kanału z marketerem, producentem, koordynatorem i analitykiem.</p><ul><li>Pisze, tworzy, sprawdza i planuje twoje filmy</li><li>Awatar i baner narysowane w wybranym przez ciebie stylu</li><li>Uczy się na podstawie liczb każdego wideo</li></ul></div>
     <div class="card lift" style="--z:50px"><h3>Socials Studio</h3><p>Ta sama ekipa dla jednego konta: każdy film publikowany jest jednocześnie na Instagram Reels, Facebook Reels i Snapchat Spotlight.</p><ul><li>Pisze, tworzy, sprawdza i planuje twoje posty</li><li>Awatar narysowany w wybranym przez ciebie stylu</li><li>Uczy się na podstawie liczb każdego posta</li></ul></div>
@@ -286,7 +286,7 @@ img{height:auto}
 </div>
   </div>
   <div class="pn b-dk" data-sec="4" id="setup">
-   <h2 class="ttl stand">Konfiguracja<span class="vh">: od instalacji do pierwszego filmu</span></h2>
+   <h2 class="ttl">Konfiguracja<span class="vh">: od instalacji do pierwszego filmu</span></h2>
    <p class="lead mut">Od konfiguracji do pierwszego filmu. Neesmo podpowie ci, co robić na każdym etapie.</p>
   </div>
   <div class="pn b-dk" data-sec="4">
@@ -295,7 +295,7 @@ img{height:auto}
      <div class="dim">$ ./install.sh</div><div><span class="ok">ok</span>tmux</div><div><span class="ok">ok</span>OmniRoute</div><div><span class="ok">ok</span>graphify</div><div><span class="ok">ok</span>claude-mem</div><div><span class="ok">ok</span>jaskiniowiec</div><div><span class="ok">ok</span>umiejętności marketingowe</div><div><span class="ok">ok</span>umiejętności wideo</div><div class="dim">Neesmo działa</div>
      <small>Uruchom ./install.sh raz. Wszystko, co instaluje, jest darmowe i open source. Logowanie (GitHub, YouTube, Instagram) przebiega krok po kroku.</small>
     </div>
-    <img class="shot lift stand" style="--z:0" src="/img/app-styles2.webp" alt="Neesmo oferuje trzy style wideo z plakatowymi obrazami, chwytliwymi hookami i głosami. Ty wybierasz jeden." width="1600" height="1349" decoding="async" fetchpriority="low">
+    <img class="shot lift" style="--z:0" src="/img/app-styles2.webp" alt="Neesmo oferuje trzy style wideo z plakatowymi obrazami, chwytliwymi hookami i głosami. Ty wybierasz jeden." width="1600" height="1349" decoding="async" fetchpriority="low">
    </div>
   </div>
   <div class="pn b-dk" data-sec="4">
@@ -309,12 +309,12 @@ img{height:auto}
    </div>
   </div>
   <div class="pn b-cr" data-sec="5" id="price">
-   <h2 class="ttl stand" style="text-shadow:none">€59<span class="vh">, kup raz, każda aktualizacja gratis</span></h2>
+   <h2 class="ttl" style="text-shadow:none">€59<span class="vh">, kup raz, każda aktualizacja gratis</span></h2>
    <p class="lead">Dwa studia: YouTube i Socials. 59 € każde albo oba za 89 €.</p>
    <p class="lead">Płacisz raz, każda aktualizacja za darmo. Narzędzie wideo za 25 € miesięcznie kosztuje 300 € rocznie; Neesmo kosztuje 59 €, jednorazowo.</p>
   </div>
   <div class="pn b-cr" data-sec="5">
-   <div class="tiers stand">
+   <div class="tiers">
     <div class="tier card lift" style="--z:20px"><h3>YouTube Studio</h3><p class="amt">€59</p><p>Długie filmy i Shorts dla Twojego kanału YouTube.</p><a class="buy" data-buy href="https://buy.polar.sh/polar_cl_DCnfkAy8dftYHuNWLelVda76jx4qB55SALwEQ2LaW6C">Kup teraz</a></div>
     <div class="tier card best lift" style="--z:50px"><span class="tag">Najlepsza oferta</span><h3>Oba studia</h3><p class="amt">€89<s>€118</s></p><p>YouTube i Socials razem. Oszczędzasz 29 €.</p><a class="buy" data-buy-both href="https://buy.polar.sh/polar_cl_7GEgq2WmgLuCyeZTqYvS6DycoaYrdbhkJHepQ1X5lpB">Kup teraz</a></div>
     <div class="tier card lift" style="--z:20px"><h3>Socials Studio</h3><p class="amt">€59</p><p>Każdy film trafia jednocześnie na Instagram, Facebook i Snapchat.</p><a class="buy ghost" data-buy-ig href="https://buy.polar.sh/polar_cl_NbLgBtQiQbnKfd2UEMmy6rD7clxII6uwZF6t01zwPOX">Kup teraz</a></div>
