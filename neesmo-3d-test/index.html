@@ -28,15 +28,16 @@ a{color:inherit;text-decoration:none}
 .stage{position:fixed;inset:0;perspective:1000px;perspective-origin:50% 8%;overflow:hidden}
 .world{position:absolute;left:50%;bottom:0;width:min(1180px,100vw);height:0;transform:translateX(-50%);transform-style:preserve-3d}
 .pn{position:absolute;left:0;right:0;bottom:0;padding:34px 7%;transform-origin:50% 100%;transform-style:preserve-3d;will-change:transform}
+.floor{position:absolute;inset:0;transform-style:preserve-3d}.floor i{position:absolute;left:0;right:0;bottom:0;transform-origin:50% 100%;backface-visibility:hidden}
 .stand{transform-origin:50% 100%;transform:rotateX(calc(-1*var(--tilt)));transform-style:preserve-3d}
 .lift{transform:translateZ(var(--z,40px))}
 .hero{height:100vh;background:radial-gradient(120% 90% at 70% 40%,#3a2418,#17110E 70%);display:flex;align-items:center}
 .fade{height:220px;padding:0}
-.f-dl{background:linear-gradient(#3B2418,#17110E)}.f-lo{background:linear-gradient(var(--or),#3B2418)}
-.f-og{background:linear-gradient(#0d5a43,var(--or))}.f-gc{background:linear-gradient(#EDE2D6,#0d5a43)}
+.f-dl{background:linear-gradient(#3B2418,#17110E) #17110E}.f-lo{background:linear-gradient(var(--or),#3B2418) #3B2418}
+.f-og{background:linear-gradient(#0d5a43,var(--or)) #EF8746}.f-gc{background:linear-gradient(#EDE2D6,#0d5a43) #0d5a43}
 .b-lean{background:#3B2418}.b-or{background:var(--or);color:#1a0f08}.b-or .mut{color:#1a0f08}
 .b-gr{background:#0d5a43}.b-cr{background:#EDE2D6;color:#1a0f08}.end{height:60vh}
-.pn::after{content:"";position:absolute;inset:0;pointer-events:none;
+.pn::after{display:none;content:"";position:absolute;inset:0;pointer-events:none;
   background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:80px 80px;opacity:.18}
 /* hero */
 .hero-in{display:grid;grid-template-columns:1.1fr .9fr;gap:4vw;align-items:center;width:100%}
@@ -259,34 +260,54 @@ dialog::backdrop{background:rgba(10,6,4,.7);backdrop-filter:blur(4px)}
 
 <script>
 const world=document.getElementById('world'),pns=[...world.children],idx=[...document.querySelectorAll('.idx b')],hint=document.getElementById('hint');
-const NEAR=14,FAR=76,BEND=850,INTRO=()=>innerHeight*0.9,SPEED=1.2,D=Math.PI/180;
-let hs=[],cum=[],total=0;
+// floor under you (FLOOR deg), bending up into a wall on the horizon (WALL deg), like a quarter-pipe
+const FLOOR=74,WALL=6,BEND=1100,STRIP=16,INTRO=()=>innerHeight*0.9,SPEED=1.2,D=Math.PI/180;
+let hs=[],cum=[],total=0,strips=[];
+const floor=document.createElement('div');floor.className='floor';world.prepend(floor);
 function measure(){
   hs=pns.map(p=>p.offsetHeight);cum=[];let c=0;hs.forEach(h=>{cum.push(c);c+=h});total=c;
   document.body.style.setProperty('--scrollH',(INTRO()+(total-innerHeight*1.5)/SPEED+innerHeight)+'px');
+  // the sheet: thin strips that copy each panel's background, so the bend is smooth
+  floor.textContent='';strips=[];
+  const grid='linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px)';
+  pns.forEach((p,i)=>{
+    p.style.background='';const cs=getComputedStyle(p),img=cs.backgroundImage,col=cs.backgroundColor;
+    p.style.background='none';
+    for(let off=0;off<hs[i];off+=STRIP){
+      const last=off+STRIP>=hs[i],ext=last&&i>0?4:0;
+      const h=Math.min(STRIP+3,hs[i]-off)+ext,d=document.createElement('i');
+      const y=cum[i]+hs[i]-off-h; // distance of strip bottom from plane start (last strip dips 4px into the panel below)
+      d.style.cssText=`height:${h}px;background:${grid},${img==='none'?'none':img};background-color:${col};`+
+        `background-size:80px 80px,80px 80px,100% ${hs[i]}px;background-position:0 ${-(off)}px,0 0,0 ${-off}px;background-repeat:repeat,repeat,no-repeat`;
+      floor.appendChild(d);strips.push({el:d,s0:y,h});
+    }
+  });
 }
-// angle of the floor at distance s ahead of the camera: steep near you, flat far away = the curve
-const ang=(s,e)=>e*(NEAR+(FAR-NEAR)*(1-Math.exp(-Math.max(0,s)/BEND)));
+const ang=(s,e)=>e*(FLOOR-(FLOOR-WALL)*(1-Math.exp(-Math.max(0,s)/BEND)));
 let cur=0;
 function frame(){
   cur+=(scrollY-cur)*0.12;if(Math.abs(scrollY-cur)<.1)cur=scrollY;
   const it=INTRO(),t=Math.min(1,cur/it),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
   const cam=Math.max(0,cur-it*0.5)*SPEED;
-  // point on the curve for arc length s (s=0 at screen bottom), integrated in 12px steps
-  const pt=s=>{let y=0,z=0;const n=Math.ceil(Math.abs(s)/12)||1,ds=s/n;
-    for(let j=0;j<n;j++){const a=ang(ds*(j+.5),e)*D;y+=Math.cos(a)*ds;z-=Math.sin(a)*ds;}return[y,z]};
+  // table of curve points every 8px of arc, from behind the camera to far ahead
+  const S0=-innerHeight*1.4,S1=7000,STEP=8,N=Math.ceil((S1-S0)/STEP);
+  const ty=new Float32Array(N+1),tz=new Float32Array(N+1);
+  {const a0=ang(0,e)*D;ty[0]=Math.cos(a0)*S0;tz[0]=-Math.sin(a0)*S0;
+   for(let j=0;j<N;j++){const sm=S0+STEP*(j+.5),a=ang(sm,e)*D;ty[j+1]=ty[j]+Math.cos(a)*STEP;tz[j+1]=tz[j]-Math.sin(a)*STEP;}}
+  const pt=s=>{const f=Math.min(N,Math.max(0,(s-S0)/STEP)),j=Math.min(N-1,Math.floor(f)),u=f-j;
+    return[ty[j]+(ty[j+1]-ty[j])*u,tz[j]+(tz[j+1]-tz[j])*u]};
+  const place=(el,s0,h,lift)=>{
+    if(s0+h<S0||s0>S1){el.style.visibility='hidden';return null}
+    el.style.visibility='visible';
+    const [y0,z0]=pt(s0),[y1,z1]=pt(s0+h),a=Math.atan2(-(z1-z0),y1-y0)/D,sc=Math.hypot(y1-y0,z1-z0)/h;
+    el.style.transform=`translate3d(0,${(-y0).toFixed(1)}px,${z0.toFixed(1)}px) rotateX(${a.toFixed(2)}deg) scaleY(${sc.toFixed(4)}) translateZ(${lift}px)`;
+    return a;
+  };
+  strips.forEach(st=>place(st.el,st.s0-cam,st.h,0));
   let on=0;
-  pns.forEach((p,i)=>{
-    const s0=cum[i]-cam,s1=s0+hs[i];
-    if(s1<-innerHeight*1.3||s0>9000){p.style.visibility='hidden';return}
-    p.style.visibility='visible';
-    // panel sits on the chord of its stretch of curve
-    const [y0,z0]=pt(s0),[y1,z1]=pt(s1);
-    const a=Math.atan2(-(z1-z0),y1-y0)/D, sc=Math.hypot(y1-y0,z1-z0)/hs[i];
-    p.style.transform=`translate3d(0,${(-y0).toFixed(1)}px,${z0.toFixed(1)}px) rotateX(${a.toFixed(2)}deg) scaleY(${sc.toFixed(4)})`;
-    p.style.setProperty('--tilt',a.toFixed(2)+'deg');
-    if(s0<=innerHeight*0.3)on=+p.dataset.sec;
-  });
+  pns.forEach((p,i)=>{const s0=cum[i]-cam;if(s0+hs[i]<innerHeight*0.12){p.style.visibility='hidden';return}const a=place(p,s0,hs[i],2);
+    if(a!==null)p.style.setProperty('--tilt',a.toFixed(2)+'deg');
+    if(s0<=innerHeight*0.3)on=+p.dataset.sec;});
   idx.forEach((b,i)=>b.classList.toggle('on',i===on));
   hint.style.opacity=cur>40?0:1;
   requestAnimationFrame(frame);
