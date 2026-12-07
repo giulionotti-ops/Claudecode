@@ -71,7 +71,7 @@ a.buy{display:inline-block;text-decoration:none}
 .f-dl{background:linear-gradient(#3B2418,#17110E) #17110E}.f-lo{background:linear-gradient(var(--or),#3B2418) #3B2418}
 .f-og{background:linear-gradient(#0d5a43,var(--or)) #EF8746}.f-gd{background:linear-gradient(#1d1511,#0d5a43) #0d5a43}.f-dc{background:linear-gradient(#EDE2D6,#1d1511) #1d1511}.b-dk{background:#1d1511}
 .b-lean{background:#3B2418}.b-or{background:var(--or);color:#1a0f08}.b-or .mut{color:#1a0f08}
-.b-gr{background:#0d5a43}.b-cr{background:#EDE2D6;color:#1a0f08}.end{height:40vh}
+.b-gr{background:#0d5a43}.b-cr{background:#EDE2D6;color:#1a0f08}.egg{position:absolute;left:0;right:0;bottom:100%;height:190px;overflow:hidden;pointer-events:none}.egg-in{position:absolute;left:50%;bottom:-6px;display:flex;flex-direction:column;align-items:center;transform:translate(-50%,105%);transition:transform .7s cubic-bezier(.3,1.6,.5,1)}.egg.up .egg-in{transform:translate(-50%,0);transition-delay:.25s}.egg-say{font:900 italic 20px Archivo,sans-serif;color:#1a0f08;background:#EDE2D6;padding:6px 14px;border-radius:14px;margin-bottom:8px;opacity:0;transition:opacity .3s .9s}.egg.up .egg-say{opacity:1}.egg-eyes{animation:blink 4s infinite;transform-origin:60px 66px}@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}@media (prefers-reduced-motion:reduce){.egg-in,.egg-say{transition:none}.egg-eyes{animation:none}}
 /* hero */
 .hero-in{display:grid;grid-template-columns:1.1fr .9fr;gap:4vw;align-items:center;width:100%}
 .kicker{font:13px "Geist Mono";color:var(--green);letter-spacing:.08em;text-transform:uppercase;margin-bottom:18px}
@@ -165,7 +165,7 @@ img{height:auto}
   <a class="logo" href="#">NEESMO</a>
   <nav><a href="#lean" data-go="1">Ágil</a><a href="#director" data-go="2">Director</a><a href="#studios" data-go="3">Estudios</a><a href="#setup" data-go="4">Configuración</a><a href="#price" data-go="5">Precio</a></nav>
   <details class="lp"><summary aria-label="Idioma">ES</summary><nav class="langs" aria-label="Language" data-langs><a href="/" hreflang="en" lang="en">English</a><a href="/it/" hreflang="it" lang="it">Italiano</a><a href="/fr/" hreflang="fr" lang="fr">Français</a><a href="/de/" hreflang="de" lang="de">Deutsch</a><a href="/es/" hreflang="es" lang="es" aria-current="page">Español</a><a href="/pt/" hreflang="pt" lang="pt">Português</a><a href="/nl/" hreflang="nl" lang="nl">Nederlands</a><a href="/pl/" hreflang="pl" lang="pl">Polski</a><a href="/sv/" hreflang="sv" lang="sv">Svenska</a></nav></details>
-  <a class="buy" data-buy href="https://buy.polar.sh/polar_cl_DCnfkAy8dftYHuNWLelVda76jx4qB55SALwEQ2LaW6C">Comprar, 59 €</a>
+  <a class="buy" href="#price" data-go="5">Comprar</a>
 </header>
 
 <div class="idx" aria-hidden="true"><b class="on">Qué obtienes</b><b>Tokens ligeros</b><b>Director</b><b>Estudios</b><b>Configuración</b><b>Pagar</b></div>
@@ -216,6 +216,12 @@ img{height:auto}
    <p class="lead mut">Un director para tus videos. Planifica, asigna tareas al equipo y te pregunta antes de publicar.</p>
   </div>
   <div class="pn b-or" data-sec="2">
+   <div class="row">
+    <img class="shot lift stand" style="--z:0" src="/img/app-desktop.webp" alt="Captura de pantalla de la app de escritorio de Neesmo para Claude Code" width="1600" height="1000" decoding="async" fetchpriority="low">
+    <p style="font-size:20px;line-height:1.4">Tú apruebas. Nada se publica sin tu OK.</p>
+   </div>
+  </div>
+  <div class="pn b-or" data-sec="2">
    <h3 class="h3x stand">Un equipo creativo completo.</h3>
    <div class="crew5">
     <div class="card lift" style="--z:20px"><span class="n">01</span><h3>Director</h3><p>Dirige al equipo como un director de cine y decide qué sigue.</p></div>
@@ -223,12 +229,6 @@ img{height:auto}
     <div class="card lift" style="--z:30px"><span class="n">03</span><h3>Productor</h3><p>Guion, voz, imágenes, edición, sonido y subtítulos.</p></div>
     <div class="card lift" style="--z:60px"><span class="n">04</span><h3>Supervisor</h3><p>Planifica cada toma antes de filmar: cámara, luz, efectos y sonido. Luego revisa el corte.</p></div>
     <div class="card lift" style="--z:40px"><span class="n">05</span><h3>Analista</h3><p>Lee las visualizaciones y aprende qué funciona.</p></div>
-   </div>
-  </div>
-  <div class="pn b-or" data-sec="2">
-   <div class="row">
-    <img class="shot lift stand" style="--z:0" src="/img/app-desktop.webp" alt="Captura de pantalla de la app de escritorio de Neesmo para Claude Code" width="1600" height="1000" decoding="async" fetchpriority="low">
-    <p style="font-size:20px;line-height:1.4">Tú apruebas. Nada se publica sin tu OK.</p>
    </div>
   </div>
   <div class="pn b-or" data-sec="2">
@@ -339,6 +339,7 @@ img{height:auto}
   </div>
   <div class="pn b-cr" data-sec="5" id="price">
    <h2 class="ttl stand" style="text-shadow:none">€59<span class="vh">, compra una vez, cada actualización gratis</span></h2>
+   <p class="lead">Dos estudios: YouTube y Redes. 59 € cada uno, o los dos por 89 €.</p>
    <p class="lead">Pagas una vez y cada actualización es gratis. Una herramienta de vídeo de 25 € al mes cuesta 300 € al año; Neesmo cuesta 59 €, una sola vez.</p>
   </div>
   <div class="pn b-cr" data-sec="5">
@@ -358,20 +359,19 @@ img{height:auto}
    <!-- Social proof: when real videos made with Neesmo exist, add a "Made with Neesmo" panel here with 3 thumbnails linking to them. -->
   </div>
   <div class="pn b-cr" data-sec="5" id="checkout"><h2 style="font-family:Archivo;font-style:italic;font-weight:900;font-size:44px;margin-bottom:18px">Preguntas</h2><details class="card lift" style="--z:10px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">¿Necesito un VPS para Neesmo?</summary><p style="margin-top:8px">No. Un PC en casa con Linux funciona, y también Windows a través de WSL. Los agentes solo funcionan mientras está encendido, así que un VPS pequeño te sirve si quieres que funcionen todo el día.</p></details><details class="card lift" style="--z:10px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">¿El uso de Claude está incluido en Neesmo?</summary><p style="margin-top:8px">No. Neesmo funciona con tu Claude Code, conectado con tu propio plan de Claude o clave API. Neesmo lo configura para usar la menor cantidad de tokens posible.</p></details><details class="card lift" style="--z:10px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">¿Necesito una cuenta para comprar?</summary><p style="margin-top:8px">No. El pago es como invitado: email y tarjeta, sin contraseña. Puedes crear una cuenta después de pagar.</p></details><details class="card lift" style="--z:10px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">¿Publicará sin preguntar?</summary><p style="margin-top:8px">No en la primera semana: cada video espera tu OK. Después pregunta si puede programar solo, y puedes decir que no.</p></details><details class="card lift" style="--z:10px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">¿Cómo funciona la verificación de licencia?</summary><p style="margin-top:8px">Tu propio ordenador verifica la clave. Se comunica con la tienda aproximadamente una vez a la semana, y una clave funciona en 2 ordenadores.</p></details><details class="card lift" style="--z:10px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">¿Tengo que pagar de nuevo por actualizaciones?</summary><p style="margin-top:8px">No. Compra una vez y todas las actualizaciones son gratuitas.</p></details><details class="card lift" style="--z:10px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">¿Y los reembolsos?</summary><p style="margin-top:8px">Reembolso completo a solicitud dentro de los 14 días de la compra, sin necesidad de dar motivo.</p></details></div>
-  <div class="pn b-cr" data-sec="5"><footer style="display:flex;gap:22px;flex-wrap:wrap;font-size:14px;padding:20px 0;border-top:1px solid rgba(0,0,0,.15)"><a href="/privacy.html">Privacidad</a><a href="/terms.html">Términos</a><a href="/refund.html">Reembolsos</a><nav class="langs" aria-label="Language" data-langs><a href="/" hreflang="en" lang="en">English</a><a href="/it/" hreflang="it" lang="it">Italiano</a><a href="/fr/" hreflang="fr" lang="fr">Français</a><a href="/de/" hreflang="de" lang="de">Deutsch</a><a href="/es/" hreflang="es" lang="es" aria-current="page">Español</a><a href="/pt/" hreflang="pt" lang="pt">Português</a><a href="/nl/" hreflang="nl" lang="nl">Nederlands</a><a href="/pl/" hreflang="pl" lang="pl">Polski</a><a href="/sv/" hreflang="sv" lang="sv">Svenska</a></nav><a href="mailto:assistance@neesmo.eu">assistance@neesmo.eu</a><span style="opacity:.6">© 2026 Neesmo</span></footer></div>
-  <div class="pn b-cr end" data-sec="5">
-  </div>
+  <div class="pn b-cr last" data-sec="5"><div class="egg stand" aria-hidden="true"><div class="egg-in"><span class="egg-say">¡Y corten!</span><svg viewBox="0 0 120 112" width="120" height="112"><rect x="14" y="30" width="92" height="82" rx="16" fill="#EF8A45"/><g transform="rotate(-14 14 30)"><rect x="12" y="14" width="96" height="18" rx="4" fill="#EDE2D6"/><path d="M26 14l-10 18M46 14l-10 18M66 14l-10 18M86 14l-10 18M106 14l-10 18" stroke="#1a0f08" stroke-width="6"/></g><g class="egg-eyes"><circle cx="44" cy="66" r="11" fill="#fff"/><circle cx="76" cy="66" r="11" fill="#fff"/><circle cx="46" cy="68" r="5" fill="#1a0f08"/><circle cx="78" cy="68" r="5" fill="#1a0f08"/></g><path d="M48 88q12 10 24 0" stroke="#1a0f08" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="18" cy="108" r="9" fill="#EF8A45" stroke="#1a0f08" stroke-width="3"/><circle cx="102" cy="108" r="9" fill="#EF8A45" stroke="#1a0f08" stroke-width="3"/></svg></div></div><footer style="display:flex;gap:22px;flex-wrap:wrap;font-size:14px;padding:20px 0;border-top:1px solid rgba(0,0,0,.15)"><a href="/privacy.html">Privacidad</a><a href="/terms.html">Términos</a><a href="/refund.html">Reembolsos</a><nav class="langs" aria-label="Language" data-langs><a href="/" hreflang="en" lang="en">English</a><a href="/it/" hreflang="it" lang="it">Italiano</a><a href="/fr/" hreflang="fr" lang="fr">Français</a><a href="/de/" hreflang="de" lang="de">Deutsch</a><a href="/es/" hreflang="es" lang="es" aria-current="page">Español</a><a href="/pt/" hreflang="pt" lang="pt">Português</a><a href="/nl/" hreflang="nl" lang="nl">Nederlands</a><a href="/pl/" hreflang="pl" lang="pl">Polski</a><a href="/sv/" hreflang="sv" lang="sv">Svenska</a></nav><a href="mailto:assistance@neesmo.eu">assistance@neesmo.eu</a><span style="opacity:.6">© 2026 Neesmo</span></footer></div>
  </div>
 </div>
 <p class="hint" id="hint">Desplázate para volar ↓</p>
 
 
 <script>
-const world=document.getElementById('world'),pns=[...world.children],idx=[...document.querySelectorAll('.idx b')],hint=document.getElementById('hint');
+const egg=document.querySelector('.egg'),world=document.getElementById('world'),pns=[...world.children],idx=[...document.querySelectorAll('.idx b')],hint=document.getElementById('hint');
 // floor under you (FLOOR deg), bending up into a wall on the horizon (WALL deg), like a quarter-pipe
 const FLOOR=74,WALL=6,BEND=1100,STRIP=innerWidth<760?24:16,INTRO=()=>VH*0.9,SPEED=1.2,D=Math.PI/180;
 let hs=[],cum=[],total=0,strips=[],VH=innerHeight,VW=innerWidth,key='';
-const floor=document.createElement('div');floor.className='floor';world.prepend(floor);
+// floor lives in its own 3D layer, painted first: panels never depth-fight the curved floor (Safari flicker)
+const floor=document.createElement('div');floor.className='floor';{const fw=document.createElement('div');fw.className='world';fw.setAttribute('aria-hidden','true');fw.appendChild(floor);world.before(fw)}
 function measure(){
   hs=pns.map(p=>p.offsetHeight);cum=[];let c=0;hs.forEach(h=>{cum.push(c);c+=h});total=c;
   document.body.style.setProperty('--scrollH',(INTRO()+(total-VH*1.5)/SPEED+VH)+'px');
@@ -469,6 +469,7 @@ function draw(){
   const M=VH*.35,vis=live.map(el=>{const r=el.getBoundingClientRect();return r.bottom>-M&&r.top<VH+M&&r.right>0&&r.left<VW});
   live.forEach((el,i)=>{const v=vis[i]?1:0;if(el._v!==v){el.style.visibility=v?'visible':'hidden';el._v=v}});
   idx.forEach((b,i)=>b.classList.toggle('on',i===on));
+  egg.classList.toggle('up',scrollY+innerHeight>=document.documentElement.scrollHeight-8);
   hint.style.opacity=cur>40?0:1;
 }
 function goTo(sec){const i=pns.findIndex(p=>+p.dataset.sec===sec&&!p.classList.contains('fade'));
