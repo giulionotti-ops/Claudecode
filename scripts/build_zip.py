@@ -99,6 +99,17 @@ def _zip_from(stage: Path, out: Path) -> int:
     return n + 2
 
 
+def strip_graph_code(stage: Path) -> None:
+    """The /graph map ships without source snippets: they are the unhardened code and would undo --harden."""
+    import json
+    g = stage / "private" / "graph.json"
+    if g.exists():
+        d = json.loads(g.read_text())
+        for n in d.get("nodes", []):
+            n.pop("code", None)
+        g.write_text(json.dumps(d, separators=(",", ":")))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--harden", action="store_true",
@@ -117,6 +128,7 @@ def main() -> None:
         stage.mkdir()
         tar = tarfile.open(fileobj=io.BytesIO(git("archive", "--format=tar", "HEAD:vega")))
         tar.extractall(stage, filter="data")
+        strip_graph_code(stage)
         if args.harden:
             harden(stage)
         total = _zip_from(stage, out)
