@@ -1050,7 +1050,7 @@ paintIcons();
     return;
   } catch (e) {
     if (tryN < 2) { await new Promise(r => setTimeout(r, 4000)); continue; }
-    voiceSel.innerHTML = `<option value="${cfg.voice}">${cfg.voice}</option>`;
+    voiceSel.replaceChildren(new Option(cfg.voice, cfg.voice));
     $('#vs').textContent = 'voice: offline';
     setStatus('Voice offline — text only', true);
   }
@@ -1216,7 +1216,8 @@ addEventListener('keyup', e => { if (e.code === 'Space' && e.target === document
 // label, colour and "in development" come from the agent config on the server (Settings → Agents)
 const AGENT_SHORT = {}, AGENT_COLORS = {}, AGENT_DEV = new Set();
 const OLD_HUES = { '#ff6b6b': '#E5674F', '#ff7ac6': '#D9829B', '#5cc8ff': '#6E9CC9', '#b388ff': '#9D86C4', '#ffd166': '#E2AE4A', '#3dff8f': '#7FAF7A', '#ff9f43': '#EF8746', '#7ee8fa': '#5FA8A0' };
-const hue = c => OLD_HUES[(c || '').toLowerCase()] || c || '#EF8746';
+const safeColor = c => /^(#[0-9a-f]{3,8}|[a-z]{3,20})$/i.test(String(c || '')) ? String(c) : '';
+const hue = c => OLD_HUES[(c || '').toLowerCase()] || safeColor(c) || '#EF8746';
 // letter colour for the agent's circle: dark on light colours, light on dark ones
 function inkFor(c) { const m = /^#?([0-9a-f]{6})$/i.exec(c || ''); if (!m) return '#FFF8EF'; const n = parseInt(m[1], 16), l = (.299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255)) / 255; return l > .55 ? '#17110E' : '#FFF8EF'; }
 function learnAgents(list) { for (const a of list) { AGENT_SHORT[a.id] = a.short || a.name; AGENT_COLORS[a.id] = hue(a.color); a.dev ? AGENT_DEV.add(a.id) : AGENT_DEV.delete(a.id); } }
@@ -1470,7 +1471,7 @@ function openAgentEditor(i) {
   $('#ag-folder').value = a.folder || ''; $('#ag-inst').value = a.instructions || '';
   $('#ag-inst').placeholder = (agCfg.default_instructions || {})[a.id] || 'Default: finish each job end to end, check it works, then report in 2-3 lines.';
   $('#ag-del').hidden = i < 0; $('#ag-err').textContent = '';
-  const paint = () => { $('#ag').style.setProperty('--a', agColor); $('#ag-colors').innerHTML = agCfg.colors.map(c => `<button type="button" class="sw" style="--s:${c}" aria-pressed="${c === agColor}" data-c="${c}" aria-label="Colour ${c}"></button>`).join(''); };
+  const paint = () => { $('#ag').style.setProperty('--a', agColor); $('#ag-colors').innerHTML = agCfg.colors.map(safeColor).filter(Boolean).map(c => `<button type="button" class="sw" style="--s:${c}" aria-pressed="${c === agColor}" data-c="${c}" aria-label="Colour ${c}"></button>`).join(''); };
   paint(); $('#ag-colors').onclick = e => { const b = e.target.closest('[data-c]'); if (b) { agColor = b.dataset.c; paint(); } };
   $('#ag-tabs [data-agtab="plugins"]').hidden = i < 0;
   showAgTab('look'); $('#pop-s').hidden = true; if (!$('#ag').open) $('#ag').showModal();

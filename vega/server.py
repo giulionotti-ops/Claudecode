@@ -233,7 +233,7 @@ async def channel_jobs(_args):
     return {"content": [{"type": "text", "text": json.dumps(rows) if rows else "No jobs yet."}]}
 
 
-app = FastAPI()
+app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)   # no public API map in production
 app.include_router(studio_routes.router)
 
 
@@ -358,6 +358,29 @@ async def require_login(request: Request, call_next):
     return await call_next(request)
 
 
+# Added last, so it runs first: a cross-site write is refused before login, license or rate limits look at it.
+_UNSAFE = {"POST", "PUT", "PATCH", "DELETE"}
+
+
+@app.middleware("http")
+async def same_site_writes(request: Request, call_next):
+    """CSRF guard: a page on another site must not be able to make this server act (upload, chat, approve...)
+    by posting a form or fetch to it, even with login off. Browsers always send Origin on such requests;
+    local hooks and scripts send none and pass. Allowed: this server's own name and NEESMO_ORIGIN."""
+    if request.method in _UNSAFE:
+        origin = request.headers.get("origin")
+        site = request.headers.get("sec-fetch-site", "")
+        if origin is not None:
+            o = origin.lower().rstrip("/")
+            own = re.sub(r":\d+$", "", request.headers.get("host", "").lower())
+            o_host = re.sub(r":\d+$", "", re.sub(r"^[a-z]+://", "", o))
+            if o_host != own and o not in {x.lower().rstrip("/") for x in _ORIGINS}:
+                return JSONResponse({"detail": "cross-site request blocked"}, status_code=403)
+        elif site == "cross-site":
+            return JSONResponse({"detail": "cross-site request blocked"}, status_code=403)
+    return await call_next(request)
+
+
 if auth.ENABLED and not auth.has_password():
     print(f"\n  Neesmo setup code: {auth.SETUP_CODE}  (open Neesmo and enter it to set your password)\n", flush=True)
 
@@ -395,12 +418,16 @@ def auth_setup(body: LoginIn, request: Request):
 
 
 @app.post("/api/login")
-def auth_login(body: LoginIn, request: Request):
+async def auth_login(body: LoginIn, request: Request):
+    ip = _client_ip(request)   # real client behind a trusted proxy, so one bad guesser can't lock everyone out
     try:
-        return _with_cookie(request, auth.login(request.client.host if request.client else "?", body.password, body.device))
+        return _with_cookie(request, await asyncio.to_thread(auth.login, ip, body.password, body.device))
     except PermissionError as e:
         raise HTTPException(429, str(e))
     except ValueError as e:
+        if auth.limited(ip):   # the 5th wrong password in 10 minutes: tell the owner
+            await _notify("Login blocked", f"5 wrong passwords in a row from {ip}. Blocked for 10 minutes.",
+                          tag="login-blocked", kind="important")
         raise HTTPException(401, str(e))
 
 
