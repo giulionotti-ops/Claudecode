@@ -111,9 +111,9 @@ img{height:auto}
 /* restored sections */
 .h3x{font-family:Archivo;font-style:italic;font-weight:900;font-size:clamp(34px,4.4vw,60px);line-height:.95;margin-bottom:22px}
 .crew5{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
-.flow{display:grid;grid-template-columns:repeat(7,1fr);gap:12px;counter-reset:f}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;counter-reset:f}
 .flow .card{padding:16px}.flow .card h3{font-size:16px}.flow .card p{font-size:13px}
-.flow small{display:block;margin-top:10px;font:11px "Geist Mono";opacity:.6;text-transform:uppercase;letter-spacing:.08em}
+.flow .card .n{display:inline}.flow .you{outline:2px solid #1a0f08}.flow small{display:inline-block;margin:0 0 6px 8px;font:11px "Geist Mono";opacity:.6;text-transform:uppercase;letter-spacing:.08em}
 .lessons{display:grid;gap:12px}
 .chart svg{width:100%;display:block}.chart .cb{fill:rgba(255,255,255,.18)}.chart .cb.hot{fill:#0d9b6f}
 .chart .ln{fill:none;stroke:#1a0f08;stroke-width:2}
@@ -218,29 +218,21 @@ img{height:auto}
   <div class="pn b-or" data-sec="2">
    <div class="row">
     <img class="shot lift stand" style="--z:0" src="/img/app-desktop.webp" alt="Skärmdump av Neesmos skrivbordsapp för Claude Code" width="1600" height="1000" decoding="async" fetchpriority="low">
-    <p style="font-size:20px;line-height:1.4">Du godkänner. Ingenting publiceras utan ditt OK.</p>
+    <div><h3 class="h3x" style="margin-bottom:10px;font-size:clamp(28px,3vw,40px)">Du har sista ordet.</h3><p style="font-size:20px;line-height:1.4">Inget publiceras utan ditt OK.</p></div>
    </div>
   </div>
   <div class="pn b-or" data-sec="2">
    <h3 class="h3x stand">En komplett kreativ grupp.</h3>
-   <div class="crew5">
-    <div class="card lift" style="--z:20px"><span class="n">01</span><h3>Regissör</h3><p>Leder teamet som en filmregissör och bestämmer vad som blir nästa.</p></div>
-    <div class="card lift" style="--z:50px"><span class="n">02</span><h3>Marknadsförare</h3><p>Skrivarrummet: idéer, krokar och titlar.</p></div>
-    <div class="card lift" style="--z:30px"><span class="n">03</span><h3>Producent</h3><p>Manus, röst, bild, redigering, ljud och undertexter.</p></div>
-    <div class="card lift" style="--z:60px"><span class="n">04</span><h3>Övervakare</h3><p>Planerar varje tagning innan inspelning: kamera, ljus, effekter och ljud. Kollar sedan klippet.</p></div>
-    <div class="card lift" style="--z:40px"><span class="n">05</span><h3>Analytiker</h3><p>Läser av visningarna och lär sig vad som fungerar.</p></div>
-   </div>
-  </div>
-  <div class="pn b-or" data-sec="2">
-   <h3 class="h3x stand">En video, gjord som en film.</h3>
+   <p class="lead" style="margin:-6px 0 22px">En video, gjord som en film. Varje steg har en ansvarig.</p>
    <div class="flow">
-    <div class="card lift" style="--z:20px"><span class="n">1</span><h3>Idé</h3><p>Marknadsföraren hittar nästa idé för din kanal.</p><small>Marknadsförare</small></div>
-    <div class="card lift" style="--z:40px"><span class="n">2</span><h3>Krok</h3><p>Flera krokar och en titel. Den starkaste öppnar videon.</p><small>Marknadsförare</small></div>
-    <div class="card lift" style="--z:60px"><span class="n">3</span><h3>Video</h3><p>Tagningsplanen, sedan röst, bilder, redigering och undertexter.</p><small>Producent</small></div>
-    <div class="card lift" style="--z:20px"><span class="n">4</span><h3>Kolla</h3><p>Om något är fel går det tillbaka för en ny klippning.</p><small>Övervakare</small></div>
-    <div class="card lift" style="--z:40px"><span class="n">5</span><h3>Ditt OK</h3><p>En notifikation på din telefon. Godkänn eller be om en ändring.</p><small>Du</small></div>
-    <div class="card lift" style="--z:60px"><span class="n">6</span><h3>Publicerad</h3><p>När du säger ja, schemalägger Neesmo och publicerar den.</p><small>Regissör</small></div>
-    <div class="card lift" style="--z:20px"><span class="n">7</span><h3>Lär dig</h3><p>Siffrorna blir en läxa för nästa video.</p><small>Analytiker</small></div>
+    <div class="card lift" style="--z:20px"><span class="n">1</span><small>Marknadsförare</small><h3>Idé</h3><p>Writers room hittar nästa idé för din kanal.</p></div>
+    <div class="card lift" style="--z:40px"><span class="n">2</span><small>Marknadsförare</small><h3>Krok</h3><p>Flera krokar och en titel. Den starkaste öppnar videon.</p></div>
+    <div class="card lift" style="--z:60px"><span class="n">3</span><small>Övervakare</small><h3>Inspelningsplan</h3><p>Kamera, ljus, effekter och ljud, planerat före inspelning.</p></div>
+    <div class="card lift" style="--z:20px"><span class="n">4</span><small>Producent</small><h3>Video</h3><p>Manus, röst, bild, klippning, ljud och undertexter.</p></div>
+    <div class="card lift" style="--z:40px"><span class="n">5</span><small>Övervakare</small><h3>Kolla</h3><p>Kollar klippet. Det som inte stämmer klipps om.</p></div>
+    <div class="card lift you" style="--z:60px"><span class="n">6</span><small>Du</small><h3>Ditt OK</h3><p>En notifikation på din telefon. Godkänn eller be om en ändring.</p></div>
+    <div class="card lift" style="--z:20px"><span class="n">7</span><small>Regissör</small><h3>Publicerad</h3><p>Leder teamet och schemalägger sedan och publicerar videon.</p></div>
+    <div class="card lift" style="--z:40px"><span class="n">8</span><small>Analytiker</small><h3>Lär dig</h3><p>Läser visningarna. Siffrorna blir en läxa för nästa video.</p></div>
    </div>
   </div>
   <div class="pn b-or" data-sec="2">
@@ -304,7 +296,7 @@ img{height:auto}
 </div>
   </div>
   <div class="pn b-gr" data-sec="3">
-   <h3 class="h3x stand">YouTube och Instagram.</h3>
+   <h3 class="h3x stand">YouTube och Socials.</h3>
    <div class="two">
     <div class="card lift" style="--z:30px"><h3>YouTube Studio</h3><p>En kanalagent med en marknadsförare, en producent, en handledare och en analytiker.</p><ul><li>Skriver, skapar, kontrollerar och schemalägger dina videor</li><li>Avatar och banner ritas i den stil du väljer</li><li>Lär sig av varje videos siffror</li></ul></div>
     <div class="card lift" style="--z:50px"><h3>Socials Studio</h3><p>Samma team för ett konto: varje video publiceras på Instagram Reels, Facebook Reels och Snapchat Spotlight samtidigt.</p><ul><li>Skriver, skapar, kontrollerar och schemalägger dina inlägg</li><li>Avatar ritas i den stil du väljer</li><li>Lär sig av varje inläggs siffror</li></ul></div>
@@ -332,7 +324,7 @@ img{height:auto}
      <div class="dim">$ ./install.sh</div><div><span class="ok">ok</span>tmux</div><div><span class="ok">ok</span>OmniRoute</div><div><span class="ok">ok</span>graphify</div><div><span class="ok">ok</span>claude-mem</div><div><span class="ok">ok</span>grottmänniska</div><div><span class="ok">ok</span>marknadsföringskunskaper</div><div><span class="ok">ok</span>videokunskaper</div><div class="dim">Neesmo kör</div>
      <small>Kör ./install.sh en gång. Allt den installerar är gratis och öppen källkod. Inloggningar (GitHub, YouTube, Instagram) får steg‑för‑steg‑hjälp.</small>
     </div>
-    <img class="shot lift stand" style="--z:0" src="/img/app-styles.webp" alt="Neesmo erbjuder tre videostilar med affischbilder, krokar och röster. Du väljer en." width="1600" height="1349" decoding="async" fetchpriority="low">
+    <img class="shot lift stand" style="--z:0" src="/img/app-styles2.webp" alt="Neesmo erbjuder tre videostilar med affischbilder, krokar och röster. Du väljer en." width="1600" height="1349" decoding="async" fetchpriority="low">
    </div>
   </div>
   <div class="pn fade f-dc" data-sec="5">

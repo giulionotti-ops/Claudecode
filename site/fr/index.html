@@ -111,9 +111,9 @@ img{height:auto}
 /* restored sections */
 .h3x{font-family:Archivo;font-style:italic;font-weight:900;font-size:clamp(34px,4.4vw,60px);line-height:.95;margin-bottom:22px}
 .crew5{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
-.flow{display:grid;grid-template-columns:repeat(7,1fr);gap:12px;counter-reset:f}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;counter-reset:f}
 .flow .card{padding:16px}.flow .card h3{font-size:16px}.flow .card p{font-size:13px}
-.flow small{display:block;margin-top:10px;font:11px "Geist Mono";opacity:.6;text-transform:uppercase;letter-spacing:.08em}
+.flow .card .n{display:inline}.flow .you{outline:2px solid #1a0f08}.flow small{display:inline-block;margin:0 0 6px 8px;font:11px "Geist Mono";opacity:.6;text-transform:uppercase;letter-spacing:.08em}
 .lessons{display:grid;gap:12px}
 .chart svg{width:100%;display:block}.chart .cb{fill:rgba(255,255,255,.18)}.chart .cb.hot{fill:#0d9b6f}
 .chart .ln{fill:none;stroke:#1a0f08;stroke-width:2}
@@ -218,29 +218,21 @@ img{height:auto}
   <div class="pn b-or" data-sec="2">
    <div class="row">
     <img class="shot lift stand" style="--z:0" src="/img/app-desktop.webp" alt="Capture d’écran de l’application de bureau Neesmo pour Claude Code" width="1600" height="1000" decoding="async" fetchpriority="low">
-    <p style="font-size:20px;line-height:1.4">Tu valides. Rien n’est publié sans ton accord.</p>
+    <div><h3 class="h3x" style="margin-bottom:10px;font-size:clamp(28px,3vw,40px)">Le dernier mot est à vous.</h3><p style="font-size:20px;line-height:1.4">Rien n'est publié sans votre accord.</p></div>
    </div>
   </div>
   <div class="pn b-or" data-sec="2">
    <h3 class="h3x stand">Une équipe créative complète.</h3>
-   <div class="crew5">
-    <div class="card lift" style="--z:20px"><span class="n">01</span><h3>Directeur</h3><p>Dirige l’équipe comme un réalisateur et décide de la suite.</p></div>
-    <div class="card lift" style="--z:50px"><span class="n">02</span><h3>Marketeur</h3><p>La salle des scénaristes : idées, accroches et titres.</p></div>
-    <div class="card lift" style="--z:30px"><span class="n">03</span><h3>Producteur</h3><p>Scénario, voix, images, montage, son et sous-titres.</p></div>
-    <div class="card lift" style="--z:60px"><span class="n">04</span><h3>Superviseur</h3><p>Planifie chaque prise avant le tournage : caméra, lumière, effets et son. Puis vérifie le montage.</p></div>
-    <div class="card lift" style="--z:40px"><span class="n">05</span><h3>Analyste</h3><p>Analyse les vues et découvre ce qui fonctionne.</p></div>
-   </div>
-  </div>
-  <div class="pn b-or" data-sec="2">
-   <h3 class="h3x stand">Une vidéo, faite comme un film.</h3>
+   <p class="lead" style="margin:-6px 0 22px">Une vidéo, faite comme un film. Chaque étape a son responsable.</p>
    <div class="flow">
-    <div class="card lift" style="--z:20px"><span class="n">1</span><h3>Idée</h3><p>Le marketeur trouve la prochaine idée pour ta chaîne.</p><small>Marketeur</small></div>
-    <div class="card lift" style="--z:40px"><span class="n">2</span><h3>Accroche</h3><p>Plusieurs accroches et un titre. La plus forte ouvre la vidéo.</p><small>Marketeur</small></div>
-    <div class="card lift" style="--z:60px"><span class="n">3</span><h3>Vidéo</h3><p>Le plan de tournage, puis voix, images, montage et sous-titres.</p><small>Producteur</small></div>
-    <div class="card lift" style="--z:20px"><span class="n">4</span><h3>Vérification</h3><p>Si quelque chose cloche, on retourne à la coupe.</p><small>Superviseur</small></div>
-    <div class="card lift" style="--z:40px"><span class="n">5</span><h3>Ton accord</h3><p>Une notification sur ton téléphone. Approuve ou demande une modification.</p><small>Toi</small></div>
-    <div class="card lift" style="--z:60px"><span class="n">6</span><h3>Publié</h3><p>Une fois que tu dis oui, Neesmo programme et le publie.</p><small>Directeur</small></div>
-    <div class="card lift" style="--z:20px"><span class="n">7</span><h3>Apprends</h3><p>Les chiffres deviennent une leçon pour la prochaine vidéo.</p><small>Analyste</small></div>
+    <div class="card lift" style="--z:20px"><span class="n">1</span><small>Marketeur</small><h3>Idée</h3><p>La salle des auteurs trouve la prochaine idée pour votre chaîne.</p></div>
+    <div class="card lift" style="--z:40px"><span class="n">2</span><small>Marketeur</small><h3>Accroche</h3><p>Plusieurs accroches et un titre. La plus forte ouvre la vidéo.</p></div>
+    <div class="card lift" style="--z:60px"><span class="n">3</span><small>Superviseur</small><h3>Plan de tournage</h3><p>Caméra, lumière, effets et son, prévus avant le tournage.</p></div>
+    <div class="card lift" style="--z:20px"><span class="n">4</span><small>Producteur</small><h3>Vidéo</h3><p>Script, voix, images, montage, son et sous-titres.</p></div>
+    <div class="card lift" style="--z:40px"><span class="n">5</span><small>Superviseur</small><h3>Vérification</h3><p>Vérifie le montage. Ce qui cloche repart au montage.</p></div>
+    <div class="card lift you" style="--z:60px"><span class="n">6</span><small>Toi</small><h3>Ton accord</h3><p>Une notification sur ton téléphone. Approuve ou demande une modification.</p></div>
+    <div class="card lift" style="--z:20px"><span class="n">7</span><small>Directeur</small><h3>Publié</h3><p>Dirige l'équipe, puis programme et publie la vidéo.</p></div>
+    <div class="card lift" style="--z:40px"><span class="n">8</span><small>Analyste</small><h3>Apprends</h3><p>Lit les vues. Les chiffres deviennent une leçon pour la prochaine vidéo.</p></div>
    </div>
   </div>
   <div class="pn b-or" data-sec="2">
@@ -304,7 +296,7 @@ img{height:auto}
 </div>
   </div>
   <div class="pn b-gr" data-sec="3">
-   <h3 class="h3x stand">YouTube et Instagram.</h3>
+   <h3 class="h3x stand">YouTube et Réseaux.</h3>
    <div class="two">
     <div class="card lift" style="--z:30px"><h3>YouTube Studio</h3><p>Un agent de chaîne avec un marketeur, un producteur, un superviseur et un analyste.</p><ul><li>Écrit, crée, vérifie et programme tes vidéos</li><li>Avatar et bannière dessinés dans le style que tu choisis</li><li>Apprend de chaque statistique de vidéo</li></ul></div>
     <div class="card lift" style="--z:50px"><h3>Studio Social</h3><p>La même équipe pour un compte : chaque vidéo est publiée sur Instagram Reels, Facebook Reels et Snapchat Spotlight en même temps.</p><ul><li>Écrit, crée, vérifie et programme tes publications</li><li>Avatar dessiné dans le style que tu choisis</li><li>Apprend de chaque statistique de publication</li></ul></div>
@@ -332,7 +324,7 @@ img{height:auto}
      <div class="dim">$ ./install.sh</div><div><span class="ok">ok</span>tmux</div><div><span class="ok">ok</span>OmniRoute</div><div><span class="ok">ok</span>graphify</div><div><span class="ok">ok</span>claude-mem</div><div><span class="ok">ok</span>homme des cavernes</div><div><span class="ok">ok</span>compétences marketing</div><div><span class="ok">ok</span>compétences vidéo</div><div class="dim">Neesmo tourne</div>
      <small>Exécute ./install.sh une fois. Tout ce qu’il installe est gratuit et open source. Les connexions (GitHub, YouTube, Instagram) sont accompagnées d’une aide étape par étape.</small>
     </div>
-    <img class="shot lift stand" style="--z:0" src="/img/app-styles.webp" alt="Neesmo propose trois styles de vidéo avec images d&#x27;affiche, accroches et voix. Tu en choisis un." width="1600" height="1349" decoding="async" fetchpriority="low">
+    <img class="shot lift stand" style="--z:0" src="/img/app-styles2.webp" alt="Neesmo propose trois styles de vidéo avec images d&#x27;affiche, accroches et voix. Tu en choisis un." width="1600" height="1349" decoding="async" fetchpriority="low">
    </div>
   </div>
   <div class="pn fade f-dc" data-sec="5">
