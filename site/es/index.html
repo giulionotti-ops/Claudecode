@@ -100,7 +100,7 @@ img{height:auto}
 .bar i{position:absolute;inset:0 auto 0 0;background:var(--green);border-radius:9px}
 .bar.old i{background:#9b6a4c}
 .lbl{display:flex;justify-content:space-between;font:12px "Geist Mono";color:var(--mut)}
-.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.pn.tp{padding-top:8px;padding-bottom:8px}.pn.tp.t0{padding-top:34px}.pn.tp.tl{padding-bottom:34px}.tiles>.tile:only-child{grid-column:2/span 2;width:calc(50% - 8px);justify-self:center}
 .tile{border-radius:14px;overflow:hidden;background:#0a3a2c;box-shadow:0 26px 40px -18px rgba(0,0,0,.6)}
 .tile img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
 .tile span{display:block;padding:9px 12px;font-size:13px}
@@ -146,7 +146,7 @@ img{height:auto}
   .idx{display:none}
   .world{width:120vw}.pn{padding:28px 15vw}
   .hero-in,.row{grid-template-columns:1fr}.hero-img img{width:52vw}
-  .grid,.steps,.boss,.two,.six{grid-template-columns:1fr}.flow,.counts{grid-template-columns:repeat(2,1fr)}.counts b{font-size:40px}.tiles{grid-template-columns:repeat(2,1fr);gap:10px}.tile span{padding:7px 9px;font-size:12px}
+  .grid,.steps,.boss,.two,.six{grid-template-columns:1fr}.flow,.counts{grid-template-columns:repeat(2,1fr)}.counts b{font-size:40px}.tiles{grid-template-columns:repeat(2,1fr);gap:10px}.pn.tp{padding-top:5px;padding-bottom:5px}.pn.tp.t0{padding-top:28px}.pn.tp.tl{padding-bottom:28px}.tiles>.tile:only-child{grid-column:1/-1;width:calc(50% - 5px)}.tile span{padding:7px 9px;font-size:12px}
 }
 </style>
 </head>
@@ -261,25 +261,40 @@ img{height:auto}
     <div class="card lift" style="--z:50px"><h3>Socials Studio</h3><p>El mismo equipo para una cuenta: cada vídeo se publica a la vez en Instagram Reels, Facebook Reels y Snapchat Spotlight.</p><ul><li>Escribe, produce, revisa y programa tus publicaciones</li><li>Avatar dibujado en el estilo que elijas</li><li>Aprende de las métricas de cada publicación</li></ul></div>
    </div>
   </div>
-  <div class="pn b-gr" data-sec="3">
+  <div class="pn b-gr tp t0" data-sec="3">
 <div class="tiles">
     <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/mouse-tower.webp" alt="Estilo de estudio de video torre de dibujos" width="760" height="475" decoding="async" fetchpriority="low"><span>Torre de dibujos animados</span></div>
     <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/sticker-man-low-poly.webp" alt="Sticker Man Low Poly, estilo de estudio de vídeo: mundo 3D low-poly con personajes pegatina" width="760" height="570" decoding="async" fetchpriority="low"><span>Sticker Man Low Poly</span></div>
     <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/stained-glass.webp" alt="Estilo de estudio de vídeo vidriera" width="760" height="570" decoding="async" fetchpriority="low"><span>Vidriera</span></div>
     <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/cinematic-realism.webp" alt="Estilo de estudio de vídeo realismo cinematográfico" width="760" height="570" decoding="async" fetchpriority="low"><span>Realismo cinematográfico</span></div>
+</div>
+  </div>
+  <div class="pn b-gr tp" data-sec="3">
+<div class="tiles">
     <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/celtic-knotwork.webp" alt="Estilo de estudio de vídeo nudos celtas" width="760" height="570" decoding="async" fetchpriority="low"><span>Nudos celtas</span></div>
     <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/tarot-card.webp" alt="Estilo de estudio de vídeo carta del tarot" width="760" height="570" decoding="async" fetchpriority="low"><span>Carta del tarot</span></div>
     <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/chinese-ink.webp" alt="Estilo de estudio de vídeo pintura de tinta china" width="760" height="570" decoding="async" fetchpriority="low"><span>Tinta china</span></div>
     <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/shadow-theatre.webp" alt="Estilo de estudio de vídeo teatro de sombras con marionetas" width="760" height="570" decoding="async" fetchpriority="low"><span>Teatro de sombras</span></div>
+</div>
+  </div>
+  <div class="pn b-gr tp" data-sec="3">
+<div class="tiles">
     <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/blueprint.webp" alt="Estilo de estudio de video de plano" width="760" height="475" decoding="async" fetchpriority="low"><span>Plano</span></div>
-    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/board.webp" alt="Estilo de estudio de video explicativo en pizarra" width="760" height="475" decoding="async" fetchpriority="low"><span>Pizarra</span></div>
     <div class="tile lift" style="--z:40px"><img src="/img/styles/lib/art-deco.webp" alt="Estilo de estudio de video art déco" width="420" height="240" decoding="async" fetchpriority="low"><span>Art deco</span></div>
     <div class="tile lift" style="--z:40px"><img src="/img/styles/lib/pop-art.webp" alt="Estilo de estudio de video pop art" width="420" height="242" decoding="async" fetchpriority="low"><span>Pop art</span></div>
     <div class="tile lift" style="--z:40px"><img src="/img/styles/lib/watercolor.webp" alt="Estilo de estudio de video acuarela" width="420" height="240" decoding="async" fetchpriority="low"><span>Acuarela</span></div>
+</div>
+  </div>
+  <div class="pn b-gr tp" data-sec="3">
+<div class="tiles">
     <div class="tile lift" style="--z:40px"><img src="/img/styles/lib/comic-history.webp" alt="Estilo de estudio de video historia cómica" width="420" height="242" decoding="async" fetchpriority="low"><span>Historia de cómics</span></div>
     <div class="tile lift" style="--z:40px"><img src="/img/styles/lib/ukiyoe.webp" alt="Estilo de estudio de video grabado Ukiyo-e" width="420" height="240" decoding="async" fetchpriority="low"><span>Ukiyo-e</span></div>
     <div class="tile lift" style="--z:40px"><img src="/img/styles/lib/pixel-rpg.webp" alt="Estilo de estudio de video RPG pixel" width="315" height="180" decoding="async" fetchpriority="low"><span>Pixel RPG</span></div>
     <div class="tile lift" style="--z:40px"><img src="/img/styles/lib/neon-tubes.webp" alt="Estilo de estudio de video tubo neón" width="420" height="242" decoding="async" fetchpriority="low"><span>Neón</span></div>
+</div>
+  </div>
+  <div class="pn b-gr tp tl" data-sec="3">
+<div class="tiles">
     <div class="tile lift" style="--z:40px"><img src="/img/styles/lib/engraving.webp" alt="Estilo de estudio de video ilustración grabada" width="420" height="242" decoding="async" fetchpriority="low"><span>Grabado</span></div>
 </div>
   </div>
