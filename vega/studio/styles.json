@@ -80,12 +80,77 @@
    "source": "neesmo"
   },
   {
-   "id": "trainer-quest",
-   "name": "Trainer Quest",
-   "skill": "neesmo-trainer-quest",
-   "look": "Creature-collector adventure in a 2.5D world: moving camera, flat 3D-lit characters, game HUD, monster battles, and a vote at the end so viewers choose the next part.",
-   "best_for": "interactive story series, choose-what-happens-next reels, monster and trainer adventures, game-like fiction",
-   "preview": "styles/trainer-quest.webp",
+   "id": "sticker-man-low-poly",
+   "name": "Sticker Man Low Poly",
+   "skill": "neesmo-sticker-man-low-poly",
+   "look": "3D low-poly world (faceted mountains, pines, grass, water, block clouds) with flat cartoon sticker characters, moving camera, game-style HUD, punch captions and a vote at the end so viewers choose the next part.",
+   "best_for": "interactive story series, choose-what-happens-next reels, creature, fantasy, survival and game-like adventures",
+   "preview": "styles/sticker-man-low-poly.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo"
+  },
+  {
+   "id": "cinematic-realism",
+   "name": "Cinematic realism",
+   "skill": "neesmo-cinematic-realism",
+   "look": "Film-like 3D realism: golden-hour light, volumetric clouds and mist, jagged mountain ranges, soft depth of field and a slow drifting camera, like a nature film shot.",
+   "best_for": "travel, nature, history and mystery stories, big landscapes, calm awe moments",
+   "preview": "styles/cinematic-realism.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo"
+  },
+  {
+   "id": "celtic-knotwork",
+   "name": "Celtic knotwork",
+   "skill": "neesmo-celtic-knotwork",
+   "look": "Old Celtic manuscript panel: cream parchment dotted with tiny spirals, braided knot borders, flat folk mountains and spiral clouds, and creatures whose bodies weave into interlaced knots.",
+   "best_for": "Celtic and Norse myths, folk legends, sea serpents and dragons, old-world tales",
+   "preview": "styles/celtic-knotwork.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo"
+  },
+  {
+   "id": "tarot-card",
+   "name": "Tarot card",
+   "skill": "neesmo-tarot-card",
+   "look": "A vintage tarot card filling the screen: aged cream card stock, gold double borders, arched window, roman numeral and title ribbon; inside a muted printed landscape with hatching, puffy outlined clouds and one symbolic hero.",
+   "best_for": "fortune, fate and mystery stories, myths, symbolic tales, mystic or esoteric topics",
+   "preview": "styles/tarot-card.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo"
+  },
+  {
+   "id": "chinese-ink",
+   "name": "Chinese ink",
+   "skill": "neesmo-chinese-ink",
+   "look": "Chinese ink-wash painting on rice paper: misty grey mountain layers fading to white, dry-brush ridges, tiny pines, sparse figures, a red seal stamp, lots of empty space.",
+   "best_for": "Chinese and East Asian legends, poems, calm wisdom tales, journeys, nature stories",
+   "preview": "styles/chinese-ink.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo"
+  },
+  {
+   "id": "shadow-theatre",
+   "name": "Shadow theatre",
+   "skill": "neesmo-shadow-theatre",
+   "look": "Shadow-puppet theatre: black cut-out puppets with lace-like punched patterns and jointed limbs on rods, against a glowing amber paper screen with faint layered scenery.",
+   "best_for": "folk tales, Asian and Middle-Eastern legends, fables, journeys, spooky or warm stories",
+   "preview": "styles/shadow-theatre.webp",
    "formats": [
     "short",
     "long"
@@ -975,13 +1040,15 @@
   {
    "id": "stained-glass",
    "name": "Stained glass",
-   "look": "Coloured glass pieces with dark lead lines, lit from behind.",
+   "skill": "neesmo-stained-glass",
+   "look": "A cathedral window in a stone wall: hundreds of small irregular glass pieces in rich jewel colours, thick dark lead lines, light glowing through, scenes built in layers (sky, mountains, sea) with a few bold animals or figures.",
+   "best_for": "myths, legends, saints and miracles, sea and nature tales, calm or epic stories",
    "preview": "styles/stained-glass.webp",
    "formats": [
     "short",
     "long"
    ],
-   "source": "lemo-opuscar"
+   "source": "neesmo"
   },
   {
    "id": "stick-explainer",

@@ -40,7 +40,7 @@ Config: `editions.<youtube|instagram>.payment_links` (plink_ ids, from the Payme
     python3 -m scripts.seller list
 Revoking stops the thanks page and downloads and lists the key id in `GET /revoked.json`. The app does NOT check that
 list: signed keys never call home by design, so a revoked key keeps working offline. Making the app poll it would break that
-promise; decide separately. Lost keys: `/lost` just tells the buyer to email neesmostudio@gmail.com (no self-serve resend).
+promise; decide separately. Lost keys: `/lost` just tells the buyer to email assistance@neesmo.eu (no self-serve resend).
 
 ## Test
     python3 -m unittest scripts.seller.test_seller   # throwaway keys, fake Stripe on localhost

@@ -58,31 +58,53 @@ function onboarding() {
   if (!S.wiz) onb.hidden = true;
 }
 
+// install bar: real progress (finished items / all items), eased so it runs fast early and slows near 90%;
+// the last stretch only fills when the installer reports done. No item list: just the bar.
+function installPct(items, done) {
+  const rows = items.filter(i => i.group !== 'connect'); if (done) return 100; if (!rows.length) return 2;
+  const fin = rows.filter(i => !['waiting', 'working'].includes(i.status)).length;
+  const ease = f => 90 * (1 - Math.pow(1 - Math.min(1, f), 2));
+  const now = ease(fin / rows.length), next = ease((fin + 1) / rows.length);
+  // creep inside the current item's slice while it works, so a slow install never looks frozen
+  S.bar = Math.max(now, Math.min((S.bar || 0) + 0.4, next - 0.5));
+  return Math.max(2, Math.min(90, S.bar));
+}
 function vInstall(box, st) {
   const inst = st.install || {}, items = inst.items || [], c = st.connectors || {};
-  const groups = { general: 'Basics', marketing: 'Marketing skills', content: 'Video skills', analysis: 'Learning skills', connect: 'GitHub' };
   const started = items.length > 0, done = inst.done && !st.install.running;
-  const okReq = items.filter(i => i.required).every(i => i.status === 'ok');
+  const fine = ['done', 'done_optional', 'skipped'];
+  const failed = items.filter(i => i.group !== 'connect' && i.status === 'failed');
+  const okReq = items.filter(i => i.required).every(i => fine.includes(i.status));
   const conn = { github: c.github };
-  const list = Object.entries(groups).map(([g, label]) => {
-    const rows = items.filter(i => i.group === g); if (!rows.length) return '';
-    return `<div class="grp">${label}</div><ul class="inst">${rows.map(i => {
-      const status = i.group === 'connect' ? (conn[i.id] ? 'ok' : 'waiting') : i.status;
-      return `<li class="${esc(status)}"><span class="s"></span><span>${esc(i.label)}${i.msg && status === 'failed' ? `<small>${esc(i.msg)}</small>` : ''}</span><span></span></li>`;
-    }).join('')}</ul>`;
-  }).join('');
+  // before anything: check what is already installed; if nothing is missing, skip this step
+  if (!started && !S.instChecked) {
+    S.instChecked = true;
+    box.innerHTML = `${dots('install')}<h2>Setting up Neesmo</h2><p>Checking what's already installed…</p>
+      <div class="ibar"><i style="width:2%"></i></div>`;
+    G('/install/check').then(r => (r && r.missing === 0 ? step('intro') : vInstall(box, st)))
+      .catch(() => vInstall(box, st));
+    return;
+  }
+  const pct = started ? installPct(items, done) : 0;
+  const bar = box.querySelector('.ibar i');
+  if (started && !done && bar && box.dataset.ibar === '1') {   // keep the element so the width animates
+    bar.style.width = pct + '%'; box.querySelector('.ibar-n').textContent = Math.round(pct) + '%'; poll(); return;
+  }
   const logins = items.filter(i => i.login && i.login.action);
   const guides = logins.map(i => guide(i.login, conn[i.id])).join('');
   const free = items.find(i => i.id === 'omniroute')?.login;
+  box.dataset.ibar = started && !done ? '1' : '';
   box.innerHTML = `${dots('install')}<h2>Setting up Neesmo</h2>
-    <p>Neesmo installs everything it needs by itself: free tools, memory, marketing skills and video skills. Nothing here needs paid credits.</p>
-    ${started ? list : '<p>This takes a few minutes. You can watch it happen.</p>'}
+    <p>${done ? (okReq ? 'All set.' : 'Some parts did not install.') : 'Neesmo installs everything it needs by itself. Nothing here needs paid credits.'}</p>
+    ${started ? `<div class="ibar"><i style="width:${done && S.bar ? S.bar : pct}%"></i></div><p class="ibar-n">${Math.round(pct)}%</p>` : '<p>This takes a few minutes.</p>'}
+    ${done && failed.length ? `<p class="err">${failed.map(i => esc(i.label) + (i.msg ? ': ' + esc(i.msg) : '')).join('<br>')}</p>` : ''}
     ${done ? `<p><b>Connect GitHub</b> (optional, a private backup of every channel). Your YouTube, Instagram and Facebook accounts are connected later, one set for each channel agent.</p>${guides}` : ''}
     ${free && done ? `<details class="guide"><summary>${esc(free.title)}</summary><ol>${free.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol></details>` : ''}
     <p class="err" id="onb-err"></p>
     <div class="btns">${!started || (done && !okReq) ? `<button type="button" class="main" id="ob-run">${started ? 'Try again' : 'Start setup'}</button>` : ''}
     ${done ? `<button type="button" class="${conn.github ? 'main' : ''}" id="ob-next">${conn.github ? 'Continue' : 'Skip for now'}</button>` : ''}</div>`;
-  $('#ob-run') && ($('#ob-run').onclick = async () => { await J('/install'); poll(); });
+  if (done && S.bar) { const i = box.querySelector('.ibar i'); S.bar = 0; requestAnimationFrame(() => requestAnimationFrame(() => { i.style.width = '100%'; })); }   // finish the fill
+  $('#ob-run') && ($('#ob-run').onclick = async () => { S.bar = 0; await J('/install'); poll(); });
   $('#ob-next') && ($('#ob-next').onclick = () => step('intro'));
   wireGuides(box);
   if (started && !done) poll();
@@ -126,7 +148,7 @@ function wireGuides(box, onDone) {
     try {
       if (b.dataset.act === 'github') {
         const r = await J('/github/start');
-        box.querySelector('[data-out="github"]').innerHTML = `<p>Open <a href="${r.url}" target="_blank" rel="noopener">github.com/login/device</a> and type:</p><p class="code">${esc(r.code)}</p><p>Neesmo notices by itself when you're done.</p>`;
+        box.querySelector('[data-out="github"]').innerHTML = `<p>Open <a href="${/^https:\/\//.test(r.url || '') ? esc(r.url) : 'https://github.com/login/device'}" target="_blank" rel="noopener">github.com/login/device</a> and type:</p><p class="code">${esc(r.code)}</p><p>Neesmo notices by itself when you're done.</p>`;
         clearInterval(S.gh); let n = 0;
         S.gh = setInterval(async () => { if (++n > 150) return clearInterval(S.gh); try { const st = await G('/state'); if (st.connectors.github) { clearInterval(S.gh); refresh(); } } catch {} }, 4000);
       } else if (b.dataset.act === 'yt-url') {
@@ -333,14 +355,15 @@ async function enhance() {
     if (!d || Date.now() - d._t > 14000) { try { d = S.ch[id] = { ...(await G(chp(id))), _t: Date.now() }; } catch { continue; } }
     const c = d.counts || {}, r = d.running || {};
     const run = d.busy && r.role ? `${(d.roles.find(x => x.id === r.role) || {}).label || r.role} · video ${r.video || ''}` : d.warmup_left ? `Warm-up: ${d.warmup_left} days` : d.kickoff ? 'Tell Neesmo what it is about' : d.settings?.paused ? 'Paused' : 'Waiting for the next slot';
-    const pic = d.banner ? media(id, d.banner) + '&v=' + d.banner_v : d.last_poster ? media(id, d.last_poster) : '';
-    if (d.avatar && el.querySelector('.mono-a')) el.querySelector('.mono-a').innerHTML = `<img src="${media(id, d.avatar)}&v=${d.avatar_v}" alt="">`;
+    const pic = d.banner ? media(id, d.banner) + '&v=' + encodeURIComponent(d.banner_v ?? '') : d.last_poster ? media(id, d.last_poster) : '';
+    if (d.avatar && el.querySelector('.mono-a')) el.querySelector('.mono-a').innerHTML = `<img src="${media(id, d.avatar)}&v=${encodeURIComponent(d.avatar_v ?? '')}" alt="">`;
     el.querySelector('small').insertAdjacentHTML('afterend', `<span class="more"><span class="more-in">${pic ? `<img class="pv${d.banner ? ' bn' : ''}" src="${pic}" alt="">` : ''}
       <span class="dash"><span><b>${(c.ready_for_review || 0) + (c.needs_owner || 0)}</b>review</span><span><b>${c.scheduled || 0}</b>sched.</span><span><b>${c.posted || 0}</b>live</span><span><b>${kfmt(d.stats?.views)}</b>views</span></span>
       <span class="run${d.busy ? ' on' : ''}">${esc(run)}</span></span></span>`);
     if (d.busy) el.querySelector('b').textContent = 'Working';
   }
   if (S.chd && $('#chd').open && !S.vd) openChd(S.chd, true);
+  setupCard();
 }
 const _loadAgents = loadAgents;
 loadAgents = async (...a) => { await _loadAgents(...a); await enhance(); };
@@ -350,6 +373,34 @@ document.addEventListener('click', e => {
   e.stopImmediatePropagation(); e.preventDefault();
   if (S.ch[b.dataset.id]?.kickoff) openChd(b.dataset.id); else openDash(b.dataset.id);   // kickoff first: the panel lives in the channel window
 }, true);
+
+// "Get set up" card on the home screen: 5 steps, the first is already done. Hides at 5/5 or when dismissed.
+async function setupCard() {
+  let el = $('#setup-card');
+  if (localStorage.getItem('neesmo-setup-off') === '1' || !S.st?.studio || GLOBAL.includes(S.st.step || 'install')) { if (el) el.hidden = true; return; }
+  let l = {}; try { l = await (await api('/api/license')).json(); } catch {}
+  const chs = (S.st.channels || []).map(id => S.ch[id]).filter(Boolean);
+  const made = chs.some(d => ['posted', 'scheduled', 'approved', 'ready_for_review', 'needs_owner'].some(k => (d.counts || {})[k] > 0));
+  const linked = chs.some(d => Object.entries(d.accounts || {}).some(([k, v]) => v && k !== 'facebook'));
+  const first = (S.st.channels || [])[0];
+  const steps = [
+    { t: 'Install Neesmo', ok: true },
+    { t: 'Start your free trial', ok: ['trial', 'licensed', 'owner'].includes(l.state), go: () => { if ($('#pop-s').hidden) $('#gear').click(); showTab('license'); } },
+    { t: 'Connect your channel', ok: linked, go: () => window.studioNewAgent() },
+    { t: 'Make your own style or character', ok: localStorage.getItem('neesmo-own-style') === '1', go: () => first ? openChd(first) : window.studioNewAgent() },
+    { t: 'Make your first video', ok: made, go: () => first ? openChd(first) : window.studioNewAgent() }];
+  const n = steps.filter(x => x.ok).length;
+  if (n === 5) { if (el) el.hidden = true; return; }
+  if (!el) { document.body.insertAdjacentHTML('beforeend', '<aside id="setup-card" aria-label="Get set up"></aside>'); el = $('#setup-card'); }
+  const note = window.licenseNote ? window.licenseNote(l) : '';
+  el.hidden = false;
+  el.innerHTML = `<div class="sc-h"><b>Get set up</b><span>${n} of 5 done</span><button type="button" class="sc-x" aria-label="Hide this card">✕</button></div>
+    <div class="sc-bar" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="${n}"><i style="width:${n * 20}%"></i></div>
+    <ul>${steps.map((x, i) => `<li class="${x.ok ? 'ok' : ''}">${x.ok ? `<span>✓ ${esc(x.t)}</span>` : `<button type="button" data-s="${i}">${esc(x.t)}</button>`}</li>`).join('')}</ul>
+    ${note ? `<p class="sc-n">${esc(note)}</p>` : ''}`;
+  el.querySelector('.sc-x').onclick = () => { localStorage.setItem('neesmo-setup-off', '1'); el.hidden = true; };
+  el.querySelectorAll('li button').forEach(b => b.onclick = () => steps[+b.dataset.s].go());
+}
 
 const ROLE_ICON = { marketer: 'pen', producer: 'film', supervisor: 'check', main: 'check', analyst: 'chart' };
 function ring(n, of) {
@@ -414,7 +465,7 @@ async function kickoff(id, el, d0) {
   if (k.status === 'ready' && k.options.length) {
     el.innerHTML = `<h3>Pick a style</h3><div class="kcards" style="display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">${k.options.map((o, i) => `
       <div class="kcard" style="border:1px solid var(--line,#444);border-radius:10px;padding:10px">
-        ${o.preview ? (o.video ? `<video src="${o.preview}" muted loop playsinline autoplay style="width:100%;border-radius:8px"></video>` : `<img src="${o.preview}" alt="" style="width:100%;border-radius:8px">`) : ''}
+        ${o.preview ? (o.video ? `<video src="${esc(o.preview)}" muted loop playsinline autoplay style="width:100%;border-radius:8px"></video>` : `<img src="${esc(o.preview)}" alt="" style="width:100%;border-radius:8px">`) : ''}
         <b>${esc(o.name)}</b><br><small>${esc(o.look || '')}</small>
         <p><small>${esc(o.why)}</small></p><p><i>"${esc(o.hook)}"</i></p>
         <small>Voice: ${esc(o.tone)}</small><br><button type="button" class="main" data-i="${i}">Use this style</button></div>`).join('')}</div>
@@ -430,7 +481,7 @@ async function kickoff(id, el, d0) {
     <textarea id="kk-topic" rows="3" style="width:100%">${esc(k.topic === 'not set yet' ? '' : k.topic)}</textarea>
     ${k.error ? `<p class="err">${esc(k.error)}</p>` : ''}
     <div class="btns"><button type="button" class="main" id="kk-go">Suggest styles</button></div>`;
-  el.querySelector('#kk-go').onclick = () => { const topic = el.querySelector('#kk-topic').value.trim(); if (!topic) return say('Write a few words first.', 'vega'); again('/kickoff/topic', { topic }); };
+  el.querySelector('#kk-go').onclick = () => { const topic = el.querySelector('#kk-topic').value.trim(); if (!topic) return say('Write a few words first.', 'vega'); localStorage.setItem('neesmo-own-style', '1'); again('/kickoff/topic', { topic }); };
 }
 
 // one row of the video list: poster, #number + title, status, a couple of numbers per platform
@@ -450,7 +501,7 @@ function chart(daily) {
   const W = 640, H = 220, L = 40, R = 40, T = 14, B = 26, n = daily.length, bw = (W - L - R) / n;
   const mv = Math.max(1, ...daily.map(x => x.views || 0)), ml = Math.max(1, ...daily.map(x => x.likes || 0));
   const y = (v, m) => T + (H - T - B) * (1 - v / m);
-  const bars = daily.map((x, i) => `<rect x="${(L + i * bw + bw * .15).toFixed(1)}" y="${y(x.views || 0, mv).toFixed(1)}" width="${(bw * .7).toFixed(1)}" height="${(H - B - y(x.views || 0, mv)).toFixed(1)}"><title>${esc(x.d)}: ${x.views} views</title></rect>`).join('');
+  const bars = daily.map((x, i) => `<rect x="${(L + i * bw + bw * .15).toFixed(1)}" y="${y(x.views || 0, mv).toFixed(1)}" width="${(bw * .7).toFixed(1)}" height="${(H - B - y(x.views || 0, mv)).toFixed(1)}"><title>${esc(x.d)}: ${Number(x.views) || 0} views</title></rect>`).join('');
   const pts = daily.map((x, i) => `${(L + i * bw + bw / 2).toFixed(1)},${y(x.likes || 0, ml).toFixed(1)}`);
   const grid = [0, .5, 1].map(f => `<line x1="${L}" x2="${W - R}" y1="${y(mv * f, mv)}" y2="${y(mv * f, mv)}"/><text x="${L - 6}" y="${y(mv * f, mv) + 4}" text-anchor="end">${kfmt(Math.round(mv * f))}</text><text x="${W - R + 6}" y="${y(ml * f, ml) + 4}">${kfmt(Math.round(ml * f))}</text>`).join('');
   const lab = daily.map((x, i) => i % Math.ceil(n / 7) ? '' : `<text x="${L + i * bw + bw / 2}" y="${H - 8}" text-anchor="middle">${esc(new Date(x.d).toLocaleDateString([], { day: 'numeric', month: 'short' }))}</text>`).join('');
@@ -484,7 +535,7 @@ async function openVideo(aid, vid, tab) {
     <div class="hb"><button type="button" id="vd-back">← Videos</button><button type="button" id="chd-x" aria-label="Close">✕</button></div></header>
     <div class="vd">
       <div class="vmain">
-        ${plats.length > 1 ? `<div class="ptabs" role="tablist">${plats.map(p => `<button type="button" role="tab" data-p="${p}" aria-selected="${p === tab}">${PLAT[p]}</button>`).join('')}</div>` : ''}
+        ${plats.length > 1 ? `<div class="ptabs" role="tablist">${plats.map(p => `<button type="button" role="tab" data-p="${esc(p)}" aria-selected="${p === tab}">${PLAT[p]}</button>`).join('')}</div>` : ''}
         <div id="vd-pane">${platPane(tab, d.platforms[tab])}</div>
         ${v.video ? `<video class="play" src="${media(aid, v.video)}" controls playsinline preload="metadata"></video>` : ''}
         ${v.hook ? `<p class="cmp"><b>Hook:</b> ${esc(v.hook)}</p>` : ''}
@@ -575,10 +626,11 @@ $('#ag-form .agtab[data-agtab="plugins"]').insertAdjacentHTML('afterend', `<div 
   <label for="c-per">Videos per day</label><select id="c-per"><option>1</option><option>2</option><option>3</option><option>4</option></select>
   <label for="c-times">Post times (24h, comma separated)</label><input id="c-times" placeholder="13:30, 19:30">
   <label for="c-tz">Time zone</label><input id="c-tz" placeholder="">
+  <div class="row"><div><label id="l-mw">Add 'Made with Neesmo' to video descriptions</label><small class="sub">Adds one line, "Made with Neesmo — neesmo.eu", when a video is uploaded. Off unless you switch it on.</small></div><button type="button" class="tog" role="switch" id="c-mw" aria-labelledby="l-mw"></button></div>
   <div class="row"><div><label id="l-cp">Pause this agent</label><small class="sub">Stops new videos and posting until you switch it back.</small></div><button type="button" class="tog" role="switch" id="c-pause" aria-labelledby="l-cp"></button></div>
   <p id="c-err" role="alert"></p><div class="btns"><button type="button" id="c-save">Save channel settings</button></div></div>`);
 const tog = (el, on) => el.setAttribute('aria-checked', String(!!on));
-for (const t of ['#c-auto', '#c-pause']) $(t).onclick = () => { if (!$(t).disabled) tog($(t), $(t).getAttribute('aria-checked') !== 'true'); };
+for (const t of ['#c-auto', '#c-pause', '#c-mw']) $(t).onclick = () => { if (!$(t).disabled) tog($(t), $(t).getAttribute('aria-checked') !== 'true'); };
 const _openAgentEditor = openAgentEditor;
 openAgentEditor = i => {
   _openAgentEditor(i);
@@ -589,7 +641,7 @@ openAgentEditor = i => {
   G(chp(a.id)).then(d => {
     const s = d.settings || {};
     showBrand(a, d);
-    tog($('#c-auto'), s.auto_schedule); tog($('#c-pause'), s.paused);
+    tog($('#c-auto'), s.auto_schedule); tog($('#c-pause'), s.paused); tog($('#c-mw'), s.made_with);
     $('#c-auto').disabled = d.in_trial || !!d.warmup_left;
     $('#cas-note').textContent = d.in_trial || d.warmup_left ? `Unlocks after the ${S.st.trial_days}-day trial week. Until then every video waits for your OK.` : 'Videos go out without waiting for your OK.';
     $('#c-per').value = String(s.videos_per_day || 1); $('#c-times').value = (s.post_times || []).join(', ');
@@ -603,7 +655,7 @@ $('#c-save').onclick = async () => {
   const id = $('#ag-form').dataset.chan;
   try {
     await J(chp(id) + `/settings`, {
-      auto_schedule: $('#c-auto').getAttribute('aria-checked') === 'true', paused: $('#c-pause').getAttribute('aria-checked') === 'true',
+      auto_schedule: $('#c-auto').getAttribute('aria-checked') === 'true', paused: $('#c-pause').getAttribute('aria-checked') === 'true', made_with: $('#c-mw').getAttribute('aria-checked') === 'true',
       videos_per_day: +$('#c-per').value, post_times: $('#c-times').value.split(/[,\s]+/).filter(Boolean),
       timezone: $('#c-tz').value.trim() || Intl.DateTimeFormat().resolvedOptions().timeZone }, 'PUT');
     $('#c-err').textContent = 'Saved.'; delete S.ch[id];

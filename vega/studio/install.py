@@ -57,7 +57,11 @@ def present(i: dict) -> bool:
     if i["kind"] == "local-skill":
         return (skills_dir() / Path(i["path"]).name).exists()
     if i["kind"] == "plugins":
-        return False  # cheap to re-run; `claude plugin install` skips installed ones
+        try:
+            have_p = json.loads((Path.home() / ".claude" / "plugins" / "installed_plugins.json").read_text()).get("plugins", {})
+        except (OSError, ValueError):
+            return False
+        return all(x in have_p for x in i["plugins"])
     return any(k in i for k in ("check", "check_file", "check_dir", "check_glob", "check_py"))
 
 
@@ -148,6 +152,11 @@ def do(i: dict, r: Runner) -> str:
     elif k == "connect":
         return "login"
     return ""
+
+
+def missing() -> list[str]:
+    """Ids of the tools/skills not installed yet (GitHub login is a separate, optional step)."""
+    return [i["id"] for i in items(state.load()["edition"]) if i["kind"] != "connect" and not present(i)]
 
 
 def write_progress(rows: list[dict], done: bool) -> None:

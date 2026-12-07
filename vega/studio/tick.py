@@ -58,7 +58,7 @@ def _post(aid: str, notify) -> None:
                     from . import youtube
                     if not youtube.connected(aid):
                         return
-                    ids["youtube"] = youtube.upload(aid, v, when)
+                    ids["youtube"] = youtube.upload(aid, state.with_tag(aid, v), when)
                 channel.update_video(aid, v["id"], status="scheduled", platform_ids=ids,
                                      platform_id=ids.get(plats[0]), publish_at=when.isoformat())
                 channel.event(aid, "scheduled", f"Video {v['id']} scheduled for {when:%a %d %b %H:%M}", video=v["id"])
@@ -76,13 +76,13 @@ def _post(aid: str, notify) -> None:
 
                 if "instagram" in plats and not ids.get("instagram"):
                     from . import instagram
-                    _saved("instagram", instagram.publish(aid, v))
+                    _saved("instagram", instagram.publish(aid, state.with_tag(aid, v)))
                     channel.event(aid, "posted", f"Video {v['id']} is live on Instagram", video=v["id"])
                 if "instagram" in plats and not ids.get("facebook"):
                     from . import facebook
                     if facebook.connected(aid):
                         try:
-                            _saved("facebook", facebook.publish(aid, v))
+                            _saved("facebook", facebook.publish(aid, state.with_tag(aid, v)))
                             channel.event(aid, "posted", f"Video {v['id']} is live on Facebook Reels", video=v["id"])
                         except Exception as e:
                             _failed("Facebook Reels", e)

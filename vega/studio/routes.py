@@ -95,6 +95,13 @@ def install_get():
     return {**install.progress(), "running": p is not None and p.poll() is None}
 
 
+@router.get("/install/check")
+def install_check():
+    """Before setup: is everything already installed? Then the setup screen skips the install."""
+    m = install.missing()
+    return {"missing": len(m), "ids": m}
+
+
 class SettingsIn(BaseModel):
     notify: str | None = None             # all | important | off
     auto_permissions: bool | None = None
@@ -716,6 +723,7 @@ class ChannelSettingsIn(BaseModel):
     format: str | None = None
     auto_schedule: bool | None = None
     paused: bool | None = None
+    made_with: bool | None = None
 
 
 @router.put("/channels/{aid}/settings")
