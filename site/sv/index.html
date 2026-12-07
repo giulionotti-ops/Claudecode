@@ -136,7 +136,7 @@ img{height:auto}
 .price{display:flex;align-items:center;gap:28px;flex-wrap:wrap}
 .price strong{font-family:Archivo;font-weight:900;font-style:italic;font-size:64px}
 .b-cr .buy{padding:16px 26px;font-size:17px}
-.who{font-size:clamp(17px,1.5vw,20px);color:var(--mut);margin:14px 0 20px;text-wrap:balance}
+.who{margin:18px 0 22px}
 .tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:stretch;max-width:1100px}
 .tier{display:flex;flex-direction:column;gap:10px;position:relative}.tier p{text-wrap:pretty}
 .tier .amt{font-family:Archivo;font-weight:900;font-style:italic;font-size:52px;line-height:1;font-variant-numeric:tabular-nums}
@@ -176,15 +176,11 @@ img{height:auto}
   <div class="pn hero" data-sec="0">
    <div class="hero-in stand">
     <div>
-     <p class="kicker">Neesmo för Claude Code</p>
      <h1>En regissör.<br>Studior. <em>Färre tokens.</em></h1>
-     <p class="who">För kreatörer som publicerar varje dag.</p>
+     <p class="kicker who">Neesmo för Claude Code</p>
      <div class="ctas">
-      <a class="buy" data-buy href="https://buy.polar.sh/polar_cl_DCnfkAy8dftYHuNWLelVda76jx4qB55SALwEQ2LaW6C">Skaffa den, 59 €</a>
+      <a class="buy" data-buy href="https://buy.polar.sh/polar_cl_DCnfkAy8dftYHuNWLelVda76jx4qB55SALwEQ2LaW6C">Get it</a>
      </div>
-     <p class="note"><i>✓</i> Gästcheckout, inget lösenord. <i>✓</i> Konto efter betalning.</p>
-     <p class="note" data-fresh hidden><i>✦</i> Nytt år, ny kanal: ställ in den nu och publicera från 1 januari.</p>
-     <script>{const d=new Date(),m=d.getMonth(),n=d.getDate();if((m===11&&n>=20)||(m===0&&n<=10))document.querySelectorAll("[data-fresh]").forEach(e=>e.hidden=false)}</script>
     </div>
     <div class="hero-img">
      <img src="/img/robot-hero.webp" fetchpriority="high" alt="Neesmos regissörsrobot, en AI-regissör för Claude Code" width="771" height="900">
@@ -458,15 +454,20 @@ function draw(){
     return a;
   };
   // strips: skip any that land fully off screen (most of the sheet), so the GPU only composites what you see
-  const NOCULL=location.search.includes('nocull'),PZ=1000,oy=VH*.08,M=VH*.3,sy=(y,z)=>oy+(VH-y-oy)*PZ/Math.max(1,PZ-z);
-  strips.forEach(st=>{const s0=st.s0-cam,el=st.el;let show=!(s0+st.h<S0||s0>S1);
-    if(show){const [y0,z0]=pt(s0),[y1,z1]=pt(s0+st.h);if(NOCULL);else if(PZ-z0<40&&PZ-z1<40)show=false;else{const a=sy(y0,z0),b=sy(y1,z1);show=!(Math.max(a,b)<-M||Math.min(a,b)>VH+M)}}
-    if(!show){if(el._v!==0){el.style.visibility='hidden';el._v=0}return}
-    place(el,s0,st.h,0)});
+  // (writes first: every transform; the on-screen check reads rects after, so the browser lays out once)
+  const live=[];
+  strips.forEach(st=>{const s0=st.s0-cam,el=st.el;
+    if(s0+st.h<S0||s0>S1){if(el._v!==0){el.style.visibility='hidden';el._v=0}return}
+    const [y0,z0]=pt(s0),[y1,z1]=pt(s0+st.h),a=Math.atan2(-(z1-z0),y1-y0)/D,sc=Math.hypot(y1-y0,z1-z0)/st.h;
+    const tf=`translate3d(0,${(-y0).toFixed(1)}px,${z0.toFixed(1)}px) rotateX(${a.toFixed(2)}deg) scaleY(${sc.toFixed(4)})`;
+    if(el._tf!==tf){el._tf=tf;el.style.transform=tf}live.push(el)});
   let on=0;
   pns.forEach((p,i)=>{const s0=cum[i]-cam;if(s0+hs[i]<VH*0.12){if(p._v!==0){p.style.visibility='hidden';p._v=0}return}const a=place(p,s0,hs[i],6);
     if(a!==null){const t=a.toFixed(1);if(p._t!==t){p._t=t;p.style.setProperty('--tilt',t+'deg')}}
     if(s0<=VH*0.3)on=+p.dataset.sec;});
+  // strips the browser itself places off screen are hidden, so phones keep few 3D layers (exact in every browser)
+  const M=VH*.35,vis=live.map(el=>{const r=el.getBoundingClientRect();return r.bottom>-M&&r.top<VH+M&&r.right>0&&r.left<VW});
+  live.forEach((el,i)=>{const v=vis[i]?1:0;if(el._v!==v){el.style.visibility=v?'visible':'hidden';el._v=v}});
   idx.forEach((b,i)=>b.classList.toggle('on',i===on));
   hint.style.opacity=cur>40?0:1;
 }
