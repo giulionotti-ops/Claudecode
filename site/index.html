@@ -71,7 +71,7 @@ a.buy{display:inline-block;text-decoration:none}
 .f-dl{background:linear-gradient(#3B2418,#17110E) #17110E}.f-lo{background:linear-gradient(var(--or),#3B2418) #3B2418}
 .f-og{background:linear-gradient(#0d5a43,var(--or)) #EF8746}.f-gd{background:linear-gradient(#1d1511,#0d5a43) #0d5a43}.f-dc{background:linear-gradient(#EDE2D6,#1d1511) #1d1511}.b-dk{background:#1d1511}
 .b-lean{background:#3B2418}.b-or{background:var(--or);color:#1a0f08}.b-or .mut{color:#1a0f08}
-.b-gr{background:#0d5a43}.b-cr{background:#EDE2D6;color:#1a0f08}.end{height:40vh}
+.b-gr{background:#0d5a43}.b-cr{background:#EDE2D6;color:#1a0f08}.egg{position:absolute;left:0;right:0;bottom:100%;height:190px;overflow:hidden;pointer-events:none}.egg-in{position:absolute;left:50%;bottom:-6px;display:flex;flex-direction:column;align-items:center;transform:translate(-50%,105%);transition:transform .7s cubic-bezier(.3,1.6,.5,1)}.egg.up .egg-in{transform:translate(-50%,0);transition-delay:.25s}.egg-say{font:900 italic 20px Archivo,sans-serif;color:#1a0f08;background:#EDE2D6;padding:6px 14px;border-radius:14px;margin-bottom:8px;opacity:0;transition:opacity .3s .9s}.egg.up .egg-say{opacity:1}.egg-eyes{animation:blink 4s infinite;transform-origin:60px 66px}@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}@media (prefers-reduced-motion:reduce){.egg-in,.egg-say{transition:none}.egg-eyes{animation:none}}
 /* hero */
 .hero-in{display:grid;grid-template-columns:1.1fr .9fr;gap:4vw;align-items:center;width:100%}
 .kicker{font:13px "Geist Mono";color:var(--green);letter-spacing:.08em;text-transform:uppercase;margin-bottom:18px}
@@ -165,7 +165,7 @@ img{height:auto}
   <a class="logo" href="#">NEESMO</a>
   <nav><a href="#lean" data-go="1">Lean</a><a href="#director" data-go="2">Director</a><a href="#studios" data-go="3">Studios</a><a href="#setup" data-go="4">Setup</a><a href="#price" data-go="5">Price</a></nav>
   <details class="lp"><summary aria-label="Language">EN</summary><nav class="langs" aria-label="Language" data-langs><a href="/" hreflang="en" lang="en" aria-current="page">English</a><a href="/it/" hreflang="it" lang="it">Italiano</a><a href="/fr/" hreflang="fr" lang="fr">Français</a><a href="/de/" hreflang="de" lang="de">Deutsch</a><a href="/es/" hreflang="es" lang="es">Español</a><a href="/pt/" hreflang="pt" lang="pt">Português</a><a href="/nl/" hreflang="nl" lang="nl">Nederlands</a><a href="/pl/" hreflang="pl" lang="pl">Polski</a><a href="/sv/" hreflang="sv" lang="sv">Svenska</a></nav></details>
-  <a class="buy" data-buy href="https://buy.polar.sh/polar_cl_DCnfkAy8dftYHuNWLelVda76jx4qB55SALwEQ2LaW6C">Buy, €59</a>
+  <a class="buy" href="#price" data-go="5">Buy</a>
 </header>
 
 <div class="idx" aria-hidden="true"><b class="on">What you get</b><b>Lean tokens</b><b>Director</b><b>Studios</b><b>Setup</b><b>Checkout</b></div>
@@ -216,6 +216,12 @@ img{height:auto}
    <p class="lead mut">A director for your videos. It plans, hands work to the crew, and asks you before anything goes live.</p>
   </div>
   <div class="pn b-or" data-sec="2">
+   <div class="row">
+    <img class="shot lift stand" style="--z:0" src="img/app-desktop.webp" alt="Screenshot of the Neesmo desktop app for Claude Code" width="1600" height="1000" decoding="async" fetchpriority="low">
+    <p style="font-size:20px;line-height:1.4">You approve. Nothing is posted without your OK.</p>
+   </div>
+  </div>
+  <div class="pn b-or" data-sec="2">
    <h3 class="h3x stand">A full creative crew.</h3>
    <div class="crew5">
     <div class="card lift" style="--z:20px"><span class="n">01</span><h3>Director</h3><p>Leads the crew like a film director and decides what is next.</p></div>
@@ -223,12 +229,6 @@ img{height:auto}
     <div class="card lift" style="--z:30px"><span class="n">03</span><h3>Producer</h3><p>Script, voice, picture, edit, sound and captions.</p></div>
     <div class="card lift" style="--z:60px"><span class="n">04</span><h3>Supervisor</h3><p>Plans every shot before filming: camera, light, effects and sound. Then checks the cut.</p></div>
     <div class="card lift" style="--z:40px"><span class="n">05</span><h3>Analyst</h3><p>Reads the views and learns what works.</p></div>
-   </div>
-  </div>
-  <div class="pn b-or" data-sec="2">
-   <div class="row">
-    <img class="shot lift stand" style="--z:0" src="img/app-desktop.webp" alt="Screenshot of the Neesmo desktop app for Claude Code" width="1600" height="1000" decoding="async" fetchpriority="low">
-    <p style="font-size:20px;line-height:1.4">You approve. Nothing is posted without your OK.</p>
    </div>
   </div>
   <div class="pn b-or" data-sec="2">
@@ -339,6 +339,7 @@ img{height:auto}
   </div>
   <div class="pn b-cr" data-sec="5" id="price">
    <h2 class="ttl stand" style="text-shadow:none">€59<span class="vh">, buy once, every update free</span></h2>
+   <p class="lead">Two studios: YouTube and Socials. €59 each, or both for €89.</p>
    <p class="lead">Pay once, every update free. A video tool at €25 a month costs €300 a year; Neesmo costs €59, once.</p>
   </div>
   <div class="pn b-cr" data-sec="5">
@@ -358,20 +359,19 @@ img{height:auto}
    <!-- Social proof: when real videos made with Neesmo exist, add a "Made with Neesmo" panel here with 3 thumbnails linking to them. -->
   </div>
   <div class="pn b-cr" data-sec="5" id="checkout"><h2 style="font-family:Archivo;font-style:italic;font-weight:900;font-size:44px;margin-bottom:18px">Questions</h2><details class="card lift" style="--z:10px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">Do I need a VPS for Neesmo?</summary><p style="margin-top:8px">No. A home PC running Linux works, and so does Windows through WSL. Agents only work while it is switched on, so a small VPS suits you if you want them running all day.</p></details><details class="card lift" style="--z:10px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">Is Claude usage included in Neesmo?</summary><p style="margin-top:8px">No. Neesmo runs on your Claude Code, signed in with your own Claude plan or API key. Neesmo sets it up to use as few tokens as possible.</p></details><details class="card lift" style="--z:10px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">Do I need an account to buy?</summary><p style="margin-top:8px">No. Checkout is guest checkout: email and card, no password. You can make an account after you paid.</p></details><details class="card lift" style="--z:10px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">Will it post without asking me?</summary><p style="margin-top:8px">Not in the first week: every video waits for your OK. After that it asks if it may schedule by itself, and you can say no.</p></details><details class="card lift" style="--z:10px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">How does the licence check work?</summary><p style="margin-top:8px">Your own computer checks the key. It checks in with the store about once a week, and a key works on 2 computers.</p></details><details class="card lift" style="--z:10px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">Do I pay again for updates?</summary><p style="margin-top:8px">No. Buy once and every update is free.</p></details><details class="card lift" style="--z:10px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">What about refunds?</summary><p style="margin-top:8px">Full refund on request within 14 days of purchase, no reason needed.</p></details></div>
-  <div class="pn b-cr" data-sec="5"><footer style="display:flex;gap:22px;flex-wrap:wrap;font-size:14px;padding:20px 0;border-top:1px solid rgba(0,0,0,.15)"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="refund.html">Refunds</a><nav class="langs" aria-label="Language" data-langs><a href="/" hreflang="en" lang="en" aria-current="page">English</a><a href="/it/" hreflang="it" lang="it">Italiano</a><a href="/fr/" hreflang="fr" lang="fr">Français</a><a href="/de/" hreflang="de" lang="de">Deutsch</a><a href="/es/" hreflang="es" lang="es">Español</a><a href="/pt/" hreflang="pt" lang="pt">Português</a><a href="/nl/" hreflang="nl" lang="nl">Nederlands</a><a href="/pl/" hreflang="pl" lang="pl">Polski</a><a href="/sv/" hreflang="sv" lang="sv">Svenska</a></nav><a href="mailto:assistance@neesmo.eu">assistance@neesmo.eu</a><span style="opacity:.6">&copy; 2026 Neesmo</span></footer></div>
-  <div class="pn b-cr end" data-sec="5">
-  </div>
+  <div class="pn b-cr last" data-sec="5"><div class="egg stand" aria-hidden="true"><div class="egg-in"><span class="egg-say">That's a wrap!</span><svg viewBox="0 0 120 112" width="120" height="112"><rect x="14" y="30" width="92" height="82" rx="16" fill="#EF8A45"/><g transform="rotate(-14 14 30)"><rect x="12" y="14" width="96" height="18" rx="4" fill="#EDE2D6"/><path d="M26 14l-10 18M46 14l-10 18M66 14l-10 18M86 14l-10 18M106 14l-10 18" stroke="#1a0f08" stroke-width="6"/></g><g class="egg-eyes"><circle cx="44" cy="66" r="11" fill="#fff"/><circle cx="76" cy="66" r="11" fill="#fff"/><circle cx="46" cy="68" r="5" fill="#1a0f08"/><circle cx="78" cy="68" r="5" fill="#1a0f08"/></g><path d="M48 88q12 10 24 0" stroke="#1a0f08" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="18" cy="108" r="9" fill="#EF8A45" stroke="#1a0f08" stroke-width="3"/><circle cx="102" cy="108" r="9" fill="#EF8A45" stroke="#1a0f08" stroke-width="3"/></svg></div></div><footer style="display:flex;gap:22px;flex-wrap:wrap;font-size:14px;padding:20px 0;border-top:1px solid rgba(0,0,0,.15)"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="refund.html">Refunds</a><nav class="langs" aria-label="Language" data-langs><a href="/" hreflang="en" lang="en" aria-current="page">English</a><a href="/it/" hreflang="it" lang="it">Italiano</a><a href="/fr/" hreflang="fr" lang="fr">Français</a><a href="/de/" hreflang="de" lang="de">Deutsch</a><a href="/es/" hreflang="es" lang="es">Español</a><a href="/pt/" hreflang="pt" lang="pt">Português</a><a href="/nl/" hreflang="nl" lang="nl">Nederlands</a><a href="/pl/" hreflang="pl" lang="pl">Polski</a><a href="/sv/" hreflang="sv" lang="sv">Svenska</a></nav><a href="mailto:assistance@neesmo.eu">assistance@neesmo.eu</a><span style="opacity:.6">&copy; 2026 Neesmo</span></footer></div>
  </div>
 </div>
 <p class="hint" id="hint">scroll to fly in &darr;</p>
 
 
 <script>
-const world=document.getElementById('world'),pns=[...world.children],idx=[...document.querySelectorAll('.idx b')],hint=document.getElementById('hint');
+const egg=document.querySelector('.egg'),world=document.getElementById('world'),pns=[...world.children],idx=[...document.querySelectorAll('.idx b')],hint=document.getElementById('hint');
 // floor under you (FLOOR deg), bending up into a wall on the horizon (WALL deg), like a quarter-pipe
 const FLOOR=74,WALL=6,BEND=1100,STRIP=innerWidth<760?24:16,INTRO=()=>VH*0.9,SPEED=1.2,D=Math.PI/180;
 let hs=[],cum=[],total=0,strips=[],VH=innerHeight,VW=innerWidth,key='';
-const floor=document.createElement('div');floor.className='floor';world.prepend(floor);
+// floor lives in its own 3D layer, painted first: panels never depth-fight the curved floor (Safari flicker)
+const floor=document.createElement('div');floor.className='floor';{const fw=document.createElement('div');fw.className='world';fw.setAttribute('aria-hidden','true');fw.appendChild(floor);world.before(fw)}
 function measure(){
   hs=pns.map(p=>p.offsetHeight);cum=[];let c=0;hs.forEach(h=>{cum.push(c);c+=h});total=c;
   document.body.style.setProperty('--scrollH',(INTRO()+(total-VH*1.5)/SPEED+VH)+'px');
@@ -469,6 +469,7 @@ function draw(){
   const M=VH*.35,vis=live.map(el=>{const r=el.getBoundingClientRect();return r.bottom>-M&&r.top<VH+M&&r.right>0&&r.left<VW});
   live.forEach((el,i)=>{const v=vis[i]?1:0;if(el._v!==v){el.style.visibility=v?'visible':'hidden';el._v=v}});
   idx.forEach((b,i)=>b.classList.toggle('on',i===on));
+  egg.classList.toggle('up',scrollY+innerHeight>=document.documentElement.scrollHeight-8);
   hint.style.opacity=cur>40?0:1;
 }
 function goTo(sec){const i=pns.findIndex(p=>+p.dataset.sec===sec&&!p.classList.contains('fade'));
