@@ -6,6 +6,17 @@
 <title>Neesmo: AI video director, ready studios, fewer Claude tokens</title>
 <meta name="description" content="Neesmo gives Claude Code a director for your YouTube and Instagram videos, dozens of ready-made video studios, and a setup that uses as few tokens as possible. Buy once, guest checkout.">
 <link rel="canonical" href="https://neesmo.eu/">
+<link rel="alternate" hreflang="en" href="https://neesmo.eu/">
+<link rel="alternate" hreflang="it" href="https://neesmo.eu/it/">
+<link rel="alternate" hreflang="fr" href="https://neesmo.eu/fr/">
+<link rel="alternate" hreflang="de" href="https://neesmo.eu/de/">
+<link rel="alternate" hreflang="es" href="https://neesmo.eu/es/">
+<link rel="alternate" hreflang="pt" href="https://neesmo.eu/pt/">
+<link rel="alternate" hreflang="nl" href="https://neesmo.eu/nl/">
+<link rel="alternate" hreflang="pl" href="https://neesmo.eu/pl/">
+<link rel="alternate" hreflang="sv" href="https://neesmo.eu/sv/">
+<link rel="alternate" hreflang="x-default" href="https://neesmo.eu/">
+<meta property="og:locale" content="en_GB">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Neesmo">
@@ -20,9 +31,9 @@
 <meta name="theme-color" content="#17110E">
 <link rel="preload" as="image" href="img/robot-hero.webp">
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Neesmo", "url": "https://neesmo.eu/", "image": "https://neesmo.eu/share.jpg", "applicationCategory": "MultimediaApplication", "operatingSystem": "Linux, Windows (WSL)", "description": "An AI director for your videos, dozens of ready-made video studios, and Claude Code set up to use as few tokens as possible.", "offers": {"@type": "Offer", "price": "59", "priceCurrency": "EUR", "availability": "https://schema.org/InStock", "url": "https://neesmo.eu/"}}, {"@context": "https://schema.org", "@type": "Organization", "name": "Neesmo", "url": "https://neesmo.eu/", "logo": "https://neesmo.eu/apple-touch-icon.png", "email": "assistance@neesmo.eu"}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Do I need a VPS for Neesmo?", "acceptedAnswer": {"@type": "Answer", "text": "No. A home PC running Linux works, and so does Windows through WSL. Agents only work while it is switched on, so a small VPS suits you if you want them running all day."}}, {"@type": "Question", "name": "Is Claude usage included in Neesmo?", "acceptedAnswer": {"@type": "Answer", "text": "No. Neesmo runs on your Claude Code, signed in with your own Claude plan or API key. Neesmo sets it up to use as few tokens as possible."}}, {"@type": "Question", "name": "Do I need an account to buy?", "acceptedAnswer": {"@type": "Answer", "text": "No. Checkout is guest checkout: email and card, no password. You can make an account after you paid."}}, {"@type": "Question", "name": "Will it post without asking me?", "acceptedAnswer": {"@type": "Answer", "text": "Not in the first week: every video waits for your OK. After that it asks if it may schedule by itself, and you can say no."}}, {"@type": "Question", "name": "How does the licence check work?", "acceptedAnswer": {"@type": "Answer", "text": "Your own computer checks the key. It checks in with the store about once a week, and a key works on 2 computers."}}, {"@type": "Question", "name": "Do I pay again for updates?", "acceptedAnswer": {"@type": "Answer", "text": "No. Buy once and every update is free."}}, {"@type": "Question", "name": "What about refunds?", "acceptedAnswer": {"@type": "Answer", "text": "Full refund on request within 14 days of purchase, no reason needed."}}]}]</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..500&family=Archivo:ital,wght@0,400;0,700;1,900&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/geist-v5-gyByhwUxId8gMEwcGFU.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/archivo-v25-k3k8o8UDI-1M0wlSfdzyIEkpwTM29hr-8mTYIRyOSVz60_PG_HAotCdrD08.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts/fonts.css">
 <style>
 :root{--ink:#F3E9DF;--mut:rgba(243,233,223,.66);--or:#EF8746;--green:#14E2A1;--dark:#17110E;--esp:#2A1A12;--line:rgba(255,255,255,.14);--tilt:0deg}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -32,7 +43,7 @@ a{color:inherit;text-decoration:none}
 /* nav */
 .nav{position:fixed;inset:0 0 auto 0;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:14px 22px;font-size:14px;background:linear-gradient(#0B0806 40%,transparent)}
 .logo{font-family:Archivo;font-style:italic;font-weight:900;letter-spacing:.02em;font-size:20px;color:var(--or)}
-.nav nav{display:flex;gap:22px;color:var(--mut)}
+.nav nav{display:flex;gap:22px;color:var(--mut);position:absolute;left:50%;transform:translateX(-50%)}
 .buy{background:var(--or);color:#1a0f08;font-weight:600;border-radius:999px;padding:9px 16px;border:0;font:inherit;cursor:pointer}
 .buy:hover{filter:brightness(1.08)}
 a.buy{display:inline-block;text-decoration:none}
@@ -40,16 +51,14 @@ a.buy{display:inline-block;text-decoration:none}
 .idx{position:fixed;left:22px;top:50%;transform:translateY(-50%);z-index:20;font:12px "Geist Mono";color:rgba(243,233,223,.35);display:grid;gap:8px}
 .idx b{font-weight:400;transition:color .3s}.idx b.on{color:var(--ink)}
 .idx b.on::before{content:"\2192  "}
-/* minimal industrial line work in the dark background */
-.bgx{position:fixed;inset:-4% 0 auto 0;height:108%;width:100%;pointer-events:none;will-change:transform}
-.bgx *{vector-effect:non-scaling-stroke}
-.bgx .l{fill:none;stroke:rgba(243,233,223,.2);stroke-width:1}
-.bgx .d{fill:none;stroke:rgba(243,233,223,.09);stroke-width:1;stroke-dasharray:3 6}
-.bgx .o{fill:none;stroke:rgba(239,135,70,.35);stroke-width:1}
-.bgx text{font:11px "Geist Mono";fill:rgba(243,233,223,.22);letter-spacing:.12em}
-.bgx .gear{transform-box:fill-box;transform-origin:center;animation:turn 40s linear infinite}
-@keyframes turn{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.bgx .gear{animation:none}}
+/* wire shapes in the dark background, drawn on a canvas, parallax by depth */
+.bgc{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+/* language picker in the top bar */
+.lp{position:relative;margin-left:auto;margin-right:14px;font:13px "Geist Mono";color:var(--mut)}
+.lp summary{list-style:none;cursor:pointer;padding:8px 10px;border:1px solid rgba(243,233,223,.18);border-radius:999px}
+.lp summary::-webkit-details-marker{display:none}
+.lp .langs{position:absolute;right:0;top:calc(100% + 8px);display:grid;gap:2px;background:#16100c;border:1px solid rgba(243,233,223,.14);border-radius:12px;padding:8px;min-width:150px;flex-basis:auto;opacity:1}
+.lp .langs a{padding:6px 10px;border-radius:8px;color:var(--ink);text-decoration:none}.lp .langs a:hover{background:rgba(243,233,223,.08)}
 /* 3D stage */
 .stage{position:fixed;inset:0;perspective:1000px;perspective-origin:50% 8%;overflow:hidden}
 .world{position:absolute;left:50%;bottom:0;width:100vw;height:0;transform:translateX(-50%);transform-style:preserve-3d}
@@ -77,6 +86,7 @@ h1 em{color:var(--or);font-style:inherit}
 .hero-img img{width:min(420px,34vw);display:block;filter:drop-shadow(0 30px 40px rgba(0,0,0,.6))}
 /* section titles */
 img{height:auto}
+.langs{display:flex;gap:12px;flex-wrap:wrap;flex-basis:100%;opacity:.75}.langs a[aria-current]{font-weight:700;opacity:1}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .ttl{font-family:Archivo;font-style:italic;font-weight:900;font-size:clamp(70px,11vw,160px);line-height:.85;text-shadow:0 6px 0 rgba(0,0,0,.25),0 18px 30px rgba(0,0,0,.35);margin-bottom:24px}
 .lead{font-size:clamp(17px,1.6vw,22px);max-width:30em;line-height:1.4;margin-bottom:6px}
@@ -136,53 +146,19 @@ img{height:auto}
   .hero-in,.row{grid-template-columns:1fr}.hero-img img{width:52vw}
   .grid,.steps,.crew5,.boss,.two,.six{grid-template-columns:1fr}.flow,.counts{grid-template-columns:repeat(2,1fr)}.counts b{font-size:40px}.tiles{grid-template-columns:repeat(2,1fr)}
 }
-@media (prefers-reduced-motion:reduce){.bgx{transform:none!important}}
 </style>
 </head>
 <body>
 <header class="nav">
   <a class="logo" href="#">NEESMO</a>
   <nav><a href="#lean" data-go="1">Lean</a><a href="#director" data-go="2">Director</a><a href="#studios" data-go="3">Studios</a><a href="#setup" data-go="4">Setup</a><a href="#price" data-go="5">Price</a></nav>
+  <details class="lp"><summary aria-label="Language">EN</summary><nav class="langs" aria-label="Language" data-langs><a href="/" hreflang="en" lang="en" aria-current="page">English</a><a href="/it/" hreflang="it" lang="it">Italiano</a><a href="/fr/" hreflang="fr" lang="fr">Français</a><a href="/de/" hreflang="de" lang="de">Deutsch</a><a href="/es/" hreflang="es" lang="es">Español</a><a href="/pt/" hreflang="pt" lang="pt">Português</a><a href="/nl/" hreflang="nl" lang="nl">Nederlands</a><a href="/pl/" hreflang="pl" lang="pl">Polski</a><a href="/sv/" hreflang="sv" lang="sv">Svenska</a></nav></details>
   <a class="buy" data-buy href="https://buy.polar.sh/polar_cl_DCnfkAy8dftYHuNWLelVda76jx4qB55SALwEQ2LaW6C">Buy, €59</a>
 </header>
 
 <div class="idx" aria-hidden="true"><b class="on">What you get</b><b>Lean tokens</b><b>Director</b><b>Studios</b><b>Setup</b><b>Checkout</b></div>
 
-<svg class="bgx" id="bgx" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
- <!-- horizon rule with ticks -->
- <path class="d" d="M0 330H1600"/>
- <path class="l" d="M60 324v12M220 324v12M380 324v12M1220 324v12M1380 324v12M1540 324v12"/>
- <!-- left: lattice pylon -->
- <path class="l" d="M120 330L160 60L200 330M131 260H189M141 190H179M150 120H170M131 260L179 190M189 260L141 190M141 190L170 120M179 190L150 120M160 60V30M140 60H180"/>
- <path class="o" d="M156 30h8"/>
- <text x="210" y="70">PYLON-02</text>
- <!-- left: pipe run with flanges and a valve -->
- <path class="l" d="M0 240H300Q330 240 330 270V330M0 252H288Q318 252 318 282V330"/>
- <path class="l" d="M80 232v28M86 232v28M220 232v28M226 232v28"/>
- <path class="l" d="M150 246l-14-12v24zM150 246l14-12v24zM150 246v-22M140 224h20"/>
- <!-- left: storage tank -->
- <path class="l" d="M380 330V200Q380 180 420 176Q460 180 460 200V330M380 230H460M380 280H460"/>
- <path class="d" d="M372 330V190"/><text x="384" y="168">T-07</text>
- <!-- centre-left: dimension line -->
- <path class="d" d="M520 120H760"/><path class="l" d="M520 112v16M760 112v16"/>
- <text x="604" y="108">24.00 M</text>
- <!-- right: gantry crane -->
- <path class="l" d="M1060 330V110M1080 330V110M1060 110H1440M1060 126H1440M1060 110L1080 126M1100 110l16 16M1140 110l16 16M1180 110l16 16M1220 110l16 16M1260 110l16 16M1300 110l16 16M1340 110l16 16M1380 110l16 16M1420 110l16 16M1060 290h20M1060 250h20M1060 210h20M1060 170h20"/>
- <path class="l" d="M1290 126v14h28v-14M1304 140V230M1294 230h20l-4 12h-12z"/>
- <path class="o" d="M1440 104v8"/>
- <text x="1090" y="98">GANTRY / 6T</text>
- <!-- right: gear -->
- <g class="gear"><circle class="l" cx="1500" cy="230" r="34"/><circle class="l" cx="1500" cy="230" r="10"/>
-  <path class="l" d="M1500 188v-10M1500 272v10M1458 230h-10M1542 230h10M1470 200l-7-7M1530 260l7 7M1530 200l7-7M1470 260l-7 7"/></g>
- <!-- right: crosshair markers -->
- <path class="l" d="M900 60h20M910 50v20M1560 60h20M1570 50v20M40 400h20M50 390v20M1540 420h20M1550 410v20"/>
- <text x="930" y="64">N 45.07</text>
- <!-- small hazard block -->
- <path class="o" d="M820 300h60v12h-60zM828 300l-8 12M840 300l-8 12M852 300l-8 12M864 300l-8 12M876 300l-8 12"/>
- <!-- far chimney -->
- <path class="l" d="M960 330l6-150h16l6 150M962 280h24M964 230h20"/>
- <path class="d" d="M974 170q10-20 0-40t4-40"/>
-</svg>
+<canvas class="bgc" id="bgc" aria-hidden="true"></canvas>
 <div class="stage">
  <div class="world" id="world">
   <div class="pn hero" data-sec="0">
@@ -365,7 +341,7 @@ img{height:auto}
    <div class="price stand"><strong>€59</strong><a class="buy" data-buy href="https://buy.polar.sh/polar_cl_DCnfkAy8dftYHuNWLelVda76jx4qB55SALwEQ2LaW6C">Buy now</a><span style="font-size:14px;opacity:.7">Guest checkout: email and card, no account</span></div>
   </div>
   <div class="pn b-cr" data-sec="5" id="checkout"><h2 style="font-family:Archivo;font-style:italic;font-weight:900;font-size:44px;margin-bottom:18px">Questions</h2><details class="card lift" style="--z:10px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">Do I need a VPS for Neesmo?</summary><p style="margin-top:8px">No. A home PC running Linux works, and so does Windows through WSL. Agents only work while it is switched on, so a small VPS suits you if you want them running all day.</p></details><details class="card lift" style="--z:10px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">Is Claude usage included in Neesmo?</summary><p style="margin-top:8px">No. Neesmo runs on your Claude Code, signed in with your own Claude plan or API key. Neesmo sets it up to use as few tokens as possible.</p></details><details class="card lift" style="--z:10px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">Do I need an account to buy?</summary><p style="margin-top:8px">No. Checkout is guest checkout: email and card, no password. You can make an account after you paid.</p></details><details class="card lift" style="--z:10px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">Will it post without asking me?</summary><p style="margin-top:8px">Not in the first week: every video waits for your OK. After that it asks if it may schedule by itself, and you can say no.</p></details><details class="card lift" style="--z:10px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">How does the licence check work?</summary><p style="margin-top:8px">Your own computer checks the key. It checks in with the store about once a week, and a key works on 2 computers.</p></details><details class="card lift" style="--z:10px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">Do I pay again for updates?</summary><p style="margin-top:8px">No. Buy once and every update is free.</p></details><details class="card lift" style="--z:10px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">What about refunds?</summary><p style="margin-top:8px">Full refund on request within 14 days of purchase, no reason needed.</p></details></div>
-  <div class="pn b-cr" data-sec="5"><footer style="display:flex;gap:22px;flex-wrap:wrap;font-size:14px;padding:20px 0;border-top:1px solid rgba(0,0,0,.15)"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="refund.html">Refunds</a><a href="mailto:assistance@neesmo.eu">assistance@neesmo.eu</a><span style="opacity:.6">&copy; 2026 Neesmo</span></footer></div>
+  <div class="pn b-cr" data-sec="5"><footer style="display:flex;gap:22px;flex-wrap:wrap;font-size:14px;padding:20px 0;border-top:1px solid rgba(0,0,0,.15)"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="refund.html">Refunds</a><nav class="langs" aria-label="Language" data-langs><a href="/" hreflang="en" lang="en" aria-current="page">English</a><a href="/it/" hreflang="it" lang="it">Italiano</a><a href="/fr/" hreflang="fr" lang="fr">Français</a><a href="/de/" hreflang="de" lang="de">Deutsch</a><a href="/es/" hreflang="es" lang="es">Español</a><a href="/pt/" hreflang="pt" lang="pt">Português</a><a href="/nl/" hreflang="nl" lang="nl">Nederlands</a><a href="/pl/" hreflang="pl" lang="pl">Polski</a><a href="/sv/" hreflang="sv" lang="sv">Svenska</a></nav><a href="mailto:assistance@neesmo.eu">assistance@neesmo.eu</a><span style="opacity:.6">&copy; 2026 Neesmo</span></footer></div>
   <div class="pn b-cr end" data-sec="5">
   </div>
  </div>
@@ -385,23 +361,54 @@ function measure(){
   // only rebuild the sheet when the layout really changed (rebuilding is what flickered)
   const k=VW+':'+hs.join(',');if(k===key)return false;key=k;
   // the sheet: thin strips that copy each panel's background, so the bend is smooth
-  const frag=document.createDocumentFragment();strips=[];
+  const old=[...floor.children],frag=document.createDocumentFragment();let n=0;strips=[];
   pns.forEach((p,i)=>{
     p.style.background='';const cs=getComputedStyle(p),img=cs.backgroundImage,col=cs.backgroundColor;
     p.style.background='none';
     for(let off=0;off<hs[i];off+=STRIP){
       const last=off+STRIP>=hs[i],ext=last&&i>0?4:0;
-      const h=Math.min(STRIP+3,hs[i]-off)+ext,d=document.createElement('i');
+      const h=Math.min(STRIP+3,hs[i]-off)+ext,d=old[n++]||frag.appendChild(document.createElement('i'));
       const y=cum[i]+hs[i]-off-h; // distance of strip bottom from plane start (last strip dips 4px into the panel below)
       d.style.cssText=`height:${h}px;background:${img==='none'?'none':img};background-color:${col};`+
-        `background-size:100% ${hs[i]}px;background-position:0 ${-off}px;background-repeat:no-repeat`;
-      frag.appendChild(d);strips.push({el:d,s0:y,h});
+        `background-size:100% ${hs[i]}px;background-position:0 ${-off}px;background-repeat:no-repeat`;d._v=undefined;
+      strips.push({el:d,s0:y,h});
     }
   });
-  floor.replaceChildren(frag);return true;
+  floor.appendChild(frag);old.slice(n).forEach(x=>x.remove());return true;
 }
 const ang=(s,e)=>e*(FLOOR-(FLOOR-WALL)*(1-Math.exp(-Math.max(0,s)/BEND)));
-let cur=0,drawn=-1,dirty=true;const heroIn=document.querySelector('.hero-in');const bgx=document.getElementById('bgx');
+let cur=0,drawn=-1,dirty=true;const heroIn=document.querySelector('.hero-in');
+
+// background: wire 3D shapes of different sizes; nearer ones are bigger, brighter and move faster (depth)
+const bgc=document.getElementById('bgc'),g=bgc.getContext('2d'),RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const P=(()=>{const c=[],o=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],t=[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]],ph=1.618;
+  for(const x of[-1,1])for(const y of[-1,1])for(const z of[-1,1])c.push([x,y,z]);
+  const ico=[];for(const a of[-1,1])for(const b of[-ph,ph])ico.push([0,a,b],[a,b,0],[b,0,a]);
+  const edges=(v,len)=>{const e=[];for(let i=0;i<v.length;i++)for(let j=i+1;j<v.length;j++){const d=Math.hypot(v[i][0]-v[j][0],v[i][1]-v[j][1],v[i][2]-v[j][2]);if(Math.abs(d-len)<.01)e.push([i,j])}return e};
+  const pr=[];for(let k=0;k<6;k++){const a=k*Math.PI/3;pr.push([Math.cos(a),-.9,Math.sin(a)],[Math.cos(a),.9,Math.sin(a)])}
+  const pe=[];for(let k=0;k<6;k++){const n=(k+1)%6;pe.push([2*k,2*n],[2*k+1,2*n+1],[2*k,2*k+1])}
+  return[{v:c,e:edges(c,2)},{v:o,e:edges(o,Math.SQRT2)},{v:t,e:edges(t,2*Math.SQRT2)},{v:ico,e:edges(ico,2)},{v:pr,e:pe},{v:c,e:edges(c,2)}]})();
+let SH=[],seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+for(let i=0;i<22;i++){const z=.15+rnd()*.85,side=rnd()*.3;SH.push({p:P[i%P.length],x:i%6===5?rnd():(i%2?side:1-side),y:rnd(),z,r:(14+z*70)*(i%5===0?1.6:1),
+  ax:rnd()*6,ay:rnd()*6,sp:(rnd()-.5)*.004,hot:i%4===1})}
+SH.sort((a,b)=>a.z-b.z);
+let BW=0,BH=0,DPR=1;
+function sizeBg(){DPR=Math.min(2,devicePixelRatio||1);BW=VW;BH=VH;bgc.width=BW*DPR;bgc.height=BH*DPR}
+function shapes(){
+  if(bgc.width!==Math.round(VW*Math.min(2,devicePixelRatio||1))||BH!==VH)sizeBg();
+  g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,BW,BH);g.lineJoin='round';
+  const span=BH+400,sc=Math.min(1.4,Math.max(.7,BW/1300));
+  for(const o of SH){
+    const y=((o.y*span-cur*o.z*.45)%span+span)%span-200,x=o.x*BW,R=o.r*sc;
+    if(y<-R*2||y>BH+R*2)continue;
+    const a=o.ax+(RM?0:cur*o.sp),b=o.ay+(RM?0:cur*o.sp*.7),ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
+    const q=o.p.v.map(([vx,vy,vz])=>{const y1=vy*ca-vz*sa,z1=vy*sa+vz*ca,x2=vx*cb+z1*sb,z2=-vx*sb+z1*cb,f=4/(4+z2*.5);return[x+x2*R*f,y+y1*R*f]});
+    g.strokeStyle=o.hot?`rgba(239,135,70,${(.18+o.z*.4).toFixed(2)})`:`rgba(243,233,223,${(.07+o.z*.25).toFixed(2)})`;
+    g.lineWidth=.6+o.z*.9;g.beginPath();
+    for(const[i,j]of o.p.e){g.moveTo(q[i][0],q[i][1]);g.lineTo(q[j][0],q[j][1])}
+    g.stroke();
+  }
+}
 function frame(){
   requestAnimationFrame(frame);
   cur+=(scrollY-cur)*0.12;if(Math.abs(scrollY-cur)<.1)cur=scrollY;
@@ -410,7 +417,7 @@ function frame(){
 }
 function draw(){
   drawn=cur;dirty=false;
-  bgx.style.transform=`translate3d(0,${(-Math.min(cur,VH*3)*0.02).toFixed(1)}px,0)`;
+  shapes();
   const it=INTRO(),t=Math.min(1,cur/it),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
   const cam=Math.max(0,cur-it*0.5)*SPEED;
   heroIn.style.opacity=Math.max(0,1-(cam-VH*0.15)/(VH*0.25)).toFixed(3); // hero fades before it looms past the camera
@@ -430,7 +437,7 @@ function draw(){
   };
   strips.forEach(st=>place(st.el,st.s0-cam,st.h,0));
   let on=0;
-  pns.forEach((p,i)=>{const s0=cum[i]-cam;if(s0+hs[i]<VH*0.12){if(p._v!==0){p.style.visibility='hidden';p._v=0}return}const a=place(p,s0,hs[i],2);
+  pns.forEach((p,i)=>{const s0=cum[i]-cam;if(s0+hs[i]<VH*0.12){if(p._v!==0){p.style.visibility='hidden';p._v=0}return}const a=place(p,s0,hs[i],6);
     if(a!==null)p.style.setProperty('--tilt',a.toFixed(2)+'deg');
     if(s0<=VH*0.3)on=+p.dataset.sec;});
   idx.forEach((b,i)=>b.classList.toggle('on',i===on));
@@ -444,6 +451,7 @@ document.querySelectorAll('[data-go]').forEach(a=>a.onclick=ev=>{ev.preventDefau
 const remeasure=()=>{const w=innerWidth,h=innerHeight;if(w===VW&&Math.abs(h-VH)<160&&strips.length)return;VW=w;VH=h;if(measure())draw();else dirty=true};
 addEventListener('resize',remeasure);addEventListener('load',()=>{if(measure())draw()});
 new ResizeObserver(()=>{if(measure())draw()}).observe(world.querySelector('.hero'));
+document.fonts&&document.fonts.ready.then(()=>{if(measure())draw()});
 measure();frame();
 </script>
 </body>
