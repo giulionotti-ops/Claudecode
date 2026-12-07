@@ -98,9 +98,15 @@ def _post(aid: str, notify) -> None:
                 notify("important", "Upload problem", f"Video {v['id']} could not be posted: {str(e)[:160]}", {"agent": aid})
 
 
-def _reviews(aid: str, review) -> None:
+def _reviews(aid: str, review, notify) -> None:
     for v in channel.queue(aid):
         if v.get("status") in ("ready_for_review", "needs_owner") and not v.get("review_sent"):
+            if not state.channel(aid).get("learn_note_sent"):   # tell the owner once, on the first video they see
+                state.save_channel(aid, learn_note_sent=True)
+                notify("important", "Your first video is ready",
+                       "From now on I learn from what you ask. Every time you approve a video, ask for changes or "
+                       "reject one, those notes shape the next script - so while you are still approving each video "
+                       "in the trial, the videos keep getting closer to what you want.", {"agent": aid})
             review(aid, v)
             channel.update_video(aid, v["id"], review_sent=state.now().isoformat(timespec="seconds"))
 
@@ -181,7 +187,7 @@ def tick(notify, review) -> None:
                 continue
             if state.channel(aid).get("paused"):
                 continue
-            _reviews(aid, review)
+            _reviews(aid, review, notify)
             _post(aid, notify)
             _trial(aid, notify)
             _buffer(aid)
@@ -218,6 +224,7 @@ def decide(aid: str, vid: str, decision: str, note: str = "") -> dict | None:
     v = next((x for x in channel.queue(aid) if x["id"] == vid), None)
     if not v:
         return None
+    channel.remember_feedback(aid, vid, decision, note)   # the marketer learns from every owner verdict
     if decision == "approve":
         v = channel.update_video(aid, vid, status="approved", approved=state.now().isoformat(timespec="seconds"))
         st = channel.read_json(channel.paths(aid)["style"], {})

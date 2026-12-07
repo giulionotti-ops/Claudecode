@@ -16,6 +16,21 @@ from .store import Store
 
 SUPPORT = "neesmostudio@gmail.com"
 DL_TTL = 3600
+
+_HITS: dict = {}            # ip -> [timestamps], a plain in-memory per-IP sliding window
+RL_WINDOW = 60.0
+RL_MAX = int(os.environ.get("NEESMO_SELLER_RL", "30"))   # requests/min per IP on the public pages
+
+
+def _rate_ok(ip: str) -> bool:
+    now = time.time()
+    q = [t for t in _HITS.get(ip, ()) if now - t < RL_WINDOW]
+    q.append(now)
+    _HITS[ip] = q
+    if len(_HITS) > 10000:   # bound memory: drop stale buckets
+        for k in [k for k, v in _HITS.items() if now - v[-1] > RL_WINDOW]:
+            _HITS.pop(k, None)
+    return len(q) <= RL_MAX
 STEPS = ["Download the zip below and unpack it.", "Start Neesmo (see README.md inside the zip).",
          "Open Settings, paste the key into License key, press Activate.", "The key works offline and needs no account."]
 
@@ -109,6 +124,10 @@ def make_handler(svc: Service):
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("X-Frame-Options", "DENY")
+            self.send_header("Referrer-Policy", "no-referrer")
+            if self.headers.get("X-Forwarded-Proto") == "https":
+                self.send_header("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
             for k, v in extra:
                 self.send_header(k, v)
             self.end_headers()
@@ -118,9 +137,21 @@ def make_handler(svc: Service):
             self.send(code, page(f"<h1>{'Hmm.' if err else 'Neesmo'}</h1><p class=err>{html.escape(text)}</p>"
                                  f"<p>Questions? Email {html.escape(svc.support)}.</p>"))
 
+        def _ip(self) -> str:
+            # Trust X-Forwarded-For only behind a proxy (NEESMO_TRUST_PROXY=1), and take the nearest
+            # proxy's hop — the client's own forged first entry must never set the rate-limit key.
+            if os.environ.get("NEESMO_TRUST_PROXY") == "1":
+                fwd = self.headers.get("X-Forwarded-For", "")
+                if fwd:
+                    return fwd.split(",")[-1].strip()
+            return self.client_address[0] if self.client_address else "?"
+
         def do_GET(self):
             u = urllib.parse.urlparse(self.path)
             q = urllib.parse.parse_qs(u.query)
+            if u.path in ("/thanks", "/download") and not _rate_ok(self._ip()):
+                return self.send(429, b"Slow down and reload in a minute.", "text/plain",
+                                 extra=[("Retry-After", "30")])
             if u.path == "/thanks":
                 try:
                     row = svc.issue_for_session((q.get("session_id") or [""])[0])

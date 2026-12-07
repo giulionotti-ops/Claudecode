@@ -141,8 +141,25 @@ SUGGESTED = {
     "playwright": "Drives a real browser to test web pages",
     "github": "GitHub issues and pull requests (needs a GitHub token)",
     "ralph-loop": "Runs a task in a loop until it is done",
+    "tokeneconomizer": "Cuts token cost: learns each folder, hides unused tools, stops failing loops (Microsoft)",
 }
 OFFICIAL = "claude-plugins-official"
+# Suggested plugins from other marketplaces: name -> (marketplace name, GitHub repo it is added from)
+MARKETS = {"tokeneconomizer": ("tokeneconomizer", "microsoft/TokenEconomizer")}
+
+
+def _sid(name: str) -> str:
+    return f"{name}@{MARKETS[name][0] if name in MARKETS else OFFICIAL}"
+
+
+def _market_ready(name: str) -> None:
+    """Add the plugin's marketplace first when it is not Anthropic's official one."""
+    if name in MARKETS:
+        try:
+            _claude("plugin", "marketplace", "add", MARKETS[name][1], timeout=180)
+        except RuntimeError as e:
+            if "already" not in str(e).lower():
+                raise
 
 
 def plugins(fresh: bool = False) -> list[dict]:
@@ -166,7 +183,7 @@ def plugins(fresh: bool = False) -> list[dict]:
         out.append({"id": pid, "name": name, "on": bool(p.get("enabled")), "version": p.get("version", ""),
                     "license": lic})
     names = {o["name"] for o in out}
-    out += [{"id": f"{n}@{OFFICIAL}", "name": n, "on": False, "version": "", "license": "", "description": d,
+    out += [{"id": _sid(n), "name": n, "on": False, "version": "", "license": "", "description": d,
              "suggested": True} for n, d in SUGGESTED.items() if n not in names]
     # job plugins belong in each agent's settings; an installed one still shows here, marked
     for o in out:
@@ -183,8 +200,9 @@ def set_plugin(pid: str, on: bool) -> None:
     installed = {p["id"] for p in plugins() if not p.get("suggested")}
     if on and pid not in installed:
         name, market = pid.split("@")
-        if market != OFFICIAL or name not in SUGGESTED:
+        if name not in SUGGESTED or pid != _sid(name):
             raise ValueError("only installed or suggested plugins can be switched on")
+        _market_ready(name)
         _claude("plugin", "install", pid, "-s", "user", timeout=180)
     else:
         _claude("plugin", "enable" if on else "disable", pid, "-s", "user")
@@ -194,7 +212,7 @@ def set_plugin(pid: str, on: bool) -> None:
 # Per-agent plugins: each agent card shows the plugins that fit its job, a set of tags read from its folder and
 # its name, role and brief. Switches write the folder's .claude/settings.local.json only.
 TAGS = {
-    "caveman": {"general"}, "claude-mem": {"general"}, "superpowers": {"general"},
+    "caveman": {"general"}, "claude-mem": {"general"}, "tokeneconomizer": {"general"}, "superpowers": {"general"},
     "claude-md-management": {"general"}, "skill-creator": {"general"}, "ralph-loop": {"general"},
     "context7": {"code"}, "code-review": {"github"}, "code-simplifier": {"code"},
     "feature-dev": {"code"}, "security-guidance": {"code"}, "commit-commands": {"git"},
@@ -274,7 +292,7 @@ def agent_plugins(folder: Path, text: str, fresh: bool = False) -> dict:
         out.append({"id": pid, "name": name, "on": bool(p.get("enabled")), "fits": fits,
                     "description": SUGGESTED.get(name, ""), "scope": p.get("scope", "")})
     names = {o["name"] for o in out}
-    out += [{"id": f"{n}@{OFFICIAL}", "name": n, "on": False, "fits": True, "description": d, "suggested": True}
+    out += [{"id": _sid(n), "name": n, "on": False, "fits": True, "description": d, "suggested": True}
             for n, d in SUGGESTED.items() if n not in names and TAGS.get(n, set()) & job]
     out.sort(key=lambda o: (not o["fits"], not o["on"], o["name"]))
     return {"job": sorted(job), "plugins": out}
@@ -290,6 +308,7 @@ def set_agent_plugin(folder: Path, text: str, pid: str, on: bool) -> None:
     if p.get("suggested"):
         if not on:
             return
+        _market_ready(name := pid.split("@")[0])
         _claude("plugin", "install", pid, "-s", "local", timeout=180, cwd=folder)
     else:
         _claude("plugin", "enable" if on else "disable", pid, "-s", "local", cwd=folder)

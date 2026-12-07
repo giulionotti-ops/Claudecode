@@ -48,7 +48,8 @@
    "best_for": "horror, mystery, atmospheric stories and scenes",
    "preview": "styles/blender-blockout.webp",
    "formats": [
-    "short"
+    "short",
+    "long"
    ],
    "source": "neesmo"
   },
@@ -72,6 +73,19 @@
    "look": "Typography and shapes in motion, written as code: kinetic text, charts, product films.",
    "best_for": "facts, lists, tips, data, promos, products and apps",
    "preview": "styles/motion-graphics.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo"
+  },
+  {
+   "id": "trainer-quest",
+   "name": "Trainer Quest",
+   "skill": "neesmo-trainer-quest",
+   "look": "Creature-collector adventure in a 2.5D world: moving camera, flat 3D-lit characters, game HUD, monster battles, and a vote at the end so viewers choose the next part.",
+   "best_for": "interactive story series, choose-what-happens-next reels, monster and trainer adventures, game-like fiction",
+   "preview": "styles/trainer-quest.webp",
    "formats": [
     "short",
     "long"

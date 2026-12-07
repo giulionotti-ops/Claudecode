@@ -163,43 +163,18 @@ def _num(x) -> float:
         return 0.0
 
 
-def _script_score(vdir: Path) -> float:
-    return _num(channel.read_json(vdir / "script_review.json", {}).get("score"))
-
-
 def _direct(aid: str, vid: str, vdir: Path) -> bool | None:
-    """Supervisor's director pass: script review, then a checked shot list.
-    The script must score at least min_score (default 8/10) before anything is rendered: up to `script_rounds`
-    (default 3) marketer fix rounds. Returns None when the script never got there (nothing is rendered),
-    else True when a valid shotlist.json exists. A broken shot list never stops the video."""
-    need = min_score(aid)
-    try:
-        rounds = int(state.channel(aid).get("script_rounds", 3))
-    except (TypeError, ValueError):
-        rounds = 3
+    """Director pass: turn the marketer's script into a checked shot list for the producer.
+    The script is no longer scored or sent back - it is produced as the marketer wrote it, and the marketer
+    learns from the owner's feedback (`neesmo/feedback.md`) for the next video instead. Returns None only when
+    the script is incomplete (nothing to render), else True when a valid shotlist.json exists.
+    A broken shot list never stops the video."""
     owner = (vdir / "owner_script.txt").exists()
     for f in ("script_review.json", "shotlist.json"):
         (vdir / f).unlink(missing_ok=True)
     _role(aid, vid, vdir, "supervisor", OWNER_BRIEF if owner else "", brief="director")
-    for r in range(1, 0 if owner else rounds + 1):   # the owner's own script is never sent back to the marketer
-        review = channel.read_json(vdir / "script_review.json", {})
-        score = _script_score(vdir)
-        if review.get("ok") is not False and score >= need:
-            break
-        fixes = [f"line {x.get('line', '?')}: {x.get('fix', '')}" if isinstance(x, dict) else str(x)
-                 for x in review.get("fixes") or []][:5] or [f"raise the script from {score}/10 to {need}/10"]
-        channel.event(aid, "direct", f"The director scored the script of {vid} {score}/10 (needs {need}), round {r}: "
-                      + "; ".join(fixes)[:300], video=vid)
-        _role(aid, vid, vdir, "marketer", f"FIX ROUND {r} from the director (before production). The script scored "
-              f"{score}/10 and must reach {need}/10. Fix these, keep what works:\n- " + "\n- ".join(fixes))
-        (vdir / "script_review.json").unlink(missing_ok=True)
-        (vdir / "shotlist.json").unlink(missing_ok=True)
-        _role(aid, vid, vdir, "supervisor", f"The marketer rewrote the script (round {r}). Score it again honestly; "
-              f"write the shot list only if it reaches {need}/10.", brief="director")
-    if not owner and (_script_score(vdir) < need or channel.read_json(vdir / "script_review.json", {}).get("ok") is False):
-        return None
-    if _script_ok(vdir):   # a rewrite must still pass the script rules
-        channel.event(aid, "direct", f"The rewritten script of {vid} breaks the script rules: {_script_ok(vdir)}", video=vid)
+    if _script_ok(vdir):   # the script must at least be complete before anything is rendered
+        channel.event(aid, "direct", f"The script of {vid} is incomplete: {_script_ok(vdir)}", video=vid)
         return None
     style = channel.read_json(channel.paths(aid)["style"], {})
     if owner:   # the owner's film decides the length
@@ -392,14 +367,13 @@ def make(aid: str, draft: bool = False, script: Path | None = None) -> dict:
         directed = _direct(aid, vid, vdir)
     except Exception as e:   # a broken director pass never stops the video: the producer works from the script
         channel.event(aid, "error", f"Director pass failed: {str(e)[:160]}", video=vid)
-        # the score gate still holds: render only a script that reached min_score and passes the rules
-        directed = None if _script_score(vdir) < min_score(aid) or _script_ok(vdir) else True
-    if directed is None and script:   # an owner's script is never stopped by the score
+        directed = None if _script_ok(vdir) else True   # render as long as the script is complete
+    if directed is None and script:   # an owner's script is always produced
         directed = True
-    if directed is None:   # the script never reached min_score: nothing is rendered, no credits spent on a video
-        score, need = _script_score(vdir), min_score(aid)
-        summary = f"The script stopped at {score:g}/10 (needs {need}/10); nothing was rendered."
-        channel.update_video(aid, vid, status="needs_owner", score=score, summary=summary,
+    if directed is None:   # the script is incomplete: nothing to render
+        reason = _script_ok(vdir) or "the script is incomplete"
+        summary = f"The script could not be completed ({reason}); nothing was rendered."
+        channel.update_video(aid, vid, status="needs_owner", summary=summary,
                              title=channel.read_json(vdir / "script.json", {}).get("title"))
         channel.event(aid, "video", f"Video {vid}: {summary}", video=vid, status="needs_owner", important=True)
         return channel.update_video(aid, vid)

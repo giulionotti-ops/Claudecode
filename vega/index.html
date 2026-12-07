@@ -419,6 +419,7 @@
     html.robot .corner.tl .pill::after { content: attr(data-n); font: 700 13px var(--sans); }
     #busytip { position: absolute; top: 100%; left: 0; margin-top: 6px; padding: 7px 12px; border-radius: 999px; white-space: nowrap; font: 700 12px var(--sans); text-transform: uppercase; background: rgba(255,250,243,.9); box-shadow: 0 10px 24px -8px rgba(43,29,20,.35); opacity: 0; transition: opacity .2s; pointer-events: none; }
     #busytip.show { opacity: 1; }
+    html.robot.night #busytip { background: rgba(30,23,19,.94); color: #FFF8EF; border: .5px solid rgba(255,255,255,.12); }
   }
   html.robot :is(#status, .pill, .icons) { background: rgba(255,250,243,.5); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border: 1px solid rgba(255,255,255,.7); box-shadow: inset 0 1px 0 rgba(255,255,255,.85), 0 18px 36px -12px rgba(43,29,20,.35); }
   html.robot .corner { padding: 0; margin: 14px 16px 0; position: fixed; color: var(--c); letter-spacing: .04em; font: 700 13px var(--sans); }
@@ -688,7 +689,7 @@
   </section>
   <nav class="sfoot" aria-label="More">
     <a href="/guide" target="_blank" rel="noopener"><i data-i="book"></i>Guide</a>
-    <a href="/welcome" target="_blank" rel="noopener"><i data-i="globe"></i>Website</a>
+    <a href="https://neesmo.eu" target="_blank" rel="noopener"><i data-i="globe"></i>Website</a>
     <button type="button" data-go="license" id="to-license"><i data-i="key"></i>License</button>
     <button type="button" data-go="notices" id="to-notices"><i data-i="scroll"></i>Open source</button>
   </nav>

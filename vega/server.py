@@ -243,8 +243,63 @@ async def _studio_start():
 notes.hook_token()  # create the hook's secret at start, so approval_hook.py can read it
 app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 
+# Cross-origin: locked to same-origin unless NEESMO_ORIGIN lists the site's own domain(s) (set this with your domain).
+_ORIGINS = [o.strip() for o in os.environ.get("NEESMO_ORIGIN", "").split(",") if o.strip()]
+if _ORIGINS:
+    from fastapi.middleware.cors import CORSMiddleware
+    app.add_middleware(CORSMiddleware, allow_origins=_ORIGINS, allow_credentials=True,
+                       allow_methods=["*"], allow_headers=["*"])
+
 # ── login (product mode: NEESMO_AUTH=1) ──
 PUBLIC = {"/welcome", "/login", "/api/login", "/api/setup", "/api/auth/state", "/manifest.webmanifest", "/sw.js"}
+
+# ── per-IP rate limit (in memory; resets on restart) — stops a runaway or abusive client burning tokens/money ──
+import collections as _collections
+import time as _time
+_RL: dict = _collections.defaultdict(list)
+RL_WINDOW = 60.0
+RL_API = int(os.environ.get("NEESMO_RL_API", "300"))    # general /api/* calls per IP per minute (lenient for a human)
+RL_PAID = int(os.environ.get("NEESMO_RL_PAID", "40"))   # chat/speak/transcribe/upload per IP per minute (these cost money)
+
+
+TRUST_PROXY = os.environ.get("NEESMO_TRUST_PROXY") == "1"   # set to 1 only when behind Caddy/Cloudflare
+
+
+def _client_ip(request: Request) -> str:
+    # Default (direct / localhost): trust only the socket peer — X-Forwarded-* is client-spoofable,
+    # so trusting it would let anyone slip the rate limit by rotating the header.
+    if TRUST_PROXY:
+        cf = request.headers.get("cf-connecting-ip", "").strip()
+        if cf:
+            return cf                                   # Cloudflare's verified client IP
+        xff = request.headers.get("x-forwarded-for", "")
+        if xff:
+            return xff.split(",")[-1].strip()           # nearest trusted proxy's hop, not the client's forged first entry
+    return request.client.host if request.client else "?"
+
+
+@app.middleware("http")
+async def rate_limit(request: Request, call_next):
+    p = request.url.path
+    if p.startswith("/api/") and p not in PUBLIC:
+        paid = bool(_PAID.match(p))
+        limit = RL_PAID if paid else RL_API
+        key = (_client_ip(request), paid)
+        now = _time.monotonic()
+        hits = _RL[key]
+        cut = 0
+        while cut < len(hits) and hits[cut] <= now - RL_WINDOW:
+            cut += 1
+        if cut:
+            del hits[:cut]
+        if len(hits) >= limit:
+            return JSONResponse({"detail": "Too many requests, slow down."}, status_code=429,
+                                headers={"Retry-After": "30"})
+        hits.append(now)
+        if len(_RL) > 10000:                 # bound memory: drop empty buckets if the map grows unexpectedly
+            for k in [k for k, v in _RL.items() if not v]:
+                _RL.pop(k, None)
+    return await call_next(request)
 
 
 _PAID = re.compile(r"^/+api/+(chat|speak|transcribe|upload|agents/+[^/]+/+chat(/+key)?)/*$")
@@ -257,6 +312,8 @@ async def safe_headers(request: Request, call_next):
     r.headers.setdefault("X-Frame-Options", "DENY")
     r.headers.setdefault("X-Content-Type-Options", "nosniff")
     r.headers.setdefault("Referrer-Policy", "same-origin")
+    if request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https":
+        r.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
     return r
 
 
@@ -286,7 +343,8 @@ async def require_license(request: Request, call_next):
 
 @app.middleware("http")
 async def require_login(request: Request, call_next):
-    if not auth.ENABLED or request.url.path in PUBLIC or request.url.path.startswith("/static/"):
+    if not auth.ENABLED or request.method == "OPTIONS" or request.url.path in PUBLIC \
+            or request.url.path.startswith("/static/"):
         return await call_next(request)
     hook = request.headers.get("x-neesmo-hook")
     if hook and secrets.compare_digest(hook, notes.hook_token()):
@@ -1100,7 +1158,12 @@ async def speak(body: SpeakIn):
 
 @app.post("/api/transcribe")
 async def transcribe(file: UploadFile):
+    data = b""
+    while chunk := await file.read(1 << 20):
+        data += chunk
+        if len(data) > 25 * 1024 * 1024:        # whisper's own limit; also stops a memory-filling upload
+            raise HTTPException(413, "audio up to 25 MB")
     r = await _vs("POST", "/v1/audio/transcriptions",
-                  files={"file": (file.filename or "speech.webm", await file.read(), file.content_type)},
+                  files={"file": (file.filename or "speech.webm", data, file.content_type)},
                   data={"model": "whisper-1", "response_format": "json"})
     return {"text": r.json().get("text", "")}
