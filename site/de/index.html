@@ -100,7 +100,7 @@ img{height:auto}
 .bar i{position:absolute;inset:0 auto 0 0;background:var(--green);border-radius:9px}
 .bar.old i{background:#9b6a4c}
 .lbl{display:flex;justify-content:space-between;font:12px "Geist Mono";color:var(--mut)}
-.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.tiles.t5{grid-template-columns:repeat(5,1fr);gap:12px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .tile{border-radius:14px;overflow:hidden;background:#0a3a2c;box-shadow:0 26px 40px -18px rgba(0,0,0,.6)}
 .tile img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
 .tile span{display:block;padding:9px 12px;font-size:13px}
@@ -146,7 +146,7 @@ img{height:auto}
   .idx{display:none}
   .world{width:120vw}.pn{padding:28px 15vw}
   .hero-in,.row{grid-template-columns:1fr}.hero-img img{width:52vw}
-  .grid,.steps,.boss,.two,.six{grid-template-columns:1fr}.flow,.counts{grid-template-columns:repeat(2,1fr)}.counts b{font-size:40px}.tiles,.tiles.t5{grid-template-columns:repeat(2,1fr)}
+  .grid,.steps,.boss,.two,.six{grid-template-columns:1fr}.flow,.counts{grid-template-columns:repeat(2,1fr)}.counts b{font-size:40px}.tiles{grid-template-columns:repeat(2,1fr);gap:10px}
 }
 </style>
 </head>
@@ -263,36 +263,32 @@ img{height:auto}
   </div>
   <div class="pn b-gr" data-sec="3">
 <div class="tiles">
-    <div class="tile lift" style="--z:40px"><img src="/img/styles/lib/art-deco.webp" alt="Art‑Deco‑Video‑Studio‑Stil" width="420" height="240" decoding="async" fetchpriority="low"><span>Art déco</span></div>
-    <div class="tile lift" style="--z:60px"><img src="/img/styles/lib/pop-art.webp" alt="Pop‑Art‑Video‑Studio‑Stil" width="420" height="242" decoding="async" fetchpriority="low"><span>Pop-Art</span></div>
-    <div class="tile lift" style="--z:20px"><img src="/img/styles/lib/watercolor.webp" alt="Aquarell‑Video‑Studio‑Stil" width="420" height="240" decoding="async" fetchpriority="low"><span>Aquarell</span></div>
-    <div class="tile lift" style="--z:50px"><img src="/img/styles/lib/comic-history.webp" alt="Comic‑Geschichts‑Video‑Studio‑Stil" width="420" height="242" decoding="async" fetchpriority="low"><span>Comic-Geschichte</span></div>
+    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/mouse-tower.webp" alt="Cartoon‑Turm-Video‑Studio‑Stil" width="760" height="475" decoding="async" fetchpriority="low"><span>Cartoon-Turm</span></div>
+    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/sticker-man-low-poly.webp" alt="Sticker Man Low Poly Videostudio-Stil: Low-Poly-3D-Welt mit Sticker-Figuren" width="760" height="570" decoding="async" fetchpriority="low"><span>Sticker Man Low Poly</span></div>
+    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/stained-glass.webp" alt="Videostudio-Stil Buntglas" width="760" height="570" decoding="async" fetchpriority="low"><span>Buntglas</span></div>
+    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/cinematic-realism.webp" alt="Videostudio-Stil Kinorealismus" width="760" height="570" decoding="async" fetchpriority="low"><span>Kinorealismus</span></div>
+    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/celtic-knotwork.webp" alt="Videostudio-Stil Keltische Knoten" width="760" height="570" decoding="async" fetchpriority="low"><span>Keltische Knoten</span></div>
+    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/tarot-card.webp" alt="Videostudio-Stil Tarotkarte" width="760" height="570" decoding="async" fetchpriority="low"><span>Tarotkarte</span></div>
 </div>
   </div>
   <div class="pn b-gr" data-sec="3">
 <div class="tiles">
-    <div class="tile lift" style="--z:40px"><img src="/img/styles/lib/ukiyoe.webp" alt="Ukiyo‑e‑Holzschnitt‑Video‑Studio‑Stil" width="420" height="240" decoding="async" fetchpriority="low"><span>Ukiyo-e</span></div>
-    <div class="tile lift" style="--z:20px"><img src="/img/styles/lib/pixel-rpg.webp" alt="Pixel‑RPG‑Video‑Studio‑Stil" width="315" height="180" decoding="async" fetchpriority="low"><span>Pixel-RPG</span></div>
-    <div class="tile lift" style="--z:50px"><img src="/img/styles/lib/neon-tubes.webp" alt="Neon‑Rohr‑Video‑Studio‑Stil" width="420" height="242" decoding="async" fetchpriority="low"><span>Neon</span></div>
-    <div class="tile lift" style="--z:30px"><img src="/img/styles/lib/engraving.webp" alt="Gravur‑Illustrations‑Video‑Studio‑Stil" width="420" height="242" decoding="async" fetchpriority="low"><span>Kupferstich</span></div>
-</div>
-  </div>
-  <div class="pn b-gr" data-sec="3">
-<div class="tiles t5">
-    <div class="tile lift" style="--z:20px"><img src="/img/styles/mine/mouse-tower.webp" alt="Cartoon‑Turm-Video‑Studio‑Stil" width="760" height="475" decoding="async" fetchpriority="low"><span>Cartoon-Turm</span></div>
-    <div class="tile lift" style="--z:50px"><img src="/img/styles/mine/sticker-man-low-poly.webp" alt="Sticker Man Low Poly Videostudio-Stil: Low-Poly-3D-Welt mit Sticker-Figuren" width="760" height="570" decoding="async" fetchpriority="low"><span>Sticker Man Low Poly</span></div>
-    <div class="tile lift" style="--z:30px"><img src="/img/styles/mine/stained-glass.webp" alt="Videostudio-Stil Buntglas" width="760" height="570" decoding="async" fetchpriority="low"><span>Buntglas</span></div>
-    <div class="tile lift" style="--z:60px"><img src="/img/styles/mine/cinematic-realism.webp" alt="Videostudio-Stil Kinorealismus" width="760" height="570" decoding="async" fetchpriority="low"><span>Kinorealismus</span></div>
-    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/celtic-knotwork.webp" alt="Videostudio-Stil Keltische Knoten" width="760" height="570" decoding="async" fetchpriority="low"><span>Keltische Knoten</span></div>
-</div>
-  </div>
-  <div class="pn b-gr" data-sec="3">
-<div class="tiles t5">
-    <div class="tile lift" style="--z:20px"><img src="/img/styles/mine/tarot-card.webp" alt="Videostudio-Stil Tarotkarte" width="760" height="570" decoding="async" fetchpriority="low"><span>Tarotkarte</span></div>
-    <div class="tile lift" style="--z:50px"><img src="/img/styles/mine/chinese-ink.webp" alt="Videostudio-Stil chinesische Tuschemalerei" width="760" height="570" decoding="async" fetchpriority="low"><span>Chinesische Tusche</span></div>
-    <div class="tile lift" style="--z:30px"><img src="/img/styles/mine/shadow-theatre.webp" alt="Videostudio-Stil Schattenspiel mit Puppen" width="760" height="570" decoding="async" fetchpriority="low"><span>Schattentheater</span></div>
-    <div class="tile lift" style="--z:60px"><img src="/img/styles/mine/blueprint.webp" alt="Blueprint‑Diagramm‑Video‑Studio‑Stil" width="760" height="475" decoding="async" fetchpriority="low"><span>Bauplan</span></div>
+    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/chinese-ink.webp" alt="Videostudio-Stil chinesische Tuschemalerei" width="760" height="570" decoding="async" fetchpriority="low"><span>Chinesische Tusche</span></div>
+    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/shadow-theatre.webp" alt="Videostudio-Stil Schattenspiel mit Puppen" width="760" height="570" decoding="async" fetchpriority="low"><span>Schattentheater</span></div>
+    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/blueprint.webp" alt="Blueprint‑Diagramm‑Video‑Studio‑Stil" width="760" height="475" decoding="async" fetchpriority="low"><span>Bauplan</span></div>
     <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/board.webp" alt="Kreidetafel‑Erklärvideo‑Studio‑Stil" width="760" height="475" decoding="async" fetchpriority="low"><span>Tafel</span></div>
+    <div class="tile lift" style="--z:40px"><img src="/img/styles/lib/art-deco.webp" alt="Art‑Deco‑Video‑Studio‑Stil" width="420" height="240" decoding="async" fetchpriority="low"><span>Art déco</span></div>
+    <div class="tile lift" style="--z:40px"><img src="/img/styles/lib/pop-art.webp" alt="Pop‑Art‑Video‑Studio‑Stil" width="420" height="242" decoding="async" fetchpriority="low"><span>Pop-Art</span></div>
+</div>
+  </div>
+  <div class="pn b-gr" data-sec="3">
+<div class="tiles">
+    <div class="tile lift" style="--z:40px"><img src="/img/styles/lib/watercolor.webp" alt="Aquarell‑Video‑Studio‑Stil" width="420" height="240" decoding="async" fetchpriority="low"><span>Aquarell</span></div>
+    <div class="tile lift" style="--z:40px"><img src="/img/styles/lib/comic-history.webp" alt="Comic‑Geschichts‑Video‑Studio‑Stil" width="420" height="242" decoding="async" fetchpriority="low"><span>Comic-Geschichte</span></div>
+    <div class="tile lift" style="--z:40px"><img src="/img/styles/lib/ukiyoe.webp" alt="Ukiyo‑e‑Holzschnitt‑Video‑Studio‑Stil" width="420" height="240" decoding="async" fetchpriority="low"><span>Ukiyo-e</span></div>
+    <div class="tile lift" style="--z:40px"><img src="/img/styles/lib/pixel-rpg.webp" alt="Pixel‑RPG‑Video‑Studio‑Stil" width="315" height="180" decoding="async" fetchpriority="low"><span>Pixel-RPG</span></div>
+    <div class="tile lift" style="--z:40px"><img src="/img/styles/lib/neon-tubes.webp" alt="Neon‑Rohr‑Video‑Studio‑Stil" width="420" height="242" decoding="async" fetchpriority="low"><span>Neon</span></div>
+    <div class="tile lift" style="--z:40px"><img src="/img/styles/lib/engraving.webp" alt="Gravur‑Illustrations‑Video‑Studio‑Stil" width="420" height="242" decoding="async" fetchpriority="low"><span>Kupferstich</span></div>
 </div>
   </div>
   <div class="pn b-dk" data-sec="4" id="setup">
