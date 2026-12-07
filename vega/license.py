@@ -5,8 +5,8 @@ Ed25519 over the payload bytes. Only the seller holds the private key, so no ser
 
 Every copy is a trial until it has a key. The seller's server holds owner.key: a signed key tied to that one machine.
 Two kinds of key:
-- Store keys (a Lemon Squeezy UUID): activated once online (one seat), re-checked weekly, 30 days of grace offline.
-  Removing the key frees the seat.
+- Store keys (Polar, "NEESMO-YT-..." or "NEESMO-IG-..."): activated once online (one of 2 seats), re-checked weekly,
+  30 days of grace offline. Removing the key frees the seat. The prefix says the edition (YT youtube, IG instagram).
 - Signed keys (Stripe sales via scripts/seller, gifts, press, manual sales): checked offline, never call home.
   Stripe keys carry an "edition" field (youtube | instagram); the edition itself is set by the build (NEESMO_EDITION).
 
@@ -30,13 +30,15 @@ PRIVATE_KEY = Path(os.environ.get("NEESMO_SELLER_KEY", Path.home() / ".config" /
 DIR = Path(os.environ.get("NEESMO_DIR", Path.home() / ".config" / "neesmo"))
 FILE = DIR / "license.json"
 TRIAL_DAYS = 14
-STORE = "https://api.lemonsqueezy.com/v1/licenses"
-STORE_PRODUCT = os.environ.get("NEESMO_STORE_PRODUCT", "")   # Lemon Squeezy product id; keys for other products are refused
-BUY_URLS = {"youtube": "https://buy.stripe.com/8x29AT1Ih9YA0z70Ms0Fi06",     # Stripe Payment Links, one per edition
-            "instagram": "https://buy.stripe.com/8x200j86F4Eg2Hfdze0Fi05"}
+# Polar sells the keys. The customer-portal license endpoints are public: no secret token ships in the app.
+STORE = os.environ.get("NEESMO_POLAR_API", "https://api.polar.sh") + "/v1/customer-portal/license-keys"
+POLAR_ORG = os.environ.get("NEESMO_POLAR_ORG", "2ebf20eb-accd-49e8-b82d-bba9486ddaa6")   # keys from other Polar shops are refused
+CHECKOUT = "https://buy.polar.sh/polar_cl_DCnfkAy8dftYHuNWLelVda76jx4qB55SALwEQ2LaW6C"
+BUY_URLS = {"youtube": CHECKOUT, "instagram": CHECKOUT}
 BUY_URL = os.environ.get("NEESMO_BUY_URL") or BUY_URLS.get(os.environ.get("NEESMO_EDITION", "youtube"), BUY_URLS["youtube"])   # "Buy a key" in Settings
 RECHECK_DAYS, GRACE_DAYS = 7, 30
-_UUID = re.compile(r"^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$")
+_STOREKEY = re.compile(r"^NEESMO-(YT|IG)-[0-9A-Za-z-]{8,}$", re.I)   # Polar keys: prefix per edition, no "." (signed keys have one)
+EDITION_OF = {"YT": "youtube", "IG": "instagram"}
 OWNER_FILE = DIR / "owner.key"
 MARK = Path.home() / ".local" / "state" / "neesmo" / "first"   # second copy of the trial start, outside the settings folder
 
@@ -123,31 +125,43 @@ def _today() -> str:
 PRODUCT = not _owner()   # every copy is a product copy unless it holds the seller's owner key for this machine
 
 
-def _store(action: str, **form) -> dict:
-    """One call to the store's license API. ValueError with a plain message on a refusal, OSError when offline."""
+def _store(action: str, **body) -> dict:
+    """One call to Polar's license API. ValueError with a plain message on a refusal, OSError when offline."""
     import httpx
     try:
-        r = httpx.post(f"{STORE}/{action}", data=form, headers={"Accept": "application/json"}, timeout=15)
+        r = httpx.post(f"{STORE}/{action}", json={**body, "organization_id": POLAR_ORG},
+                       headers={"Accept": "application/json"}, timeout=15)
     except httpx.HTTPError as e:
         raise OSError(f"could not reach the store: {e}") from e
+    if r.status_code == 204:
+        return {}
+    if r.status_code >= 500 or r.status_code in (401, 408, 429):   # store trouble, not a verdict on the key
+        raise OSError(f"the store answered {r.status_code}")
     try:
         d = r.json()
     except ValueError:
-        d = None
-    if d is None or r.status_code >= 500 or r.status_code in (401, 403, 408, 429):   # store trouble, not a verdict on the key
         raise OSError(f"the store answered {r.status_code}")
-    if d.get("error") or not d.get("valid", d.get("activated", d.get("deactivated", False))):
-        raise ValueError(d.get("error") or "this key is not valid")
-    if action != "deactivate" and d.get("meta") and str(d["meta"].get("product_id", "")) != STORE_PRODUCT:
-        raise ValueError("this key is for another product")
-    if (d.get("license_key") or {}).get("status") in ("disabled", "expired"):
-        raise ValueError(f"this key is {d['license_key']['status']}")
+    if r.status_code == 404:
+        raise ValueError("this key is not valid")
+    if r.status_code == 403:
+        raise ValueError("this key is already on 2 computers. Remove it from one of them, or email assistance@neesmo.eu")
+    if r.status_code >= 400:
+        det = d.get("detail") if isinstance(d, dict) else None
+        raise ValueError(det if isinstance(det, str) else "this key is not valid")
+    lk = d.get("license_key") or d
+    if lk.get("status") and lk["status"] != "granted":   # refunded or disabled in Polar
+        raise ValueError(f"this key is {lk['status']}")
     return d
 
 
-def _plan(meta: dict) -> str:
-    v = f"{meta.get('variant_name', '')} {meta.get('product_name', '')}".lower()
-    return "early access" if "early" in v else "pro"
+def _who(d: dict) -> str:
+    c = (d.get("license_key") or d).get("customer") or {}
+    return c.get("name") or c.get("email") or ""
+
+
+def _key_edition(key: str) -> str:
+    m = _STOREKEY.match(key)
+    return EDITION_OF[m.group(1).upper()] if m else ""
 
 
 def _load() -> dict:
@@ -182,8 +196,8 @@ def _store_status(d: dict) -> dict:
     if _age(s.get("checked")) >= RECHECK_DAYS and time.time() - s.get("last_try", 0) > 3600:   # at most one try an hour
         s["last_try"] = time.time()
         try:
-            r = _store("validate", license_key=d["key"], instance_id=s["instance"])
-            s.update(checked=_today(), plan=_plan(r.get("meta") or {}), to=(r.get("meta") or {}).get("customer_name", s.get("to", "")))
+            r = _store("validate", key=d["key"], activation_id=s["instance"])
+            s.update(checked=_today(), to=_who(r) or s.get("to", ""))
             s.pop("error", None)
         except ValueError as e:   # refunded, disabled, seat removed in the store
             s["error"] = str(e)
@@ -194,8 +208,8 @@ def _store_status(d: dict) -> dict:
         return {"state": "invalid", "error": s["error"]}
     if _age(s.get("checked")) > GRACE_DAYS:
         return {"state": "invalid", "error": "could not check the key with the store for 30 days; check the internet connection"}
-    return {"state": "licensed", "plan": s.get("plan", "pro"), "to": s.get("to", ""), "id": s.get("instance", "")[:8],
-            "expires": None, "key_end": d["key"][-6:], "store": True}
+    return {"state": "licensed", "plan": "pro", "to": s.get("to", ""), "id": s.get("instance", "")[:8],
+            "edition": _key_edition(d["key"]) or None, "expires": None, "key_end": d["key"][-6:], "store": True}
 
 
 def status() -> dict:
@@ -250,25 +264,24 @@ def activate(key: str) -> dict:
 def _activate(key: str) -> None:
     key = "".join(key.split())
     d = _load()
-    if _UUID.match(key):
+    if _STOREKEY.match(key):
         import socket
-        if not STORE_PRODUCT:
-            raise ValueError("this copy is not set up for store keys yet")
         if d.get("key") == key and d.get("store", {}).get("instance"):   # already this server's seat: just re-check it
             d["store"]["checked"] = "2000-01-01"
             d["store"].pop("last_try", None)
             _save(d)
             return
         try:
-            r = _store("activate", license_key=key, instance_name=f"neesmo@{socket.gethostname()}"[:100])
+            r = _store("activate", key=key, label=f"neesmo@{socket.gethostname()}"[:100])
         except OSError as e:
             raise ValueError(f"{e}. Activation needs the internet once.")
-        meta = r.get("meta") or {}
-        if not (r.get("instance") or {}).get("id"):
+        if not r.get("id"):
             raise ValueError("the store did not register this server; try again")
+        ed = _key_edition(key)
+        if ed and _edition() != "director":
+            _set_edition(ed)
         _release(d)
-        d["key"], d["store"] = key, {"instance": (r.get("instance") or {}).get("id", ""), "checked": _today(),
-                                     "plan": _plan(meta), "to": meta.get("customer_name", "")}
+        d["key"], d["store"] = key, {"instance": r["id"], "checked": _today(), "to": _who(r)}
     else:
         data = verify(key, check_edition=False)   # signature, expiry and host first
         if data.get("edition") and data.get("plan") != "owner" and _edition() != "director":
@@ -284,7 +297,7 @@ def _release(d: dict) -> None:
     """Free this server's seat in the store (best effort)."""
     if d.get("key") and d.get("store", {}).get("instance"):
         try:
-            _store("deactivate", license_key=d["key"], instance_id=d["store"]["instance"])
+            _store("deactivate", key=d["key"], activation_id=d["store"]["instance"])
         except (OSError, ValueError):
             pass
 

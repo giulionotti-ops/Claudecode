@@ -7,21 +7,17 @@ This file is not part of the copy buyers get, so keep it out of the download.
 - Early buyers get every update for free, including the full release. There is no subscription.
 - 14-day free trial. When it ends, Neesmo stops answering (chat, voice, agent chat, uploads) until a key is added. Settings, the license page and the guide keep working.
 
-## Store: Lemon Squeezy (you set this up; it needs your account)
-Why Lemon Squeezy:
+## Store: Polar
+Why Polar:
 - It is the merchant of record, so it handles VAT and sales tax.
-- It sends a license key by email.
-- It limits how many servers a key can run on.
-- There is no monthly fee; it takes a cut of each sale.
+- It sends a license key by email (benefit "License key", prefix NEESMO-YT, activation limit 2, no expiry).
+- Guest checkout, and it takes a cut of each sale; no monthly fee.
 
-1. Create a store and a product called "Neesmo".
-   - Add two variants: "Early access" ($49) and later "Full" ($99). Neesmo shows "early access" when the variant name contains "early".
-   - Turn on license keys: activation limit 2, no expiry.
-2. Put the product id and the checkout URL in `vega/license.py`:
-   - `STORE_PRODUCT = "<id>"`
-   - `BUY_URL = "https://<store>.lemonsqueezy.com/buy/<…>"`
-3. Add the download file (the vega folder as a zip, without this file and without `.venv`). It goes only to buyers.
-4. Put the same checkout URL in `site/index.html`, replacing `https://neesmo.example/buy`, and the contact email (now on `neesmo.example`).
+Set up:
+- Organization id and checkout link live in `vega/license.py` (`POLAR_ORG`, `CHECKOUT`), and the link is on every buy button of `site/index.html`.
+- Product "Neesmo Youtube Studio", EUR 59, one-time. A Socials Studio product (key prefix NEESMO-IG) is not made yet.
+- Add the download file (the vega folder as a zip, without this file and without `.venv`) as a benefit. It goes only to buyers.
+- The app uses the public customer-portal license API, so no Polar token ships in the app. Never put the API token or webhook secret in the code.
 
 Neesmo uses the store's license API with these calls:
 - activate
