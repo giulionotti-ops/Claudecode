@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neesmo: a director, studios, fewer tokens</title>
+<meta name="description" content="Neesmo gives Claude a director for your videos, dozens of ready video studios, and a setup that uses as few tokens as possible. Guest checkout, no password.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..500&family=Archivo:ital,wght@0,400;0,700;1,900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#F3E9DF;--mut:rgba(243,233,223,.66);--or:#EF8746;--green:#14E2A1;--dark:#17110E;--esp:#2A1A12;--line:rgba(255,255,255,.14);--tilt:0deg}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#0B0806;color:var(--ink);font-family:Geist,system-ui,sans-serif}
+body{height:var(--scrollH,900vh)}
+a{color:inherit;text-decoration:none}
+/* nav */
+.nav{position:fixed;inset:0 0 auto 0;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:14px 22px;font-size:14px;background:linear-gradient(#0B0806 40%,transparent)}
+.logo{font-family:Archivo;font-style:italic;font-weight:900;letter-spacing:.02em;font-size:20px;color:var(--or)}
+.nav nav{display:flex;gap:22px;color:var(--mut)}
+.buy{background:var(--or);color:#1a0f08;font-weight:600;border-radius:999px;padding:9px 16px;border:0;font:inherit;cursor:pointer}
+.buy:hover{filter:brightness(1.08)}
+/* side index like a chapter list */
+.idx{position:fixed;left:22px;top:50%;transform:translateY(-50%);z-index:20;font:12px "Geist Mono";color:rgba(243,233,223,.35);display:grid;gap:8px}
+.idx b{font-weight:400;transition:color .3s}.idx b.on{color:var(--ink)}
+.idx b.on::before{content:"\2192  "}
+/* 3D stage */
+.stage{position:fixed;inset:0;perspective:1000px;perspective-origin:50% 8%;overflow:hidden}
+.world{position:absolute;left:50%;bottom:0;width:min(1180px,100vw);height:0;transform:translateX(-50%);transform-style:preserve-3d}
+.pn{position:absolute;left:0;right:0;bottom:0;padding:34px 7%;transform-origin:50% 100%;transform-style:preserve-3d;will-change:transform}
+.stand{transform-origin:50% 100%;transform:rotateX(calc(-1*var(--tilt)));transform-style:preserve-3d}
+.lift{transform:translateZ(var(--z,40px))}
+.hero{height:100vh;background:radial-gradient(120% 90% at 70% 40%,#3a2418,#17110E 70%);display:flex;align-items:center}
+.fade{height:220px;padding:0}
+.f-dl{background:linear-gradient(#3B2418,#17110E)}.f-lo{background:linear-gradient(var(--or),#3B2418)}
+.f-og{background:linear-gradient(#0d5a43,var(--or))}.f-gc{background:linear-gradient(#EDE2D6,#0d5a43)}
+.b-lean{background:#3B2418}.b-or{background:var(--or);color:#1a0f08}.b-or .mut{color:#1a0f08}
+.b-gr{background:#0d5a43}.b-cr{background:#EDE2D6;color:#1a0f08}.end{height:60vh}
+.pn::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:80px 80px;opacity:.18}
+/* hero */
+.hero-in{display:grid;grid-template-columns:1.1fr .9fr;gap:4vw;align-items:center;width:100%}
+.kicker{font:13px "Geist Mono";color:var(--green);letter-spacing:.08em;text-transform:uppercase;margin-bottom:18px}
+h1{font-family:Archivo;font-style:italic;font-weight:900;font-size:clamp(44px,6.6vw,92px);line-height:.95;letter-spacing:-.01em}
+h1 em{color:var(--or);font-style:inherit}
+.sub{margin:22px 0 28px;font-size:clamp(16px,1.5vw,20px);color:var(--mut);max-width:34em;line-height:1.45}
+.ctas{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.ctas .buy{padding:14px 22px;font-size:16px}
+.note{font:12px "Geist Mono";color:var(--mut);margin-top:14px}
+.note i{font-style:normal;color:var(--green)}
+.hero-img{position:relative;justify-self:center}
+.hero-img img{width:min(420px,34vw);display:block;filter:drop-shadow(0 30px 40px rgba(0,0,0,.6))}
+.chip{position:absolute;background:rgba(23,17,14,.85);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;white-space:nowrap;backdrop-filter:blur(6px)}
+.chip b{color:var(--or)}
+/* section titles */
+.ttl{font-family:Archivo;font-style:italic;font-weight:900;font-size:clamp(70px,11vw,160px);line-height:.85;text-shadow:0 6px 0 rgba(0,0,0,.25),0 18px 30px rgba(0,0,0,.35);margin-bottom:24px}
+.lead{font-size:clamp(17px,1.6vw,22px);max-width:30em;line-height:1.4;margin-bottom:6px}
+.mut{color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.card{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 30px 50px -20px rgba(0,0,0,.55)}
+.card h3{font-size:19px;margin-bottom:8px}
+.card p{font-size:14.5px;line-height:1.45;opacity:.8}
+.card .n{font:12px "Geist Mono";opacity:.6;display:block;margin-bottom:12px}
+.b-or .card{background:rgba(255,255,255,.28);border-color:rgba(0,0,0,.12)}
+.shot{border-radius:16px;width:100%;display:block;box-shadow:0 40px 60px -20px rgba(0,0,0,.6)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.meter{display:grid;gap:12px}
+.bar{height:16px;border-radius:9px;background:rgba(255,255,255,.1);position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--green);border-radius:9px}
+.bar.old i{background:#9b6a4c}
+.lbl{display:flex;justify-content:space-between;font:12px "Geist Mono";color:var(--mut)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.tile{border-radius:14px;overflow:hidden;background:#0a3a2c;box-shadow:0 26px 40px -18px rgba(0,0,0,.6)}
+.tile img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.tile span{display:block;padding:9px 12px;font-size:13px}
+/* checkout block */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;}
+.b-cr .card{background:#fff;border-color:rgba(0,0,0,.08)}
+.price{display:flex;align-items:center;gap:28px;flex-wrap:wrap}
+.price strong{font-family:Archivo;font-weight:900;font-style:italic;font-size:64px}
+.b-cr .buy{padding:16px 26px;font-size:17px}
+/* floating wire cubes on the dark sides */
+.cube{position:absolute;width:90px;height:90px;transform-style:preserve-3d;animation:spin 14s linear infinite}
+.cube i{position:absolute;inset:0;border:1px solid rgba(243,233,223,.35)}
+.cube i:nth-child(1){transform:translateZ(45px)}.cube i:nth-child(2){transform:rotateY(180deg) translateZ(45px)}
+.cube i:nth-child(3){transform:rotateY(90deg) translateZ(45px)}.cube i:nth-child(4){transform:rotateY(-90deg) translateZ(45px)}
+.cube i:nth-child(5){transform:rotateX(90deg) translateZ(45px)}.cube i:nth-child(6){transform:rotateX(-90deg) translateZ(45px)}
+@keyframes spin{to{transform:translateZ(var(--cz,120px)) rotateX(360deg) rotateY(720deg)}}
+.cube{transform:translateZ(var(--cz,120px))}
+/* checkout dialog */
+dialog{margin:auto;border:0;border-radius:20px;padding:0;width:min(420px,92vw);background:#fff;color:#1a0f08;box-shadow:0 40px 80px rgba(0,0,0,.5)}
+dialog::backdrop{background:rgba(10,6,4,.7);backdrop-filter:blur(4px)}
+.dlg{padding:26px}
+.dlg h4{font-size:20px;margin-bottom:4px}
+.dlg .s{font-size:14px;color:#6b5a4f;margin-bottom:18px}
+.dlg label{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
+.dlg input{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;font:inherit}
+.dlg .pay{width:100%;margin-top:18px;padding:14px;font-size:16px}
+.dlg .fine{font-size:12px;color:#8a7a6f;margin-top:12px;text-align:center}
+.ok{font-size:44px;color:#0d9b6f}
+.x{position:absolute;right:14px;top:10px;background:none;border:0;font-size:22px;cursor:pointer;color:#8a7a6f}
+.hint{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);font:12px "Geist Mono";color:var(--mut);z-index:20;transition:opacity .4s}
+@media (max-width:760px){
+  .nav nav,.idx{display:none}
+  .hero-in,.row{grid-template-columns:1fr}.hero-img img{width:52vw}
+  .grid,.steps{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}
+  .chip{display:none}
+}
+@media (prefers-reduced-motion:reduce){.cube{animation:none}}
+</style>
+</head>
+<body>
+<header class="nav">
+  <a class="logo" href="#">NEESMO</a>
+  <nav><a href="#" data-go="1">Lean</a><a href="#" data-go="2">Director</a><a href="#" data-go="3">Studios</a><a href="#" data-go="4">Price</a></nav>
+  <button class="buy" data-buy>Buy, €59</button>
+</header>
+
+<div class="idx" aria-hidden="true"><b class="on">What you get</b><b>Lean tokens</b><b>Director</b><b>Studios</b><b>Checkout</b></div>
+
+<div class="stage">
+ <div class="world" id="world">
+  <div class="pn hero" data-sec="0">
+   <div class="hero-in stand">
+    <div>
+     <p class="kicker">Neesmo for Claude Code</p>
+     <h1>A director.<br>Studios. <em>Fewer tokens.</em></h1>
+     <p class="sub">An AI director that runs your videos, dozens of ready-made studios to film in, and Claude set up to spend as few tokens as possible.</p>
+     <div class="ctas">
+      <button class="buy" data-buy>Get it, €59</button>
+     </div>
+     <p class="note"><i>&#10003;</i> Guest checkout, no password. <i>&#10003;</i> Account after you pay.</p>
+    </div>
+    <div class="hero-img">
+     <img src="img/robot-hero.webp" alt="The Neesmo director robot">
+     <div class="chip lift" style="--z:60px;left:-30px;top:18%"><b>Director:</b> next up, short #12</div>
+     <div class="chip lift" style="--z:90px;right:-10px;top:52%">Studio: <b>Paper cut-out sky</b></div>
+     <div class="chip lift" style="--z:40px;left:0;bottom:8%">Helper: <b>render done</b></div>
+    </div>
+   </div>
+  </div>
+  <div class="pn fade f-dl" data-sec="1">
+  </div>
+  <div class="pn b-lean" data-sec="1">
+   <div class="cube" style="left:-14%;top:260px;--cz:160px"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+   <h2 class="ttl stand">Lean</h2>
+   <p class="lead mut">Neesmo sets Claude up to use as few tokens as possible, so your plan lasts all month.</p>
+  </div>
+  <div class="pn b-lean" data-sec="1">
+   <div class="grid">
+    <div class="card lift" style="--z:20px"><span class="n">01</span><h3>Right model per job</h3><p>Opus plans and writes. Cheap helpers search, run renders and write captions.</p></div>
+    <div class="card lift" style="--z:50px"><span class="n">02</span><h3>Short replies</h3><p>Terse answers and small context. No long reports you never read.</p></div>
+    <div class="card lift" style="--z:30px"><span class="n">03</span><h3>Free models for plain text</h3><p>Titles, summaries and translations go to free models when it is safe.</p></div>
+   </div>
+  </div>
+  <div class="pn b-lean" data-sec="1">
+   <div class="cube" style="right:-12%;top:820px;--cz:220px"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+   <div class="row">
+    <div class="meter card lift" style="--z:70px">
+     <div class="lbl"><span>Plain Claude Code</span><span>example</span></div><div class="bar old"><i style="width:100%"></i></div>
+     <div class="lbl"><span>With Neesmo</span><span>example</span></div><div class="bar"><i style="width:39%"></i></div>
+    </div>
+    <p class="mut" style="font-size:15px;line-height:1.5">Illustration only. Real savings depend on how you work.</p>
+   </div>
+  </div>
+  <div class="pn fade f-lo" data-sec="2">
+  </div>
+  <div class="pn b-or" data-sec="2">
+   <div class="cube" style="left:-15%;top:400px;--cz:200px"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+   <h2 class="ttl stand">Director</h2>
+   <p class="lead mut">A director for your videos. It plans, hands work to the crew, and asks you before anything goes live.</p>
+  </div>
+  <div class="pn b-or" data-sec="2">
+   <div class="grid">
+    <div class="card lift" style="--z:30px"><span class="n">01</span><h3>Director</h3><p>Decides what is next and keeps the channel on track.</p></div>
+    <div class="card lift" style="--z:60px"><span class="n">02</span><h3>Writers room</h3><p>Ideas, hooks, titles and scripts.</p></div>
+    <div class="card lift" style="--z:30px"><span class="n">03</span><h3>Producer</h3><p>Voice, picture, edit, sound and captions.</p></div>
+   </div>
+  </div>
+  <div class="pn b-or" data-sec="2">
+   <div class="row">
+    <img class="shot lift stand" style="--z:0" src="img/app-desktop.webp" alt="Neesmo app" loading="lazy">
+    <p style="font-size:20px;line-height:1.4">You approve. Nothing is posted without your OK.</p>
+   </div>
+  </div>
+  <div class="pn fade f-og" data-sec="3">
+  </div>
+  <div class="pn b-gr" data-sec="3">
+   <div class="cube" style="right:-14%;top:300px;--cz:180px"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+   <h2 class="ttl stand">Studios</h2>
+   <p class="lead mut">Dozens of ready studios. Pick a look, the crew films in it.</p>
+  </div>
+  <div class="pn b-gr" data-sec="3">
+<div class="tiles">
+    <div class="tile lift" style="--z:20px"><img src="img/mouse-tower.webp" alt="" loading="lazy"><span>Cartoon tower</span></div>
+    <div class="tile lift" style="--z:50px"><img src="img/trainer.webp" alt="" loading="lazy"><span>Cel quest</span></div>
+    <div class="tile lift" style="--z:30px"><img src="img/blueprint.webp" alt="" loading="lazy"><span>Blueprint</span></div>
+    <div class="tile lift" style="--z:60px"><img src="img/board.webp" alt="" loading="lazy"><span>Chalkboard</span></div>
+</div>
+  </div>
+  <div class="pn b-gr" data-sec="3">
+<div class="tiles">
+    <div class="tile lift" style="--z:40px"><img src="img/ukiyoe.webp" alt="" loading="lazy"><span>Ukiyo-e</span></div>
+    <div class="tile lift" style="--z:20px"><img src="img/pixel-rpg.webp" alt="" loading="lazy"><span>Pixel RPG</span></div>
+    <div class="tile lift" style="--z:50px"><img src="img/neon-tubes.webp" alt="" loading="lazy"><span>Neon</span></div>
+    <div class="tile lift" style="--z:30px"><img src="img/engraving.webp" alt="" loading="lazy"><span>Engraving</span></div>
+</div>
+  </div>
+  <div class="pn b-gr" data-sec="3">
+<div class="tiles">
+    <div class="tile lift" style="--z:40px"><img src="img/art-deco.webp" alt="" loading="lazy"><span>Art deco</span></div>
+    <div class="tile lift" style="--z:60px"><img src="img/pop-art.webp" alt="" loading="lazy"><span>Pop art</span></div>
+    <div class="tile lift" style="--z:20px"><img src="img/watercolor.webp" alt="" loading="lazy"><span>Watercolour</span></div>
+    <div class="tile lift" style="--z:50px"><img src="img/comic-history.webp" alt="" loading="lazy"><span>Comic history</span></div>
+</div>
+  </div>
+  <div class="pn fade f-gc" data-sec="4">
+  </div>
+  <div class="pn b-cr" data-sec="4">
+   <h2 class="ttl stand" style="text-shadow:none">€59</h2>
+   <p class="lead">Buy once, every update free. No account needed to pay.</p>
+  </div>
+  <div class="pn b-cr" data-sec="4">
+   <div class="steps">
+    <div class="card lift" style="--z:30px"><span class="n">1</span><h3>Pay as a guest</h3><p>Email and card. No password, no sign-up form.</p></div>
+    <div class="card lift" style="--z:50px"><span class="n">2</span><h3>Get your key</h3><p>Download link and licence key arrive by email right away.</p></div>
+    <div class="card lift" style="--z:30px"><span class="n">3</span><h3>Account after</h3><p>Set a password later if you want updates in one place.</p></div>
+   </div>
+  </div>
+  <div class="pn b-cr" data-sec="4">
+   <div class="price stand"><strong>€59</strong><button class="buy" data-buy>Guest checkout</button><span style="font-size:14px;opacity:.7">Secure payment by Stripe</span></div>
+  </div>
+  <div class="pn b-cr end" data-sec="4">
+  </div>
+ </div>
+</div>
+<p class="hint" id="hint">scroll to fly in &darr;</p>
+
+<!-- mock guest checkout -->
+<dialog id="dlg">
+ <button class="x" onclick="dlg.close()" aria-label="Close">&times;</button>
+ <div class="dlg" id="step1">
+  <h4>Guest checkout</h4>
+  <p class="s">Neesmo, €59. No password needed.</p>
+  <label for="em">Email (for your key)</label><input id="em" type="email" placeholder="you@example.com" autocomplete="email">
+  <label>Card</label><input placeholder="1234 1234 1234 1234   MM/YY   CVC" autocomplete="cc-number">
+  <button class="buy pay" onclick="paid()">Pay €59</button>
+  <p class="fine">Test page: no real payment. Live page hands this to Stripe.</p>
+ </div>
+ <div class="dlg" id="step2" hidden>
+  <div class="ok">&#10003;</div>
+  <h4>Paid. Your key is on its way.</h4>
+  <p class="s" id="sentTo">Check your inbox.</p>
+  <label for="pw">Want an account? Pick a password (optional)</label><input id="pw" type="password" placeholder="Password">
+  <button class="buy pay" onclick="dlg.close()">Create account</button>
+  <p class="fine"><a href="#" onclick="dlg.close();return false" style="text-decoration:underline">Skip, I just want the download</a></p>
+ </div>
+</dialog>
+
+<script>
+const world=document.getElementById('world'),pns=[...world.children],idx=[...document.querySelectorAll('.idx b')],hint=document.getElementById('hint');
+const NEAR=14,FAR=76,BEND=850,INTRO=()=>innerHeight*0.9,SPEED=1.2,D=Math.PI/180;
+let hs=[],cum=[],total=0;
+function measure(){
+  hs=pns.map(p=>p.offsetHeight);cum=[];let c=0;hs.forEach(h=>{cum.push(c);c+=h});total=c;
+  document.body.style.setProperty('--scrollH',(INTRO()+(total-innerHeight*1.5)/SPEED+innerHeight)+'px');
+}
+// angle of the floor at distance s ahead of the camera: steep near you, flat far away = the curve
+const ang=(s,e)=>e*(NEAR+(FAR-NEAR)*(1-Math.exp(-Math.max(0,s)/BEND)));
+let cur=0;
+function frame(){
+  cur+=(scrollY-cur)*0.12;if(Math.abs(scrollY-cur)<.1)cur=scrollY;
+  const it=INTRO(),t=Math.min(1,cur/it),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+  const cam=Math.max(0,cur-it*0.5)*SPEED;
+  // point on the curve for arc length s (s=0 at screen bottom), integrated in 12px steps
+  const pt=s=>{let y=0,z=0;const n=Math.ceil(Math.abs(s)/12)||1,ds=s/n;
+    for(let j=0;j<n;j++){const a=ang(ds*(j+.5),e)*D;y+=Math.cos(a)*ds;z-=Math.sin(a)*ds;}return[y,z]};
+  let on=0;
+  pns.forEach((p,i)=>{
+    const s0=cum[i]-cam,s1=s0+hs[i];
+    if(s1<-innerHeight*1.3||s0>9000){p.style.visibility='hidden';return}
+    p.style.visibility='visible';
+    // panel sits on the chord of its stretch of curve
+    const [y0,z0]=pt(s0),[y1,z1]=pt(s1);
+    const a=Math.atan2(-(z1-z0),y1-y0)/D, sc=Math.hypot(y1-y0,z1-z0)/hs[i];
+    p.style.transform=`translate3d(0,${(-y0).toFixed(1)}px,${z0.toFixed(1)}px) rotateX(${a.toFixed(2)}deg) scaleY(${sc.toFixed(4)})`;
+    p.style.setProperty('--tilt',a.toFixed(2)+'deg');
+    if(s0<=innerHeight*0.3)on=+p.dataset.sec;
+  });
+  idx.forEach((b,i)=>b.classList.toggle('on',i===on));
+  hint.style.opacity=cur>40?0:1;
+  requestAnimationFrame(frame);
+}
+function goTo(sec){const i=pns.findIndex(p=>+p.dataset.sec===sec&&!p.classList.contains('fade'));
+  scrollTo({top:Math.max(0,(cum[i]-innerHeight*0.15)/SPEED+INTRO()*0.5),behavior:'smooth'})}
+document.querySelectorAll('[data-go]').forEach(a=>a.onclick=ev=>{ev.preventDefault();goTo(+a.dataset.go)});
+const dlg=document.getElementById('dlg');
+document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{step1.hidden=false;step2.hidden=true;dlg.showModal()});
+function paid(){const v=document.getElementById('em').value;step1.hidden=true;step2.hidden=false;document.getElementById('sentTo').textContent=v?'Sent to '+v+'.':'Check your inbox.'}
+addEventListener('resize',measure);addEventListener('load',measure);measure();frame();
+</script>
+</body>
+</html>
