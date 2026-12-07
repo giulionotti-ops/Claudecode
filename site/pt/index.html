@@ -100,7 +100,7 @@ img{height:auto}
 .bar i{position:absolute;inset:0 auto 0 0;background:var(--green);border-radius:9px}
 .bar.old i{background:#9b6a4c}
 .lbl{display:flex;justify-content:space-between;font:12px "Geist Mono";color:var(--mut)}
-.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.tiles.t5{grid-template-columns:repeat(5,1fr);gap:12px}
 .tile{border-radius:14px;overflow:hidden;background:#0a3a2c;box-shadow:0 26px 40px -18px rgba(0,0,0,.6)}
 .tile img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
 .tile span{display:block;padding:9px 12px;font-size:13px}
@@ -146,7 +146,7 @@ img{height:auto}
   .idx{display:none}
   .world{width:120vw}.pn{padding:28px 15vw}
   .hero-in,.row{grid-template-columns:1fr}.hero-img img{width:52vw}
-  .grid,.steps,.boss,.two,.six{grid-template-columns:1fr}.flow,.counts{grid-template-columns:repeat(2,1fr)}.counts b{font-size:40px}.tiles{grid-template-columns:repeat(2,1fr)}
+  .grid,.steps,.boss,.two,.six{grid-template-columns:1fr}.flow,.counts{grid-template-columns:repeat(2,1fr)}.counts b{font-size:40px}.tiles,.tiles.t5{grid-template-columns:repeat(2,1fr)}
 }
 </style>
 </head>
@@ -278,11 +278,21 @@ img{height:auto}
 </div>
   </div>
   <div class="pn b-gr" data-sec="3">
-<div class="tiles">
+<div class="tiles t5">
     <div class="tile lift" style="--z:20px"><img src="/img/styles/mine/mouse-tower.webp" alt="Estilo de estúdio de vídeo torre de desenho animado" width="760" height="475" decoding="async" fetchpriority="low"><span>Torre de desenhos animados</span></div>
-    <div class="tile lift" style="--z:50px"><img src="/img/styles/mine/trainer.webp" alt="Estilo de estúdio de vídeo missão com sombreamento cel" width="760" height="475" decoding="async" fetchpriority="low"><span>Aventura em cel</span></div>
-    <div class="tile lift" style="--z:30px"><img src="/img/styles/mine/blueprint.webp" alt="Estilo de estúdio de vídeo diagrama de planta" width="760" height="475" decoding="async" fetchpriority="low"><span>Planta</span></div>
-    <div class="tile lift" style="--z:60px"><img src="/img/styles/mine/board.webp" alt="Estilo de estúdio de vídeo explicativo de quadro negro" width="760" height="475" decoding="async" fetchpriority="low"><span>Quadro negro</span></div>
+    <div class="tile lift" style="--z:50px"><img src="/img/styles/mine/sticker-man-low-poly.webp" alt="Sticker Man Low Poly, estilo de estúdio de vídeo: mundo 3D low-poly com personagens autocolantes" width="760" height="570" decoding="async" fetchpriority="low"><span>Sticker Man Low Poly</span></div>
+    <div class="tile lift" style="--z:30px"><img src="/img/styles/mine/stained-glass.webp" alt="Estilo de estúdio de vídeo vitral" width="760" height="570" decoding="async" fetchpriority="low"><span>Vitral</span></div>
+    <div class="tile lift" style="--z:60px"><img src="/img/styles/mine/cinematic-realism.webp" alt="Estilo de estúdio de vídeo realismo cinematográfico" width="760" height="570" decoding="async" fetchpriority="low"><span>Realismo cinematográfico</span></div>
+    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/celtic-knotwork.webp" alt="Estilo de estúdio de vídeo nós celtas" width="760" height="570" decoding="async" fetchpriority="low"><span>Nós celtas</span></div>
+</div>
+  </div>
+  <div class="pn b-gr" data-sec="3">
+<div class="tiles t5">
+    <div class="tile lift" style="--z:20px"><img src="/img/styles/mine/tarot-card.webp" alt="Estilo de estúdio de vídeo carta de tarô" width="760" height="570" decoding="async" fetchpriority="low"><span>Carta de tarô</span></div>
+    <div class="tile lift" style="--z:50px"><img src="/img/styles/mine/chinese-ink.webp" alt="Estilo de estúdio de vídeo pintura a tinta chinesa" width="760" height="570" decoding="async" fetchpriority="low"><span>Tinta chinesa</span></div>
+    <div class="tile lift" style="--z:30px"><img src="/img/styles/mine/shadow-theatre.webp" alt="Estilo de estúdio de vídeo teatro de sombras com marionetas" width="760" height="570" decoding="async" fetchpriority="low"><span>Teatro de sombras</span></div>
+    <div class="tile lift" style="--z:60px"><img src="/img/styles/mine/blueprint.webp" alt="Estilo de estúdio de vídeo diagrama de planta" width="760" height="475" decoding="async" fetchpriority="low"><span>Planta</span></div>
+    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/board.webp" alt="Estilo de estúdio de vídeo explicativo de quadro negro" width="760" height="475" decoding="async" fetchpriority="low"><span>Quadro negro</span></div>
 </div>
   </div>
   <div class="pn b-dk" data-sec="4" id="setup">
