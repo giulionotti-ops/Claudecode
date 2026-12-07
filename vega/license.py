@@ -144,6 +144,9 @@ def _store(action: str, **body) -> dict:
     if r.status_code == 404:
         raise ValueError("this key is not valid")
     if r.status_code == 403:
+        det = d.get("detail") if isinstance(d, dict) else None
+        if isinstance(det, str) and "limit" not in det.lower():   # e.g. activations not set up on the Polar benefit
+            raise ValueError(f"the store refused this key ({det}). Email assistance@neesmo.eu")
         raise ValueError("this key is already on 2 computers. Remove it from one of them, or email assistance@neesmo.eu")
     if r.status_code >= 400:
         det = d.get("detail") if isinstance(d, dict) else None
