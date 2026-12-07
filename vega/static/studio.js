@@ -341,6 +341,7 @@ async function enhance() {
     if (d.busy) el.querySelector('b').textContent = 'Working';
   }
   if (S.chd && $('#chd').open && !S.vd) openChd(S.chd, true);
+  setupCard();
 }
 const _loadAgents = loadAgents;
 loadAgents = async (...a) => { await _loadAgents(...a); await enhance(); };
@@ -350,6 +351,34 @@ document.addEventListener('click', e => {
   e.stopImmediatePropagation(); e.preventDefault();
   if (S.ch[b.dataset.id]?.kickoff) openChd(b.dataset.id); else openDash(b.dataset.id);   // kickoff first: the panel lives in the channel window
 }, true);
+
+// "Get set up" card on the home screen: 5 steps, the first is already done. Hides at 5/5 or when dismissed.
+async function setupCard() {
+  let el = $('#setup-card');
+  if (localStorage.getItem('neesmo-setup-off') === '1' || !S.st?.studio || GLOBAL.includes(S.st.step || 'install')) { if (el) el.hidden = true; return; }
+  let l = {}; try { l = await (await api('/api/license')).json(); } catch {}
+  const chs = (S.st.channels || []).map(id => S.ch[id]).filter(Boolean);
+  const made = chs.some(d => ['posted', 'scheduled', 'approved', 'ready_for_review', 'needs_owner'].some(k => (d.counts || {})[k] > 0));
+  const linked = chs.some(d => Object.entries(d.accounts || {}).some(([k, v]) => v && k !== 'facebook'));
+  const first = (S.st.channels || [])[0];
+  const steps = [
+    { t: 'Install Neesmo', ok: true },
+    { t: 'Start your free trial', ok: ['trial', 'licensed', 'owner'].includes(l.state), go: () => { if ($('#pop-s').hidden) $('#gear').click(); showTab('license'); } },
+    { t: 'Connect your channel', ok: linked, go: () => window.studioNewAgent() },
+    { t: 'Make your own style or character', ok: localStorage.getItem('neesmo-own-style') === '1', go: () => first ? openChd(first) : window.studioNewAgent() },
+    { t: 'Make your first video', ok: made, go: () => first ? openChd(first) : window.studioNewAgent() }];
+  const n = steps.filter(x => x.ok).length;
+  if (n === 5) { if (el) el.hidden = true; return; }
+  if (!el) { document.body.insertAdjacentHTML('beforeend', '<aside id="setup-card" aria-label="Get set up"></aside>'); el = $('#setup-card'); }
+  const note = window.licenseNote ? window.licenseNote(l) : '';
+  el.hidden = false;
+  el.innerHTML = `<div class="sc-h"><b>Get set up</b><span>${n} of 5 done</span><button type="button" class="sc-x" aria-label="Hide this card">✕</button></div>
+    <div class="sc-bar" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="${n}"><i style="width:${n * 20}%"></i></div>
+    <ul>${steps.map((x, i) => `<li class="${x.ok ? 'ok' : ''}">${x.ok ? `<span>✓ ${esc(x.t)}</span>` : `<button type="button" data-s="${i}">${esc(x.t)}</button>`}</li>`).join('')}</ul>
+    ${note ? `<p class="sc-n">${esc(note)}</p>` : ''}`;
+  el.querySelector('.sc-x').onclick = () => { localStorage.setItem('neesmo-setup-off', '1'); el.hidden = true; };
+  el.querySelectorAll('li button').forEach(b => b.onclick = () => steps[+b.dataset.s].go());
+}
 
 const ROLE_ICON = { marketer: 'pen', producer: 'film', supervisor: 'check', main: 'check', analyst: 'chart' };
 function ring(n, of) {
@@ -430,7 +459,7 @@ async function kickoff(id, el, d0) {
     <textarea id="kk-topic" rows="3" style="width:100%">${esc(k.topic === 'not set yet' ? '' : k.topic)}</textarea>
     ${k.error ? `<p class="err">${esc(k.error)}</p>` : ''}
     <div class="btns"><button type="button" class="main" id="kk-go">Suggest styles</button></div>`;
-  el.querySelector('#kk-go').onclick = () => { const topic = el.querySelector('#kk-topic').value.trim(); if (!topic) return say('Write a few words first.', 'vega'); again('/kickoff/topic', { topic }); };
+  el.querySelector('#kk-go').onclick = () => { const topic = el.querySelector('#kk-topic').value.trim(); if (!topic) return say('Write a few words first.', 'vega'); localStorage.setItem('neesmo-own-style', '1'); again('/kickoff/topic', { topic }); };
 }
 
 // one row of the video list: poster, #number + title, status, a couple of numbers per platform
@@ -575,10 +604,11 @@ $('#ag-form .agtab[data-agtab="plugins"]').insertAdjacentHTML('afterend', `<div 
   <label for="c-per">Videos per day</label><select id="c-per"><option>1</option><option>2</option><option>3</option><option>4</option></select>
   <label for="c-times">Post times (24h, comma separated)</label><input id="c-times" placeholder="13:30, 19:30">
   <label for="c-tz">Time zone</label><input id="c-tz" placeholder="">
+  <div class="row"><div><label id="l-mw">Add 'Made with Neesmo' to video descriptions</label><small class="sub">Adds one line, "Made with Neesmo — neesmo.eu", when a video is uploaded. Off unless you switch it on.</small></div><button type="button" class="tog" role="switch" id="c-mw" aria-labelledby="l-mw"></button></div>
   <div class="row"><div><label id="l-cp">Pause this agent</label><small class="sub">Stops new videos and posting until you switch it back.</small></div><button type="button" class="tog" role="switch" id="c-pause" aria-labelledby="l-cp"></button></div>
   <p id="c-err" role="alert"></p><div class="btns"><button type="button" id="c-save">Save channel settings</button></div></div>`);
 const tog = (el, on) => el.setAttribute('aria-checked', String(!!on));
-for (const t of ['#c-auto', '#c-pause']) $(t).onclick = () => { if (!$(t).disabled) tog($(t), $(t).getAttribute('aria-checked') !== 'true'); };
+for (const t of ['#c-auto', '#c-pause', '#c-mw']) $(t).onclick = () => { if (!$(t).disabled) tog($(t), $(t).getAttribute('aria-checked') !== 'true'); };
 const _openAgentEditor = openAgentEditor;
 openAgentEditor = i => {
   _openAgentEditor(i);
@@ -589,7 +619,7 @@ openAgentEditor = i => {
   G(chp(a.id)).then(d => {
     const s = d.settings || {};
     showBrand(a, d);
-    tog($('#c-auto'), s.auto_schedule); tog($('#c-pause'), s.paused);
+    tog($('#c-auto'), s.auto_schedule); tog($('#c-pause'), s.paused); tog($('#c-mw'), s.made_with);
     $('#c-auto').disabled = d.in_trial || !!d.warmup_left;
     $('#cas-note').textContent = d.in_trial || d.warmup_left ? `Unlocks after the ${S.st.trial_days}-day trial week. Until then every video waits for your OK.` : 'Videos go out without waiting for your OK.';
     $('#c-per').value = String(s.videos_per_day || 1); $('#c-times').value = (s.post_times || []).join(', ');
@@ -603,7 +633,7 @@ $('#c-save').onclick = async () => {
   const id = $('#ag-form').dataset.chan;
   try {
     await J(chp(id) + `/settings`, {
-      auto_schedule: $('#c-auto').getAttribute('aria-checked') === 'true', paused: $('#c-pause').getAttribute('aria-checked') === 'true',
+      auto_schedule: $('#c-auto').getAttribute('aria-checked') === 'true', paused: $('#c-pause').getAttribute('aria-checked') === 'true', made_with: $('#c-mw').getAttribute('aria-checked') === 'true',
       videos_per_day: +$('#c-per').value, post_times: $('#c-times').value.split(/[,\s]+/).filter(Boolean),
       timezone: $('#c-tz').value.trim() || Intl.DateTimeFormat().resolvedOptions().timeZone }, 'PUT');
     $('#c-err').textContent = 'Saved.'; delete S.ch[id];

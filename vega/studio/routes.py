@@ -716,6 +716,7 @@ class ChannelSettingsIn(BaseModel):
     format: str | None = None
     auto_schedule: bool | None = None
     paused: bool | None = None
+    made_with: bool | None = None
 
 
 @router.put("/channels/{aid}/settings")

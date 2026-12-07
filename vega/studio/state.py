@@ -139,7 +139,18 @@ CHANNEL_DEFAULTS = {
     "trial_start": None,                # first video made (ISO date)
     "paused": False,
     "max_fix_rounds": 2,
+    "made_with": False,                 # add "Made with Neesmo" to the description when uploading (off unless the owner turns it on)
 }
+
+MADE_WITH = "Made with Neesmo — neesmo.eu"
+
+
+def with_tag(aid: str, v: dict) -> dict:
+    """The queue item as it is sent to a platform: the description gets the optional "Made with Neesmo" line (once)."""
+    if not channel(aid).get("made_with"):
+        return v
+    d = (v.get("description") or v.get("title") or "").rstrip()
+    return v if MADE_WITH in d else {**v, "description": f"{d}\n\n{MADE_WITH}" if d else MADE_WITH}
 
 
 # set per agent by the wizard (absent on older agents, which then use the global values)

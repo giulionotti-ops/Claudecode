@@ -136,6 +136,18 @@ img{height:auto}
 .price{display:flex;align-items:center;gap:28px;flex-wrap:wrap}
 .price strong{font-family:Archivo;font-weight:900;font-style:italic;font-size:64px}
 .b-cr .buy{padding:16px 26px;font-size:17px}
+.who{font-size:clamp(17px,1.5vw,20px);color:var(--mut);margin:14px 0 20px;text-wrap:balance}
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:stretch;max-width:1100px}
+.tier{display:flex;flex-direction:column;gap:10px;position:relative}.tier p{text-wrap:pretty}
+.tier .amt{font-family:Archivo;font-weight:900;font-style:italic;font-size:52px;line-height:1;font-variant-numeric:tabular-nums}
+.tier .amt s{font-size:22px;opacity:.45;font-style:normal;font-weight:600;margin-left:6px}
+.tier .buy{margin-top:auto;text-align:center;min-height:48px}
+.tier.best{border:2px solid var(--or);box-shadow:0 18px 40px rgba(239,135,70,.25)}
+.tier .tag{position:absolute;top:-13px;left:20px;background:var(--or);color:#1a0f08;font:600 12px "Geist Mono";padding:4px 10px;border-radius:999px;letter-spacing:.04em}
+.b-cr .buy.ghost{background:transparent;border:2px solid #1a0f08;color:#1a0f08}
+.fine{font-size:14px;opacity:.7;margin-top:16px}
+.price strong{font-variant-numeric:tabular-nums}
+@media (max-width:820px){.tiers{grid-template-columns:1fr;gap:22px}}
 .ok{font-size:44px;color:#0d9b6f}
 .x{position:absolute;right:14px;top:10px;background:none;border:0;font-size:22px;cursor:pointer;color:#8a7a6f}
 .hint{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);font:12px "Geist Mono";color:var(--mut);z-index:20;transition:opacity .4s}
@@ -166,10 +178,13 @@ img{height:auto}
     <div>
      <p class="kicker">Neesmo para Claude Code</p>
      <h1>Um diretor.<br>Estúdios. <em>Menos tokens.</em></h1>
+     <p class="who">Para criadores que publicam todos os dias.</p>
      <div class="ctas">
       <a class="buy" data-buy href="https://buy.polar.sh/polar_cl_DCnfkAy8dftYHuNWLelVda76jx4qB55SALwEQ2LaW6C">Quero, 59 €</a>
      </div>
      <p class="note"><i>✓</i> Finalização como convidado, sem palavra-passe. <i>✓</i> Conta após pagares.</p>
+     <p class="note" data-fresh hidden><i>✦</i> Ano novo, canal novo: configure agora e publique a partir de 1 de janeiro.</p>
+     <script>{const d=new Date(),m=d.getMonth(),n=d.getDate();if((m===11&&n>=20)||(m===0&&n<=10))document.querySelectorAll("[data-fresh]").forEach(e=>e.hidden=false)}</script>
     </div>
     <div class="hero-img">
      <img src="/img/robot-hero.webp" fetchpriority="high" alt="O robô diretor Neesmo, um diretor de vídeo IA para Claude Code" width="771" height="900">
@@ -328,7 +343,7 @@ img{height:auto}
   </div>
   <div class="pn b-cr" data-sec="5" id="price">
    <h2 class="ttl stand" style="text-shadow:none">€59<span class="vh">, compra uma vez, todas as actualizações gratuitas</span></h2>
-   <p class="lead">Compra uma vez, todas as actualizações gratuitas. Não precisas de conta para pagar.</p>
+   <p class="lead">Pague uma vez, todas as atualizações grátis. Uma ferramenta de vídeo de 25 € por mês custa 300 € por ano; o Neesmo custa 59 €, uma única vez.</p>
   </div>
   <div class="pn b-cr" data-sec="5">
    <div class="steps">
@@ -338,7 +353,13 @@ img{height:auto}
    </div>
   </div>
   <div class="pn b-cr" data-sec="5">
-   <div class="price stand"><strong>€59</strong><a class="buy" data-buy href="https://buy.polar.sh/polar_cl_DCnfkAy8dftYHuNWLelVda76jx4qB55SALwEQ2LaW6C">Comprar agora</a><span style="font-size:14px;opacity:.7">Compra como convidado: email e cartão, sem conta</span></div>
+   <div class="tiers stand">
+    <div class="tier card lift" style="--z:20px"><h3>YouTube Studio</h3><p class="amt">€59</p><p>Vídeos longos e Shorts para o seu canal do YouTube.</p><a class="buy" data-buy href="https://buy.polar.sh/polar_cl_DCnfkAy8dftYHuNWLelVda76jx4qB55SALwEQ2LaW6C">Comprar agora</a></div>
+    <div class="tier card best lift" style="--z:50px"><span class="tag">Melhor valor</span><h3>Os dois estúdios</h3><p class="amt">€89<s>€118</s></p><p>YouTube e Socials juntos. Poupe 29 €.</p><a class="buy" data-buy-both href="mailto:assistance@neesmo.eu?subject=Neesmo%20Both%20studios">Envia-me um email quando abrir</a></div>
+    <div class="tier card lift" style="--z:20px"><h3>Estúdio Social</h3><p class="amt">€59</p><p>Cada vídeo é publicado no Instagram, Facebook e Snapchat ao mesmo tempo.</p><a class="buy ghost" data-buy-ig href="mailto:assistance@neesmo.eu?subject=Neesmo%20Socials%20Studio">Envia-me um email quando abrir</a></div>
+   </div>
+   <p class="fine">Checkout como convidado: email e cartão, sem conta. Todas as atualizações grátis.</p>
+   <!-- Social proof: when real videos made with Neesmo exist, add a "Made with Neesmo" panel here with 3 thumbnails linking to them. -->
   </div>
   <div class="pn b-cr" data-sec="5" id="checkout"><h2 style="font-family:Archivo;font-style:italic;font-weight:900;font-size:44px;margin-bottom:18px">Perguntas</h2><details class="card lift" style="--z:10px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">Preciso de um VPS para o Neesmo?</summary><p style="margin-top:8px">Não. Um PC doméstico com Linux funciona, e o Windows também através do WSL. Os agentes só funcionam enquanto está ligado, por isso um pequeno VPS serve‑te se quiseres que fiquem ligados o dia inteiro.</p></details><details class="card lift" style="--z:10px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">O uso do Claude está incluído no Neesmo?</summary><p style="margin-top:8px">Não. O Neesmo funciona com o teu Claude Code, autenticado com o teu próprio plano Claude ou chave API. O Neesmo configura‑o para usar o menor número de tokens possível.</p></details><details class="card lift" style="--z:10px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">Preciso de uma conta para comprar?</summary><p style="margin-top:8px">Não. O checkout é como convidado: email e cartão, sem palavra‑passe. Podes criar uma conta depois de pagares.</p></details><details class="card lift" style="--z:10px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">Vai publicar sem me perguntar?</summary><p style="margin-top:8px">Não na primeira semana: cada vídeo espera pelo teu OK. Depois disso, pede permissão para agendar sozinho, e tu podes dizer não.</p></details><details class="card lift" style="--z:10px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">Como funciona a verificação da licença?</summary><p style="margin-top:8px">O teu próprio computador verifica a chave. Faz a sincronização com a loja cerca de uma vez por semana, e uma chave funciona em 2 computadores.</p></details><details class="card lift" style="--z:10px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">Tenho de pagar novamente pelas actualizações?</summary><p style="margin-top:8px">Não. Compra única e todas as actualizações são gratuitas.</p></details><details class="card lift" style="--z:10px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">E os reembolsos?</summary><p style="margin-top:8px">Reembolso total mediante pedido dentro de 14 dias da compra, sem necessidade de justificação.</p></details></div>
   <div class="pn b-cr" data-sec="5"><footer style="display:flex;gap:22px;flex-wrap:wrap;font-size:14px;padding:20px 0;border-top:1px solid rgba(0,0,0,.15)"><a href="/privacy.html">Privacidade</a><a href="/terms.html">Termos</a><a href="/refund.html">Reembolsos</a><nav class="langs" aria-label="Language" data-langs><a href="/" hreflang="en" lang="en">English</a><a href="/it/" hreflang="it" lang="it">Italiano</a><a href="/fr/" hreflang="fr" lang="fr">Français</a><a href="/de/" hreflang="de" lang="de">Deutsch</a><a href="/es/" hreflang="es" lang="es">Español</a><a href="/pt/" hreflang="pt" lang="pt" aria-current="page">Português</a><a href="/nl/" hreflang="nl" lang="nl">Nederlands</a><a href="/pl/" hreflang="pl" lang="pl">Polski</a><a href="/sv/" hreflang="sv" lang="sv">Svenska</a></nav><a href="mailto:assistance@neesmo.eu">assistance@neesmo.eu</a><span style="opacity:.6">© 2026 Neesmo</span></footer></div>
