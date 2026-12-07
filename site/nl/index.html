@@ -111,9 +111,9 @@ img{height:auto}
 /* restored sections */
 .h3x{font-family:Archivo;font-style:italic;font-weight:900;font-size:clamp(34px,4.4vw,60px);line-height:.95;margin-bottom:22px}
 .crew5{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
-.flow{display:grid;grid-template-columns:repeat(7,1fr);gap:12px;counter-reset:f}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;counter-reset:f}
 .flow .card{padding:16px}.flow .card h3{font-size:16px}.flow .card p{font-size:13px}
-.flow small{display:block;margin-top:10px;font:11px "Geist Mono";opacity:.6;text-transform:uppercase;letter-spacing:.08em}
+.flow .card .n{display:inline}.flow .you{outline:2px solid #1a0f08}.flow small{display:inline-block;margin:0 0 6px 8px;font:11px "Geist Mono";opacity:.6;text-transform:uppercase;letter-spacing:.08em}
 .lessons{display:grid;gap:12px}
 .chart svg{width:100%;display:block}.chart .cb{fill:rgba(255,255,255,.18)}.chart .cb.hot{fill:#0d9b6f}
 .chart .ln{fill:none;stroke:#1a0f08;stroke-width:2}
@@ -218,29 +218,21 @@ img{height:auto}
   <div class="pn b-or" data-sec="2">
    <div class="row">
     <img class="shot lift stand" style="--z:0" src="/img/app-desktop.webp" alt="Screenshot van de Neesmo desktop app voor Claude Code" width="1600" height="1000" decoding="async" fetchpriority="low">
-    <p style="font-size:20px;line-height:1.4">Jij keurt goed. Er wordt niets geplaatst zonder jouw OK.</p>
+    <div><h3 class="h3x" style="margin-bottom:10px;font-size:clamp(28px,3vw,40px)">Jij hebt het laatste woord.</h3><p style="font-size:20px;line-height:1.4">Niets wordt geplaatst zonder jouw OK.</p></div>
    </div>
   </div>
   <div class="pn b-or" data-sec="2">
    <h3 class="h3x stand">Een compleet creatief team.</h3>
-   <div class="crew5">
-    <div class="card lift" style="--z:20px"><span class="n">01</span><h3>Regisseur</h3><p>Leidt de crew als een filmregisseur en beslist wat er daarna komt.</p></div>
-    <div class="card lift" style="--z:50px"><span class="n">02</span><h3>Marketeer</h3><p>De schrijverskamer: ideeën, hooks en titels.</p></div>
-    <div class="card lift" style="--z:30px"><span class="n">03</span><h3>Producent</h3><p>Script, stem, beeld, montage, geluid en ondertitels.</p></div>
-    <div class="card lift" style="--z:60px"><span class="n">04</span><h3>Supervisor</h3><p>Plant elke opname vóór het filmen: camera, licht, effecten en geluid. Controleert daarna de montage.</p></div>
-    <div class="card lift" style="--z:40px"><span class="n">05</span><h3>Analist</h3><p>Leest de weergaven en leert wat werkt.</p></div>
-   </div>
-  </div>
-  <div class="pn b-or" data-sec="2">
-   <h3 class="h3x stand">Één video, gemaakt als een film.</h3>
+   <p class="lead" style="margin:-6px 0 22px">Eén video, gemaakt als een film. Elke stap heeft een eigenaar.</p>
    <div class="flow">
-    <div class="card lift" style="--z:20px"><span class="n">1</span><h3>Idee</h3><p>De Marketeer vindt het volgende idee voor jouw kanaal.</p><small>Marketeer</small></div>
-    <div class="card lift" style="--z:40px"><span class="n">2</span><h3>Hook</h3><p>Meerdere hooks en een titel. De sterkste opent de video.</p><small>Marketeer</small></div>
-    <div class="card lift" style="--z:60px"><span class="n">3</span><h3>Video</h3><p>Het opnameplan, daarna stem, beelden, montage en ondertitels.</p><small>Producent</small></div>
-    <div class="card lift" style="--z:20px"><span class="n">4</span><h3>Controle</h3><p>Als er iets niet klopt, gaat het terug voor een nieuwe montage.</p><small>Supervisor</small></div>
-    <div class="card lift" style="--z:40px"><span class="n">5</span><h3>Jouw OK</h3><p>Een melding op je telefoon. Keur goed of vraag om een wijziging.</p><small>Jij</small></div>
-    <div class="card lift" style="--z:60px"><span class="n">6</span><h3>Geplaatst</h3><p>Zodra jij ja zegt, plant Neesmo het in en plaatst het.</p><small>Regisseur</small></div>
-    <div class="card lift" style="--z:20px"><span class="n">7</span><h3>Leer</h3><p>De cijfers worden een lesje voor de volgende video.</p><small>Analist</small></div>
+    <div class="card lift" style="--z:20px"><span class="n">1</span><small>Marketeer</small><h3>Idee</h3><p>De writers room vindt het volgende idee voor je kanaal.</p></div>
+    <div class="card lift" style="--z:40px"><span class="n">2</span><small>Marketeer</small><h3>Hook</h3><p>Meerdere hooks en een titel. De sterkste opent de video.</p></div>
+    <div class="card lift" style="--z:60px"><span class="n">3</span><small>Supervisor</small><h3>Draaiplan</h3><p>Camera, licht, effecten en geluid, gepland vóór het filmen.</p></div>
+    <div class="card lift" style="--z:20px"><span class="n">4</span><small>Producent</small><h3>Video</h3><p>Script, stem, beeld, montage, geluid en ondertitels.</p></div>
+    <div class="card lift" style="--z:40px"><span class="n">5</span><small>Supervisor</small><h3>Controle</h3><p>Controleert de montage. Wat niet klopt, gaat terug voor een nieuwe montage.</p></div>
+    <div class="card lift you" style="--z:60px"><span class="n">6</span><small>Jij</small><h3>Jouw OK</h3><p>Een melding op je telefoon. Keur goed of vraag om een wijziging.</p></div>
+    <div class="card lift" style="--z:20px"><span class="n">7</span><small>Regisseur</small><h3>Geplaatst</h3><p>Leidt de crew, plant de video in en plaatst hem.</p></div>
+    <div class="card lift" style="--z:40px"><span class="n">8</span><small>Analist</small><h3>Leer</h3><p>Leest de weergaven. De cijfers worden een les voor de volgende video.</p></div>
    </div>
   </div>
   <div class="pn b-or" data-sec="2">
@@ -304,7 +296,7 @@ img{height:auto}
 </div>
   </div>
   <div class="pn b-gr" data-sec="3">
-   <h3 class="h3x stand">YouTube en Instagram.</h3>
+   <h3 class="h3x stand">YouTube en Socials.</h3>
    <div class="two">
     <div class="card lift" style="--z:30px"><h3>YouTube Studio</h3><p>Een kanaalagent met een marketeer, een producent, een toezichter en een analist.</p><ul><li>Schrijft, maakt, checkt en plant je video's</li><li>Avatar en banner getekend in de stijl die jij kiest</li><li>Leert van de nummers van elke video</li></ul></div>
     <div class="card lift" style="--z:50px"><h3>Socials Studio</h3><p>Dezelfde crew voor één account: elke video wordt tegelijk gepost op Instagram Reels, Facebook Reels en Snapchat Spotlight.</p><ul><li>Schrijft, maakt, checkt en plant je posts</li><li>Avatar getekend in de stijl die jij kiest</li><li>Leert van de nummers van elke post</li></ul></div>
@@ -332,7 +324,7 @@ img{height:auto}
      <div class="dim">$ ./install.sh</div><div><span class="ok">ok</span>tmux</div><div><span class="ok">ok</span>OmniRoute</div><div><span class="ok">ok</span>graphify</div><div><span class="ok">ok</span>claude-mem</div><div><span class="ok">ok</span>holbewoner</div><div><span class="ok">ok</span>marketingvaardigheden</div><div><span class="ok">ok</span>videovaardigheden</div><div class="dim">Neesmo draait</div>
      <small>Voer ./install.sh één keer uit. Alles wat het installeert is gratis en open source. Logins (GitHub, YouTube, Instagram) krijgen stap‑voor‑stap hulp.</small>
     </div>
-    <img class="shot lift stand" style="--z:0" src="/img/app-styles.webp" alt="Neesmo biedt drie video‑stijlen met posterafbeeldingen, hooks en stemmen. Jij kiest er één." width="1600" height="1349" decoding="async" fetchpriority="low">
+    <img class="shot lift stand" style="--z:0" src="/img/app-styles2.webp" alt="Neesmo biedt drie video‑stijlen met posterafbeeldingen, hooks en stemmen. Jij kiest er één." width="1600" height="1349" decoding="async" fetchpriority="low">
    </div>
   </div>
   <div class="pn fade f-dc" data-sec="5">
