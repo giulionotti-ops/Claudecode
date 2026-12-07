@@ -360,8 +360,12 @@ function measure(){
       const last=off+STRIP>=hs[i],ext=last&&i<pns.length-1?4:0;
       const h=Math.min(STRIP+3,hs[i]-off)+ext,d=old[n++]||frag.appendChild(document.createElement('i'));
       const y=hs[0]-cum[i]-off-h; // strip bottom sits at cam+y on the sheet: later panels start lower and rise as you scroll (last strip dips 4px into the panel below)
-      d.style.cssText=`height:${h}px;background:${img==='none'?'none':img};background-color:${col};`+
-        `background-size:100% ${hs[i]}px;background-position:0 ${-off}px;background-repeat:no-repeat`;d._v=undefined;d._tf=undefined;
+      // the 4px that dips into the next panel is painted the fade colour, so the overlap matches both sides (it flashed as a line)
+      const L=img==='none'?[]:img.split(/,(?![^(]*\))(?=\s*(?:linear|radial|url|conic))/),B=p.style.getPropertyValue('--bot')||(/, 0\)$|transparent/.test(col)?'#3B2418':col);
+      if(ext)L.unshift(`linear-gradient(${B},${B})`);
+      d.style.cssText=`height:${h}px;background-image:${L.length?L.join(','):'none'};background-color:${col};`+
+        `background-size:${L.map((x,k)=>ext&&!k?`100% ${ext+1}px`:`100% ${hs[i]}px`).join(',')||'auto'};`+
+        `background-position:${L.map((x,k)=>ext&&!k?'0 100%':`0 ${-off}px`).join(',')||'0 0'};background-repeat:no-repeat`;d._v=undefined;d._tf=undefined;
       strips.push({el:d,s0:y,h});
     }
   });
