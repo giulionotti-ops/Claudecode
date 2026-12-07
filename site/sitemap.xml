@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://neesmo.eu/</loc><lastmod>2026-12-07</lastmod></url>
-  <url><loc>https://neesmo.eu/privacy.html</loc></url>
-  <url><loc>https://neesmo.eu/terms.html</loc></url>
-  <url><loc>https://neesmo.eu/refund.html</loc></url>
+  <url><loc>https://neesmo.eu/privacy.html</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://neesmo.eu/terms.html</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://neesmo.eu/refund.html</loc><lastmod>2026-12-07</lastmod></url>
 </urlset>
