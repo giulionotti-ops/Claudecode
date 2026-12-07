@@ -58,31 +58,53 @@ function onboarding() {
   if (!S.wiz) onb.hidden = true;
 }
 
+// install bar: real progress (finished items / all items), eased so it runs fast early and slows near 90%;
+// the last stretch only fills when the installer reports done. No item list: just the bar.
+function installPct(items, done) {
+  const rows = items.filter(i => i.group !== 'connect'); if (done) return 100; if (!rows.length) return 2;
+  const fin = rows.filter(i => !['waiting', 'working'].includes(i.status)).length;
+  const ease = f => 90 * (1 - Math.pow(1 - Math.min(1, f), 2));
+  const now = ease(fin / rows.length), next = ease((fin + 1) / rows.length);
+  // creep inside the current item's slice while it works, so a slow install never looks frozen
+  S.bar = Math.max(now, Math.min((S.bar || 0) + 0.4, next - 0.5));
+  return Math.max(2, Math.min(90, S.bar));
+}
 function vInstall(box, st) {
   const inst = st.install || {}, items = inst.items || [], c = st.connectors || {};
-  const groups = { general: 'Basics', marketing: 'Marketing skills', content: 'Video skills', analysis: 'Learning skills', connect: 'GitHub' };
   const started = items.length > 0, done = inst.done && !st.install.running;
-  const okReq = items.filter(i => i.required).every(i => i.status === 'ok');
+  const fine = ['done', 'done_optional', 'skipped'];
+  const failed = items.filter(i => i.group !== 'connect' && i.status === 'failed');
+  const okReq = items.filter(i => i.required).every(i => fine.includes(i.status));
   const conn = { github: c.github };
-  const list = Object.entries(groups).map(([g, label]) => {
-    const rows = items.filter(i => i.group === g); if (!rows.length) return '';
-    return `<div class="grp">${label}</div><ul class="inst">${rows.map(i => {
-      const status = i.group === 'connect' ? (conn[i.id] ? 'ok' : 'waiting') : i.status;
-      return `<li class="${esc(status)}"><span class="s"></span><span>${esc(i.label)}${i.msg && status === 'failed' ? `<small>${esc(i.msg)}</small>` : ''}</span><span></span></li>`;
-    }).join('')}</ul>`;
-  }).join('');
+  // before anything: check what is already installed; if nothing is missing, skip this step
+  if (!started && !S.instChecked) {
+    S.instChecked = true;
+    box.innerHTML = `${dots('install')}<h2>Setting up Neesmo</h2><p>Checking what's already installed…</p>
+      <div class="ibar"><i style="width:2%"></i></div>`;
+    G('/install/check').then(r => (r && r.missing === 0 ? step('intro') : vInstall(box, st)))
+      .catch(() => vInstall(box, st));
+    return;
+  }
+  const pct = started ? installPct(items, done) : 0;
+  const bar = box.querySelector('.ibar i');
+  if (started && !done && bar && box.dataset.ibar === '1') {   // keep the element so the width animates
+    bar.style.width = pct + '%'; box.querySelector('.ibar-n').textContent = Math.round(pct) + '%'; poll(); return;
+  }
   const logins = items.filter(i => i.login && i.login.action);
   const guides = logins.map(i => guide(i.login, conn[i.id])).join('');
   const free = items.find(i => i.id === 'omniroute')?.login;
+  box.dataset.ibar = started && !done ? '1' : '';
   box.innerHTML = `${dots('install')}<h2>Setting up Neesmo</h2>
-    <p>Neesmo installs everything it needs by itself: free tools, memory, marketing skills and video skills. Nothing here needs paid credits.</p>
-    ${started ? list : '<p>This takes a few minutes. You can watch it happen.</p>'}
+    <p>${done ? (okReq ? 'All set.' : 'Some parts did not install.') : 'Neesmo installs everything it needs by itself. Nothing here needs paid credits.'}</p>
+    ${started ? `<div class="ibar"><i style="width:${done && S.bar ? S.bar : pct}%"></i></div><p class="ibar-n">${Math.round(pct)}%</p>` : '<p>This takes a few minutes.</p>'}
+    ${done && failed.length ? `<p class="err">${failed.map(i => esc(i.label) + (i.msg ? ': ' + esc(i.msg) : '')).join('<br>')}</p>` : ''}
     ${done ? `<p><b>Connect GitHub</b> (optional, a private backup of every channel). Your YouTube, Instagram and Facebook accounts are connected later, one set for each channel agent.</p>${guides}` : ''}
     ${free && done ? `<details class="guide"><summary>${esc(free.title)}</summary><ol>${free.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol></details>` : ''}
     <p class="err" id="onb-err"></p>
     <div class="btns">${!started || (done && !okReq) ? `<button type="button" class="main" id="ob-run">${started ? 'Try again' : 'Start setup'}</button>` : ''}
     ${done ? `<button type="button" class="${conn.github ? 'main' : ''}" id="ob-next">${conn.github ? 'Continue' : 'Skip for now'}</button>` : ''}</div>`;
-  $('#ob-run') && ($('#ob-run').onclick = async () => { await J('/install'); poll(); });
+  if (done && S.bar) { const i = box.querySelector('.ibar i'); S.bar = 0; requestAnimationFrame(() => requestAnimationFrame(() => { i.style.width = '100%'; })); }   // finish the fill
+  $('#ob-run') && ($('#ob-run').onclick = async () => { S.bar = 0; await J('/install'); poll(); });
   $('#ob-next') && ($('#ob-next').onclick = () => step('intro'));
   wireGuides(box);
   if (started && !done) poll();
