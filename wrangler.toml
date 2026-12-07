@@ -4,3 +4,4 @@ compatibility_date = "2024-11-01"
 # Static marketing site: serve everything in ./site as plain files, no Worker code.
 [assets]
 directory = "./site"
+not_found_handling = "404-page"

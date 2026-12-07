@@ -75,6 +75,8 @@ h1 em{color:var(--or);font-style:inherit}
 .hero-img{position:relative;justify-self:center}
 .hero-img img{width:min(420px,34vw);display:block;filter:drop-shadow(0 30px 40px rgba(0,0,0,.6))}
 /* section titles */
+img{height:auto}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .ttl{font-family:Archivo;font-style:italic;font-weight:900;font-size:clamp(70px,11vw,160px);line-height:.85;text-shadow:0 6px 0 rgba(0,0,0,.25),0 18px 30px rgba(0,0,0,.35);margin-bottom:24px}
 .lead{font-size:clamp(17px,1.6vw,22px);max-width:30em;line-height:1.4;margin-bottom:6px}
 .mut{color:var(--mut)}
@@ -127,7 +129,7 @@ dialog::backdrop{background:rgba(10,6,4,.7);backdrop-filter:blur(4px)}
 <body>
 <header class="nav">
   <a class="logo" href="#">NEESMO</a>
-  <nav><a href="#" data-go="1">Lean</a><a href="#" data-go="2">Director</a><a href="#" data-go="3">Studios</a><a href="#" data-go="4">Price</a></nav>
+  <nav><a href="#lean" data-go="1">Lean</a><a href="#director" data-go="2">Director</a><a href="#studios" data-go="3">Studios</a><a href="#price" data-go="4">Price</a></nav>
   <button class="buy" data-buy>€59, soon</button>
 </header>
 
@@ -181,14 +183,14 @@ dialog::backdrop{background:rgba(10,6,4,.7);backdrop-filter:blur(4px)}
      <p class="note"><i>&#10003;</i> Guest checkout, no password. <i>&#10003;</i> Account after you pay.</p>
     </div>
     <div class="hero-img">
-     <img src="img/robot-hero.webp" alt="The Neesmo director robot">
+     <img src="img/robot-hero.webp" alt="The Neesmo director robot, an AI video director for Claude Code" width="771" height="900">
     </div>
    </div>
   </div>
   <div class="pn fade f-dl" data-sec="1">
   </div>
-  <div class="pn b-lean" data-sec="1">
-   <h2 class="ttl stand">Lean</h2>
+  <div class="pn b-lean" data-sec="1" id="lean">
+   <h2 class="ttl stand">Lean<span class="vh">: Claude Code that uses fewer tokens</span></h2>
    <p class="lead mut">Neesmo sets Claude up to use as few tokens as possible, so your plan lasts all month.</p>
   </div>
   <div class="pn b-lean" data-sec="1">
@@ -209,8 +211,8 @@ dialog::backdrop{background:rgba(10,6,4,.7);backdrop-filter:blur(4px)}
   </div>
   <div class="pn fade f-lo" data-sec="2">
   </div>
-  <div class="pn b-or" data-sec="2">
-   <h2 class="ttl stand">Director</h2>
+  <div class="pn b-or" data-sec="2" id="director">
+   <h2 class="ttl stand">Director<span class="vh">: an AI video director for YouTube and Instagram</span></h2>
    <p class="lead mut">A director for your videos. It plans, hands work to the crew, and asks you before anything goes live.</p>
   </div>
   <div class="pn b-or" data-sec="2">
@@ -222,44 +224,44 @@ dialog::backdrop{background:rgba(10,6,4,.7);backdrop-filter:blur(4px)}
   </div>
   <div class="pn b-or" data-sec="2">
    <div class="row">
-    <img class="shot lift stand" style="--z:0" src="img/app-desktop.webp" alt="Neesmo app" loading="lazy">
+    <img class="shot lift stand" style="--z:0" src="img/app-desktop.webp" alt="Screenshot of the Neesmo desktop app for Claude Code" width="2880" height="1800" loading="lazy">
     <p style="font-size:20px;line-height:1.4">You approve. Nothing is posted without your OK.</p>
    </div>
   </div>
   <div class="pn fade f-og" data-sec="3">
   </div>
-  <div class="pn b-gr" data-sec="3">
-   <h2 class="ttl stand">Studios</h2>
+  <div class="pn b-gr" data-sec="3" id="studios">
+   <h2 class="ttl stand">Studios<span class="vh">: dozens of ready-made video styles</span></h2>
    <p class="lead mut">Dozens of ready studios. Pick a look, the crew films in it.</p>
   </div>
   <div class="pn b-gr" data-sec="3">
 <div class="tiles">
-    <div class="tile lift" style="--z:20px"><img src="img/styles/mine/mouse-tower.webp" alt="" loading="lazy"><span>Cartoon tower</span></div>
-    <div class="tile lift" style="--z:50px"><img src="img/styles/mine/trainer.webp" alt="" loading="lazy"><span>Cel quest</span></div>
-    <div class="tile lift" style="--z:30px"><img src="img/styles/mine/blueprint.webp" alt="" loading="lazy"><span>Blueprint</span></div>
-    <div class="tile lift" style="--z:60px"><img src="img/styles/mine/board.webp" alt="" loading="lazy"><span>Chalkboard</span></div>
+    <div class="tile lift" style="--z:20px"><img src="img/styles/mine/mouse-tower.webp" alt="Cartoon tower video studio style" width="760" height="475" loading="lazy"><span>Cartoon tower</span></div>
+    <div class="tile lift" style="--z:50px"><img src="img/styles/mine/trainer.webp" alt="Cel-shaded quest video studio style" width="760" height="475" loading="lazy"><span>Cel quest</span></div>
+    <div class="tile lift" style="--z:30px"><img src="img/styles/mine/blueprint.webp" alt="Blueprint diagram video studio style" width="760" height="475" loading="lazy"><span>Blueprint</span></div>
+    <div class="tile lift" style="--z:60px"><img src="img/styles/mine/board.webp" alt="Chalkboard explainer video studio style" width="760" height="475" loading="lazy"><span>Chalkboard</span></div>
 </div>
   </div>
   <div class="pn b-gr" data-sec="3">
 <div class="tiles">
-    <div class="tile lift" style="--z:40px"><img src="img/styles/lib/ukiyoe.webp" alt="" loading="lazy"><span>Ukiyo-e</span></div>
-    <div class="tile lift" style="--z:20px"><img src="img/styles/lib/pixel-rpg.webp" alt="" loading="lazy"><span>Pixel RPG</span></div>
-    <div class="tile lift" style="--z:50px"><img src="img/styles/lib/neon-tubes.webp" alt="" loading="lazy"><span>Neon</span></div>
-    <div class="tile lift" style="--z:30px"><img src="img/styles/lib/engraving.webp" alt="" loading="lazy"><span>Engraving</span></div>
+    <div class="tile lift" style="--z:40px"><img src="img/styles/lib/ukiyoe.webp" alt="Ukiyo-e woodblock video studio style" width="420" height="240" loading="lazy"><span>Ukiyo-e</span></div>
+    <div class="tile lift" style="--z:20px"><img src="img/styles/lib/pixel-rpg.webp" alt="Pixel RPG video studio style" width="315" height="180" loading="lazy"><span>Pixel RPG</span></div>
+    <div class="tile lift" style="--z:50px"><img src="img/styles/lib/neon-tubes.webp" alt="Neon tube video studio style" width="420" height="242" loading="lazy"><span>Neon</span></div>
+    <div class="tile lift" style="--z:30px"><img src="img/styles/lib/engraving.webp" alt="Engraving illustration video studio style" width="420" height="242" loading="lazy"><span>Engraving</span></div>
 </div>
   </div>
   <div class="pn b-gr" data-sec="3">
 <div class="tiles">
-    <div class="tile lift" style="--z:40px"><img src="img/styles/lib/art-deco.webp" alt="" loading="lazy"><span>Art deco</span></div>
-    <div class="tile lift" style="--z:60px"><img src="img/styles/lib/pop-art.webp" alt="" loading="lazy"><span>Pop art</span></div>
-    <div class="tile lift" style="--z:20px"><img src="img/styles/lib/watercolor.webp" alt="" loading="lazy"><span>Watercolour</span></div>
-    <div class="tile lift" style="--z:50px"><img src="img/styles/lib/comic-history.webp" alt="" loading="lazy"><span>Comic history</span></div>
+    <div class="tile lift" style="--z:40px"><img src="img/styles/lib/art-deco.webp" alt="Art deco video studio style" width="420" height="240" loading="lazy"><span>Art deco</span></div>
+    <div class="tile lift" style="--z:60px"><img src="img/styles/lib/pop-art.webp" alt="Pop art video studio style" width="420" height="242" loading="lazy"><span>Pop art</span></div>
+    <div class="tile lift" style="--z:20px"><img src="img/styles/lib/watercolor.webp" alt="Watercolour video studio style" width="420" height="240" loading="lazy"><span>Watercolour</span></div>
+    <div class="tile lift" style="--z:50px"><img src="img/styles/lib/comic-history.webp" alt="Comic history video studio style" width="420" height="242" loading="lazy"><span>Comic history</span></div>
 </div>
   </div>
   <div class="pn fade f-gc" data-sec="4">
   </div>
-  <div class="pn b-cr" data-sec="4">
-   <h2 class="ttl stand" style="text-shadow:none">€59</h2>
+  <div class="pn b-cr" data-sec="4" id="price">
+   <h2 class="ttl stand" style="text-shadow:none">€59<span class="vh">, buy once, every update free</span></h2>
    <p class="lead">Buy once, every update free. No account needed to pay.</p>
   </div>
   <div class="pn b-cr" data-sec="4">
