@@ -68,10 +68,10 @@ a.buy{display:inline-block;text-decoration:none}
 .lift{transform:translateZ(var(--z,40px))}
 .hero{height:100vh;background:radial-gradient(120% 90% at 70% 40%,#3a2418,#17110E 70%);display:flex;align-items:center}
 .fade{height:220px;padding:0}
-.f-dl{background:linear-gradient(#3B2418,#17110E) #17110E}.f-lo{background:linear-gradient(var(--or),#3B2418) #3B2418}
-.f-og{background:linear-gradient(#0d5a43,var(--or)) #EF8746}.f-gd{background:linear-gradient(#1d1511,#0d5a43) #0d5a43}.f-dc{background:linear-gradient(#EDE2D6,#1d1511) #1d1511}.b-dk{background:#1d1511}
+.f-dl{background:linear-gradient(#17110E,#3B2418) #17110E}.f-lo{background:linear-gradient(#3B2418,var(--or)) #3B2418}
+.f-og{background:linear-gradient(var(--or),#0d5a43) #EF8746}.f-gd{background:linear-gradient(#0d5a43,#1d1511) #0d5a43}.f-dc{background:linear-gradient(#1d1511,#EDE2D6) #1d1511}.b-dk{background:#1d1511}
 .b-lean{background:#3B2418}.b-or{background:var(--or);color:#1a0f08}.b-or .mut{color:#1a0f08}
-.b-gr{background:#0d5a43}.b-cr{background:#EDE2D6;color:#1a0f08}.egg{position:absolute;left:0;right:0;bottom:100%;height:190px;overflow:hidden;pointer-events:none}.egg-in{position:absolute;left:50%;bottom:-6px;display:flex;flex-direction:column;align-items:center;transform:translate(-50%,105%);transition:transform .7s cubic-bezier(.3,1.6,.5,1)}.egg.up .egg-in{transform:translate(-50%,0);transition-delay:.25s}.egg-say{font:900 italic 20px Archivo,sans-serif;color:#1a0f08;background:#EDE2D6;padding:6px 14px;border-radius:14px;margin-bottom:8px;opacity:0;transition:opacity .3s .9s}.egg.up .egg-say{opacity:1}.egg-eyes{animation:blink 4s infinite;transform-origin:60px 66px}@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}@media (prefers-reduced-motion:reduce){.egg-in,.egg-say{transition:none}.egg-eyes{animation:none}}
+.b-gr{background:#0d5a43}.b-cr{background:#EDE2D6;color:#1a0f08}.egg{position:absolute;left:0;right:0;top:100%;height:190px;overflow:hidden;pointer-events:none}.egg.stand{transform-origin:50% 0}.egg-in{position:absolute;left:50%;top:-6px;display:flex;flex-direction:column-reverse;align-items:center;transform:translate(-50%,-105%);transition:transform .7s cubic-bezier(.3,1.6,.5,1)}.egg.up .egg-in{transform:translate(-50%,0);transition-delay:.25s}.egg-say{font:900 italic 20px Archivo,sans-serif;color:#1a0f08;background:#EDE2D6;padding:6px 14px;border-radius:14px;margin-top:8px;opacity:0;transition:opacity .3s .9s}.egg.up .egg-say{opacity:1}.egg-eyes{animation:blink 4s infinite;transform-origin:60px 66px}@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}@media (prefers-reduced-motion:reduce){.egg-in,.egg-say{transition:none}.egg-eyes{animation:none}}
 /* hero */
 .hero-in{display:grid;grid-template-columns:1.1fr .9fr;gap:4vw;align-items:center;width:100%}
 .kicker{font:13px "Geist Mono";color:var(--green);letter-spacing:.08em;text-transform:uppercase;margin-bottom:18px}
@@ -194,19 +194,19 @@ img{height:auto}
    <p class="lead mut">Neesmo configura o Claude para usar o mínimo de tokens possível, para que o teu plano dure o mês inteiro.</p>
   </div>
   <div class="pn b-lean" data-sec="1">
-   <div class="grid">
-    <div class="card lift" style="--z:20px"><span class="n">01</span><h3>Modelo certo para cada tarefa</h3><p>Opus planifica e escreve. Auxiliares baratos pesquisam, executam renderizações e escrevem legendas.</p></div>
-    <div class="card lift" style="--z:50px"><span class="n">02</span><h3>Respostas curtas</h3><p>Respostas concisas e contexto reduzido. Sem relatórios longos que nunca lês.</p></div>
-    <div class="card lift" style="--z:30px"><span class="n">03</span><h3>Modelos gratuitos para texto simples</h3><p>Títulos, resumos e traduções usam modelos gratuitos quando é seguro.</p></div>
-   </div>
-  </div>
-  <div class="pn b-lean" data-sec="1">
    <div class="row">
     <div class="meter card lift" style="--z:70px">
      <div class="lbl"><span>Claude Code simples</span><span>exemplo</span></div><div class="bar old"><i style="width:100%"></i></div>
      <div class="lbl"><span>Com Neesmo</span><span>exemplo</span></div><div class="bar"><i style="width:39%"></i></div>
     </div>
     <p class="mut" style="font-size:15px;line-height:1.5">Só ilustração. A poupança real depende de como trabalhas.</p>
+   </div>
+  </div>
+  <div class="pn b-lean" data-sec="1">
+   <div class="grid">
+    <div class="card lift" style="--z:20px"><span class="n">01</span><h3>Modelo certo para cada tarefa</h3><p>Opus planifica e escreve. Auxiliares baratos pesquisam, executam renderizações e escrevem legendas.</p></div>
+    <div class="card lift" style="--z:50px"><span class="n">02</span><h3>Respostas curtas</h3><p>Respostas concisas e contexto reduzido. Sem relatórios longos que nunca lês.</p></div>
+    <div class="card lift" style="--z:30px"><span class="n">03</span><h3>Modelos gratuitos para texto simples</h3><p>Títulos, resumos e traduções usam modelos gratuitos quando é seguro.</p></div>
    </div>
   </div>
   <div class="pn fade f-lo" data-sec="2">
@@ -216,9 +216,33 @@ img{height:auto}
    <p class="lead mut">Um diretor para os teus vídeos. Planeia, delega tarefas à equipa e pede-te aprovação antes de publicar.</p>
   </div>
   <div class="pn b-or" data-sec="2">
+   <div class="boss">
+    <div>
+     <h3 class="h3x stand">Aprova pelo telemóvel.</h3>
+     <p class="lead">Na primeira semana, todos os vídeos esperam pelo teu OK. Depois, o Neesmo pergunta se pode agendar tudo sozinho. Podes mudar de volta a qualquer momento.</p>
+     <ul class="ticks"><li>Notificações só para o que interessa: novos vídeos e coisas importantes.</li><li>Adiciona ao ecrã inicial do iPhone ou instala no Android, com notificações push.</li><li>Acede através de um Cloudflare Tunnel ou da tua própria rede privada. Cada dispositivo inicia sessão uma vez, por um ano.</li></ul>
+    </div>
+    <img class="lift stand" style="--z:0" src="/img/app-phone.webp" alt="Neesmo num iPhone: o anel e os cartões dos agentes" width="780" height="1328" decoding="async" fetchpriority="low">
+   </div>
+  </div>
+  <div class="pn b-or" data-sec="2">
+   <div class="counts">
+    <div class="card lift" style="--z:20px"><b>5</b><span>agentes na equipa de cada canal</span></div>
+    <div class="card lift" style="--z:40px"><b>7</b><span>passos para cada vídeo</span></div>
+    <div class="card lift" style="--z:20px"><b>10</b><span>dias a ver antes da primeira publicação</span></div>
+    <div class="card lift" style="--z:40px"><b>1</b><span>semana em que cada vídeo espera pelo teu OK</span></div>
+   </div>
+  </div>
+  <div class="pn b-or" data-sec="2">
+   <h3 class="h3x stand">A equipa aprende o que funciona.</h3>
    <div class="row">
-    <img class="shot lift stand" style="--z:0" src="/img/app-desktop.webp" alt="Captura de ecrã da app de secretária do Neesmo para Claude Code" width="1600" height="1000" decoding="async" fetchpriority="low">
-    <div><h3 class="h3x" style="margin-bottom:10px;font-size:clamp(28px,3vw,40px)">A última palavra é sua.</h3><p style="font-size:20px;line-height:1.4">Nada é publicado sem o seu OK.</p></div>
+    <div class="lessons">
+     <div class="card lift" style="--z:30px"><p>Iscas que começam com uma pergunta mantêm mais espectadores além dos 3 segundos.</p><span class="badge">Exemplo de lição</span></div>
+     <div class="card lift" style="--z:50px"><p>Publicações às 19:30 têm mais visualizações do que às 13:30.</p><span class="badge">Exemplo de lição</span></div>
+     <div class="card lift" style="--z:30px"><p>Legendas grandes são mais fáceis de ler no telemóvel.</p><span class="badge">Exemplo de lição</span></div>
+    </div>
+    <div class="card chart lift" style="--z:60px"><div class="lbl" style="color:inherit;margin-bottom:10px"><b>Visualizações por vídeo</b><span class="badge">Exemplo, dados não reais</span></div>
+     <svg viewBox="0 0 320 170" role="img" aria-label="Example chart: views rising from video to video"><rect class="cb" x="10" y="120" width="26" height="30" rx="6"/><rect class="cb" x="50" y="108" width="26" height="42" rx="6"/><rect class="cb" x="90" y="112" width="26" height="38" rx="6"/><rect class="cb" x="130" y="90" width="26" height="60" rx="6"/><rect class="cb" x="170" y="76" width="26" height="74" rx="6"/><rect class="cb" x="210" y="62" width="26" height="88" rx="6"/><rect class="cb" x="250" y="48" width="26" height="102" rx="6"/><rect class="cb hot" x="290" y="26" width="26" height="124" rx="6"/><path class="ln" d="M23 112L63 98L103 104L143 78L183 62L223 48L263 36L303 14"/></svg></div>
    </div>
   </div>
   <div class="pn b-or" data-sec="2">
@@ -236,33 +260,9 @@ img{height:auto}
    </div>
   </div>
   <div class="pn b-or" data-sec="2">
-   <h3 class="h3x stand">A equipa aprende o que funciona.</h3>
    <div class="row">
-    <div class="lessons">
-     <div class="card lift" style="--z:30px"><p>Iscas que começam com uma pergunta mantêm mais espectadores além dos 3 segundos.</p><span class="badge">Exemplo de lição</span></div>
-     <div class="card lift" style="--z:50px"><p>Publicações às 19:30 têm mais visualizações do que às 13:30.</p><span class="badge">Exemplo de lição</span></div>
-     <div class="card lift" style="--z:30px"><p>Legendas grandes são mais fáceis de ler no telemóvel.</p><span class="badge">Exemplo de lição</span></div>
-    </div>
-    <div class="card chart lift" style="--z:60px"><div class="lbl" style="color:inherit;margin-bottom:10px"><b>Visualizações por vídeo</b><span class="badge">Exemplo, dados não reais</span></div>
-     <svg viewBox="0 0 320 170" role="img" aria-label="Example chart: views rising from video to video"><rect class="cb" x="10" y="120" width="26" height="30" rx="6"/><rect class="cb" x="50" y="108" width="26" height="42" rx="6"/><rect class="cb" x="90" y="112" width="26" height="38" rx="6"/><rect class="cb" x="130" y="90" width="26" height="60" rx="6"/><rect class="cb" x="170" y="76" width="26" height="74" rx="6"/><rect class="cb" x="210" y="62" width="26" height="88" rx="6"/><rect class="cb" x="250" y="48" width="26" height="102" rx="6"/><rect class="cb hot" x="290" y="26" width="26" height="124" rx="6"/><path class="ln" d="M23 112L63 98L103 104L143 78L183 62L223 48L263 36L303 14"/></svg></div>
-   </div>
-  </div>
-  <div class="pn b-or" data-sec="2">
-   <div class="counts">
-    <div class="card lift" style="--z:20px"><b>5</b><span>agentes na equipa de cada canal</span></div>
-    <div class="card lift" style="--z:40px"><b>7</b><span>passos para cada vídeo</span></div>
-    <div class="card lift" style="--z:20px"><b>10</b><span>dias a ver antes da primeira publicação</span></div>
-    <div class="card lift" style="--z:40px"><b>1</b><span>semana em que cada vídeo espera pelo teu OK</span></div>
-   </div>
-  </div>
-  <div class="pn b-or" data-sec="2">
-   <div class="boss">
-    <div>
-     <h3 class="h3x stand">Aprova pelo telemóvel.</h3>
-     <p class="lead">Na primeira semana, todos os vídeos esperam pelo teu OK. Depois, o Neesmo pergunta se pode agendar tudo sozinho. Podes mudar de volta a qualquer momento.</p>
-     <ul class="ticks"><li>Notificações só para o que interessa: novos vídeos e coisas importantes.</li><li>Adiciona ao ecrã inicial do iPhone ou instala no Android, com notificações push.</li><li>Acede através de um Cloudflare Tunnel ou da tua própria rede privada. Cada dispositivo inicia sessão uma vez, por um ano.</li></ul>
-    </div>
-    <img class="lift stand" style="--z:0" src="/img/app-phone.webp" alt="Neesmo num iPhone: o anel e os cartões dos agentes" width="780" height="1328" decoding="async" fetchpriority="low">
+    <img class="shot lift stand" style="--z:0" src="/img/app-desktop.webp" alt="Captura de ecrã da app de secretária do Neesmo para Claude Code" width="1600" height="1000" decoding="async" fetchpriority="low">
+    <div><h3 class="h3x" style="margin-bottom:10px;font-size:clamp(28px,3vw,40px)">A última palavra é sua.</h3><p style="font-size:20px;line-height:1.4">Nada é publicado sem o seu OK.</p></div>
    </div>
   </div>
   <div class="pn fade f-og" data-sec="3">
@@ -272,11 +272,18 @@ img{height:auto}
    <p class="lead mut">Dezenas de estúdios prontos. Escolhe uma estética e a equipa filma com ela.</p>
   </div>
   <div class="pn b-gr" data-sec="3">
+   <h3 class="h3x stand">YouTube e Redes.</h3>
+   <div class="two">
+    <div class="card lift" style="--z:30px"><h3>YouTube Studio</h3><p>Um agente de canal com um especialista em marketing, um produtor, um supervisor e um analista.</p><ul><li>Escreve, cria, verifica e agenda os teus vídeos</li><li>Avatar e banner desenhados no estilo que escolheres</li><li>Aprende com os números de cada vídeo</li></ul></div>
+    <div class="card lift" style="--z:50px"><h3>Estúdio Social</h3><p>A mesma equipa para uma conta: cada vídeo é publicado ao mesmo tempo no Instagram Reels, Facebook Reels e Snapchat Spotlight.</p><ul><li>Escreve, cria, verifica e agenda as tuas publicações</li><li>Avatar desenhado no estilo que escolheres</li><li>Aprende com os números de cada publicação</li></ul></div>
+   </div>
+  </div>
+  <div class="pn b-gr" data-sec="3">
 <div class="tiles">
-    <div class="tile lift" style="--z:20px"><img src="/img/styles/mine/mouse-tower.webp" alt="Estilo de estúdio de vídeo torre de desenho animado" width="760" height="475" decoding="async" fetchpriority="low"><span>Torre de desenhos animados</span></div>
-    <div class="tile lift" style="--z:50px"><img src="/img/styles/mine/trainer.webp" alt="Estilo de estúdio de vídeo missão com sombreamento cel" width="760" height="475" decoding="async" fetchpriority="low"><span>Aventura em cel</span></div>
-    <div class="tile lift" style="--z:30px"><img src="/img/styles/mine/blueprint.webp" alt="Estilo de estúdio de vídeo diagrama de planta" width="760" height="475" decoding="async" fetchpriority="low"><span>Planta</span></div>
-    <div class="tile lift" style="--z:60px"><img src="/img/styles/mine/board.webp" alt="Estilo de estúdio de vídeo explicativo de quadro negro" width="760" height="475" decoding="async" fetchpriority="low"><span>Quadro negro</span></div>
+    <div class="tile lift" style="--z:40px"><img src="/img/styles/lib/art-deco.webp" alt="Estilo de estúdio de vídeo art déco" width="420" height="240" decoding="async" fetchpriority="low"><span>Art déco</span></div>
+    <div class="tile lift" style="--z:60px"><img src="/img/styles/lib/pop-art.webp" alt="Estilo de estúdio de vídeo pop art" width="420" height="242" decoding="async" fetchpriority="low"><span>Pop art</span></div>
+    <div class="tile lift" style="--z:20px"><img src="/img/styles/lib/watercolor.webp" alt="Estilo de estúdio de vídeo aquarela" width="420" height="240" decoding="async" fetchpriority="low"><span>Aquarela</span></div>
+    <div class="tile lift" style="--z:50px"><img src="/img/styles/lib/comic-history.webp" alt="Estilo de estúdio de vídeo história em quadrinhos" width="420" height="242" decoding="async" fetchpriority="low"><span>História em banda desenhada</span></div>
 </div>
   </div>
   <div class="pn b-gr" data-sec="3">
@@ -289,24 +296,26 @@ img{height:auto}
   </div>
   <div class="pn b-gr" data-sec="3">
 <div class="tiles">
-    <div class="tile lift" style="--z:40px"><img src="/img/styles/lib/art-deco.webp" alt="Estilo de estúdio de vídeo art déco" width="420" height="240" decoding="async" fetchpriority="low"><span>Art déco</span></div>
-    <div class="tile lift" style="--z:60px"><img src="/img/styles/lib/pop-art.webp" alt="Estilo de estúdio de vídeo pop art" width="420" height="242" decoding="async" fetchpriority="low"><span>Pop art</span></div>
-    <div class="tile lift" style="--z:20px"><img src="/img/styles/lib/watercolor.webp" alt="Estilo de estúdio de vídeo aquarela" width="420" height="240" decoding="async" fetchpriority="low"><span>Aquarela</span></div>
-    <div class="tile lift" style="--z:50px"><img src="/img/styles/lib/comic-history.webp" alt="Estilo de estúdio de vídeo história em quadrinhos" width="420" height="242" decoding="async" fetchpriority="low"><span>História em banda desenhada</span></div>
+    <div class="tile lift" style="--z:20px"><img src="/img/styles/mine/mouse-tower.webp" alt="Estilo de estúdio de vídeo torre de desenho animado" width="760" height="475" decoding="async" fetchpriority="low"><span>Torre de desenhos animados</span></div>
+    <div class="tile lift" style="--z:50px"><img src="/img/styles/mine/trainer.webp" alt="Estilo de estúdio de vídeo missão com sombreamento cel" width="760" height="475" decoding="async" fetchpriority="low"><span>Aventura em cel</span></div>
+    <div class="tile lift" style="--z:30px"><img src="/img/styles/mine/blueprint.webp" alt="Estilo de estúdio de vídeo diagrama de planta" width="760" height="475" decoding="async" fetchpriority="low"><span>Planta</span></div>
+    <div class="tile lift" style="--z:60px"><img src="/img/styles/mine/board.webp" alt="Estilo de estúdio de vídeo explicativo de quadro negro" width="760" height="475" decoding="async" fetchpriority="low"><span>Quadro negro</span></div>
 </div>
-  </div>
-  <div class="pn b-gr" data-sec="3">
-   <h3 class="h3x stand">YouTube e Redes.</h3>
-   <div class="two">
-    <div class="card lift" style="--z:30px"><h3>YouTube Studio</h3><p>Um agente de canal com um especialista em marketing, um produtor, um supervisor e um analista.</p><ul><li>Escreve, cria, verifica e agenda os teus vídeos</li><li>Avatar e banner desenhados no estilo que escolheres</li><li>Aprende com os números de cada vídeo</li></ul></div>
-    <div class="card lift" style="--z:50px"><h3>Estúdio Social</h3><p>A mesma equipa para uma conta: cada vídeo é publicado ao mesmo tempo no Instagram Reels, Facebook Reels e Snapchat Spotlight.</p><ul><li>Escreve, cria, verifica e agenda as tuas publicações</li><li>Avatar desenhado no estilo que escolheres</li><li>Aprende com os números de cada publicação</li></ul></div>
-   </div>
   </div>
   <div class="pn fade f-gd" data-sec="4">
   </div>
   <div class="pn b-dk" data-sec="4" id="setup">
    <h2 class="ttl stand">Configuração<span class="vh">: da instalação ao primeiro vídeo</span></h2>
    <p class="lead mut">Da configuração ao primeiro vídeo. Neesmo diz-te o que fazer em cada passo.</p>
+  </div>
+  <div class="pn b-dk" data-sec="4">
+   <div class="row">
+    <div class="term lift" style="--z:40px" role="img" aria-label="O instalador imprime ok para cada parte">
+     <div class="dim">$ ./install.sh</div><div><span class="ok">ok</span>tmux</div><div><span class="ok">ok</span>OmniRoute</div><div><span class="ok">ok</span>graphify</div><div><span class="ok">ok</span>claude-mem</div><div><span class="ok">ok</span>homem das cavernas</div><div><span class="ok">ok</span>competências de marketing</div><div><span class="ok">ok</span>competências de vídeo</div><div class="dim">A Neesmo está a funcionar</div>
+     <small>Executa ./install.sh uma vez. Tudo o que instala é gratuito e open source. Logins (GitHub, YouTube, Instagram) vêm com ajuda passo a passo.</small>
+    </div>
+    <img class="shot lift stand" style="--z:0" src="/img/app-styles2.webp" alt="A Neesmo oferece três estilos de vídeo com imagens de cartaz, ganchos e vozes. Tu escolhes um." width="1600" height="1349" decoding="async" fetchpriority="low">
+   </div>
   </div>
   <div class="pn b-dk" data-sec="4">
    <div class="six">
@@ -318,28 +327,12 @@ img{height:auto}
     <div class="card lift" style="--z:60px"><span class="n">06</span><h3>Aprende e repete</h3><p>Depois de cada vídeo, a equipa anota o que pode melhorar.</p></div>
    </div>
   </div>
-  <div class="pn b-dk" data-sec="4">
-   <div class="row">
-    <div class="term lift" style="--z:40px" role="img" aria-label="O instalador imprime ok para cada parte">
-     <div class="dim">$ ./install.sh</div><div><span class="ok">ok</span>tmux</div><div><span class="ok">ok</span>OmniRoute</div><div><span class="ok">ok</span>graphify</div><div><span class="ok">ok</span>claude-mem</div><div><span class="ok">ok</span>homem das cavernas</div><div><span class="ok">ok</span>competências de marketing</div><div><span class="ok">ok</span>competências de vídeo</div><div class="dim">A Neesmo está a funcionar</div>
-     <small>Executa ./install.sh uma vez. Tudo o que instala é gratuito e open source. Logins (GitHub, YouTube, Instagram) vêm com ajuda passo a passo.</small>
-    </div>
-    <img class="shot lift stand" style="--z:0" src="/img/app-styles2.webp" alt="A Neesmo oferece três estilos de vídeo com imagens de cartaz, ganchos e vozes. Tu escolhes um." width="1600" height="1349" decoding="async" fetchpriority="low">
-   </div>
-  </div>
   <div class="pn fade f-dc" data-sec="5">
   </div>
   <div class="pn b-cr" data-sec="5" id="price">
    <h2 class="ttl stand" style="text-shadow:none">€59<span class="vh">, compra uma vez, todas as actualizações gratuitas</span></h2>
    <p class="lead">Dois estúdios: YouTube e Redes. 59 € cada, ou os dois por 89 €.</p>
    <p class="lead">Pague uma vez, todas as atualizações grátis. Uma ferramenta de vídeo de 25 € por mês custa 300 € por ano; o Neesmo custa 59 €, uma única vez.</p>
-  </div>
-  <div class="pn b-cr" data-sec="5">
-   <div class="steps">
-    <div class="card lift" style="--z:30px"><span class="n">1</span><h3>Paga como convidado</h3><p>Email e cartão. Sem palavra-passe, sem formulário de registo.</p></div>
-    <div class="card lift" style="--z:50px"><span class="n">2</span><h3>Obtém a tua chave</h3><p>O link de download e a chave de licença chegam por email.</p></div>
-    <div class="card lift" style="--z:30px"><span class="n">3</span><h3>Conta depois</h3><p>Define uma palavra-passe mais tarde se quiseres atualizações num só sítio.</p></div>
-   </div>
   </div>
   <div class="pn b-cr" data-sec="5">
    <div class="tiers stand">
@@ -350,8 +343,15 @@ img{height:auto}
    <p class="fine">Checkout como convidado: email e cartão, sem conta. Todas as atualizações grátis.</p>
    <!-- Social proof: when real videos made with Neesmo exist, add a "Made with Neesmo" panel here with 3 thumbnails linking to them. -->
   </div>
+  <div class="pn b-cr" data-sec="5">
+   <div class="steps">
+    <div class="card lift" style="--z:30px"><span class="n">1</span><h3>Paga como convidado</h3><p>Email e cartão. Sem palavra-passe, sem formulário de registo.</p></div>
+    <div class="card lift" style="--z:50px"><span class="n">2</span><h3>Obtém a tua chave</h3><p>O link de download e a chave de licença chegam por email.</p></div>
+    <div class="card lift" style="--z:30px"><span class="n">3</span><h3>Conta depois</h3><p>Define uma palavra-passe mais tarde se quiseres atualizações num só sítio.</p></div>
+   </div>
+  </div>
   <div class="pn b-cr" data-sec="5" id="checkout"><h2 style="font-family:Archivo;font-style:italic;font-weight:900;font-size:44px;margin-bottom:18px">Perguntas</h2><details class="card lift" style="--z:10px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">Preciso de um VPS para o Neesmo?</summary><p style="margin-top:8px">Não. Um PC doméstico com Linux funciona, e o Windows também através do WSL. Os agentes só funcionam enquanto está ligado, por isso um pequeno VPS serve‑te se quiseres que fiquem ligados o dia inteiro.</p></details><details class="card lift" style="--z:10px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">O uso do Claude está incluído no Neesmo?</summary><p style="margin-top:8px">Não. O Neesmo funciona com o teu Claude Code, autenticado com o teu próprio plano Claude ou chave API. O Neesmo configura‑o para usar o menor número de tokens possível.</p></details><details class="card lift" style="--z:10px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">Preciso de uma conta para comprar?</summary><p style="margin-top:8px">Não. O checkout é como convidado: email e cartão, sem palavra‑passe. Podes criar uma conta depois de pagares.</p></details><details class="card lift" style="--z:10px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">Vai publicar sem me perguntar?</summary><p style="margin-top:8px">Não na primeira semana: cada vídeo espera pelo teu OK. Depois disso, pede permissão para agendar sozinho, e tu podes dizer não.</p></details><details class="card lift" style="--z:10px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">Como funciona a verificação da licença?</summary><p style="margin-top:8px">O teu próprio computador verifica a chave. Faz a sincronização com a loja cerca de uma vez por semana, e uma chave funciona em 2 computadores.</p></details><details class="card lift" style="--z:10px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">Tenho de pagar novamente pelas actualizações?</summary><p style="margin-top:8px">Não. Compra única e todas as actualizações são gratuitas.</p></details><details class="card lift" style="--z:10px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">E os reembolsos?</summary><p style="margin-top:8px">Reembolso total mediante pedido dentro de 14 dias da compra, sem necessidade de justificação.</p></details></div>
-  <div class="pn b-cr last" data-sec="5"><div class="egg stand" aria-hidden="true"><div class="egg-in"><span class="egg-say">E corta!</span><svg viewBox="0 0 120 112" width="120" height="112"><rect x="14" y="30" width="92" height="82" rx="16" fill="#EF8A45"/><g transform="rotate(-14 14 30)"><rect x="12" y="14" width="96" height="18" rx="4" fill="#EDE2D6"/><path d="M26 14l-10 18M46 14l-10 18M66 14l-10 18M86 14l-10 18M106 14l-10 18" stroke="#1a0f08" stroke-width="6"/></g><g class="egg-eyes"><circle cx="44" cy="66" r="11" fill="#fff"/><circle cx="76" cy="66" r="11" fill="#fff"/><circle cx="46" cy="68" r="5" fill="#1a0f08"/><circle cx="78" cy="68" r="5" fill="#1a0f08"/></g><path d="M48 88q12 10 24 0" stroke="#1a0f08" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="18" cy="108" r="9" fill="#EF8A45" stroke="#1a0f08" stroke-width="3"/><circle cx="102" cy="108" r="9" fill="#EF8A45" stroke="#1a0f08" stroke-width="3"/></svg></div></div><footer style="display:flex;gap:22px;flex-wrap:wrap;font-size:14px;padding:20px 0;border-top:1px solid rgba(0,0,0,.15)"><a href="/privacy.html">Privacidade</a><a href="/terms.html">Termos</a><a href="/refund.html">Reembolsos</a><nav class="langs" aria-label="Language" data-langs><a href="/" hreflang="en" lang="en">English</a><a href="/it/" hreflang="it" lang="it">Italiano</a><a href="/fr/" hreflang="fr" lang="fr">Français</a><a href="/de/" hreflang="de" lang="de">Deutsch</a><a href="/es/" hreflang="es" lang="es">Español</a><a href="/pt/" hreflang="pt" lang="pt" aria-current="page">Português</a><a href="/nl/" hreflang="nl" lang="nl">Nederlands</a><a href="/pl/" hreflang="pl" lang="pl">Polski</a><a href="/sv/" hreflang="sv" lang="sv">Svenska</a></nav><a href="mailto:assistance@neesmo.eu">assistance@neesmo.eu</a><span style="opacity:.6">© 2026 Neesmo</span></footer></div>
+  <div class="pn b-cr last" data-sec="5"><div class="egg stand" aria-hidden="true"><div class="egg-in"><span class="egg-say">E corta!</span><svg viewBox="0 0 120 112" width="120" height="112" style="transform:scaleY(-1)"><rect x="14" y="30" width="92" height="82" rx="16" fill="#EF8A45"/><g transform="rotate(-14 14 30)"><rect x="12" y="14" width="96" height="18" rx="4" fill="#EDE2D6"/><path d="M26 14l-10 18M46 14l-10 18M66 14l-10 18M86 14l-10 18M106 14l-10 18" stroke="#1a0f08" stroke-width="6"/></g><g class="egg-eyes"><circle cx="44" cy="66" r="11" fill="#fff"/><circle cx="76" cy="66" r="11" fill="#fff"/><circle cx="46" cy="68" r="5" fill="#1a0f08"/><circle cx="78" cy="68" r="5" fill="#1a0f08"/></g><path d="M48 92q12 -10 24 0" stroke="#1a0f08" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="18" cy="108" r="9" fill="#EF8A45" stroke="#1a0f08" stroke-width="3"/><circle cx="102" cy="108" r="9" fill="#EF8A45" stroke="#1a0f08" stroke-width="3"/></svg></div></div><footer style="display:flex;gap:22px;flex-wrap:wrap;font-size:14px;padding:20px 0;border-top:1px solid rgba(0,0,0,.15)"><a href="/privacy.html">Privacidade</a><a href="/terms.html">Termos</a><a href="/refund.html">Reembolsos</a><nav class="langs" aria-label="Language" data-langs><a href="/" hreflang="en" lang="en">English</a><a href="/it/" hreflang="it" lang="it">Italiano</a><a href="/fr/" hreflang="fr" lang="fr">Français</a><a href="/de/" hreflang="de" lang="de">Deutsch</a><a href="/es/" hreflang="es" lang="es">Español</a><a href="/pt/" hreflang="pt" lang="pt" aria-current="page">Português</a><a href="/nl/" hreflang="nl" lang="nl">Nederlands</a><a href="/pl/" hreflang="pl" lang="pl">Polski</a><a href="/sv/" hreflang="sv" lang="sv">Svenska</a></nav><a href="mailto:assistance@neesmo.eu">assistance@neesmo.eu</a><span style="opacity:.6">© 2026 Neesmo</span></footer></div>
  </div>
 </div>
 <p class="hint" id="hint">desliza para voar ↓</p>
@@ -360,13 +360,13 @@ img{height:auto}
 <script>
 const egg=document.querySelector('.egg'),world=document.getElementById('world'),pns=[...world.children],idx=[...document.querySelectorAll('.idx b')],hint=document.getElementById('hint');
 // floor under you (FLOOR deg), bending up into a wall on the horizon (WALL deg), like a quarter-pipe
-const FLOOR=74,WALL=6,BEND=1100,STRIP=innerWidth<760?24:16,INTRO=()=>VH*0.9,SPEED=1.2,D=Math.PI/180;
+const END=()=>VH*0.4,FLOOR=74,WALL=6,BEND=1100,STRIP=innerWidth<760?24:16,INTRO=()=>VH*0.9,SPEED=1.2,D=Math.PI/180;
 let hs=[],cum=[],total=0,strips=[],VH=innerHeight,VW=innerWidth,key='';
 // floor lives in its own 3D layer, painted first: panels never depth-fight the curved floor (Safari flicker)
 const floor=document.createElement('div');floor.className='floor';{const fw=document.createElement('div');fw.className='world';fw.setAttribute('aria-hidden','true');fw.appendChild(floor);world.before(fw)}
 function measure(){
   hs=pns.map(p=>p.offsetHeight);cum=[];let c=0;hs.forEach(h=>{cum.push(c);c+=h});total=c;
-  document.body.style.setProperty('--scrollH',(INTRO()+(total-VH*1.5)/SPEED+VH)+'px');
+  document.body.style.setProperty('--scrollH',(INTRO()*0.5+(total-hs[0]+END())/SPEED+VH)+'px');
   // only rebuild the sheet when the layout really changed (rebuilding is what flickered)
   const k=VW+':'+hs.join(',');if(k===key)return false;key=k;
   // the sheet: thin strips that copy each panel's background, so the bend is smooth
@@ -375,9 +375,9 @@ function measure(){
     p.style.background='';const cs=getComputedStyle(p),img=cs.backgroundImage,col=cs.backgroundColor;
     p.style.background='none';
     for(let off=0;off<hs[i];off+=STRIP){
-      const last=off+STRIP>=hs[i],ext=last&&i>0?4:0;
+      const last=off+STRIP>=hs[i],ext=last&&i<pns.length-1?4:0;
       const h=Math.min(STRIP+3,hs[i]-off)+ext,d=old[n++]||frag.appendChild(document.createElement('i'));
-      const y=cum[i]+hs[i]-off-h; // distance of strip bottom from plane start (last strip dips 4px into the panel below)
+      const y=hs[0]-cum[i]-off-h; // strip bottom sits at cam+y on the sheet: later panels start lower and rise as you scroll (last strip dips 4px into the panel below)
       d.style.cssText=`height:${h}px;background:${img==='none'?'none':img};background-color:${col};`+
         `background-size:100% ${hs[i]}px;background-position:0 ${-off}px;background-repeat:no-repeat`;d._v=undefined;d._tf=undefined;
       strips.push({el:d,s0:y,h});
@@ -429,8 +429,7 @@ function draw(){
   shapes();
   const it=INTRO(),t=Math.min(1,cur/it),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
   const cam=Math.max(0,cur-it*0.5)*SPEED;
-  heroIn.style.opacity=Math.max(0,1-(cam-VH*0.15)/(VH*0.25)).toFixed(3); // hero fades before it looms past the camera
-  // table of curve points every 8px of arc, from behind the camera to far ahead
+    // table of curve points every 8px of arc, from behind the camera to far ahead
   const S0=-VH*1.4,S1=7000,STEP=8,N=Math.ceil((S1-S0)/STEP);
   if(!draw.ty||draw.ty.length!==N+1){draw.ty=new Float32Array(N+1);draw.tz=new Float32Array(N+1)}const ty=draw.ty,tz=draw.tz;
   {const a0=ang(0,e)*D;ty[0]=Math.cos(a0)*S0;tz[0]=-Math.sin(a0)*S0;
@@ -448,15 +447,15 @@ function draw(){
   // strips: skip any that land fully off screen (most of the sheet), so the GPU only composites what you see
   // (writes first: every transform; the on-screen check reads rects after, so the browser lays out once)
   const live=[];
-  strips.forEach(st=>{const s0=st.s0-cam,el=st.el;
+  strips.forEach(st=>{const s0=st.s0+cam,el=st.el;
     if(s0+st.h<S0||s0>S1){if(el._v!==0){el.style.visibility='hidden';el._v=0}return}
     const [y0,z0]=pt(s0),[y1,z1]=pt(s0+st.h),a=Math.atan2(-(z1-z0),y1-y0)/D,sc=Math.hypot(y1-y0,z1-z0)/st.h;
     const tf=`translate3d(0,${(-y0).toFixed(1)}px,${z0.toFixed(1)}px) rotateX(${a.toFixed(2)}deg) scaleY(${sc.toFixed(4)})`;
     if(el._tf!==tf){el._tf=tf;el.style.transform=tf}live.push(el)});
-  let on=0;
-  pns.forEach((p,i)=>{const s0=cum[i]-cam;if(s0+hs[i]<VH*0.12){if(p._v!==0){p.style.visibility='hidden';p._v=0}return}const a=place(p,s0,hs[i],6);
+  let on=-1;
+  pns.forEach((p,i)=>{const s0=cam+hs[0]-cum[i]-hs[i];if(s0+hs[i]<-VH*0.2){if(p._v!==0){p.style.visibility='hidden';p._v=0}return}const a=place(p,s0,hs[i],6);
     if(a!==null){const t=a.toFixed(1);if(p._t!==t){p._t=t;p.style.setProperty('--tilt',t+'deg')}}
-    if(s0<=VH*0.3)on=+p.dataset.sec;});
+    if(on<0&&s0<=VH*0.35)on=+p.dataset.sec;});if(on<0)on=0;
   // strips the browser itself places off screen are hidden, so phones keep few 3D layers (exact in every browser)
   const M=VH*.35,vis=live.map(el=>{const r=el.getBoundingClientRect();return r.bottom>-M&&r.top<VH+M&&r.right>0&&r.left<VW});
   live.forEach((el,i)=>{const v=vis[i]?1:0;if(el._v!==v){el.style.visibility=v?'visible':'hidden';el._v=v}});
@@ -465,7 +464,7 @@ function draw(){
   hint.style.opacity=cur>40?0:1;
 }
 function goTo(sec){const i=pns.findIndex(p=>+p.dataset.sec===sec&&!p.classList.contains('fade'));
-  scrollTo({top:Math.max(0,(cum[i]-VH*0.15)/SPEED+INTRO()*0.5),behavior:'smooth'})}
+  scrollTo({top:Math.max(0,(cum[i]+hs[i]-hs[0]+VH*0.45)/SPEED+INTRO()*0.5),behavior:'smooth'})}
 document.querySelectorAll('[data-go]').forEach(a=>a.onclick=ev=>{ev.preventDefault();goTo(+a.dataset.go)});
 
 // phones fire resize when the address bar slides: ignore small height-only changes
