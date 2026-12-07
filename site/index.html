@@ -39,10 +39,20 @@ a{color:inherit;text-decoration:none}
 .idx{position:fixed;left:22px;top:50%;transform:translateY(-50%);z-index:20;font:12px "Geist Mono";color:rgba(243,233,223,.35);display:grid;gap:8px}
 .idx b{font-weight:400;transition:color .3s}.idx b.on{color:var(--ink)}
 .idx b.on::before{content:"\2192  "}
+/* minimal industrial line work in the dark background */
+.bgx{position:fixed;inset:-4% 0 auto 0;height:108%;width:100%;pointer-events:none;will-change:transform}
+.bgx *{vector-effect:non-scaling-stroke}
+.bgx .l{fill:none;stroke:rgba(243,233,223,.2);stroke-width:1}
+.bgx .d{fill:none;stroke:rgba(243,233,223,.09);stroke-width:1;stroke-dasharray:3 6}
+.bgx .o{fill:none;stroke:rgba(239,135,70,.35);stroke-width:1}
+.bgx text{font:11px "Geist Mono";fill:rgba(243,233,223,.22);letter-spacing:.12em}
+.bgx .gear{transform-box:fill-box;transform-origin:center;animation:turn 40s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.bgx .gear{animation:none}}
 /* 3D stage */
 .stage{position:fixed;inset:0;perspective:1000px;perspective-origin:50% 8%;overflow:hidden}
-.world{position:absolute;left:50%;bottom:0;width:min(1180px,100vw);height:0;transform:translateX(-50%);transform-style:preserve-3d}
-.pn{position:absolute;left:0;right:0;bottom:0;padding:34px 7%;transform-origin:50% 100%;transform-style:preserve-3d;will-change:transform}
+.world{position:absolute;left:50%;bottom:0;width:100vw;height:0;transform:translateX(-50%);transform-style:preserve-3d}
+.pn{position:absolute;left:0;right:0;bottom:0;padding:34px 5vw 34px max(5vw,170px);transform-origin:50% 100%;transform-style:preserve-3d;will-change:transform}
 .floor{position:absolute;inset:0;transform-style:preserve-3d}.floor i{position:absolute;left:0;right:0;bottom:0;transform-origin:50% 100%;backface-visibility:hidden}
 .stand{transform-origin:50% 100%;transform:rotateX(calc(-1*var(--tilt)));transform-style:preserve-3d}
 .lift{transform:translateZ(var(--z,40px))}
@@ -52,8 +62,6 @@ a{color:inherit;text-decoration:none}
 .f-og{background:linear-gradient(#0d5a43,var(--or)) #EF8746}.f-gc{background:linear-gradient(#EDE2D6,#0d5a43) #0d5a43}
 .b-lean{background:#3B2418}.b-or{background:var(--or);color:#1a0f08}.b-or .mut{color:#1a0f08}
 .b-gr{background:#0d5a43}.b-cr{background:#EDE2D6;color:#1a0f08}.end{height:40vh}
-.pn::after{display:none;content:"";position:absolute;inset:0;pointer-events:none;
-  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:80px 80px;opacity:.18}
 /* hero */
 .hero-in{display:grid;grid-template-columns:1.1fr .9fr;gap:4vw;align-items:center;width:100%}
 .kicker{font:13px "Geist Mono";color:var(--green);letter-spacing:.08em;text-transform:uppercase;margin-bottom:18px}
@@ -66,8 +74,6 @@ h1 em{color:var(--or);font-style:inherit}
 .note i{font-style:normal;color:var(--green)}
 .hero-img{position:relative;justify-self:center}
 .hero-img img{width:min(420px,34vw);display:block;filter:drop-shadow(0 30px 40px rgba(0,0,0,.6))}
-.chip{position:absolute;background:rgba(23,17,14,.85);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;white-space:nowrap;backdrop-filter:blur(6px)}
-.chip b{color:var(--or)}
 /* section titles */
 .ttl{font-family:Archivo;font-style:italic;font-weight:900;font-size:clamp(70px,11vw,160px);line-height:.85;text-shadow:0 6px 0 rgba(0,0,0,.25),0 18px 30px rgba(0,0,0,.35);margin-bottom:24px}
 .lead{font-size:clamp(17px,1.6vw,22px);max-width:30em;line-height:1.4;margin-bottom:6px}
@@ -95,14 +101,6 @@ h1 em{color:var(--or);font-style:inherit}
 .price{display:flex;align-items:center;gap:28px;flex-wrap:wrap}
 .price strong{font-family:Archivo;font-weight:900;font-style:italic;font-size:64px}
 .b-cr .buy{padding:16px 26px;font-size:17px}
-/* floating wire cubes on the dark sides */
-.cube{position:absolute;width:90px;height:90px;transform-style:preserve-3d;animation:spin 14s linear infinite}
-.cube i{position:absolute;inset:0;border:1px solid rgba(243,233,223,.35)}
-.cube i:nth-child(1){transform:translateZ(45px)}.cube i:nth-child(2){transform:rotateY(180deg) translateZ(45px)}
-.cube i:nth-child(3){transform:rotateY(90deg) translateZ(45px)}.cube i:nth-child(4){transform:rotateY(-90deg) translateZ(45px)}
-.cube i:nth-child(5){transform:rotateX(90deg) translateZ(45px)}.cube i:nth-child(6){transform:rotateX(-90deg) translateZ(45px)}
-@keyframes spin{to{transform:translateZ(var(--cz,120px)) rotateX(360deg) rotateY(720deg)}}
-.cube{transform:translateZ(var(--cz,120px))}
 /* checkout dialog */
 dialog{margin:auto;border:0;border-radius:20px;padding:0;width:min(420px,92vw);background:#fff;color:#1a0f08;box-shadow:0 40px 80px rgba(0,0,0,.5)}
 dialog::backdrop{background:rgba(10,6,4,.7);backdrop-filter:blur(4px)}
@@ -118,11 +116,12 @@ dialog::backdrop{background:rgba(10,6,4,.7);backdrop-filter:blur(4px)}
 .hint{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);font:12px "Geist Mono";color:var(--mut);z-index:20;transition:opacity .4s}
 @media (max-width:760px){
   .nav nav,.idx{display:none}
+  .pn{padding:28px 8vw}
+  .price{justify-content:center;text-align:center}
   .hero-in,.row{grid-template-columns:1fr}.hero-img img{width:52vw}
   .grid,.steps{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}
-  .chip{display:none}
 }
-@media (prefers-reduced-motion:reduce){.cube{animation:none}}
+@media (prefers-reduced-motion:reduce){.bgx{transform:none!important}}
 </style>
 </head>
 <body>
@@ -134,6 +133,41 @@ dialog::backdrop{background:rgba(10,6,4,.7);backdrop-filter:blur(4px)}
 
 <div class="idx" aria-hidden="true"><b class="on">What you get</b><b>Lean tokens</b><b>Director</b><b>Studios</b><b>Checkout</b></div>
 
+<svg class="bgx" id="bgx" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+ <!-- horizon rule with ticks -->
+ <path class="d" d="M0 330H1600"/>
+ <path class="l" d="M60 324v12M220 324v12M380 324v12M1220 324v12M1380 324v12M1540 324v12"/>
+ <!-- left: lattice pylon -->
+ <path class="l" d="M120 330L160 60L200 330M131 260H189M141 190H179M150 120H170M131 260L179 190M189 260L141 190M141 190L170 120M179 190L150 120M160 60V30M140 60H180"/>
+ <path class="o" d="M156 30h8"/>
+ <text x="210" y="70">PYLON-02</text>
+ <!-- left: pipe run with flanges and a valve -->
+ <path class="l" d="M0 240H300Q330 240 330 270V330M0 252H288Q318 252 318 282V330"/>
+ <path class="l" d="M80 232v28M86 232v28M220 232v28M226 232v28"/>
+ <path class="l" d="M150 246l-14-12v24zM150 246l14-12v24zM150 246v-22M140 224h20"/>
+ <!-- left: storage tank -->
+ <path class="l" d="M380 330V200Q380 180 420 176Q460 180 460 200V330M380 230H460M380 280H460"/>
+ <path class="d" d="M372 330V190"/><text x="384" y="168">T-07</text>
+ <!-- centre-left: dimension line -->
+ <path class="d" d="M520 120H760"/><path class="l" d="M520 112v16M760 112v16"/>
+ <text x="604" y="108">24.00 M</text>
+ <!-- right: gantry crane -->
+ <path class="l" d="M1060 330V110M1080 330V110M1060 110H1440M1060 126H1440M1060 110L1080 126M1100 110l16 16M1140 110l16 16M1180 110l16 16M1220 110l16 16M1260 110l16 16M1300 110l16 16M1340 110l16 16M1380 110l16 16M1420 110l16 16M1060 290h20M1060 250h20M1060 210h20M1060 170h20"/>
+ <path class="l" d="M1290 126v14h28v-14M1304 140V230M1294 230h20l-4 12h-12z"/>
+ <path class="o" d="M1440 104v8"/>
+ <text x="1090" y="98">GANTRY / 6T</text>
+ <!-- right: gear -->
+ <g class="gear"><circle class="l" cx="1500" cy="230" r="34"/><circle class="l" cx="1500" cy="230" r="10"/>
+  <path class="l" d="M1500 188v-10M1500 272v10M1458 230h-10M1542 230h10M1470 200l-7-7M1530 260l7 7M1530 200l7-7M1470 260l-7 7"/></g>
+ <!-- right: crosshair markers -->
+ <path class="l" d="M900 60h20M910 50v20M1560 60h20M1570 50v20M40 400h20M50 390v20M1540 420h20M1550 410v20"/>
+ <text x="930" y="64">N 45.07</text>
+ <!-- small hazard block -->
+ <path class="o" d="M820 300h60v12h-60zM828 300l-8 12M840 300l-8 12M852 300l-8 12M864 300l-8 12M876 300l-8 12"/>
+ <!-- far chimney -->
+ <path class="l" d="M960 330l6-150h16l6 150M962 280h24M964 230h20"/>
+ <path class="d" d="M974 170q10-20 0-40t4-40"/>
+</svg>
 <div class="stage">
  <div class="world" id="world">
   <div class="pn hero" data-sec="0">
@@ -141,7 +175,6 @@ dialog::backdrop{background:rgba(10,6,4,.7);backdrop-filter:blur(4px)}
     <div>
      <p class="kicker">Neesmo for Claude Code</p>
      <h1>A director.<br>Studios. <em>Fewer tokens.</em></h1>
-     <p class="sub">An AI director that runs your videos, dozens of ready-made studios to film in, and Claude set up to spend as few tokens as possible.</p>
      <div class="ctas">
       <button class="buy" data-buy>Get it, €59 (opening soon)</button>
      </div>
@@ -149,16 +182,12 @@ dialog::backdrop{background:rgba(10,6,4,.7);backdrop-filter:blur(4px)}
     </div>
     <div class="hero-img">
      <img src="img/robot-hero.webp" alt="The Neesmo director robot">
-     <div class="chip lift" style="--z:60px;left:-30px;top:18%"><b>Director:</b> next up, short #12</div>
-     <div class="chip lift" style="--z:90px;right:-10px;top:52%">Studio: <b>Paper cut-out sky</b></div>
-     <div class="chip lift" style="--z:40px;left:0;bottom:8%">Helper: <b>render done</b></div>
     </div>
    </div>
   </div>
   <div class="pn fade f-dl" data-sec="1">
   </div>
   <div class="pn b-lean" data-sec="1">
-   <div class="cube" style="left:-14%;top:260px;--cz:160px"><i></i><i></i><i></i><i></i><i></i><i></i></div>
    <h2 class="ttl stand">Lean</h2>
    <p class="lead mut">Neesmo sets Claude up to use as few tokens as possible, so your plan lasts all month.</p>
   </div>
@@ -170,7 +199,6 @@ dialog::backdrop{background:rgba(10,6,4,.7);backdrop-filter:blur(4px)}
    </div>
   </div>
   <div class="pn b-lean" data-sec="1">
-   <div class="cube" style="right:-12%;top:820px;--cz:220px"><i></i><i></i><i></i><i></i><i></i><i></i></div>
    <div class="row">
     <div class="meter card lift" style="--z:70px">
      <div class="lbl"><span>Plain Claude Code</span><span>example</span></div><div class="bar old"><i style="width:100%"></i></div>
@@ -182,7 +210,6 @@ dialog::backdrop{background:rgba(10,6,4,.7);backdrop-filter:blur(4px)}
   <div class="pn fade f-lo" data-sec="2">
   </div>
   <div class="pn b-or" data-sec="2">
-   <div class="cube" style="left:-15%;top:400px;--cz:200px"><i></i><i></i><i></i><i></i><i></i><i></i></div>
    <h2 class="ttl stand">Director</h2>
    <p class="lead mut">A director for your videos. It plans, hands work to the crew, and asks you before anything goes live.</p>
   </div>
@@ -202,7 +229,6 @@ dialog::backdrop{background:rgba(10,6,4,.7);backdrop-filter:blur(4px)}
   <div class="pn fade f-og" data-sec="3">
   </div>
   <div class="pn b-gr" data-sec="3">
-   <div class="cube" style="right:-14%;top:300px;--cz:180px"><i></i><i></i><i></i><i></i><i></i><i></i></div>
    <h2 class="ttl stand">Studios</h2>
    <p class="lead mut">Dozens of ready studios. Pick a look, the crew films in it.</p>
   </div>
@@ -267,7 +293,7 @@ dialog::backdrop{background:rgba(10,6,4,.7);backdrop-filter:blur(4px)}
 <script>
 const world=document.getElementById('world'),pns=[...world.children],idx=[...document.querySelectorAll('.idx b')],hint=document.getElementById('hint');
 // floor under you (FLOOR deg), bending up into a wall on the horizon (WALL deg), like a quarter-pipe
-const FLOOR=74,WALL=6,BEND=1100,STRIP=16,INTRO=()=>innerHeight*0.9,SPEED=1.2,D=Math.PI/180;
+const FLOOR=74,WALL=6,BEND=1100,STRIP=innerWidth<760?24:16,INTRO=()=>innerHeight*0.9,SPEED=1.2,D=Math.PI/180;
 let hs=[],cum=[],total=0,strips=[];
 const floor=document.createElement('div');floor.className='floor';world.prepend(floor);
 function measure(){
@@ -275,7 +301,6 @@ function measure(){
   document.body.style.setProperty('--scrollH',(INTRO()+(total-innerHeight*1.5)/SPEED+innerHeight)+'px');
   // the sheet: thin strips that copy each panel's background, so the bend is smooth
   floor.textContent='';strips=[];
-  const grid='linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px)';
   pns.forEach((p,i)=>{
     p.style.background='';const cs=getComputedStyle(p),img=cs.backgroundImage,col=cs.backgroundColor;
     p.style.background='none';
@@ -283,18 +308,23 @@ function measure(){
       const last=off+STRIP>=hs[i],ext=last&&i>0?4:0;
       const h=Math.min(STRIP+3,hs[i]-off)+ext,d=document.createElement('i');
       const y=cum[i]+hs[i]-off-h; // distance of strip bottom from plane start (last strip dips 4px into the panel below)
-      d.style.cssText=`height:${h}px;background:${grid},${img==='none'?'none':img};background-color:${col};`+
-        `background-size:80px 80px,80px 80px,100% ${hs[i]}px;background-position:0 ${-(off)}px,0 0,0 ${-off}px;background-repeat:repeat,repeat,no-repeat`;
+      d.style.cssText=`height:${h}px;background:${img==='none'?'none':img};background-color:${col};`+
+        `background-size:100% ${hs[i]}px;background-position:0 ${-off}px;background-repeat:no-repeat`;
       floor.appendChild(d);strips.push({el:d,s0:y,h});
     }
   });
 }
 const ang=(s,e)=>e*(FLOOR-(FLOOR-WALL)*(1-Math.exp(-Math.max(0,s)/BEND)));
-let cur=0;
+let cur=0,drawn=-1,dirty=true;const heroIn=document.querySelector('.hero-in');const bgx=document.getElementById('bgx');
 function frame(){
+  requestAnimationFrame(frame);
   cur+=(scrollY-cur)*0.12;if(Math.abs(scrollY-cur)<.1)cur=scrollY;
+  if(cur===drawn&&!dirty)return; // nothing moved: skip the work
+  drawn=cur;dirty=false;
+  bgx.style.transform=`translate3d(0,${(-Math.min(cur,innerHeight*3)*0.02).toFixed(1)}px,0)`;
   const it=INTRO(),t=Math.min(1,cur/it),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
   const cam=Math.max(0,cur-it*0.5)*SPEED;
+  heroIn.style.opacity=Math.max(0,1-(cam-innerHeight*0.15)/(innerHeight*0.25)).toFixed(3); // hero fades before it looms past the camera
   // table of curve points every 8px of arc, from behind the camera to far ahead
   const S0=-innerHeight*1.4,S1=7000,STEP=8,N=Math.ceil((S1-S0)/STEP);
   const ty=new Float32Array(N+1),tz=new Float32Array(N+1);
@@ -303,27 +333,26 @@ function frame(){
   const pt=s=>{const f=Math.min(N,Math.max(0,(s-S0)/STEP)),j=Math.min(N-1,Math.floor(f)),u=f-j;
     return[ty[j]+(ty[j+1]-ty[j])*u,tz[j]+(tz[j+1]-tz[j])*u]};
   const place=(el,s0,h,lift)=>{
-    if(s0+h<S0||s0>S1){el.style.visibility='hidden';return null}
-    el.style.visibility='visible';
+    if(s0+h<S0||s0>S1){if(el._v!==0){el.style.visibility='hidden';el._v=0}return null}
+    if(el._v!==1){el.style.visibility='visible';el._v=1}
     const [y0,z0]=pt(s0),[y1,z1]=pt(s0+h),a=Math.atan2(-(z1-z0),y1-y0)/D,sc=Math.hypot(y1-y0,z1-z0)/h;
     el.style.transform=`translate3d(0,${(-y0).toFixed(1)}px,${z0.toFixed(1)}px) rotateX(${a.toFixed(2)}deg) scaleY(${sc.toFixed(4)}) translateZ(${lift}px)`;
     return a;
   };
   strips.forEach(st=>place(st.el,st.s0-cam,st.h,0));
   let on=0;
-  pns.forEach((p,i)=>{const s0=cum[i]-cam;if(s0+hs[i]<innerHeight*0.12){p.style.visibility='hidden';return}const a=place(p,s0,hs[i],2);
+  pns.forEach((p,i)=>{const s0=cum[i]-cam;if(s0+hs[i]<innerHeight*0.12){if(p._v!==0){p.style.visibility='hidden';p._v=0}return}const a=place(p,s0,hs[i],2);
     if(a!==null)p.style.setProperty('--tilt',a.toFixed(2)+'deg');
     if(s0<=innerHeight*0.3)on=+p.dataset.sec;});
   idx.forEach((b,i)=>b.classList.toggle('on',i===on));
   hint.style.opacity=cur>40?0:1;
-  requestAnimationFrame(frame);
 }
 function goTo(sec){const i=pns.findIndex(p=>+p.dataset.sec===sec&&!p.classList.contains('fade'));
   scrollTo({top:Math.max(0,(cum[i]-innerHeight*0.15)/SPEED+INTRO()*0.5),behavior:'smooth'})}
 document.querySelectorAll('[data-go]').forEach(a=>a.onclick=ev=>{ev.preventDefault();goTo(+a.dataset.go)});
 const dlg=document.getElementById('dlg');
 document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>dlg.showModal());
-addEventListener('resize',measure);addEventListener('load',measure);measure();frame();
+const remeasure=()=>{measure();dirty=true};addEventListener('resize',remeasure);addEventListener('load',remeasure);measure();frame();
 </script>
 </body>
 </html>
