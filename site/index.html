@@ -67,7 +67,7 @@ a.buy{display:inline-block;text-decoration:none}
 .floor{position:absolute;inset:0;transform-style:preserve-3d}.floor i{position:absolute;left:0;right:0;bottom:0;transform-origin:50% 100%}
 .stand{transform-origin:50% 100%;transform:rotateX(calc(-1*var(--tilt)));transform-style:preserve-3d}
 .lift{transform:translateZ(var(--z,40px))}
-.hero{height:100vh;background:radial-gradient(120% 90% at 70% 40%,#3a2418,#17110E 70%);display:flex;align-items:flex-end;padding-bottom:max(40px,7vh)}
+.hero{height:100vh;background:linear-gradient(transparent 55%,#3B2418),radial-gradient(120% 90% at 70% 40%,#3a2418,#17110E 70%);display:flex;align-items:flex-end;padding-bottom:max(40px,7vh)}
 .fade{height:70px;padding:0}
 .f-dl{background:linear-gradient(#17110E,#3B2418) #17110E}.f-lo{background:linear-gradient(#3B2418,var(--or)) #3B2418}
 .f-og{background:linear-gradient(var(--or),#0d5a43) #EF8746}.f-gd{background:linear-gradient(#0d5a43,#1d1511) #0d5a43}.f-dc{background:linear-gradient(#1d1511,#EDE2D6) #1d1511}.b-dk{background:#1d1511}
@@ -187,8 +187,6 @@ img{height:auto}
     </div>
    </div>
   </div>
-  <div class="pn fade f-dl" data-sec="1">
-  </div>
   <div class="pn b-lean" data-sec="1" id="lean">
    <h2 class="ttl stand">Lean<span class="vh">: Claude Code that uses fewer tokens</span></h2>
    <p class="lead mut">Neesmo sets Claude up to use as few tokens as possible, so your plan lasts all month.</p>
@@ -208,8 +206,6 @@ img{height:auto}
     <div class="card lift" style="--z:50px"><span class="n">02</span><h3>Short replies</h3><p>Terse answers and small context. No long reports you never read.</p></div>
     <div class="card lift" style="--z:30px"><span class="n">03</span><h3>Free models for plain text</h3><p>Titles, summaries and translations go to free models when it is safe.</p></div>
    </div>
-  </div>
-  <div class="pn fade f-lo" data-sec="2">
   </div>
   <div class="pn b-or" data-sec="2" id="director">
    <h2 class="ttl stand">Director<span class="vh">: an AI video director for YouTube and Instagram</span></h2>
@@ -265,8 +261,6 @@ img{height:auto}
     <div><h3 class="h3x" style="margin-bottom:10px;font-size:clamp(28px,3vw,40px)">You have the final say.</h3><p style="font-size:20px;line-height:1.4">Nothing is posted without your OK.</p></div>
    </div>
   </div>
-  <div class="pn fade f-og" data-sec="3">
-  </div>
   <div class="pn b-gr" data-sec="3" id="studios">
    <h2 class="ttl stand">Studios<span class="vh">: dozens of ready-made video styles</span></h2>
    <p class="lead mut">Dozens of ready studios. Pick a look, the crew films in it.</p>
@@ -302,8 +296,6 @@ img{height:auto}
     <div class="tile lift" style="--z:60px"><img src="img/styles/mine/board.webp" alt="Chalkboard explainer video studio style" width="760" height="475" decoding="async" fetchpriority="low"><span>Chalkboard</span></div>
 </div>
   </div>
-  <div class="pn fade f-gd" data-sec="4">
-  </div>
   <div class="pn b-dk" data-sec="4" id="setup">
    <h2 class="ttl stand">Setup<span class="vh">: from install to first video</span></h2>
    <p class="lead mut">From setup to first video. Neesmo tells you what to do at each step.</p>
@@ -326,8 +318,6 @@ img{height:auto}
     <div class="card lift" style="--z:40px"><span class="n">05</span><h3>A fresh session per video</h3><p>Each video starts clean, in the style of the last one, so Claude use stays low.</p></div>
     <div class="card lift" style="--z:60px"><span class="n">06</span><h3>Learn and repeat</h3><p>After every video the team writes down what to do better.</p></div>
    </div>
-  </div>
-  <div class="pn fade f-dc" data-sec="5">
   </div>
   <div class="pn b-cr" data-sec="5" id="price">
    <h2 class="ttl stand" style="text-shadow:none">€59<span class="vh">, buy once, every update free</span></h2>
