@@ -2,7 +2,7 @@
 
 > Neesmo is an add-on for Claude Code that runs your video channel like a small film studio. You get an AI director for your videos, dozens of ready-made video studios (visual styles), and Claude set up to use as few tokens as possible.
 
-- Price: €59, buy once, every update free. Guest checkout (email and card, no password); make an account after you pay.
+- Price: €59, buy once, every update free. Guest checkout (email and card, no password); the license key appears right after you pay.
 - Works for YouTube channels and Instagram accounts. Nothing is posted without your OK.
 - Runs on your own computer (Linux, or Windows via WSL) with your own Claude plan or API key. Claude usage is not included.
 - Token saving: the right model for each job (cheap helpers for searching, renders and captions), short replies, small context, free models for plain text.
