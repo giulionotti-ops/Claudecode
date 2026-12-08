@@ -158,6 +158,19 @@
    "source": "neesmo"
   },
   {
+   "id": "pixel-diorama",
+   "name": "Pixel Diorama",
+   "skill": "neesmo-pixel-diorama",
+   "look": "Crisp pixel-art sprites with dark outlines standing in a lit 3D diorama: blocky ruined towers, chunky pixel grass in depth layers, warm low sun with bloom, haze and fireflies.",
+   "best_for": "Fantasy, ruins, quests, retro-game flavoured legends, adventure and mystery tales",
+   "preview": "styles/pixel-diorama.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo"
+  },
+  {
    "id": "archive-lighttable",
    "name": "Archive lighttable",
    "look": "Old archive photos and scans laid out on a glowing light table.",
