@@ -74,7 +74,15 @@ def publish(aid: str | None, v: dict) -> str:
         params["trial_params"] = json.dumps({"graduation_strategy": "SS_PERFORMANCE"})
     else:
         params["share_to_feed"] = "true"
-    box = _call("POST", f"{API}/{uid}/media", params)["id"]
+    try:
+        box = _call("POST", f"{API}/{uid}/media", params)["id"]
+    except Exception:
+        if "trial_params" not in params:
+            raise
+        # Account can't post trial reels yet: post a normal reel instead.
+        params.pop("trial_params")
+        params["share_to_feed"] = "true"
+        box = _call("POST", f"{API}/{uid}/media", params)["id"]
     data = Path(v["video"]).read_bytes()
     _call("POST", f"{RUPLOAD}/{box}", data=data,
           headers={"Authorization": f"OAuth {tok}", "offset": "0", "file_size": str(len(data))})
