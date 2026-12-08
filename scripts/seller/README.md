@@ -29,6 +29,12 @@ Config: `editions.<youtube|instagram>.payment_links` (plink_ ids, from the Payme
 (price_ ids), `zip` (path to the latest buyer zip, e.g. from `dist/`; update when you release).
 
 ## Stripe dashboard
+Managed Payments (Stripe is merchant of record and handles VAT; Italy is eligible, downloadable software is allowed):
+- Settings > Managed Payments (https://dashboard.stripe.com/settings/managed-payments): turn it on and pass the review.
+- Each product: tax code `txcd_10202000` "Downloadable Software - personal use" (marked "Eligible for Managed Payments").
+- Create NEW Payment Links with "Enable Managed Payments" ticked (an existing link cannot be switched). Put the new
+  plink_ ids in config.json and the new buy.stripe.com URLs on the site. Receipts and refund requests go through Link;
+  answer support requests within 48 hours or Stripe may refund on its own.
 - Payment Link (each edition) > After payment > "Don't show confirmation page, redirect customers to your website" >
   `https://<host>/thanks?session_id={CHECKOUT_SESSION_ID}`.
 - Developers > API keys > create a restricted key with only "Checkout Sessions: Read". Save it to the key file.
