@@ -33,8 +33,8 @@ TRIAL_DAYS = 14
 # Polar sells the keys. The customer-portal license endpoints are public: no secret token ships in the app.
 STORE = os.environ.get("NEESMO_POLAR_API", "https://api.polar.sh") + "/v1/customer-portal/license-keys"
 POLAR_ORG = os.environ.get("NEESMO_POLAR_ORG", "2ebf20eb-accd-49e8-b82d-bba9486ddaa6")   # keys from other Polar shops are refused
-CHECKOUT = "https://buy.polar.sh/polar_cl_DCnfkAy8dftYHuNWLelVda76jx4qB55SALwEQ2LaW6C"
-BUY_URLS = {"youtube": CHECKOUT, "instagram": "https://buy.polar.sh/polar_cl_NbLgBtQiQbnKfd2UEMmy6rD7clxII6uwZF6t01zwPOX"}
+CHECKOUT = "https://buy.stripe.com/fZu8wPgDbfiU6Xv9iY0Fi09"
+BUY_URLS = {"youtube": CHECKOUT, "instagram": "https://buy.stripe.com/bJe4gz5Yx9YAepXdze0Fi08"}
 BUY_URL = os.environ.get("NEESMO_BUY_URL") or BUY_URLS.get(os.environ.get("NEESMO_EDITION", "youtube"), BUY_URLS["youtube"])   # "Buy a key" in Settings
 RECHECK_DAYS, GRACE_DAYS = 7, 30
 _STOREKEY = re.compile(r"^NEESMO-(YT|IG)-[0-9A-Za-z-]{8,}$", re.I)   # Polar keys: prefix per edition, no "." (signed keys have one)

@@ -2,6 +2,7 @@
   "support_email": "assistance@neesmo.eu",
   "editions": {
     "youtube":   {"payment_links": ["plink_REPLACE_YOUTUBE"],   "prices": [], "zip": "/root/neesmo-product/dist/neesmo-LATEST.zip"},
-    "instagram": {"payment_links": ["plink_REPLACE_SOCIALS"],   "prices": [], "zip": "/root/neesmo-product/dist/neesmo-LATEST.zip"}
+    "instagram": {"payment_links": ["plink_REPLACE_SOCIALS"],   "prices": [], "zip": "/root/neesmo-product/dist/neesmo-LATEST.zip"},
+    "director":  {"payment_links": ["plink_REPLACE_DIRECTOR"],  "prices": [], "zip": "/root/neesmo-product/dist/neesmo-LATEST.zip"}
   }
 }

@@ -131,7 +131,7 @@
 "Do I need a VPS for Neesmo?":"Brauche ich einen VPS für Neesmo?",
 "No. A home PC running Linux works, and so does Windows through WSL. Agents only work while it is switched on, so a small VPS suits you if you want them running all day.":"Nein. Ein Heim-PC mit Linux funktioniert, ebenso Windows über WSL. Agenten laufen nur, solange er eingeschaltet ist; ein kleiner VPS ist sinnvoll, wenn Sie sie rund um die Uhr benötigen.",
 "How does the Neesmo license check work?":"Wie funktioniert die Lizenzprüfung von Neesmo?",
-"Your own computer checks the key. It checks in with the store about once a week, and a key works on 2 computers.":"Ihr eigener Rechner prüft den Schlüssel. Er meldet sich etwa einmal pro Woche beim Store, und ein Schlüssel ist auf 2 Computern nutzbar.",
+"Your own computer checks the key, offline. Neesmo never calls home to check it.":"Dein eigener Computer prüft den Schlüssel, offline. Neesmo meldet sich dafür nie bei uns.",
 "Is Claude usage included in Neesmo?":"Ist Claude-Nutzung in Neesmo enthalten?",
 "No. Neesmo runs on your Claude Code, signed in with your own Claude plan or API key.":"Nein. Neesmo läuft auf Ihrem Claude Code, angemeldet mit Ihrem eigenen Claude‑Plan oder API‑Schlüssel.",
 "Will it post without asking me?":"Wird es ohne Rückfrage posten?",

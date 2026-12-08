@@ -101,7 +101,7 @@ def page(body: str) -> bytes:
 
 def thanks_body(svc: Service, row: dict) -> str:
     esc = html.escape
-    label = {"youtube": "YouTube Studio", "instagram": "Socials Studio"}.get(row["edition"], row["edition"])
+    label = {"youtube": "YouTube Studio", "instagram": "Socials Studio", "director": "Director Studio"}.get(row["edition"], row["edition"])
     dl = ""
     if svc.zip_for(row["edition"]):
         dl = f'<a class=b href="/download?t={svc.dl_token(row["session_id"])}">Download Neesmo</a>'
