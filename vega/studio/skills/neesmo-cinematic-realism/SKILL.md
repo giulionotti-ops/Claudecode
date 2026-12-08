@@ -6,6 +6,7 @@ description: "Cinematic realism style: Film-like 3D realism: golden-hour light, 
 # Cinematic realism
 
 Vertical 1080x1920 reel at 30 fps, drawn fully in code. `examples/reference.png` is the look to match; `examples/f1..f3.jpg` are frames of the working demo (A striped hot-air balloon rises out of a sea of clouds into the sunrise over the peaks.).
+For shots with a character, also study `examples/ref_character_1..3.png` (look only, never copy that character): toy-like realistic materials (brushed metal, cloth), strong warm rim light and god rays through haze, shallow depth of field with a soft background, light motion blur on fast moves, bloom on highlights.
 
 ## Look (match this level of detail)
 

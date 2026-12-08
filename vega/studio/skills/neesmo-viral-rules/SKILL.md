@@ -16,7 +16,8 @@ it is measured on this audience.
 4. **Mechanism, step by step**: the picture changes every 1-2 seconds, with labels and live numbers on screen.
 5. **Exact, sourced facts**: numbers, a named person, a book, a paper. If you can't source it, cut it.
 6. **Payoff that flips the opening**, then a named-persona line: "Send this to someone who..."
-7. **Seamless loop**: the last sentence runs into the first, so a replay sounds continuous.
+7. **Seamless loop**: the last sentence runs into the first, so a replay sounds continuous. This is likely
+   the single biggest retention trick - a clean loop makes the player replay and the replay counts as watch time.
 
 Hook in the first 2 seconds. Plain spoken words. One idea per line.
 
@@ -36,8 +37,10 @@ Hook in the first 2 seconds. Plain spoken words. One idea per line.
 - Write 3 hooks and 3 titles, keep the strongest. Use the `viral-hooks` and `viral-captions-and-ctas` skills.
 
 ## 4. The look
-- Dark background, one accent colour, big readable shapes.
-- Small captions at the TOP third with the key word highlighted (not a banderole at the bottom).
+- Dark background, big readable shapes, one accent colour reserved for the one thing that matters in the shot
+  (the object being explained), so the eye goes straight to it.
+- Small captions at the TOP third, 1-3 words at a time, with the key word highlighted (not a banderole at the
+  bottom). Keep the CENTRE of the frame clear for the visual - captions never sit over it.
 - Every named thing gets its own moving explainer scene (a map drawing itself, objects dropping on a scale,
   a counter running). Never a still picture with a label alone. Characters and creatures always move.
 - Keep labels and arrows out of the caption band.
