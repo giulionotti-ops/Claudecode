@@ -68,8 +68,21 @@ def publish(aid: str | None, v: dict) -> str:
     c = _conf(aid)
     tok, uid = c["token"], c["user_id"]
     caption = (v.get("description") or v.get("title") or "")[:2200]
-    box = _call("POST", f"{API}/{uid}/media", {"media_type": "REELS", "upload_type": "resumable",
-                                                 "caption": caption, "share_to_feed": "true", "access_token": tok})["id"]
+    params = {"media_type": "REELS", "upload_type": "resumable", "caption": caption, "access_token": tok}
+    if v.get("trial", c.get("trial_reels", True)):
+        # Trial reel: shown to non-followers first; Instagram shares it to followers by itself if it does well.
+        params["trial_params"] = json.dumps({"graduation_strategy": "SS_PERFORMANCE"})
+    else:
+        params["share_to_feed"] = "true"
+    try:
+        box = _call("POST", f"{API}/{uid}/media", params)["id"]
+    except Exception:
+        if "trial_params" not in params:
+            raise
+        # Account can't post trial reels yet: post a normal reel instead.
+        params.pop("trial_params")
+        params["share_to_feed"] = "true"
+        box = _call("POST", f"{API}/{uid}/media", params)["id"]
     data = Path(v["video"]).read_bytes()
     _call("POST", f"{RUPLOAD}/{box}", data=data,
           headers={"Authorization": f"OAuth {tok}", "offset": "0", "file_size": str(len(data))})
