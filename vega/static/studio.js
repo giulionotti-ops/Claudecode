@@ -231,7 +231,8 @@ async function renderWiz() {
   const i = WSTEPS.indexOf(d.step), btns = box.querySelector(':scope > .btns');
   if (i > 0 && btns && !box.querySelector('#w-back')) {   // go back to the previous step; nothing typed there is lost
     btns.insertAdjacentHTML('afterbegin', '<button type="button" id="w-back">← Back</button>');
-    $('#w-back').onclick = () => wstep(WSTEPS[i - 1]);
+    const prev = WSTEPS[i - 1] === 'snapchat' && !(d.platforms || []).includes('instagram') ? 'connect' : WSTEPS[i - 1];   // Snapchat tip only for socials agents
+    $('#w-back').onclick = () => wstep(prev);
   }
 }
 
@@ -328,13 +329,14 @@ function wConnect(box, d) {
     html += guide(g.instagram || {}, c.instagram, 5) + guide(g.facebook || {}, c.facebook, 6);
     if (g.meta?.done) html += `<p><small>${esc(g.meta.done)}</small></p>`;
   }
+  const next = plats.includes('instagram') ? 'snapchat' : 'warmup';   // Snapchat tip only for socials agents
   const allOk = (plats.includes('youtube') ? c.youtube : true) && (plats.includes('instagram') ? c.instagram : true);
   html += allOk ? '' : `<div class="guide"><b>Rather post the videos yourself?</b><p>No Google key file or API needed. Neesmo makes each video and tells you when it's ready: you download it, copy the title, description and tags, and upload it by hand. You can switch to automatic uploading any time in the agent's Settings › Channel.</p>
     <div class="btns"><button type="button" id="ob-manual">${d.manual_post ? '✓ I post myself' : "I'll post them myself"}</button></div></div>`;
   box.innerHTML = html + `<p class="err" id="onb-err"></p><div class="btns"><button type="button" class="main" id="ob-next">${allOk || d.manual_post ? 'Continue' : 'Skip'}</button></div>`;
   wireGuides(box, renderWiz);
-  $('#ob-next').onclick = () => J(`/drafts/${S.did}/step`, { step: 'snapchat', ...(allOk ? { manual_post: false } : {}) }).then(renderWiz);
-  const m = $('#ob-manual'); if (m) m.onclick = () => J(`/drafts/${S.did}/step`, { step: 'snapchat', manual_post: true }).then(renderWiz);
+  $('#ob-next').onclick = () => J(`/drafts/${S.did}/step`, { step: next, ...(allOk ? { manual_post: false } : {}) }).then(renderWiz);
+  const m = $('#ob-manual'); if (m) m.onclick = () => J(`/drafts/${S.did}/step`, { step: next, manual_post: true }).then(renderWiz);
 }
 
 function wSnap(box) {
