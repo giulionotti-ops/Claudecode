@@ -183,7 +183,7 @@ function vIntro(box) {
   box.innerHTML = `${dots('intro')}<h2>Everything is ready.</h2>
     <p>One honest thing before we start. Neesmo is built for one job: to help your channels and accounts go viral.</p>
     <p>That doesn't happen by luck. It comes from small steps done right, in the right order. Some of them feel slow (like waiting 10 days before the first post). They are there for a reason.</p>
-    <p>Neesmo can use paid tools if you have them, like Higgsfield (video) or ElevenLabs (voice). But the setup works just as well with no extra subscriptions.</p>
+    <p>Neesmo can use paid tools if you have them, like a paid AI video model (Higgsfield, Kling, Veo, Runway...) or ElevenLabs (voice). But the setup works just as well with no extra subscriptions.</p>
     <p><b>So my advice: follow every step.</b> I'll keep it simple and tell you what to do each time.</p>
     <div class="btns"><button type="button" class="main" id="ob-go">Got it, let's go</button></div>`;
   $('#ob-go').onclick = () => step('permissions');
