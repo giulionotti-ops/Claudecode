@@ -619,7 +619,7 @@
       <div class="row"><i class="ri" data-i="wave"></i><div class="rl"><label id="l-wel">Greet me when Neesmo opens</label></div><button type="button" class="tog" role="switch" id="t-wel" aria-labelledby="l-wel"></button></div>
       <div class="row"><i class="ri" data-i="user"></i><label for="wel-name" class="rl">Your name</label><div class="namebox"><input id="wel-name" class="tin" maxlength="30" placeholder="optional" autocomplete="given-name"><button type="button" id="wel-lang" class="flagbtn" aria-haspopup="menu" aria-label="Language"></button></div></div>
       <div class="row col"><div class="rh"><i class="ri" data-i="chat"></i><span class="rl" id="l-weltext">Message</span></div><div id="wel-ed" class="tin" contenteditable="true" role="textbox" aria-labelledby="l-weltext" spellcheck="false"></div><div class="wel-add"><small>Add</small><button type="button" data-add="greeting">+ Greeting</button><button type="button" data-add="name">+ Name</button><button type="button" data-add="busy">+ Agents now</button></div></div>
-      <div class="row"><i class="ri" data-i="speaker"></i><div class="rl"><label id="l-welv">Say it out loud</label><small class="sub">If the browser blocks sound, it speaks on your first tap.</small></div><button type="button" class="tog" role="switch" id="t-welv" aria-labelledby="l-welv"></button></div>
+      <div class="row"><i class="ri" data-i="speaker"></i><div class="rl"><label id="l-welv">Say it out loud</label><small class="sub">Speaks on your first tap if sound is blocked.</small></div><button type="button" class="tog" role="switch" id="t-welv" aria-labelledby="l-welv"></button></div>
       <div class="row" id="wel-row"><i class="ri" data-i="play"></i><span class="rl">Hear the greeting</span><button type="button" id="wel-try" class="ib"><i data-i="play"></i>Try it</button></div>
     </div>
     <h3>Voice</h3>
@@ -629,7 +629,7 @@
     </div>
     <h3>Approvals</h3>
     <div class="grp">
-      <div class="row"><i class="ri" data-i="shield"></i><div class="rl"><label id="l-aph">Suggest auto permissions</label><small class="sub">When approval requests keep coming, Neesmo offers to switch on auto permissions.</small></div><button type="button" class="tog" role="switch" id="t-aph" aria-labelledby="l-aph"></button></div>
+      <div class="row"><i class="ri" data-i="shield"></i><div class="rl"><label id="l-aph">Suggest auto permissions</label><small class="sub">Offered when approvals keep coming.</small></div><button type="button" class="tog" role="switch" id="t-aph" aria-labelledby="l-aph"></button></div>
     </div>
   </section>
   <section class="tab" data-tab="look" role="tabpanel" hidden>
@@ -655,23 +655,23 @@
   </section>
   <section class="tab" data-tab="agents" role="tabpanel" hidden>
     <div class="nhead"><h3>Agents</h3><button type="button" id="ag-add" class="ib"><i data-i="plus"></i>Add</button></div>
-    <small class="sub">Tap to edit. Drag to change the order (hold, then move on a phone). You can also drag the cards on the home screen.</small>
+    <small class="sub">Tap to edit, drag to reorder.</small>
     <ul class="nlist aglist" id="aglist"></ul>
   </section>
   <section class="tab" data-tab="system" role="tabpanel" hidden>
     <div id="lang-sys"><h3>Language</h3>
     <div class="grp">
-      <div class="row"><i class="ri" data-i="globe"></i><span class="rl"><b>App language</b><small class="sub">The whole app uses this language. The flag next to your name changes only the greeting and how your name is said.</small></span><button type="button" id="app-lang" class="flagbtn langbtn" aria-haspopup="menu" aria-label="App language"></button></div>
+      <div class="row"><i class="ri" data-i="globe"></i><span class="rl"><b>App language</b><small class="sub">Used across the whole app.</small></span><button type="button" id="app-lang" class="flagbtn langbtn" aria-haspopup="menu" aria-label="App language"></button></div>
     </div></div>
     <h3>Add-ons</h3>
     <div class="grp">
       <details class="xd-plug"><summary class="row"><i class="ri" data-i="puzzle"></i><span class="rl"><b>Plugins</b><small class="sub" id="pcount"></small></span><i class="chev" data-i="chev"></i></summary>
         <ul class="xlist" id="plist"><li><small>loading…</small></li></ul>
-        <details id="pjob" hidden><summary></summary><small class="sub">Made for some jobs only (code, git, GitHub, web). Switched on here, they run in every chat. Better: switch them off here and on for the agents that need them (agent chat → gear → Plugins).</small><ul class="xlist" id="plist2"></ul></details>
+        <details id="pjob" hidden><summary></summary><small class="sub">On here, they run in every chat. Better: turn them on per agent.</small><ul class="xlist" id="plist2"></ul></details>
       </details>
       <details class="xd-skill"><summary class="row"><i class="ri" data-i="spark"></i><span class="rl"><b>Skills</b><small class="sub" id="scount"></small></span><i class="chev" data-i="chev"></i></summary>
         <ul class="xlist" id="slist"><li><small>loading…</small></li></ul>
-        <small class="sub" id="x-note">The list on top is the universal ones every Claude session on this server gets. Changes apply to sessions started after the switch.</small>
+        <small class="sub" id="x-note">Top list: every session gets these. Applies to new sessions.</small>
       </details>
     </div>
     <div id="acct" hidden>
@@ -691,7 +691,7 @@
   </section>
   <section class="tab" data-tab="notices" role="tabpanel" hidden>
     <div class="nhead back"><button type="button" class="ib bk" data-back><i data-i="back"></i>Back</button><h3>Open-source licenses</h3></div>
-    <small class="sub">Everything Neesmo ships or installs, and the license each one uses.</small>
+    <small class="sub">What Neesmo installs, with licenses.</small>
     <div id="notices"><small>loading…</small></div>
   </section>
   <nav class="sfoot" aria-label="More">
@@ -723,7 +723,7 @@
 <div id="agpg" hidden><button type="button" class="pgar" data-pg="-1" aria-label="Previous agents">‹</button><span class="dots" role="tablist" aria-label="Agent pages"></span><button type="button" class="pgar" data-pg="1" aria-label="More agents">›</button></div>
 <dialog id="agfold" aria-labelledby="agf-t"><div class="agf"><header><h2 id="agf-t">More agents</h2><button type="button" id="agf-x" aria-label="Close">✕</button></header><div class="agf-grid" id="agf-grid"></div></div></dialog>
 <dialog id="ag" aria-labelledby="ag-title"><div class="rp">
-  <header><div><h2 id="ag-title">Agent</h2><small>A box on the home screen with its own folder and its own dedicated agent.</small></div><button type="button" id="ag-close" aria-label="Close">✕</button></header>
+  <header><div><h2 id="ag-title">Agent</h2><small>Its own box, folder and agent.</small></div><button type="button" id="ag-close" aria-label="Close">✕</button></header>
   <div class="tabs" role="tablist" aria-label="Agent settings" id="ag-tabs">
     <button type="button" role="tab" data-agtab="look" aria-selected="true">Appearance</button><button type="button" role="tab" data-agtab="job" aria-selected="false">Job</button><button type="button" role="tab" data-agtab="plugins" aria-selected="false">Plugins</button>
   </div>
@@ -739,7 +739,7 @@
       <label for="ag-inst">How it should work (optional)</label><textarea id="ag-inst" rows="5"></textarea>
     </div>
     <div class="agtab" data-agtab="plugins" role="tabpanel" hidden>
-      <small class="sub" id="ag-pnote">Plugins that fit this agent's job. Switches apply only to this agent's folder; the next session it starts picks them up.</small>
+      <small class="sub" id="ag-pnote">Only for this agent. Applies next session.</small>
       <ul class="xlist" id="ag-plist"><li><small>loading…</small></li></ul>
       <details id="ag-pother" hidden><summary>On, but not needed for this job</summary><ul class="xlist" id="ag-plist2"></ul></details>
     </div>
