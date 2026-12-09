@@ -514,7 +514,7 @@ async function enhance() {
     const fa = $('#first-agent'); if (fa) fa.onclick = e => { e.stopPropagation(); window.studioNewAgent(); };
     else if ((S.st.channels || []).length) $('#new-chan')?.remove();   // one agent or more: no green card, the agent fills the space (+ still makes more)
     else if (!$('#new-chan') && $('#agents-r')) {
-      $('#agents-r').insertAdjacentHTML('beforeend', '<button type="button" class="card" id="new-chan" style="--a:#3dff8f"><span class="st">new</span><b>+ New channel agent</b><small>YouTube, Instagram or Facebook</small></button>');
+      $('#agents-r').insertAdjacentHTML('beforeend', '<button type="button" class="card" id="new-chan" style="--a:#3dff8f"><span class="st">start</span><b>+ New channel agent</b><small>YouTube, Instagram or Facebook</small></button>');
       $('#new-chan').onclick = e => { e.stopPropagation(); window.studioNewAgent(); };
     }
   }
@@ -604,7 +604,7 @@ async function openChd(id, soft) {
       <section><h3>Timeline</h3><ol class="ev">${(d.events || []).slice().reverse().map(e => `<li><small>${esc(ago(e.ts))}</small>${esc(e.text)}</li>`).join('') || '<li>Nothing yet.</li>'}</ol></section>
       <section><h3>Team board</h3><pre>${esc(lines(d.board) || 'The agents write to each other here.')}</pre>
         <h3 style="margin-top:12px">What it learned</h3><pre>${esc(lines(d.lessons) || 'Lessons appear after the first videos have numbers.')}</pre>
-        <h3 style="margin-top:12px">Inspiration</h3><small>Pictures or clips you like. The marketer and producer use them as reference.</small>
+        <h3 style="margin-top:12px">Inspiration</h3><small>Pictures or clips to copy the feel of.</small>
         <input type="file" id="chd-insp" accept="image/*,video/mp4" multiple></section>
     </div>`;
   window.paintIcons?.(box);
@@ -824,16 +824,16 @@ $('#ag-form .agtab[data-agtab="plugins"]').insertAdjacentHTML('afterend', `<div 
   <label for="c-name">Channel name</label><input id="c-name" maxlength="40" placeholder="e.g. Bitesized History">
   <p id="b-err" role="alert"></p><div class="btns"><button type="button" id="b-save">Save name and pictures</button></div>
   <h3 class="c-h">Posting</h3>
-  <div class="row"><div><label id="l-cas">Schedule by itself</label><small class="sub" id="cas-note">Videos go out without waiting for your OK.</small></div><button type="button" class="tog" role="switch" id="c-auto" aria-labelledby="l-cas"></button></div>
+  <div class="row"><div><label id="l-cas">Schedule by itself</label><small class="sub" id="cas-note">Posts without asking.</small></div><button type="button" class="tog" role="switch" id="c-auto" aria-labelledby="l-cas"></button></div>
   <label for="c-per">Videos per day</label><select id="c-per"><option>1</option><option>2</option><option>3</option><option>4</option></select>
   <label for="c-times">Post times (24h, comma separated)</label><input id="c-times" placeholder="13:30, 19:30">
   <label for="c-tz">Time zone</label><input id="c-tz" placeholder="">
-  <div class="row"><div><label id="l-mw">Add 'Made with Neesmo' to video descriptions</label><small class="sub">Adds one line, "Made with Neesmo — neesmo.eu", when a video is uploaded. Off unless you switch it on.</small></div><button type="button" class="tog" role="switch" id="c-mw" aria-labelledby="l-mw"></button></div>
-  <div class="row"><div><label id="l-man">Post the videos myself</label><small class="sub">No upload API: Neesmo tells you when a video is ready, you download it and post it by hand. Switch off to let Neesmo upload by itself (connect the accounts first).</small></div><button type="button" class="tog" role="switch" id="c-man" aria-labelledby="l-man"></button></div>
+  <div class="row"><div><label id="l-mw">Add 'Made with Neesmo' to video descriptions</label><small class="sub">Adds one line to each upload.</small></div><button type="button" class="tog" role="switch" id="c-mw" aria-labelledby="l-mw"></button></div>
+  <div class="row"><div><label id="l-man">Post the videos myself</label><small class="sub">You download and post by hand.</small></div><button type="button" class="tog" role="switch" id="c-man" aria-labelledby="l-man"></button></div>
   <div class="row" id="c-warm-row" hidden><div><label>Skip the warm-up</label><small class="sub" id="c-warm-st"></small></div><button type="button" id="c-warm">Skip</button></div>
   <div id="c-plats" class="c-plats"></div>
-  <div class="row" id="c-seo-row"><div><label>Help YouTube find you</label><small class="sub">Channel keywords, the pitch under every video and default tags.</small></div><button type="button" id="c-seo">Open</button></div>
-  <div class="row"><div><label id="l-cp">Pause this agent</label><small class="sub">Stops new videos and posting until you switch it back.</small></div><button type="button" class="tog" role="switch" id="c-pause" aria-labelledby="l-cp"></button></div>
+  <div class="row" id="c-seo-row"><div><label>Help YouTube find you</label><small class="sub">Keywords, pitch and tags.</small></div><button type="button" id="c-seo">Open</button></div>
+  <div class="row"><div><label id="l-cp">Pause this agent</label><small class="sub">Stops videos and posting.</small></div><button type="button" class="tog" role="switch" id="c-pause" aria-labelledby="l-cp"></button></div>
   <p id="c-err" role="alert"></p><div class="btns"><button type="button" id="c-save">Save channel settings</button></div></div>`);
 const tog = (el, on) => el.setAttribute('aria-checked', String(!!on));
 for (const t of ['#c-auto', '#c-pause', '#c-mw', '#c-man']) $(t).onclick = () => { if (!$(t).disabled) tog($(t), $(t).getAttribute('aria-checked') !== 'true'); };
@@ -853,14 +853,14 @@ openAgentEditor = i => {
     tog($('#c-man'), s.manual_post);
     platRows(a.id, d);
     $('#c-warm-row').hidden = !d.warmup_left;
-    $('#c-warm-st').textContent = `${d.warmup_left} day${d.warmup_left === 1 ? '' : 's'} of warm-up left. Skip it to start making videos now (it can hurt reach a little).`;
+    $('#c-warm-st').textContent = `${d.warmup_left} day${d.warmup_left === 1 ? '' : 's'} of warm-up left.`;
     $('#c-warm').onclick = async () => {
       if (!confirm(`There are still ${d.warmup_left} days to go. Skipping them can hurt your reach. Start anyway?`)) return;
       try { await J(chp(a.id) + '/warmup/done'); delete S.ch[a.id]; $('#c-warm-row').hidden = true; $('#c-err').textContent = 'Warm-up skipped. You can make videos now.'; }
       catch (x) { $('#c-err').textContent = x.message; }
     };
     $('#c-auto').disabled = d.in_trial || !!d.warmup_left;
-    $('#cas-note').textContent = d.in_trial || d.warmup_left ? `Unlocks after the first ${S.st.trial_days} days. Until then every video waits for your OK.` : 'Videos go out without waiting for your OK.';
+    $('#cas-note').textContent = d.in_trial || d.warmup_left ? `Unlocks after ${S.st.trial_days} days.` : 'Posts without asking.';
     $('#c-per').value = String(s.videos_per_day || 1); $('#c-times').value = (s.post_times || []).join(', ');
     $('#c-tz').value = s.timezone || ''; $('#c-tz').placeholder = Intl.DateTimeFormat().resolvedOptions().timeZone; $('#c-err').textContent = '';
   }).catch(() => {});
@@ -876,11 +876,11 @@ function platRows(aid, d) {
              { id: 'instagram', name: 'Instagram + Facebook', ok: !!(c.instagram && c.facebook), part: !!(c.instagram || c.facebook), icon: '<i class="pl ig"></i>' }];
   box.innerHTML = '<h3 class="c-h">Accounts</h3>' + P.map(p => {
     if (!ed.includes(p.id)) return row({ ...p, cls: 'locked' }, p.name + ' <span class="lk">🔒 Director Studio</span>',
-      `Your edition doesn't include ${p.name}. Director Studio posts one video to YouTube, Instagram and Facebook.`,
+      'Not in your edition.',
       `<a class="btn" href="${UPGRADE_URL}" target="_blank" rel="noopener">Unlock</a>`);
-    if (!mine.includes(p.id)) return row({ ...p, cls: 'off' }, p.name, `Not on this agent yet. Add it and every video also goes out on ${p.name}.`,
+    if (!mine.includes(p.id)) return row({ ...p, cls: 'off' }, p.name, 'Not added yet.',
       `<button type="button" data-addp="${p.id}">Add ${p.id === 'instagram' ? 'Instagram' : 'YouTube'}</button>`);
-    const st = p.ok ? '<b class="okc">✓ Connected</b>' : p.part ? 'Half connected: finish the other account.' : 'Not connected. Connect it so Neesmo can upload by itself.';
+    const st = p.ok ? '<b class="okc">✓ Connected</b>' : p.part ? 'Half connected.' : 'Not connected.';
     return row({ ...p, cls: p.ok ? 'on' : '' }, p.name, st, `<button type="button" data-conp="${p.id}">${p.ok ? 'Manage' : 'Connect'}</button>`);
   }).join('') + '<p class="c-perr" role="alert"></p>';
   box.onclick = async e => {
@@ -942,14 +942,14 @@ function settingsBlock() {
     (sys.querySelector('#lang-sys') || sys).insertAdjacentHTML(sys.querySelector('#lang-sys') ? 'afterend' : 'afterbegin', `<div id="studio-sys">
       <h3>Neesmo Studio</h3>
       <div class="grp">
-        <div class="row"><i class="ri" data-i="shield"></i><div class="rl"><label id="l-sap">Auto permissions</label><small class="sub">Safe steps run by themselves, so you get fewer questions.</small></div><button type="button" class="tog" role="switch" id="s-ap" aria-labelledby="l-sap"></button></div>
+        <div class="row"><i class="ri" data-i="shield"></i><div class="rl"><label id="l-sap">Auto permissions</label><small class="sub">Fewer questions.</small></div><button type="button" class="tog" role="switch" id="s-ap" aria-labelledby="l-sap"></button></div>
         <div class="row col"><div class="rh"><i class="ri" data-i="bell"></i><span class="rl" id="l-snt">Phone notifications</span></div>
           <div class="seg sm" id="s-nt" role="radiogroup" aria-labelledby="l-snt"><button type="button" role="radio" data-v="important">Important</button><button type="button" role="radio" data-v="all">Everything</button><button type="button" role="radio" data-v="off">Off</button></div></div>
       </div>
       <h3>Updates</h3>
       <div class="grp">
         <div class="row"><i class="ri" data-i="tag"></i><small class="rl">Version</small><small id="s-ver"></small></div>
-        <div class="row"><i class="ri" data-i="refresh"></i><div class="rl"><label id="l-sau">Update by itself</label><small class="sub">Free forever. Channels, settings and keys are never touched.</small></div><button type="button" class="tog" role="switch" id="s-au" aria-labelledby="l-sau"></button></div>
+        <div class="row"><i class="ri" data-i="refresh"></i><div class="rl"><label id="l-sau">Update by itself</label><small class="sub">Free. Your settings stay.</small></div><button type="button" class="tog" role="switch" id="s-au" aria-labelledby="l-sau"></button></div>
         <div class="row"><small id="s-upd" class="rl"></small><span class="btns"><button type="button" id="s-chk" class="ib"><i data-i="refresh"></i>Check</button><button type="button" id="s-go" class="ib main" hidden><i data-i="download"></i>Update now</button></span></div>
       </div>
     </div>`);
