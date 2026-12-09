@@ -94,6 +94,26 @@ def _set_edition(ed: str) -> None:
         f.write_text(json.dumps(st, indent=1))
 
 
+def _note_edition(d: dict, key: str, owned: set) -> None:
+    """Remember every edition a buyer activates on this install. Owning BOTH YouTube and
+    Socials turns the install into a Director Studio (one video to every platform, shown as
+    'Director'). Director is sticky: once earned it is never downgraded by a later single key."""
+    te = _key_edition(key)
+    if not te:
+        try:
+            p = verify(key, check_edition=False) or {}
+            if p.get("plan") != "owner":
+                te = p.get("edition")
+        except ValueError:
+            te = None
+    if te in ("youtube", "instagram"):
+        owned.add(te)
+    if owned:
+        d["editions"] = sorted(owned)
+    if {"youtube", "instagram"} <= owned:
+        _set_edition("director")
+
+
 def verify(key: str, check_edition: bool = True) -> dict:
     """The key's payload, or ValueError."""
     from cryptography.exceptions import InvalidSignature
@@ -212,7 +232,8 @@ def _store_status(d: dict) -> dict:
     if _age(s.get("checked")) > GRACE_DAYS:
         return {"state": "invalid", "error": "could not check the key with the store for 30 days; check the internet connection"}
     return {"state": "licensed", "plan": "pro", "to": s.get("to", ""), "id": s.get("instance", "")[:8],
-            "edition": _key_edition(d["key"]) or None, "expires": None, "key_end": d["key"][-6:], "store": True}
+            "edition": ("director" if _edition() == "director" else (_key_edition(d["key"]) or None)),
+            "expires": None, "key_end": d["key"][-6:], "store": True}
 
 
 def status() -> dict:
@@ -228,7 +249,8 @@ def _status() -> dict:
         try:
             p = verify(d["key"])
             return {"state": "licensed", "plan": p.get("plan", "pro"), "to": p.get("to", ""), "id": p.get("id", ""),
-                    "edition": p.get("edition"), "expires": p.get("expires"), "key_end": d["key"][-6:]}
+                    "edition": ("director" if _edition() == "director" else p.get("edition")),
+                    "expires": p.get("expires"), "key_end": d["key"][-6:]}
         except ValueError as e:
             return {"state": "invalid", "error": str(e)}
     if not PRODUCT:
@@ -267,6 +289,9 @@ def activate(key: str) -> dict:
 def _activate(key: str) -> None:
     key = "".join(key.split())
     d = _load()
+    owned = set(d.get("editions") or [])
+    if _edition() in ("youtube", "instagram"):
+        owned.add(_edition())
     if _STOREKEY.match(key):
         import socket
         if d.get("key") == key and d.get("store", {}).get("instance"):   # already this server's seat: just re-check it
@@ -293,6 +318,7 @@ def _activate(key: str) -> None:
         _release(d)
         d["key"] = key
         d.pop("store", None)
+    _note_edition(d, key, owned)
     _save(d)
 
 
