@@ -58,7 +58,8 @@ def _post(aid: str, notify) -> None:
                     from . import youtube
                     if not youtube.connected(aid):
                         return
-                    ids["youtube"] = youtube.upload(aid, state.with_tag(aid, v), when)
+                    from . import ytseo
+                    ids["youtube"] = youtube.upload(aid, ytseo.with_defaults(aid, state.with_tag(aid, v)), when)
                 channel.update_video(aid, v["id"], status="scheduled", platform_ids=ids,
                                      platform_id=ids.get(plats[0]), publish_at=when.isoformat())
                 channel.event(aid, "scheduled", f"Video {v['id']} scheduled for {when:%a %d %b %H:%M}", video=v["id"])
