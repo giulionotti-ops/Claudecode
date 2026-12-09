@@ -54,7 +54,7 @@ function onboarding() {
     return;
   }
   // first agent: open the wizard by itself (older installs that already have agents are left alone)
-  if (!S.wiz && !(st.channels || []).length && localStorage.getItem('neesmo-chan-later') !== '1' && !S.autoWiz) { S.autoWiz = true; openWizard(); }
+  if (!S.wiz && !(st.channels || []).length && sessionStorage.getItem('neesmo-chan-later') !== '1' && !S.autoWiz) { S.autoWiz = true; openWizard(); }
   if (!S.wiz) onb.hidden = true;
 }
 
@@ -124,12 +124,21 @@ function guide(l, ok, start = 1) {
   let act = '';
   if (ok) act = '<p>✓ Connected.</p>';
   else if (a === 'github') act = `<div class="btns"><button type="button" data-act="github">Connect GitHub</button></div><div data-out="github"></div>`;
-  else if (a === 'youtube') act = `
-    <label>The OAuth client file (JSON). All your channels share it, so you upload it only once.</label><input type="file" accept=".json,application/json" data-act="yt-file">
-    <div class="btns"><button type="button" data-act="yt-url">Open Google sign-in</button></div>
-    <label>After you allow, the page will not load. That's fine: copy its full address and paste it here.</label>
-    <input data-in="yt-back" placeholder="http://localhost:8765/?code=..." autocomplete="off">
-    <div class="btns"><button type="button" data-act="yt-finish">Connect</button></div>`;
+  else if (a === 'youtube') return `<div class="guide yt">
+    <b>Connect YouTube</b><p class="g-sub">So this agent can post to your channel. About 5 minutes, only once.</p>
+    <div class="g-step${l.client ? ' ok' : ''}"><b>1. Add your Google key file</b>
+      ${l.client ? '<p>✓ Done. All your channels use the same file.</p>' : `<p>A small file from Google that lets Neesmo talk to YouTube.</p>
+      <input type="file" accept=".json,application/json" data-act="yt-file">
+      <details><summary>How do I get this file?</summary><ol>
+        <li>Go to <a href="https://console.cloud.google.com" target="_blank" rel="noopener">console.cloud.google.com</a> and make a new project (free).</li>
+        <li>Search for "YouTube Data API v3" and press Enable. Do the same for "YouTube Analytics API".</li>
+        <li>Open "Google Auth Platform". Choose External, and add your own email as a test user.</li>
+        <li>Make a new client, type "Desktop app". Download it: that's the file.</li></ol></details>`}</div>
+    <div class="g-step"><b>2. Sign in with Google</b><p>Use the Google account that owns this channel, and press Allow.</p>
+      <div class="btns"><button type="button" class="main" data-act="yt-url">Sign in with Google</button></div></div>
+    <div class="g-step"><b>3. Paste the link</b><p>After you press Allow, you see an error page. That's normal. Copy the web address at the top of that page and paste it here.</p>
+      <input data-in="yt-back" placeholder="Paste the address here" autocomplete="off">
+      <div class="btns"><button type="button" class="main" data-act="yt-finish">Connect</button></div></div></div>`;
   else if (a === 'instagram') act = `<input data-in="ig" placeholder="Paste your access token" autocomplete="off">
     <div class="btns"><button type="button" data-act="ig">Connect</button></div>`;
   else if (a === 'facebook') act = `<input data-in="fb" placeholder="Paste your Page access token" autocomplete="off">
@@ -166,7 +175,7 @@ function wireGuides(box, onDone) {
   box.onchange = async e => {
     if (e.target.dataset.act !== 'yt-file' || !e.target.files[0]) return;
     const fd = new FormData(); fd.append('file', e.target.files[0]);
-    try { await J('/youtube/client', fd); err(''); e.target.insertAdjacentHTML('afterend', '<small>✓ File saved. Now step 2.</small>'); } catch (x) { err(x.message); }
+    try { await J('/youtube/client', fd); err(''); e.target.insertAdjacentHTML('afterend', '<p>✓ File saved. Now step 2.</p>'); } catch (x) { err(x.message); }
   };
 }
 
@@ -207,7 +216,7 @@ async function openWizard() {
   }
   S.did = did; renderWiz();
 }
-function closeWizard() { S.wiz = false; $('#onb').hidden = true; localStorage.setItem('neesmo-chan-later', '1'); }
+function closeWizard() { S.wiz = false; $('#onb').hidden = true; sessionStorage.setItem('neesmo-chan-later', '1'); }   // back on the next app open until an agent exists
 
 async function renderWiz() {
   if (!S.wiz) return;
@@ -234,10 +243,29 @@ function wName(box, d) {
   box.innerHTML = `${wdots('name')}<h2>What's this ${ytJob ? 'channel' : 'account'} called?</h2>
     <p>Pick the name people will see. Short and easy to say works best. Not sure yet? Write the topic and you can change it later.</p>
     <input id="ob-name" maxlength="40" placeholder="e.g. Tiny Facts" value="${esc(d.name || '')}">
+    <p>Next, the ${ytJob ? 'profile picture and banner' : 'profile picture'}. Neesmo can draw ${ytJob ? 'them' : 'it'}, you can use your own photo, or skip it.</p>
+    <div id="ob-own" hidden>
+      <label for="ob-av">Your profile picture</label><input type="file" id="ob-av" accept="image/png,image/jpeg,image/webp">
+      ${ytJob ? '<label for="ob-bn">Your banner (optional, wide picture)</label><input type="file" id="ob-bn" accept="image/png,image/jpeg,image/webp">' : ''}
+      <div class="btns"><button type="button" class="main" id="ob-own-go">Use this photo</button></div>
+    </div>
     <p class="err" id="onb-err"></p>
-    <div class="btns"><button type="button" class="main" id="ob-ok">Draw my ${ytJob ? 'avatar and banner' : 'avatar'}</button></div>`;
-  const ok = async () => { try { await J(`/drafts/${S.did}/name`, { name: $('#ob-name').value }); renderWiz(); } catch (x) { $('#onb-err').textContent = x.message; } };
+    <div class="btns"><button type="button" id="ob-skip">Skip</button><button type="button" id="ob-photo">Use my own photo</button><button type="button" class="main" id="ob-ok">Draw ${ytJob ? 'them' : 'it'} for me</button></div>`;
+  const err = x => { $('#onb-err').textContent = x.message || x; };
+  const ok = async () => { try { await J(`/drafts/${S.did}/name`, { name: $('#ob-name').value }); renderWiz(); } catch (x) { err(x); } };
+  const own = async withFiles => {
+    const fd = new FormData(); fd.append('name', $('#ob-name').value);
+    if (withFiles) {
+      const av = $('#ob-av').files[0], bn = $('#ob-bn')?.files[0];
+      if (!av && !bn) return err('Pick a photo first.');
+      if (av) fd.append('avatar', av); if (bn) fd.append('banner', bn);
+    }
+    try { await J(`/drafts/${S.did}/own-look`, fd); renderWiz(); } catch (x) { err(x); }
+  };
   $('#ob-ok').onclick = ok; $('#ob-name').onkeydown = e => { if (e.key === 'Enter') ok(); };
+  $('#ob-skip').onclick = () => own(false);
+  $('#ob-photo').onclick = () => { $('#ob-own').hidden = false; $('#ob-photo').hidden = true; };
+  $('#ob-own-go').onclick = () => own(true);
   $('#ob-name').focus();
 }
 
@@ -254,7 +282,8 @@ async function wLook(box, d) {
     ${L.error ? `<p class="err">${esc(L.error)}</p>` : !L.looks.length ? '<p class="err">No pictures came out this time. Press "Draw new ones".</p>' : ''}
     <div class="looks">${L.looks.map(l => `<button type="button" class="look" data-style="${esc(l.style)}">${img(l.avatar, l.v, 'av')}${img(l.banner, l.v, 'bn')}<b>${esc(l.label)}</b></button>`).join('')}</div>
     <p class="err" id="onb-err"></p>
-    <div class="btns"><button type="button" id="ob-again">Draw new ones</button><button type="button" id="ob-rename">Change the name</button></div>`;
+    <div class="btns"><button type="button" id="ob-skip">Skip, no picture</button><button type="button" id="ob-again">Draw new ones</button><button type="button" id="ob-rename">Change the name</button></div>`;
+  $('#ob-skip').onclick = async () => { const fd = new FormData(); fd.append('name', d.name); try { await J(`/drafts/${S.did}/own-look`, fd); renderWiz(); } catch (x) { $('#onb-err').textContent = x.message; } };
   box.querySelector('.looks').onclick = async e => {
     const b = e.target.closest('.look'); if (!b) return;
     try { await J(`/drafts/${S.did}/look`, { style: b.dataset.style }); renderWiz(); } catch (x) { $('#onb-err').textContent = x.message; }
@@ -287,14 +316,14 @@ function wVoice(box) {
 function wConnect(box, d) {
   const g = S.st.guides || {}, c = d.connected || {}, plats = d.platforms || [];
   const metaDone = c.instagram && c.facebook;
-  let html = `${wdots('connect')}<h2>Connect this agent's accounts</h2><p>These logins are saved for <b>${esc(d.name)}</b> only, so your other agents keep their own accounts. You can skip now and connect later.</p>`;
-  if (plats.includes('youtube')) html += guide({ ...g.youtube, title: 'YouTube: ' + (g.youtube?.title || '') }, c.youtube);
+  let html = `${wdots('connect')}<h2>Connect your accounts</h2><p>Only for <b>${esc(d.name)}</b>. Not now? Press Skip and do it later in the agent's Settings.</p>`;
+  if (plats.includes('youtube')) html += guide({ ...g.youtube, client: d.client }, c.youtube);
   if (plats.includes('instagram')) {
     if (g.meta && !metaDone) html += `<div class="guide"><b>${esc(g.meta.title)}</b><ol>${g.meta.steps.map(x => `<li>${lnk(x)}</li>`).join('')}</ol></div>`;
     html += guide(g.instagram || {}, c.instagram, 5) + guide(g.facebook || {}, c.facebook, 6);
     if (g.meta?.done) html += `<p><small>${esc(g.meta.done)}</small></p>`;
   }
-  box.innerHTML = html + `<p class="err" id="onb-err"></p><div class="btns"><button type="button" class="main" id="ob-next">${(plats.includes('youtube') ? c.youtube : true) && (plats.includes('instagram') ? c.instagram : true) ? 'Continue' : 'Skip for now'}</button></div>`;
+  box.innerHTML = html + `<p class="err" id="onb-err"></p><div class="btns"><button type="button" class="main" id="ob-next">${(plats.includes('youtube') ? c.youtube : true) && (plats.includes('instagram') ? c.instagram : true) ? 'Continue' : 'Skip'}</button></div>`;
   wireGuides(box, renderWiz);
   $('#ob-next').onclick = () => wstep('snapchat');
 }
@@ -334,7 +363,7 @@ function wBrief(box, d) {
     catch (x) { $('#onb-err').textContent = x.message; $('#ob-make').disabled = false; }
   };
 }
-window.studioNewAgent = () => { localStorage.removeItem('neesmo-chan-later'); openWizard(); };
+window.studioNewAgent = () => { sessionStorage.removeItem('neesmo-chan-later'); openWizard(); };
 
 // ------------------------------------------------------------------ channel cards = dashboards
 const isChan = id => (S.st?.channels || []).includes(id);
@@ -377,7 +406,8 @@ document.addEventListener('click', e => {
 // "Get set up" card on the home screen: 5 steps, the first is already done. Hides at 5/5 or when dismissed.
 async function setupCard() {
   let el = $('#setup-card');
-  if (localStorage.getItem('neesmo-setup-off') === '1' || !S.st?.studio || GLOBAL.includes(S.st.step || 'install')) { if (el) el.hidden = true; return; }
+  const noAgent = !(S.st?.channels || []).length;   // with no agent yet, hiding the card lasts only until the app is opened again
+  if ((noAgent ? sessionStorage : localStorage).getItem('neesmo-setup-off') === '1' || !S.st?.studio || GLOBAL.includes(S.st.step || 'install')) { if (el) el.hidden = true; return; }
   let l = {}; try { l = await (await api('/api/license')).json(); } catch {}
   const chs = (S.st.channels || []).map(id => S.ch[id]).filter(Boolean);
   const made = chs.some(d => ['posted', 'scheduled', 'approved', 'ready_for_review', 'needs_owner'].some(k => (d.counts || {})[k] > 0));
@@ -398,7 +428,7 @@ async function setupCard() {
     <div class="sc-bar" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="${n}"><i style="width:${n * 20}%"></i></div>
     <ul>${steps.map((x, i) => `<li class="${x.ok ? 'ok' : ''}">${x.ok ? `<span>✓ ${esc(x.t)}</span>` : `<button type="button" data-s="${i}">${esc(x.t)}</button>`}</li>`).join('')}</ul>
     ${note ? `<p class="sc-n">${esc(note)}</p>` : ''}`;
-  el.querySelector('.sc-x').onclick = () => { localStorage.setItem('neesmo-setup-off', '1'); el.hidden = true; };
+  el.querySelector('.sc-x').onclick = () => { (noAgent ? sessionStorage : localStorage).setItem('neesmo-setup-off', '1'); el.hidden = true; };
   el.querySelectorAll('li button').forEach(b => b.onclick = () => steps[+b.dataset.s].go());
 }
 

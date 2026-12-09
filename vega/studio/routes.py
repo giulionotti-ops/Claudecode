@@ -277,6 +277,35 @@ async def draft_name(did: str, b: NameIn):
     return {"ok": True}
 
 
+@router.post("/drafts/{did}/own-look")
+async def draft_own_look(did: str, name: str = Form(""), avatar: UploadFile | None = None, banner: UploadFile | None = None):
+    """Skip the drawn pictures: use the owner's own photo(s), or none at all."""
+    d = _draft_or_404(did)
+    if not d.get("platforms"):
+        raise HTTPException(409, "Pick the job first.")
+    name = re.sub(r"\s+", " ", name or d.get("name") or "").strip()[:40]
+    if not name:
+        raise HTTPException(400, "pick a name")
+    aid = d.get("aid") or _reserve_aid(name, did)
+    ldir = state.draft_dir(did) / "looks"   # same folder as drawn ones, so the download links work
+    ldir.mkdir(parents=True, exist_ok=True)
+    look = {}
+    for kind, f in (("avatar", avatar), ("banner", banner)):
+        if f is None or not f.filename:
+            continue
+        ext = {"image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp"}.get(f.content_type or "")
+        if not ext:
+            raise HTTPException(400, "Use a PNG, JPG or WebP picture.")
+        data = await f.read(10_000_001)
+        if len(data) > 10_000_000:
+            raise HTTPException(400, "That picture is over 10 MB.")
+        p = ldir / ("own-" + kind + ext)
+        p.write_bytes(data)
+        look[kind] = str(p)
+    state.save_draft(did, name=name, aid=aid, look=look, step="voice")
+    return {"ok": True}
+
+
 @router.get("/drafts/{did}/looks")
 def draft_looks(did: str):
     d = _draft_or_404(did)
@@ -288,7 +317,7 @@ def draft_looks(did: str):
 def draft_look_file(did: str, fname: str):
     _draft_or_404(did)
     p = state.draft_dir(did) / "looks" / Path(fname).name
-    if not p.is_file() or p.suffix not in (".png", ".jpg"):
+    if not p.is_file() or p.suffix not in (".png", ".jpg", ".webp"):
         raise HTTPException(404)
     return FileResponse(p)
 
