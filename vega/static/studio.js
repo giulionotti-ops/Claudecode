@@ -130,7 +130,7 @@ function guide(l, ok, start = 1) {
       ${l.client ? '<p>✓ Done. All your channels use the same file.</p>' : l.found ? `<p>Found one already on this computer: <code>${esc(l.found)}</code></p>
       <div class="btns"><button type="button" class="main" data-act="yt-found">Use this file</button></div>
       <details><summary>Use a different file</summary><input type="file" accept=".json,application/json" data-act="yt-file"></details>` : `<p>A small file from Google that lets Neesmo talk to YouTube.</p>
-      <input type="file" accept=".json,application/json" data-act="yt-file">
+      <div class="g-row"><input type="file" accept=".json,application/json" data-act="yt-file"><button type="button" data-act="yt-claude" title="Neesmo asks Claude where the file is, checks it and goes on">It's already on Claude: fetch it</button></div>
       <details><summary>How do I get this file?</summary><ol>
         <li>Go to <a href="https://console.cloud.google.com" target="_blank" rel="noopener">console.cloud.google.com</a> and make a new project (free).</li>
         <li>Search for "YouTube Data API v3" and press Enable. Do the same for "YouTube Analytics API".</li>
@@ -162,6 +162,13 @@ function wireGuides(box, onDone) {
         box.querySelector('[data-out="github"]').innerHTML = `<p>Open <a href="${/^https:\/\//.test(r.url || '') ? esc(r.url) : 'https://github.com/login/device'}" target="_blank" rel="noopener">github.com/login/device</a> and type:</p><p class="code">${esc(r.code)}</p><p>Neesmo notices by itself when you're done.</p>`;
         clearInterval(S.gh); let n = 0;
         S.gh = setInterval(async () => { if (++n > 150) return clearInterval(S.gh); try { const st = await G('/state'); if (st.connectors.github) { clearInterval(S.gh); refresh(); } } catch {} }, 4000);
+      } else if (b.dataset.act === 'yt-claude') {
+        const t = b.textContent; b.textContent = 'Asking Claude…';
+        const r = await J('/keys/google/fetch', {}).finally(() => { b.textContent = t; });
+        if (!r.ok) throw new Error(r.msg);
+        b.insertAdjacentHTML('afterend', `<p>✓ Found in <code>${esc(r.where)}</code> and it works.</p>`);
+        await new Promise(res => setTimeout(res, 1200)); await after();
+        const nx = box.querySelector('[data-act="yt-url"]'); if (nx) { nx.scrollIntoView({ block: 'center', behavior: 'smooth' }); nx.focus(); }   // on to step 2
       } else if (b.dataset.act === 'yt-found') {
         await J('/youtube/client/found', {}); after();
       } else if (b.dataset.act === 'yt-url') {
@@ -333,7 +340,15 @@ function wVoice(box) {
     }
     el.innerHTML = `<b>ElevenLabs</b><p>${r.error ? esc(r.error) + ' ' : ''}Have a paid ElevenLabs account? Paste your API key (elevenlabs.io › Profile › API keys). It stays on this computer.</p>
       <input id="vo-el-k" type="password" placeholder="ElevenLabs API key" autocomplete="off">
-      <div class="btns"><button type="button" id="vo-el-c">Connect ElevenLabs</button></div>`;
+      <div class="btns"><button type="button" id="vo-el-f" title="Neesmo asks Claude where the key is, checks it and goes on">It's already on Claude: fetch it</button><button type="button" id="vo-el-c">Connect ElevenLabs</button></div>`;
+    $('#vo-el-f').onclick = async e => { const b = e.target; b.disabled = true; err(''); b.textContent = 'Asking Claude…';
+      try {
+        const r = await J('/keys/elevenlabs/fetch', {});
+        if (!r.ok) throw new Error(r.msg);
+        const v = (r.voices || [])[0]; if (!v) throw new Error('The key works, but this ElevenLabs account has no voices yet.');
+        el.innerHTML = `<b>ElevenLabs <small>✓ key found</small></b><p>Found in <code>${esc(r.where)}</code> and it works. Using the voice <b>${esc(v.name)}</b>: you can change it with Back.</p>`;
+        setTimeout(() => send(form({ mode: 'elevenlabs', voice_id: v.id, voice_name: v.name })), 1400);
+      } catch (x) { err(x.message); b.disabled = false; b.textContent = "It's already on Claude: fetch it"; } };
     $('#vo-el-c').onclick = async e => { e.target.disabled = true; err('');
       try { paintEl(await J('/elevenlabs', { key: $('#vo-el-k').value.trim() })); } catch (x) { err(x.message); e.target.disabled = false; } };
   };
