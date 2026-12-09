@@ -54,6 +54,13 @@ def _post(aid: str, notify) -> None:
                 from .youtube import next_slot
                 when = next_slot(c["post_times"], taken, c.get("timezone", ""))
                 taken.append(when)
+                if c.get("manual_post"):   # the owner posts by hand: get it ready and tell them when
+                    channel.update_video(aid, v["id"], status="to_post", publish_at=when.isoformat())
+                    channel.event(aid, "to_post", f"Video {v['id']} is ready for you to post ({when:%a %d %b %H:%M} is a good time)", video=v["id"])
+                    notify("important", "Ready for you to post",
+                           f"Video {v['id']} is ready. Open it in Neesmo to download it and copy the title, description and tags. "
+                           f"Good time to post: {when:%a %d %b %H:%M}.", {"agent": aid})
+                    continue
                 if "youtube" in plats:
                     from . import youtube
                     if not youtube.connected(aid):
@@ -121,7 +128,7 @@ def _buffer(aid: str) -> None:
     q = channel.queue(aid)
     now = state.now()
     waiting = [v for v in q if v.get("status") in ("making", "ready_for_review", "needs_owner", "approved")
-               or (v.get("status") == "scheduled" and (_when(v) or now) > now)]
+               or (v.get("status") in ("scheduled", "to_post") and (_when(v) or now) > now)]
     made_today = [v for v in q if (v.get("created") or "")[:10] == now.date().isoformat()]
     per_day = max(1, int(c.get("videos_per_day", 1)))
     # in the trial week keep at most one waiting for review, so the owner is never flooded

@@ -15,7 +15,7 @@ const media = (aid, p) => `/api/studio/channels/${encodeURIComponent(aid)}/media
 const ago = ts => { if (!ts) return ''; const m = Math.round((Date.now() - new Date(ts)) / 6e4);
   return m < 1 ? 'now' : m < 60 ? m + 'm' : m < 1440 ? Math.round(m / 60) + 'h' : Math.round(m / 1440) + 'd'; };
 const STATUS = { making: 'Making', ready_for_review: 'Waiting for you', needs_owner: 'Needs you', approved: 'Approved',
-  scheduled: 'Scheduled', posted: 'Posted', rejected: 'Rejected', failed: 'Failed' };
+  scheduled: 'Scheduled', to_post: 'Ready for you to post', posted: 'Posted', rejected: 'Rejected', failed: 'Failed' };
 
 document.body.insertAdjacentHTML('beforeend', `
 <div id="onb" hidden role="dialog" aria-modal="true" aria-label="Neesmo setup"><div class="ob" id="onb-b"></div></div>
@@ -228,6 +228,11 @@ async function renderWiz() {
   ({ job: wJob, name: wName, look: wLook, voice: wVoice, connect: wConnect, snapchat: wSnap, warmup: wWarm, brief: wBrief }[d.step] || wJob)(box, d);
   const close = box.querySelector(':scope > .btns'); if (close) close.insertAdjacentHTML('afterbegin', '<button type="button" id="w-close">Close</button>');
   const c = $('#w-close'); if (c) c.onclick = closeWizard;
+  const i = WSTEPS.indexOf(d.step), btns = box.querySelector(':scope > .btns');
+  if (i > 0 && btns && !box.querySelector('#w-back')) {   // go back to the previous step; nothing typed there is lost
+    btns.insertAdjacentHTML('afterbegin', '<button type="button" id="w-back">← Back</button>');
+    $('#w-back').onclick = () => wstep(WSTEPS[i - 1]);
+  }
 }
 
 function wJob(box, d) {
@@ -323,9 +328,13 @@ function wConnect(box, d) {
     html += guide(g.instagram || {}, c.instagram, 5) + guide(g.facebook || {}, c.facebook, 6);
     if (g.meta?.done) html += `<p><small>${esc(g.meta.done)}</small></p>`;
   }
-  box.innerHTML = html + `<p class="err" id="onb-err"></p><div class="btns"><button type="button" class="main" id="ob-next">${(plats.includes('youtube') ? c.youtube : true) && (plats.includes('instagram') ? c.instagram : true) ? 'Continue' : 'Skip'}</button></div>`;
+  const allOk = (plats.includes('youtube') ? c.youtube : true) && (plats.includes('instagram') ? c.instagram : true);
+  html += allOk ? '' : `<div class="guide"><b>Rather post the videos yourself?</b><p>No Google key file or API needed. Neesmo makes each video and tells you when it's ready: you download it, copy the title, description and tags, and upload it by hand. You can switch to automatic uploading any time in the agent's Settings › Channel.</p>
+    <div class="btns"><button type="button" id="ob-manual">${d.manual_post ? '✓ I post myself' : "I'll post them myself"}</button></div></div>`;
+  box.innerHTML = html + `<p class="err" id="onb-err"></p><div class="btns"><button type="button" class="main" id="ob-next">${allOk || d.manual_post ? 'Continue' : 'Skip'}</button></div>`;
   wireGuides(box, renderWiz);
-  $('#ob-next').onclick = () => wstep('snapchat');
+  $('#ob-next').onclick = () => J(`/drafts/${S.did}/step`, { step: 'snapchat', ...(allOk ? { manual_post: false } : {}) }).then(renderWiz);
+  const m = $('#ob-manual'); if (m) m.onclick = () => J(`/drafts/${S.did}/step`, { step: 'snapchat', manual_post: true }).then(renderWiz);
 }
 
 function wSnap(box) {
@@ -399,6 +408,28 @@ async function ytSeo(aid) {
   };
 }
 window.studioYtSeo = ytSeo;
+
+// ---- connect an agent's accounts after it was made (from Settings › Channel), e.g. to switch from posting by hand to automatic
+async function connectLater(aid) {
+  S.seo = aid; const box = $('#onb-b'); box.dataset.step = 'connect-later'; box.dataset.aid = aid; $('#onb').hidden = false;
+  let d; try { d = await G(chp(aid)); } catch (x) { return say(x.message, 'vega'); }
+  if (S.seo !== aid) return;
+  const g = S.st.guides || {}, c = d.accounts || {}, plats = d.platforms || [], man = d.settings?.manual_post;
+  let html = `<h2>Connect accounts</h2><p>Connected accounts let Neesmo upload by itself. Only for this agent.</p>`;
+  if (plats.includes('youtube')) html += guide({ ...g.youtube, client: d.client }, c.youtube);
+  if (plats.includes('instagram')) {
+    if (g.meta && !(c.instagram && c.facebook)) html += `<div class="guide"><b>${esc(g.meta.title)}</b><ol>${g.meta.steps.map(x => `<li>${lnk(x)}</li>`).join('')}</ol></div>`;
+    html += guide(g.instagram || {}, c.instagram, 5) + guide(g.facebook || {}, c.facebook, 6);
+  }
+  const ready = (!plats.includes('youtube') || c.youtube) && (!plats.includes('instagram') || c.instagram);
+  if (man && ready) html += `<div class="guide"><b>Upload by itself from now on?</b><p>This agent is set to "post myself". Switch to automatic uploading now that the accounts are connected.</p><div class="btns"><button type="button" class="main" id="cl-auto">Upload by itself</button></div></div>`;
+  box.innerHTML = html + `<p class="err" id="onb-err"></p><div class="btns"><button type="button" id="cl-done">Done</button></div>`;
+  wireGuides(box, () => connectLater(aid));
+  $('#cl-done').onclick = () => { S.seo = null; $('#onb').hidden = true; box.dataset.step = ''; delete S.ch[aid]; };
+  const au = $('#cl-auto'); if (au) au.onclick = async () => {
+    try { await J(chp(aid) + '/settings', { manual_post: false }, 'PUT'); delete S.ch[aid]; say('Done: this agent uploads by itself from now on.', 'vega'); connectLater(aid); }
+    catch (x) { $('#onb-err').textContent = x.message; } };
+}
 window.studioNewAgent = () => { sessionStorage.removeItem('neesmo-chan-later'); openWizard(); };
 
 // ------------------------------------------------------------------ channel cards = dashboards
@@ -423,7 +454,7 @@ async function enhance() {
     const pic = d.banner ? media(id, d.banner) + '&v=' + encodeURIComponent(d.banner_v ?? '') : d.last_poster ? media(id, d.last_poster) : '';
     if (d.avatar && el.querySelector('.mono-a')) el.querySelector('.mono-a').innerHTML = `<img src="${media(id, d.avatar)}&v=${encodeURIComponent(d.avatar_v ?? '')}" alt="">`;
     el.querySelector('small').insertAdjacentHTML('afterend', `<span class="more"><span class="more-in">${pic ? `<img class="pv${d.banner ? ' bn' : ''}" src="${pic}" alt="">` : ''}
-      <span class="dash"><span><b>${(c.ready_for_review || 0) + (c.needs_owner || 0)}</b>review</span><span><b>${c.scheduled || 0}</b>sched.</span><span><b>${c.posted || 0}</b>live</span><span><b>${kfmt(d.stats?.views)}</b>views</span></span>
+      <span class="dash"><span><b>${(c.ready_for_review || 0) + (c.needs_owner || 0)}</b>review</span><span><b>${(c.scheduled || 0) + (c.to_post || 0)}</b>sched.</span><span><b>${c.posted || 0}</b>live</span><span><b>${kfmt(d.stats?.views)}</b>views</span></span>
       <span class="run${d.busy ? ' on' : ''}">${esc(run)}</span></span></span>`);
     if (d.busy) el.querySelector('b').textContent = 'Working';
   }
@@ -605,6 +636,13 @@ async function openVideo(aid, vid, tab) {
         <div id="vd-pane">${platPane(tab, d.platforms[tab])}</div>
         ${v.video ? `<video class="play" src="${media(aid, v.video)}" controls playsinline preload="metadata"></video>` : ''}
         ${v.hook ? `<p class="cmp"><b>Hook:</b> ${esc(v.hook)}</p>` : ''}
+        ${v.post_text ? `<div class="guide" id="vd-post"><b>Post it yourself</b>
+          <p>1. <a href="${media(aid, v.video)}" download>Download the video</a>. 2. Upload it${v.publish_at ? ` around ${esc(new Date(v.publish_at).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' }))}` : ''} and paste this text. 3. Press "I posted it".</p>
+          <label>Title</label><textarea readonly rows="2" data-cp>${esc(v.post_text.title)}</textarea>
+          <label>Description</label><textarea readonly rows="5" data-cp>${esc(v.post_text.description)}</textarea>
+          ${v.post_text.tags.length ? `<label>Tags</label><textarea readonly rows="2" data-cp>${esc(v.post_text.tags.join(', '))}</textarea>` : ''}
+          <label for="vd-url">Link to the posted video (optional: then Neesmo can read its numbers)</label><input id="vd-url" placeholder="https://youtube.com/shorts/…" autocomplete="off">
+          <p class="err" id="vd-perr"></p><div class="btns"><button type="button" class="main" id="vd-posted">I posted it</button></div></div>` : ''}
       </div>
       <aside class="vchat"><h3>Chat ${esc(d.chat.name)}</h3><div class="vlog" id="vd-log">${chatHtml(d.chat)}</div>
         <form id="vd-f"><input id="vd-q" placeholder="Ask for a change to ${esc(d.chat.name)}" autocomplete="off"><button type="submit">Send</button></form>
@@ -620,6 +658,10 @@ async function openVideo(aid, vid, tab) {
   const poll = async () => { if (S.vd !== vid || !$('#chd').open) return; try { paint(await G(vp + '/chat')); } catch {} };
   q('#vd-f').onsubmit = async e => { e.preventDefault(); const t = q('#vd-q').value.trim(); if (!t) return; q('#vd-q').value = '';
     try { paint(await J(vp + '/chat', { text: t })); } catch (x) { say(x.message, 'vega'); } };
+  box.querySelectorAll('[data-cp]').forEach(t => t.onclick = () => { t.select(); navigator.clipboard?.writeText(t.value).catch(() => {}); });
+  const pb = q('#vd-posted'); if (pb) pb.onclick = async () => { pb.disabled = true;
+    try { await J(vp + '/posted', { url: q('#vd-url').value.trim() }); delete S.ch[aid]; openVideo(aid, vid, tab); }
+    catch (x) { q('#vd-perr').textContent = x.message; pb.disabled = false; } };
   S.vd = vid; if (d.chat.busy) S.vt = setTimeout(poll, 3000);
   if (!$('#chd').open) $('#chd').showModal();
 }
@@ -693,11 +735,13 @@ $('#ag-form .agtab[data-agtab="plugins"]').insertAdjacentHTML('afterend', `<div 
   <label for="c-times">Post times (24h, comma separated)</label><input id="c-times" placeholder="13:30, 19:30">
   <label for="c-tz">Time zone</label><input id="c-tz" placeholder="">
   <div class="row"><div><label id="l-mw">Add 'Made with Neesmo' to video descriptions</label><small class="sub">Adds one line, "Made with Neesmo — neesmo.eu", when a video is uploaded. Off unless you switch it on.</small></div><button type="button" class="tog" role="switch" id="c-mw" aria-labelledby="l-mw"></button></div>
+  <div class="row"><div><label id="l-man">Post the videos myself</label><small class="sub">No upload API: Neesmo tells you when a video is ready, you download it and post it by hand. Switch off to let Neesmo upload by itself (connect the accounts first).</small></div><button type="button" class="tog" role="switch" id="c-man" aria-labelledby="l-man"></button></div>
+  <div class="row"><div><label>Accounts</label><small class="sub" id="c-acc-st">Connect YouTube, Instagram or Facebook for automatic uploading.</small></div><button type="button" id="c-acc">Connect</button></div>
   <div class="row" id="c-seo-row"><div><label>Help YouTube find you</label><small class="sub">Channel keywords, the pitch under every video and default tags.</small></div><button type="button" id="c-seo">Open</button></div>
   <div class="row"><div><label id="l-cp">Pause this agent</label><small class="sub">Stops new videos and posting until you switch it back.</small></div><button type="button" class="tog" role="switch" id="c-pause" aria-labelledby="l-cp"></button></div>
   <p id="c-err" role="alert"></p><div class="btns"><button type="button" id="c-save">Save channel settings</button></div></div>`);
 const tog = (el, on) => el.setAttribute('aria-checked', String(!!on));
-for (const t of ['#c-auto', '#c-pause', '#c-mw']) $(t).onclick = () => { if (!$(t).disabled) tog($(t), $(t).getAttribute('aria-checked') !== 'true'); };
+for (const t of ['#c-auto', '#c-pause', '#c-mw', '#c-man']) $(t).onclick = () => { if (!$(t).disabled) tog($(t), $(t).getAttribute('aria-checked') !== 'true'); };
 const _openAgentEditor = openAgentEditor;
 openAgentEditor = i => {
   _openAgentEditor(i);
@@ -711,6 +755,10 @@ openAgentEditor = i => {
     tog($('#c-auto'), s.auto_schedule); tog($('#c-pause'), s.paused); tog($('#c-mw'), s.made_with);
     $('#c-seo-row').hidden = !(s.platforms || ['youtube']).includes('youtube');
     $('#c-seo').onclick = () => { $('#ag').close(); ytSeo(a.id); };
+    tog($('#c-man'), s.manual_post);
+    const acc = Object.entries(d.accounts || {}).filter(([k, v]) => v && (d.platforms || []).includes(k === 'facebook' ? 'instagram' : k)).map(([k]) => PLAT[k]);
+    $('#c-acc-st').textContent = acc.length ? 'Connected: ' + acc.join(', ') + '.' : 'Nothing connected yet. Connect for automatic uploading.';
+    $('#c-acc').onclick = () => { $('#ag').close(); connectLater(a.id); };
     $('#c-auto').disabled = d.in_trial || !!d.warmup_left;
     $('#cas-note').textContent = d.in_trial || d.warmup_left ? `Unlocks after the first ${S.st.trial_days} days. Until then every video waits for your OK.` : 'Videos go out without waiting for your OK.';
     $('#c-per').value = String(s.videos_per_day || 1); $('#c-times').value = (s.post_times || []).join(', ');
@@ -724,7 +772,7 @@ $('#c-save').onclick = async () => {
   const id = $('#ag-form').dataset.chan;
   try {
     await J(chp(id) + `/settings`, {
-      auto_schedule: $('#c-auto').getAttribute('aria-checked') === 'true', paused: $('#c-pause').getAttribute('aria-checked') === 'true', made_with: $('#c-mw').getAttribute('aria-checked') === 'true',
+      auto_schedule: $('#c-auto').getAttribute('aria-checked') === 'true', paused: $('#c-pause').getAttribute('aria-checked') === 'true', made_with: $('#c-mw').getAttribute('aria-checked') === 'true', manual_post: $('#c-man').getAttribute('aria-checked') === 'true',
       videos_per_day: +$('#c-per').value, post_times: $('#c-times').value.split(/[,\s]+/).filter(Boolean),
       timezone: $('#c-tz').value.trim() || Intl.DateTimeFormat().resolvedOptions().timeZone }, 'PUT');
     $('#c-err').textContent = 'Saved.'; delete S.ch[id];

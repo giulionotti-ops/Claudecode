@@ -219,6 +219,7 @@ def draft_job(did: str, b: DraftIn):
 
 class DraftStepIn(BaseModel):
     step: str
+    manual_post: bool | None = None   # "I'll post the videos myself" on the Connect step
 
 
 @router.post("/drafts/{did}/step")
@@ -228,7 +229,7 @@ def draft_step(did: str, b: DraftStepIn):
         raise HTTPException(400, "unknown step")
     if b.step not in ("job", "name") and not d.get("name"):
         raise HTTPException(409, "Pick a name first.")
-    state.save_draft(did, step=b.step)
+    state.save_draft(did, step=b.step, **({} if b.manual_post is None else {"manual_post": b.manual_post}))
     return _draft_view(did)
 
 
@@ -381,6 +382,8 @@ async def draft_create(did: str, b: BriefIn):
                                     d.get("warmup_start") or dt.date.today().isoformat())
     except ValueError as e:
         raise HTTPException(400, str(e))
+    if d.get("manual_post"):
+        state.save_channel(d["aid"], manual_post=True)
     banner = (d.get("look") or {}).get("banner")
     if banner and "youtube" in d["platforms"]:   # the picked banner goes straight onto the channel when it is connected
         from . import youtube
@@ -609,6 +612,7 @@ def channel_get(aid: str):
     out["videos"] = vids
     out["platforms"] = state.channel_platforms(aid)
     out["accounts"] = _accounts(aid)
+    out["client"] = _yt_client_ok()
     out.update(_brand(aid))
     return out
 
@@ -751,7 +755,12 @@ def video_get(aid: str, vid: str):
         raise HTTPException(404, "no such video")
     rows = {r["id"]: r for r in channel.read_json(channel.paths(aid)["stats"], {}).get("videos", [])}
     script = channel.read_json(Path(v["dir"]) / "script.json", {})
-    return {"video": {**v, "hook": script.get("hook"), "description": script.get("description")},
+    out_v = {**v, "hook": script.get("hook"), "description": script.get("description")}
+    if v.get("status") == "to_post":   # what the owner pastes when posting by hand: same text an upload would send
+        from . import ytseo
+        p = ytseo.with_defaults(aid, state.with_tag(aid, v)) if "youtube" in state.channel_platforms(aid) else state.with_tag(aid, v)
+        out_v["post_text"] = {"title": p.get("title") or "", "description": p.get("description") or "", "tags": p.get("tags") or []}
+    return {"video": out_v,
             "platforms": {p: _platform_view(aid, v, p, rows) for p in state.channel_platforms(aid)},
             "chat": video_chat.view(aid, vid)}
 
@@ -777,6 +786,42 @@ def video_chat_post(aid: str, vid: str, b: ChatIn):
         raise HTTPException(404, str(e))
 
 
+class PostedIn(BaseModel):
+    url: str = ""
+
+
+def _yt_id(url: str) -> str | None:
+    m = re.search(r"(?:youtu\.be/|[?&]v=|/shorts/|/live/)([A-Za-z0-9_-]{11})", url or "")
+    return m.group(1) if m else None
+
+
+@router.post("/channels/{aid}/videos/{vid}/posted")
+def video_posted(aid: str, vid: str, b: PostedIn):
+    """The owner posted a 'to_post' video by hand. A YouTube link is optional; with it the analyst gets its numbers."""
+    _channel_or_404(aid)
+    v = next((x for x in channel.queue(aid) if x["id"] == vid), None)
+    if not v:
+        raise HTTPException(404, "no such video")
+    if v.get("status") not in ("to_post", "approved"):
+        raise HTTPException(409, "This video is not waiting to be posted.")
+    ids = dict(v.get("platform_ids") or {})
+    yid = _yt_id(b.url)
+    if b.url.strip() and "youtube" in state.channel_platforms(aid) and not yid:
+        raise HTTPException(400, "That does not look like a YouTube video link.")
+    if yid:
+        ids["youtube"] = yid
+    plats = state.channel_platforms(aid)
+    channel.update_video(aid, vid, status="posted", platform_ids=ids, platform_id=ids.get(plats[0]) if plats else None,
+                         posted_by_hand=True, post_url=b.url.strip()[:300] or None)
+    channel.event(aid, "posted", f"Video {vid} posted by the owner", video=vid)
+    try:
+        from . import automations
+        automations.on(aid, "after_post", vid)
+    except Exception as e:
+        channel.event(aid, "error", f"Automations after posting failed: {str(e)[:160]}", video=vid)
+    return {"ok": True}
+
+
 class ChannelSettingsIn(BaseModel):
     videos_per_day: int | None = None
     post_times: list[str] | None = None
@@ -785,6 +830,7 @@ class ChannelSettingsIn(BaseModel):
     auto_schedule: bool | None = None
     paused: bool | None = None
     made_with: bool | None = None
+    manual_post: bool | None = None
 
 
 @router.put("/channels/{aid}/settings")
@@ -805,6 +851,10 @@ def channel_settings(aid: str, b: ChannelSettingsIn):
         raise HTTPException(400, "format is short or long")
     if ch.get("auto_schedule") and state.in_trial(aid):
         raise HTTPException(409, f"Automatic scheduling unlocks after the {state.TRIAL_DAYS}-day trial week.")
+    if ch.get("manual_post") is False and state.channel(aid).get("manual_post"):   # back to automatic: videos waiting for the owner go back in line
+        for v in channel.queue(aid):
+            if v.get("status") == "to_post":
+                channel.update_video(aid, v["id"], status="approved", publish_at=None)
     return state.save_channel(aid, **ch)
 
 
