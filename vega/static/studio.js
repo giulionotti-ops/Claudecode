@@ -149,18 +149,38 @@ function guide(l, ok, start = 1) {
   const steps = ok || !l.steps ? '' : `<ol start="${start}">${l.steps.map(x => `<li>${lnk(x)}</li>`).join('')}</ol>`;
   return `<div class="guide${ok ? ' done' : ''}"><b>${esc(l.title)}</b>${steps}${act}</div>`;
 }
-// A fetch button that fills with Neesmo green while it works. Fast start (the plain look), then a slow climb while
-// the Claude helper searches; once it slows down a light pulse runs from the left edge to the fill, so it reads as alive.
+// A fetch button that fills with Neesmo green as the key search really goes (the server reports progress). When the
+// fill stops moving but the search still works, a light pulse runs from the left edge to the fill, so it reads as alive.
 function busyBar(b) {
   b.classList.add('busy'); b.disabled = true;
-  const t0 = Date.now();
-  const tick = () => { const s = (Date.now() - t0) / 1000;
-    const p = s < 3 ? 30 * s / 3 : 30 + 62 * (1 - Math.exp(-(s - 3) / 25));
-    b.style.setProperty('--p', p.toFixed(1) + '%'); b.classList.toggle('stall', s > 8); };
-  tick(); const iv = setInterval(tick, 400);
-  return ok => { clearInterval(iv); b.classList.remove('stall');
+  let last = 0, still = Date.now();
+  const set = p => { if (p > last + 0.5) { last = p; still = Date.now(); }
+    b.style.setProperty('--p', Math.max(4, last).toFixed(1) + '%'); b.classList.toggle('stall', Date.now() - still > 1500); };
+  set(0); const iv = setInterval(() => set(last), 400);
+  return { set, done: ok => { clearInterval(iv); b.classList.remove('stall');
     if (ok) { b.style.setProperty('--p', '100%'); return; }
-    b.classList.remove('busy'); b.style.removeProperty('--p'); b.disabled = false; };
+    b.classList.remove('busy'); b.style.removeProperty('--p'); b.disabled = false; } };
+}
+// "It's already on Claude": start the search, show each stage under the button, return the result (or what went wrong).
+async function fetchKey(kind, b, after) {
+  let note = after.nextElementSibling?.classList.contains('kf-note') ? after.nextElementSibling : null;
+  if (!note) { after.insertAdjacentHTML('afterend', '<p class="kf-note" aria-live="polite"></p>'); note = after.nextElementSibling; }
+  note.classList.remove('bad'); note.textContent = '';
+  const label = b.textContent; b.textContent = 'Fetching…'; const bar = busyBar(b);
+  let r;
+  try {
+    let st = await J(`/keys/${kind}/fetch`, {});
+    while (!st.done) {
+      bar.set(st.pct || 0); note.textContent = (st.stage || '') + (st.checked ? ` (${st.checked.toLocaleString()} files checked)` : '');
+      await new Promise(res => setTimeout(res, 700)); st = await G(`/keys/${kind}/fetch`);
+    }
+    r = st.result || { ok: false, msg: 'The search ended without an answer. Try again.' };
+  } catch (x) { r = { ok: false, msg: `Lost touch with Neesmo while searching (${x.message}). Is Neesmo still running? Try again.` }; }
+  bar.done(r.ok);
+  b.textContent = r.ok ? '✓ Found it' : label;
+  if (r.ok) note.innerHTML = `✓ Found in <code>${esc(r.where)}</code> and it works.`;
+  else { note.classList.add('bad'); note.textContent = r.msg; }
+  return r;
 }
 function wireGuides(box, onDone) {
   const err = t => { const e = box.querySelector('#onb-err') || box.querySelector('.err'); if (e) e.textContent = t || ''; };
@@ -176,13 +196,11 @@ function wireGuides(box, onDone) {
         clearInterval(S.gh); let n = 0;
         S.gh = setInterval(async () => { if (++n > 150) return clearInterval(S.gh); try { const st = await G('/state'); if (st.connectors.github) { clearInterval(S.gh); refresh(); } } catch {} }, 4000);
       } else if (b.dataset.act === 'yt-claude') {
-        const t = b.textContent; b.textContent = 'Asking Claude…'; const done = busyBar(b);
-        const r = await J('/keys/google/fetch', {}).catch(x => ({ ok: false, msg: x.message }));
-        done(r.ok); b.textContent = r.ok ? '✓ Found it' : t;
-        if (!r.ok) throw new Error(r.msg);
-        b.insertAdjacentHTML('afterend', `<p>✓ Found in <code>${esc(r.where)}</code> and it works.</p>`);
-        await new Promise(res => setTimeout(res, 1200)); await after();
-        const nx = box.querySelector('[data-act="yt-url"]'); if (nx) { nx.scrollIntoView({ block: 'center', behavior: 'smooth' }); nx.focus(); }   // on to step 2
+        const r = await fetchKey('google', b, b.closest('.g-row') || b);
+        if (r.ok) {
+          await new Promise(res => setTimeout(res, 1200)); await after();
+          const nx = box.querySelector('[data-act="yt-url"]'); if (nx) { nx.scrollIntoView({ block: 'center', behavior: 'smooth' }); nx.focus(); }   // on to step 2
+        }
       } else if (b.dataset.act === 'yt-found') {
         await J('/youtube/client/found', {}); after();
       } else if (b.dataset.act === 'yt-url') {
@@ -355,15 +373,13 @@ function wVoice(box) {
     el.innerHTML = `<b>ElevenLabs</b><p>${r.error ? esc(r.error) + ' ' : ''}Have a paid ElevenLabs account? Paste your API key (elevenlabs.io › Profile › API keys). It stays on this computer.</p>
       <input id="vo-el-k" type="password" placeholder="ElevenLabs API key" autocomplete="off">
       <div class="btns"><button type="button" id="vo-el-f" title="Neesmo asks Claude where the key is, checks it and goes on">It's already on Claude: fetch it</button><button type="button" id="vo-el-c">Connect ElevenLabs</button></div>`;
-    $('#vo-el-f').onclick = async e => { const b = e.target; err(''); b.textContent = 'Asking Claude…'; const done = busyBar(b);
-      try {
-        const r = await J('/keys/elevenlabs/fetch', {}).catch(x => ({ ok: false, msg: x.message }));
-        done(r.ok);
-        if (!r.ok) throw new Error(r.msg);
-        const v = (r.voices || [])[0]; if (!v) throw new Error('The key works, but this ElevenLabs account has no voices yet.');
-        el.innerHTML = `<b>ElevenLabs <small>✓ key found</small></b><p>Found in <code>${esc(r.where)}</code> and it works. Using the voice <b>${esc(v.name)}</b>: you can change it with Back.</p>`;
-        setTimeout(() => send(form({ mode: 'elevenlabs', voice_id: v.id, voice_name: v.name })), 1400);
-      } catch (x) { err(x.message); done(false); b.textContent = "It's already on Claude: fetch it"; } };
+    $('#vo-el-f').onclick = async e => { const b = e.target; err('');
+      const r = await fetchKey('elevenlabs', b, b.closest('.btns') || b);
+      if (!r.ok) return;
+      const v = (r.voices || [])[0];
+      if (!v) { err('The key works, but this ElevenLabs account has no voices yet. Add one at elevenlabs.io › Voices.'); return; }
+      el.innerHTML = `<b>ElevenLabs <small>✓ key found</small></b><p>Found in <code>${esc(r.where)}</code> and it works. Using the voice <b>${esc(v.name)}</b>: you can change it with Back.</p>`;
+      setTimeout(() => send(form({ mode: 'elevenlabs', voice_id: v.id, voice_name: v.name })), 1400); };
     $('#vo-el-c').onclick = async e => { e.target.disabled = true; err('');
       try { paintEl(await J('/elevenlabs', { key: $('#vo-el-k').value.trim() })); } catch (x) { err(x.message); e.target.disabled = false; } };
   };

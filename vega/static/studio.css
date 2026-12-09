@@ -409,3 +409,5 @@ html.robot.night:not(#z) #onb #w-close:not(#z) { background: rgba(255,255,255,.1
   background: linear-gradient(90deg, transparent, #9FF8D8 50%, transparent) no-repeat; background-size: 45% 100%; animation: nfpulse 1.3s ease-in-out infinite; }
 @keyframes nfpulse { from { background-position: -82% 0; } to { background-position: 182% 0; } }
 html.robot.night:not(#z) #onb button.busy { color: #0d1712; }
+#onb .kf-note { margin: 6px 0 0; font-size: .85em; opacity: .8; } #onb .kf-note:empty { display: none; }
+#onb .kf-note.bad { color: var(--err); opacity: 1; }

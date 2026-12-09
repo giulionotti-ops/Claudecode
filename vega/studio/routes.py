@@ -373,11 +373,20 @@ def elevenlabs_save(body: ElevenIn):
 
 @router.post("/keys/{kind}/fetch")
 def keys_fetch(kind: str):
-    """The owner says the key is already on Claude: find it, check it works, save it."""
+    """The owner says the key is already on Claude: start the background search (find it, check it, save it)."""
     from . import keyfind
     if kind not in keyfind.KINDS:
         raise HTTPException(404, "Unknown key.")
-    return keyfind.fetch(kind)
+    return keyfind.start(kind)
+
+
+@router.get("/keys/{kind}/fetch")
+def keys_fetch_status(kind: str):
+    """The search's stage, progress and, once done, its result."""
+    from . import keyfind
+    if kind not in keyfind.KINDS:
+        raise HTTPException(404, "Unknown key.")
+    return keyfind.status(kind)
 
 
 @router.post("/drafts/{did}/voice")
