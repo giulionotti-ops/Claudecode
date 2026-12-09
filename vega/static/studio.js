@@ -55,7 +55,7 @@ function onboarding() {
   }
   // first agent: open the wizard by itself (older installs that already have agents are left alone)
   if (!S.wiz && !(st.channels || []).length && sessionStorage.getItem('neesmo-chan-later') !== '1' && !S.autoWiz) { S.autoWiz = true; openWizard(); }
-  if (!S.wiz) onb.hidden = true;
+  if (!S.wiz && !S.seo) onb.hidden = true;
 }
 
 // install bar: real progress (finished items / all items), eased so it runs fast early and slows near 90%;
@@ -359,10 +359,46 @@ function wBrief(box, d) {
   $('#ob-make').onclick = async () => {
     const brief = $('#ob-brief').value.trim(); if (!brief) { $('#onb-err').textContent = 'Write a few words about the topic.'; return; }
     $('#ob-make').disabled = true;
-    try { await J(`/drafts/${S.did}/create`, { brief }); localStorage.removeItem('neesmo-draft'); S.wiz = false; $('#onb').hidden = true; await refresh(); loadAgents(); say('Your channel agent is on the home screen. Tap its card to watch it work.', 'vega'); }
+    try { await J(`/drafts/${S.did}/create`, { brief }); localStorage.removeItem('neesmo-draft'); S.wiz = false; $('#onb').hidden = true; await refresh(); loadAgents(); say('Your channel agent is on the home screen. Tap its card to watch it work.', 'vega');
+      if (ytJob && d.aid) ytSeo(d.aid); }
     catch (x) { $('#onb-err').textContent = x.message; $('#ob-make').disabled = false; }
   };
 }
+// ---- after the agent is made (YouTube jobs): the 3 settings that tell a new channel's algorithm who it is for
+const csv = t => t.split(/[,\n]/).map(x => x.trim()).filter(Boolean);
+async function ytSeo(aid) {
+  S.seo = aid; const box = $('#onb-b'); box.dataset.step = 'seo'; $('#onb').hidden = false;
+  box.innerHTML = `<h2>Help YouTube find you</h2><p>Writing suggestions from your brief…</p>`;
+  let d; try { d = await G(chp(aid) + '/ytseo'); } catch (x) { d = { keywords: [], description: '', tags: [] }; }
+  if (S.seo !== aid) return;
+  const studio = 'https://studio.youtube.com';
+  box.innerHTML = `<h2>Help YouTube find you</h2>
+    <p>A new channel has no views yet, so YouTube guesses who to show it to from its words. Three settings most creators leave empty. Neesmo wrote them from your brief: change anything you like.</p>
+    <div class="guide"><b>1. Channel keywords</b><p>Broad words plus phrases people really search. In <a href="${studio}" target="_blank" rel="noopener">YouTube Studio</a>: Settings › Channel › Keywords.</p>
+      <label for="seo-kw">Keywords (comma between each)</label><textarea id="seo-kw" rows="3">${esc(d.keywords.join(', '))}</textarea></div>
+    <div class="guide"><b>2. Upload defaults: description</b><p>Your channel's elevator pitch: what it's about, who it helps, the topics. Neesmo adds it under every video it uploads. For videos you upload yourself, paste it in Settings › Upload defaults › Description.</p>
+      <label for="seo-desc">Channel pitch</label><textarea id="seo-desc" rows="4">${esc(d.description)}</textarea></div>
+    <div class="guide"><b>3. Default tags</b><p>2-5 tags for the channel as a whole, broad and long-tail mixed. Neesmo adds them to every video it uploads. For your own uploads: Settings › Upload defaults › Tags.</p>
+      <label for="seo-tags">Tags (comma between each)</label><textarea id="seo-tags" rows="2">${esc(d.tags.join(', '))}</textarea></div>
+    <p><small>Tip: the TubeBuddy browser extension shows the keywords big channels in your niche use.</small></p>
+    <p class="err" id="onb-err"></p>
+    <div class="btns"><button type="button" id="seo-later">Later</button><button type="button" id="seo-copy">Copy all</button>
+      <button type="button" class="main" id="seo-save">${d.connected ? 'Save and add keywords to my channel' : 'Save'}</button></div>`;
+  const body = () => ({ keywords: csv($('#seo-kw').value), description: $('#seo-desc').value.trim(), tags: csv($('#seo-tags').value).slice(0, 5) });
+  const done = () => { S.seo = null; $('#onb').hidden = true; box.dataset.step = ''; };
+  $('#seo-later').onclick = done;
+  $('#seo-copy').onclick = async () => { const b = body();
+    try { await navigator.clipboard.writeText(`Keywords: ${b.keywords.join(', ')}\n\nDescription:\n${b.description}\n\nTags: ${b.tags.join(', ')}`); $('#seo-copy').textContent = 'Copied'; }
+    catch { $('#onb-err').textContent = 'Copy is blocked here: select the text and copy it by hand.'; } };
+  $('#seo-save').onclick = async () => {
+    $('#seo-save').disabled = true; $('#onb-err').textContent = '';
+    try {
+      const r = await api(`/api/studio${chp(aid)}/ytseo${d.connected ? '?apply=true' : ''}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body()) });
+      done(); say(d.connected ? 'Keywords are on your channel. Every upload now gets your pitch and tags.' : 'Saved. Every upload now gets your pitch and tags. Add the keywords in YouTube Studio when you can.', 'vega');
+    } catch (x) { $('#onb-err').textContent = x.message; $('#seo-save').disabled = false; }
+  };
+}
+window.studioYtSeo = ytSeo;
 window.studioNewAgent = () => { sessionStorage.removeItem('neesmo-chan-later'); openWizard(); };
 
 // ------------------------------------------------------------------ channel cards = dashboards
@@ -657,6 +693,7 @@ $('#ag-form .agtab[data-agtab="plugins"]').insertAdjacentHTML('afterend', `<div 
   <label for="c-times">Post times (24h, comma separated)</label><input id="c-times" placeholder="13:30, 19:30">
   <label for="c-tz">Time zone</label><input id="c-tz" placeholder="">
   <div class="row"><div><label id="l-mw">Add 'Made with Neesmo' to video descriptions</label><small class="sub">Adds one line, "Made with Neesmo — neesmo.eu", when a video is uploaded. Off unless you switch it on.</small></div><button type="button" class="tog" role="switch" id="c-mw" aria-labelledby="l-mw"></button></div>
+  <div class="row" id="c-seo-row"><div><label>Help YouTube find you</label><small class="sub">Channel keywords, the pitch under every video and default tags.</small></div><button type="button" id="c-seo">Open</button></div>
   <div class="row"><div><label id="l-cp">Pause this agent</label><small class="sub">Stops new videos and posting until you switch it back.</small></div><button type="button" class="tog" role="switch" id="c-pause" aria-labelledby="l-cp"></button></div>
   <p id="c-err" role="alert"></p><div class="btns"><button type="button" id="c-save">Save channel settings</button></div></div>`);
 const tog = (el, on) => el.setAttribute('aria-checked', String(!!on));
@@ -672,6 +709,8 @@ openAgentEditor = i => {
     const s = d.settings || {};
     showBrand(a, d);
     tog($('#c-auto'), s.auto_schedule); tog($('#c-pause'), s.paused); tog($('#c-mw'), s.made_with);
+    $('#c-seo-row').hidden = !(s.platforms || ['youtube']).includes('youtube');
+    $('#c-seo').onclick = () => { $('#ag').close(); ytSeo(a.id); };
     $('#c-auto').disabled = d.in_trial || !!d.warmup_left;
     $('#cas-note').textContent = d.in_trial || d.warmup_left ? `Unlocks after the first ${S.st.trial_days} days. Until then every video waits for your OK.` : 'Videos go out without waiting for your OK.';
     $('#c-per').value = String(s.videos_per_day || 1); $('#c-times').value = (s.post_times || []).join(', ');

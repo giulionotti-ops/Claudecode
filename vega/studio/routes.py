@@ -405,6 +405,38 @@ def warmup_done(aid: str):
     return {"ok": True, "warmup_left": 0}
 
 
+# ---------------------------------------------------------------- YouTube discovery settings (keywords, pitch, default tags)
+class SeoIn(BaseModel):
+    keywords: list[str] = []
+    description: str = ""
+    tags: list[str] = []
+
+
+@router.get("/channels/{aid}/ytseo")
+async def ytseo_get(aid: str):
+    _channel_or_404(aid)
+    from . import youtube, ytseo
+    s = await asyncio.to_thread(ytseo.ensure, aid)
+    return {**s, "connected": youtube.connected(aid)}
+
+
+@router.post("/channels/{aid}/ytseo")
+async def ytseo_save(aid: str, b: SeoIn, apply: bool = False):
+    """Save the owner's edits; with apply=1 also write the keywords onto the connected channel."""
+    _channel_or_404(aid)
+    from . import youtube, ytseo
+    s = ytseo.save(aid, b.model_dump())
+    if apply:
+        if not youtube.connected(aid):
+            raise HTTPException(409, "Connect this agent's YouTube channel first.")
+        try:
+            await asyncio.to_thread(youtube.set_keywords, aid, s["keywords"])
+        except Exception as e:
+            raise HTTPException(502, f"YouTube said no: {str(e)[:200]}")
+        s = ytseo.save(aid, s, applied=dt.datetime.now().isoformat(timespec="minutes"))
+    return {**s, "connected": youtube.connected(aid)}
+
+
 # ---------------------------------------------------------------- accounts: one set per agent (or per draft)
 
 def _conn_aid(aid: str) -> str:

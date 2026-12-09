@@ -149,6 +149,17 @@ def set_banner(aid: str | None, path: str) -> bool:
     return True
 
 
+def set_keywords(aid: str | None, keywords: list[str]) -> bool:
+    """Channel keywords (Studio > Settings > Channel > Keywords). The update replaces the whole channel block,
+    so the current title, description and other fields are read first and sent back unchanged."""
+    yt = _yt(aid)
+    ch = yt.channels().list(part="brandingSettings", mine=True).execute()["items"][0]
+    block = dict((ch.get("brandingSettings") or {}).get("channel") or {})
+    block["keywords"] = " ".join(f'"{k}"' if " " in k else k for k in keywords)[:500]
+    yt.channels().update(part="brandingSettings", body={"id": ch["id"], "brandingSettings": {"channel": block}}).execute()
+    return True
+
+
 def stats(aid: str | None, ids: list[str]) -> dict[str, dict]:
     """Views/likes/comments from the Data API plus % viewed and subs from the Analytics API."""
     from googleapiclient.discovery import build
