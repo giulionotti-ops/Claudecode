@@ -512,6 +512,7 @@ async function enhance() {
   const GS = GLOBAL.includes(S.st.step || 'install');
   if (!GS) {   // "+ New channel agent" next to the cards (also the empty-home card)
     const fa = $('#first-agent'); if (fa) fa.onclick = e => { e.stopPropagation(); window.studioNewAgent(); };
+    else if ((S.st.channels || []).length) $('#new-chan')?.remove();   // one agent or more: no green card, the agent fills the space (+ still makes more)
     else if (!$('#new-chan') && $('#agents-r')) {
       $('#agents-r').insertAdjacentHTML('beforeend', '<button type="button" class="card" id="new-chan" style="--a:#3dff8f"><span class="st">new</span><b>+ New channel agent</b><small>YouTube, Instagram or Facebook</small></button>');
       $('#new-chan').onclick = e => { e.stopPropagation(); window.studioNewAgent(); };
