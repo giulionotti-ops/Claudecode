@@ -370,3 +370,5 @@ html.robot.night:not(#z):not(#y) .chd .roles span:not(.on) { background: none; }
 #setup-card ul { list-style: none; margin: 0; padding: 0; } #setup-card li { min-height: 44px; display: flex; align-items: center; }
 #setup-card li.ok { opacity: .6; } #setup-card li button { width: 100%; min-height: 44px; text-align: left; background: none; border: 0; padding: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
 #setup-card .sc-n { margin: 6px 0 0; font-size: 13px; line-height: 1.4; }
+html.night #setup-card { background: rgba(30,23,19,.98); color: #F3E9DF; border-color: rgba(255,255,255,.12); box-shadow: 0 8px 30px rgba(0,0,0,.5); }
+html.night #setup-card .sc-x { color: inherit; } html.night #setup-card .sc-bar { background: rgba(255,255,255,.12); } html.night #setup-card .sc-bar i { background: #EF8746; }
