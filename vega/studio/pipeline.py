@@ -23,7 +23,7 @@ import sys
 import uuid
 from pathlib import Path
 
-from . import audit, channel, director_learn, filmscript, gate, shotlist, skillpick, state
+from . import audit, channel, director_learn, eleven, filmscript, gate, shotlist, skillpick, state
 
 TIMEOUT = {"marketer": 25 * 60, "producer": 110 * 60, "supervisor": 12 * 60, "director": 20 * 60, "analyst": 15 * 60}
 LABEL = {**channel.ROLE_LABEL, "director": "Directing"}

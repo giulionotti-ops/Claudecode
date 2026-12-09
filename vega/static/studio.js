@@ -127,7 +127,9 @@ function guide(l, ok, start = 1) {
   else if (a === 'youtube') return `<div class="guide yt">
     <b>Connect YouTube</b><p class="g-sub">So this agent can post to your channel. About 5 minutes, only once.</p>
     <div class="g-step${l.client ? ' ok' : ''}"><b>1. Add your Google key file</b>
-      ${l.client ? '<p>✓ Done. All your channels use the same file.</p>' : `<p>A small file from Google that lets Neesmo talk to YouTube.</p>
+      ${l.client ? '<p>✓ Done. All your channels use the same file.</p>' : l.found ? `<p>Found one already on this computer: <code>${esc(l.found)}</code></p>
+      <div class="btns"><button type="button" class="main" data-act="yt-found">Use this file</button></div>
+      <details><summary>Use a different file</summary><input type="file" accept=".json,application/json" data-act="yt-file"></details>` : `<p>A small file from Google that lets Neesmo talk to YouTube.</p>
       <input type="file" accept=".json,application/json" data-act="yt-file">
       <details><summary>How do I get this file?</summary><ol>
         <li>Go to <a href="https://console.cloud.google.com" target="_blank" rel="noopener">console.cloud.google.com</a> and make a new project (free).</li>
@@ -160,6 +162,8 @@ function wireGuides(box, onDone) {
         box.querySelector('[data-out="github"]').innerHTML = `<p>Open <a href="${/^https:\/\//.test(r.url || '') ? esc(r.url) : 'https://github.com/login/device'}" target="_blank" rel="noopener">github.com/login/device</a> and type:</p><p class="code">${esc(r.code)}</p><p>Neesmo notices by itself when you're done.</p>`;
         clearInterval(S.gh); let n = 0;
         S.gh = setInterval(async () => { if (++n > 150) return clearInterval(S.gh); try { const st = await G('/state'); if (st.connectors.github) { clearInterval(S.gh); refresh(); } } catch {} }, 4000);
+      } else if (b.dataset.act === 'yt-found') {
+        await J('/youtube/client/found', {}); after();
       } else if (b.dataset.act === 'yt-url') {
         const r = await G(`/connect/${A()}/youtube/auth-url`); window.open(r.url, '_blank', 'noopener');
       } else if (b.dataset.act === 'yt-finish') {
@@ -226,7 +230,7 @@ async function renderWiz() {
   if (typing && box.dataset.wstep === d.step && d.step !== 'look') return;
   box.dataset.wstep = d.step; box.dataset.aid = d.aid || ''; $('#onb').hidden = false;
   ({ job: wJob, name: wName, look: wLook, voice: wVoice, connect: wConnect, snapchat: wSnap, warmup: wWarm, brief: wBrief }[d.step] || wJob)(box, d);
-  const close = box.querySelector(':scope > .btns'); if (close) close.insertAdjacentHTML('afterbegin', '<button type="button" id="w-close">Close</button>');
+  box.insertAdjacentHTML('afterbegin', '<button type="button" id="w-close" aria-label="Close" title="Close">×</button>');
   const c = $('#w-close'); if (c) c.onclick = closeWizard;
   const i = WSTEPS.indexOf(d.step), btns = box.querySelector(':scope > .btns');
   if (i > 0 && btns && !box.querySelector('#w-back')) {   // go back to the previous step; nothing typed there is lost
@@ -300,30 +304,48 @@ async function wLook(box, d) {
 
 function wVoice(box) {
   box.innerHTML = `${wdots('voice')}<h2>This agent's voice</h2>
-    <p>Do you want to clone your own voice with Voice Studio? This agent's videos will speak in it.</p>
-    <p><small>Only clone your own voice, or one you have the rights to.</small></p>
-    <div class="btns"><button type="button" class="main" id="vo-yes">Yes, clone my voice</button><button type="button" id="vo-no">No, use a ready voice</button></div>
-    <div id="vo-form" hidden>
-      <label>A clean recording of you, about 30 to 60 seconds (audio file)</label>
-      <input type="file" accept="audio/*" id="vo-file">
-      <small>Tips: a quiet room, speak normally, no music behind you.</small>
-      <div class="btns"><button type="button" class="main" id="vo-send">Upload and continue</button></div>
-    </div><p class="err" id="onb-err"></p>`;
+    <p>Pick how this agent's videos speak.</p>
+    <div class="guide" id="vo-el"><b>ElevenLabs</b><p id="vo-el-s">Checking for ElevenLabs on this computer…</p></div>
+    <div class="guide"><b>Your own voice</b><p>Clone your voice with Voice Studio. Only clone your own voice, or one you have the rights to.</p>
+      <div class="btns"><button type="button" id="vo-yes">Clone my voice</button></div>
+      <div id="vo-form" hidden>
+        <label>A clean recording of you, about 30 to 60 seconds (audio file)</label>
+        <input type="file" accept="audio/*" id="vo-file">
+        <small>Tips: a quiet room, speak normally, no music behind you.</small>
+        <div class="btns"><button type="button" class="main" id="vo-send">Upload and continue</button></div>
+      </div></div>
+    <p class="err" id="onb-err"></p>
+    <div class="btns"><button type="button" id="vo-no">Use a free ready voice</button></div>`;
   const err = t => { $('#onb-err').textContent = t || ''; };
-  $('#vo-yes').onclick = () => { $('#vo-form').hidden = false; };
-  $('#vo-no').onclick = async () => { try { const fd = new FormData(); fd.append('mode', 'stock'); await J(`/drafts/${S.did}/voice`, fd); renderWiz(); } catch (x) { err(x.message); } };
-  $('#vo-send').onclick = async () => {
-    const f = $('#vo-file').files[0]; if (!f) return err('Pick an audio file first.');
-    const b = $('#vo-send'); b.disabled = true;
-    try { const fd = new FormData(); fd.append('mode', 'clone'); fd.append('file', f); await J(`/drafts/${S.did}/voice`, fd); renderWiz(); } catch (x) { err(x.message); b.disabled = false; }
+  const send = async (fd, b) => { if (b) b.disabled = true; try { await J(`/drafts/${S.did}/voice`, fd); renderWiz(); } catch (x) { err(x.message); if (b) b.disabled = false; } };
+  const form = o => { const fd = new FormData(); for (const k in o) fd.append(k, o[k]); return fd; };
+  const el = $('#vo-el');
+  const paintEl = r => {
+    if (!el.isConnected) return;
+    if (r.connected && r.voices.length) {
+      el.innerHTML = `<b>ElevenLabs <small>✓ already connected</small></b><p>Use a voice from your ElevenLabs account.</p>
+        <select id="vo-el-v">${r.voices.map(v => `<option value="${esc(v.id)}" data-name="${esc(v.name)}">${esc(v.name)}${v.kind && v.kind !== 'premade' ? ` (${esc(v.kind)})` : ''}</option>`).join('')}</select>
+        <div class="btns"><button type="button" class="main" id="vo-el-go">Use this voice</button></div>`;
+      $('#vo-el-go').onclick = e => { const o = $('#vo-el-v').selectedOptions[0]; send(form({ mode: 'elevenlabs', voice_id: o.value, voice_name: o.dataset.name }), e.target); };
+      return;
+    }
+    el.innerHTML = `<b>ElevenLabs</b><p>${r.error ? esc(r.error) + ' ' : ''}Have a paid ElevenLabs account? Paste your API key (elevenlabs.io › Profile › API keys). It stays on this computer.</p>
+      <input id="vo-el-k" type="password" placeholder="ElevenLabs API key" autocomplete="off">
+      <div class="btns"><button type="button" id="vo-el-c">Connect ElevenLabs</button></div>`;
+    $('#vo-el-c').onclick = async e => { e.target.disabled = true; err('');
+      try { paintEl(await J('/elevenlabs', { key: $('#vo-el-k').value.trim() })); } catch (x) { err(x.message); e.target.disabled = false; } };
   };
+  G('/elevenlabs').then(paintEl).catch(() => paintEl({ connected: false, voices: [] }));
+  $('#vo-yes').onclick = () => { $('#vo-form').hidden = false; };
+  $('#vo-no').onclick = e => send(form({ mode: 'stock' }), e.target);
+  $('#vo-send').onclick = () => { const f = $('#vo-file').files[0]; if (!f) return err('Pick an audio file first.'); send(form({ mode: 'clone', file: f }), $('#vo-send')); };
 }
 
 function wConnect(box, d) {
   const g = S.st.guides || {}, c = d.connected || {}, plats = d.platforms || [];
   const metaDone = c.instagram && c.facebook;
   let html = `${wdots('connect')}<h2>Connect your accounts</h2><p>Only for <b>${esc(d.name)}</b>. Not now? Press Skip and do it later in the agent's Settings.</p>`;
-  if (plats.includes('youtube')) html += guide({ ...g.youtube, client: d.client }, c.youtube);
+  if (plats.includes('youtube')) html += guide({ ...g.youtube, client: d.client, found: d.client_found }, c.youtube);
   if (plats.includes('instagram')) {
     if (g.meta && !metaDone) html += `<div class="guide"><b>${esc(g.meta.title)}</b><ol>${g.meta.steps.map(x => `<li>${lnk(x)}</li>`).join('')}</ol></div>`;
     html += guide(g.instagram || {}, c.instagram, 5) + guide(g.facebook || {}, c.facebook, 6);
@@ -418,7 +440,7 @@ async function connectLater(aid) {
   if (S.seo !== aid) return;
   const g = S.st.guides || {}, c = d.accounts || {}, plats = d.platforms || [], man = d.settings?.manual_post;
   let html = `<h2>Connect accounts</h2><p>Connected accounts let Neesmo upload by itself. Only for this agent.</p>`;
-  if (plats.includes('youtube')) html += guide({ ...g.youtube, client: d.client }, c.youtube);
+  if (plats.includes('youtube')) html += guide({ ...g.youtube, client: d.client, found: d.client_found }, c.youtube);
   if (plats.includes('instagram')) {
     if (g.meta && !(c.instagram && c.facebook)) html += `<div class="guide"><b>${esc(g.meta.title)}</b><ol>${g.meta.steps.map(x => `<li>${lnk(x)}</li>`).join('')}</ol></div>`;
     html += guide(g.instagram || {}, c.instagram, 5) + guide(g.facebook || {}, c.facebook, 6);

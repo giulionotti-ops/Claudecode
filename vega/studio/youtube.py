@@ -24,6 +24,42 @@ REDIRECT = "http://localhost:8765/"
 LEAD = dt.timedelta(minutes=90)
 
 
+_FOUND: dict = {}
+
+
+def find_client() -> str | None:
+    """A Google OAuth client file already on this computer (e.g. from an older uploader or a download), so the
+    owner does not have to make a new one. Looks in the home folder up to three folders deep (no hidden folders)."""
+    import glob
+    now = time.time()
+    if now - _FOUND.get("t", 0) < 120:
+        return _FOUND.get("p")
+    home, hit = str(state.HOME), None
+    for depth in range(4):
+        for f in sorted(glob.glob(f"{home}/{'*/' * depth}client_secret*.json"))[:20]:
+            try:
+                j = json.loads(Path(f).read_text()[:200_000])
+                if "installed" in j or "web" in j:
+                    hit = f
+                    break
+            except (OSError, ValueError):
+                continue
+        if hit:
+            break
+    _FOUND.update(t=now, p=hit)
+    return hit
+
+
+def use_found_client() -> bool:
+    f = find_client()
+    if not f:
+        return False
+    SECRET.parent.mkdir(parents=True, exist_ok=True)
+    SECRET.write_bytes(Path(f).read_bytes())
+    SECRET.chmod(0o600)
+    return True
+
+
 def _token(aid: str | None):
     return state.cred_path(aid, "youtube")
 

@@ -249,7 +249,11 @@ def _write_claude_md(p: dict) -> None:
         "## Voice\n"
         "If `neesmo/style.json` has `\"voice\": \"clone\"`, the owner's own voice is used: the Producer uses the `voicestudio`\n"
         "skill to make (once) a Voice Studio profile from `voice_ref` and speaks every video with it. If Voice Studio is\n"
-        "not reachable, fall back to the stock voice and write a line on `neesmo/board.md`.\n\n"
+        "not reachable, fall back to the stock voice and write a line on `neesmo/board.md`.\n"
+        "If it has `\"voice\": \"elevenlabs\"`, the owner's ElevenLabs account is used: POST\n"
+        "`https://api.elevenlabs.io/v1/text-to-speech/<voice_id>/with-timestamps` with header `xi-api-key: $ELEVENLABS_API_KEY`\n"
+        "and model `eleven_multilingual_v2` (the timestamps give exact caption timing). If the key is missing or the call\n"
+        "fails, fall back to the stock voice and write a line on `neesmo/board.md`.\n\n"
         "## Automations are scripts\n"
         "When the owner wants something to happen by itself (on a schedule, after each video, after each post), the\n"
         "Director writes it once as a Python script, so it runs with no AI and no tokens. Use the `neesmo-automator` skill:\n"
@@ -307,9 +311,11 @@ def create(name: str, brief: str, edition: str | None = None, style: str | None 
             vd.mkdir(parents=True, exist_ok=True)
             shutil.copy2(vs["ref"], vd / Path(vs["ref"]).name)
             vextra = {"voice_ref": f"neesmo/voice/{Path(vs['ref']).name}"}
+        if vs.get("mode") == "elevenlabs" and vs.get("voice_id"):
+            vextra = {"voice": "elevenlabs", "voice_id": vs["voice_id"], "voice_name": vs.get("name") or ""}
         write_json(p["style"], {
             "format": "short", "size": "1080x1920", "max_seconds": 58, "engine": ENGINE_FOR_STYLE.get(style, "neesmo-3d"),
-            "art_style": style, "voice": "clone" if vextra else VOICES.get(edition, "en-US-AndrewNeural"), **vextra, "music_level": 0.3,
+            "art_style": style, "voice": "clone" if vextra.get("voice_ref") else VOICES.get(edition, "en-US-AndrewNeural"), **vextra, "music_level": 0.3,
             "captions": "top, key word highlighted", "accent": color or "#ff6b35", "template": None})
     for k, text in (("lessons", "# Lessons\n\nNot enough data yet. Follow neesmo-viral-rules.\n"),
                     ("board", "# Board: notes between the roles (newest at the bottom)\n"),

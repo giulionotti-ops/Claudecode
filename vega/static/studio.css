@@ -380,3 +380,23 @@ html.robot.night:not(#z):not(#y) .chd .roles span:not(.on) { background: none; }
 #setup-card .sc-n { margin: 6px 0 0; font-size: 13px; line-height: 1.4; }
 html.night #setup-card { background: rgba(30,23,19,.98); color: #F3E9DF; border-color: rgba(255,255,255,.12); box-shadow: 0 8px 30px rgba(0,0,0,.5); }
 html.night #setup-card .sc-x { color: inherit; } html.night #setup-card .sc-bar { background: rgba(255,255,255,.12); } html.night #setup-card .sc-bar i { background: #EF8746; }
+
+/* ── setup wizard: same pill buttons as the channel window, close is a round × in the corner ── */
+#onb .ob { position: relative; }
+#onb button:not(.look):not(.job):not(.seg) { font: inherit; font-size: 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.6);
+  background: rgba(255,255,255,.55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 1px 2px rgba(0,0,0,.06);
+  padding: 8px 16px; color: inherit; cursor: pointer; transition: transform .12s, background .12s; }
+#onb button:not(.look):not(.job):not(.seg):hover { background: rgba(255,255,255,.85); }
+#onb button:not(.look):not(.job):not(.seg):active { transform: scale(.97); }
+#onb button:disabled { opacity: .5; cursor: default; }
+#onb button.main:not(#z) { background: var(--c); color: var(--bg, #fff); border-color: transparent; }
+#onb button.main:not(#z):hover { background: color-mix(in srgb, var(--c) 85%, #fff); }
+#onb #w-close:not(#z) { position: absolute; top: 14px; right: 14px; width: 34px; height: 34px; padding: 0; display: grid; place-items: center;
+  font-size: 18px; line-height: 1; background: #fff; border-color: rgba(0,0,0,.06); box-shadow: 0 2px 8px rgba(60,30,10,.12); }
+#onb .ob > .dots { padding-right: 44px; }
+#onb #w-back { margin-right: auto; }
+html.robot.night:not(#z) #onb button:not(.look):not(.job):not(.seg) { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.14); color: var(--c); }
+html.robot.night:not(#z) #onb button.main:not(#z) { background: #14E2A1; color: #0d1712; }
+html.robot.night:not(#z) #onb #w-close:not(#z) { background: rgba(255,255,255,.12); }
+#onb select { font: inherit; font-size: max(16px, 1em); padding: 9px 10px; border-radius: 10px; border: 1px solid var(--dim); background: rgba(255,255,255,.6); color: inherit; width: 100%; }
+#onb code { font: 12px var(--mono); overflow-wrap: anywhere; }

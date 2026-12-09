@@ -53,6 +53,9 @@ DRAFT runs (`draft.json`): no voice at all. Skip edge-tts; captions carry the sc
 read (about 3 words per second), timed on the shot list's beats; music and SFX only.
 Final runs: `edge-tts` (voice in `style.json`, e.g. `en-US-AndrewNeural`): write `voice.mp3` and word timings
 (`edge-tts --write-subtitles`). Time scenes on the words.
+If `style.json` has `"voice": "clone"`, use the owner's Voice Studio profile instead; if it has
+`"voice": "elevenlabs"`, use the owner's ElevenLabs voice `voice_id` (see CLAUDE.md › Voice; word timings come from
+the `/with-timestamps` reply). Either one failing: fall back to edge-tts and note it on the board.
 
 ## Output (in the video folder)
 - `video.mp4` - the size in `style.json` (shorts 1080x1920), audio about -14 LUFS, music quiet under the voice.

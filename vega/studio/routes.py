@@ -161,7 +161,7 @@ def _draft_or_404(did: str) -> dict:
 def _draft_view(did: str) -> dict:
     d = _draft_or_404(did)
     out = {**d, "id": did, "allowed_jobs": allowed_jobs(), "warmup_days": state.WARMUP_DAYS, "steps": DRAFT_STEPS,
-           "client": _yt_client_ok()}
+           "client": _yt_client_ok(), "client_found": _yt_client_found()}
     if d.get("aid"):
         out["connected"] = _accounts(d["aid"])
     if d.get("warmup_start"):
@@ -172,6 +172,15 @@ def _draft_view(did: str) -> dict:
 def _yt_client_ok() -> bool:
     from . import youtube
     return youtube.SECRET.exists()
+
+
+def _yt_client_found() -> str | None:
+    """Where an existing Google key file sits on this computer, when Neesmo has none yet."""
+    from . import youtube
+    if youtube.SECRET.exists():
+        return None
+    f = youtube.find_client()
+    return f.replace(str(state.HOME), "~", 1) if f else None
 
 
 def _accounts(aid: str) -> dict:
@@ -337,9 +346,40 @@ def draft_look(did: str, b: LookIn):
     return {"ok": True}
 
 
+class ElevenIn(BaseModel):
+    key: str
+
+
+@router.get("/elevenlabs")
+def elevenlabs_get():
+    """Is an ElevenLabs key already on this computer, and which voices does that account have."""
+    from . import eleven
+    if not eleven.key():
+        return {"connected": False, "voices": []}
+    try:
+        return {"connected": True, "voices": eleven.voices()}
+    except ValueError as e:
+        return {"connected": True, "voices": [], "error": str(e)}
+
+
+@router.post("/elevenlabs")
+def elevenlabs_save(body: ElevenIn):
+    from . import eleven
+    try:
+        return {"connected": True, "voices": eleven.save_key(body.key)}
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
 @router.post("/drafts/{did}/voice")
-async def draft_voice(did: str, mode: str = Form("stock"), file: UploadFile | None = None):
+async def draft_voice(did: str, mode: str = Form("stock"), file: UploadFile | None = None,
+                      voice_id: str = Form(""), voice_name: str = Form("")):
     _draft_or_404(did)
+    if mode == "elevenlabs":
+        if not re.fullmatch(r"[A-Za-z0-9]{8,64}", voice_id):
+            raise HTTPException(400, "Pick an ElevenLabs voice first.")
+        state.save_draft(did, voice={"mode": "elevenlabs", "voice_id": voice_id, "name": voice_name.strip()[:80]}, step="connect")
+        return {"ok": True}
     if mode != "clone":
         state.save_draft(did, voice={"mode": "stock"}, step="connect")
         return {"ok": True}
@@ -449,6 +489,15 @@ def _conn_aid(aid: str) -> str:
     if any(a.get("id") == aid and channel.is_channel(a) for a in agents._raw() if isinstance(a, dict)) or state._is_draft_aid(aid):
         return aid
     raise HTTPException(404, "no such agent")
+
+
+@router.post("/youtube/client/found")
+def youtube_client_found():
+    """Use the Google key file found on this computer (only the one find_client picked, never a path from the page)."""
+    from . import youtube
+    if not youtube.use_found_client():
+        raise HTTPException(404, "No Google key file found on this computer.")
+    return {"ok": True}
 
 
 @router.post("/youtube/client")
@@ -613,6 +662,7 @@ def channel_get(aid: str):
     out["platforms"] = state.channel_platforms(aid)
     out["accounts"] = _accounts(aid)
     out["client"] = _yt_client_ok()
+    out["client_found"] = _yt_client_found()
     out.update(_brand(aid))
     return out
 
