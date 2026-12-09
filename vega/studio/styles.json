@@ -171,6 +171,19 @@
    "source": "neesmo"
   },
   {
+   "id": "pixel-hud",
+   "name": "Pixel HUD",
+   "skill": "neesmo-pixel-hud",
+   "look": "Chunky dithered pixel 3D mechanism on violet hatched girders with a bitmap HUD on black bars: speed tag, RPM-style counter, step chips, callouts and BANG! words, real speed versus slow-mo.",
+   "best_for": "how things work, machines, science and tech explainers, gaming and gadget topics",
+   "preview": "styles/pixel-hud.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo"
+  },
+  {
    "id": "archive-lighttable",
    "name": "Archive lighttable",
    "look": "Old archive photos and scans laid out on a glowing light table.",
