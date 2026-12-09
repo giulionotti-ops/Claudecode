@@ -827,7 +827,7 @@ $('#ag-form .agtab[data-agtab="plugins"]').insertAdjacentHTML('afterend', `<div 
   <label for="c-tz">Time zone</label><input id="c-tz" placeholder="">
   <div class="row"><div><label id="l-mw">Add 'Made with Neesmo' to video descriptions</label><small class="sub">Adds one line, "Made with Neesmo — neesmo.eu", when a video is uploaded. Off unless you switch it on.</small></div><button type="button" class="tog" role="switch" id="c-mw" aria-labelledby="l-mw"></button></div>
   <div class="row"><div><label id="l-man">Post the videos myself</label><small class="sub">No upload API: Neesmo tells you when a video is ready, you download it and post it by hand. Switch off to let Neesmo upload by itself (connect the accounts first).</small></div><button type="button" class="tog" role="switch" id="c-man" aria-labelledby="l-man"></button></div>
-  <div class="row"><div><label>Accounts</label><small class="sub" id="c-acc-st">Connect YouTube, Instagram or Facebook for automatic uploading.</small></div><button type="button" id="c-acc">Connect</button></div>
+  <div id="c-plats" class="c-plats"></div>
   <div class="row" id="c-seo-row"><div><label>Help YouTube find you</label><small class="sub">Channel keywords, the pitch under every video and default tags.</small></div><button type="button" id="c-seo">Open</button></div>
   <div class="row"><div><label id="l-cp">Pause this agent</label><small class="sub">Stops new videos and posting until you switch it back.</small></div><button type="button" class="tog" role="switch" id="c-pause" aria-labelledby="l-cp"></button></div>
   <p id="c-err" role="alert"></p><div class="btns"><button type="button" id="c-save">Save channel settings</button></div></div>`);
@@ -847,15 +847,40 @@ openAgentEditor = i => {
     $('#c-seo-row').hidden = !(s.platforms || ['youtube']).includes('youtube');
     $('#c-seo').onclick = () => { $('#ag').close(); ytSeo(a.id); };
     tog($('#c-man'), s.manual_post);
-    const acc = Object.entries(d.accounts || {}).filter(([k, v]) => v && (d.platforms || []).includes(k === 'facebook' ? 'instagram' : k)).map(([k]) => PLAT[k]);
-    $('#c-acc-st').textContent = acc.length ? 'Connected: ' + acc.join(', ') + '.' : 'Nothing connected yet. Connect for automatic uploading.';
-    $('#c-acc').onclick = () => { $('#ag').close(); connectLater(a.id); };
+    platRows(a.id, d);
     $('#c-auto').disabled = d.in_trial || !!d.warmup_left;
     $('#cas-note').textContent = d.in_trial || d.warmup_left ? `Unlocks after the first ${S.st.trial_days} days. Until then every video waits for your OK.` : 'Videos go out without waiting for your OK.';
     $('#c-per').value = String(s.videos_per_day || 1); $('#c-times').value = (s.post_times || []).join(', ');
     $('#c-tz').value = s.timezone || ''; $('#c-tz').placeholder = Intl.DateTimeFormat().resolvedOptions().timeZone; $('#c-err').textContent = '';
   }).catch(() => {});
 };
+// Accounts in channel settings: YouTube and Instagram, each with its status. A platform this edition doesn't include
+// shows locked, with a link to Director Studio (both platforms).
+const UPGRADE_URL = 'https://neesmo.eu/#pricing';
+function platRows(aid, d) {
+  const box = $('#c-plats'); if (!box) return;
+  const mine = d.platforms || ['youtube'], ed = S.st?.platforms || ['youtube'], c = d.accounts || {};
+  const row = (p, label, sub, btn) => `<div class="row c-plat ${p.cls}"><div><label>${p.icon}${label}</label><small class="sub">${sub}</small></div>${btn}</div>`;
+  const P = [{ id: 'youtube', name: 'YouTube', ok: !!c.youtube, icon: '<i class="pl yt"></i>' },
+             { id: 'instagram', name: 'Instagram + Facebook', ok: !!(c.instagram && c.facebook), part: !!(c.instagram || c.facebook), icon: '<i class="pl ig"></i>' }];
+  box.innerHTML = '<h3 class="c-h">Accounts</h3>' + P.map(p => {
+    if (!ed.includes(p.id)) return row({ ...p, cls: 'locked' }, p.name + ' <span class="lk">🔒 Director Studio</span>',
+      `Your edition doesn't include ${p.name}. Director Studio posts one video to YouTube, Instagram and Facebook.`,
+      `<a class="btn" href="${UPGRADE_URL}" target="_blank" rel="noopener">Unlock</a>`);
+    if (!mine.includes(p.id)) return row({ ...p, cls: 'off' }, p.name, `Not on this agent yet. Add it and every video also goes out on ${p.name}.`,
+      `<button type="button" data-addp="${p.id}">Add ${p.id === 'instagram' ? 'Instagram' : 'YouTube'}</button>`);
+    const st = p.ok ? '<b class="okc">✓ Connected</b>' : p.part ? 'Half connected: finish the other account.' : 'Not connected. Connect it so Neesmo can upload by itself.';
+    return row({ ...p, cls: p.ok ? 'on' : '' }, p.name, st, `<button type="button" data-conp="${p.id}">${p.ok ? 'Manage' : 'Connect'}</button>`);
+  }).join('') + '<p class="c-perr" role="alert"></p>';
+  box.onclick = async e => {
+    const add = e.target.closest('[data-addp]'), con = e.target.closest('[data-conp]');
+    if (con) { $('#ag').close(); connectLater(aid); }
+    if (!add) return;
+    add.disabled = true; add.textContent = 'Adding…';
+    try { await J(chp(aid) + '/platforms/' + add.dataset.addp, {}); delete S.ch[aid]; platRows(aid, await G(chp(aid))); }
+    catch (x) { box.querySelector('.c-perr').textContent = x.message; add.disabled = false; add.textContent = 'Try again'; }
+  };
+}
 const _showAgTab = showAgTab;
 showAgTab = t => { _showAgTab(t); if (t === 'channel') $('#ag-btns').hidden = true; };
 for (const t of ['#c-times', '#c-tz']) $(t).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#c-save').click(); } });

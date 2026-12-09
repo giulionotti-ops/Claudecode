@@ -947,6 +947,28 @@ def channel_settings(aid: str, b: ChannelSettingsIn):
     return state.save_channel(aid, **ch)
 
 
+@router.post("/channels/{aid}/platforms/{plat}")
+def channel_add_platform(aid: str, plat: str):
+    """Add YouTube or Instagram (+ Facebook) to an agent, when this edition includes it (Director Studio has both)."""
+    _channel_or_404(aid)
+    if plat not in ("youtube", "instagram"):
+        raise HTTPException(404, "Unknown platform.")
+    name = "Instagram and Facebook" if plat == "instagram" else "YouTube"
+    if plat not in state.platforms():
+        raise HTTPException(403, f"Your edition doesn't include {name}. Director Studio has YouTube, Instagram and Facebook.")
+    cur = state.channel_platforms(aid)
+    if plat in cur:
+        return {"platforms": cur}
+    new = [x for x in ("youtube", "instagram") if x in cur or x == plat]
+    state.save_channel(aid, platforms=new, job="both" if len(new) > 1 else ("socials" if new == ["instagram"] else "youtube"))
+    brief = channel.paths(aid)["brief"]
+    if brief.exists():   # the roles read the brief: tell them every video now goes out on both
+        brief.write_text(brief.read_text().rstrip() + f"\n\n## Platforms\nFrom now on this agent also posts to {name}: "
+                         "one video, every version (YouTube, and a Reel for Instagram and Facebook).\n")
+    channel.event(aid, "settings", f"{name} added. Connect the account so Neesmo can upload there too.")
+    return {"platforms": new}
+
+
 @router.post("/channels/{aid}/make")
 def channel_make(aid: str):
     _channel_or_404(aid)
