@@ -371,6 +371,15 @@ def elevenlabs_save(body: ElevenIn):
         raise HTTPException(400, str(e))
 
 
+@router.post("/keys/{kind}/fetch")
+def keys_fetch(kind: str):
+    """The owner says the key is already on Claude: find it, check it works, save it."""
+    from . import keyfind
+    if kind not in keyfind.KINDS:
+        raise HTTPException(404, "Unknown key.")
+    return keyfind.fetch(kind)
+
+
 @router.post("/drafts/{did}/voice")
 async def draft_voice(did: str, mode: str = Form("stock"), file: UploadFile | None = None,
                       voice_id: str = Form(""), voice_name: str = Form("")):

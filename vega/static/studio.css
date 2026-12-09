@@ -400,3 +400,4 @@ html.robot.night:not(#z) #onb button.main:not(#z) { background: #14E2A1; color: 
 html.robot.night:not(#z) #onb #w-close:not(#z) { background: rgba(255,255,255,.12); }
 #onb select { font: inherit; font-size: max(16px, 1em); padding: 9px 10px; border-radius: 10px; border: 1px solid var(--dim); background: rgba(255,255,255,.6); color: inherit; width: 100%; }
 #onb code { font: 12px var(--mono); overflow-wrap: anywhere; }
+#onb .g-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } #onb .g-row input[type=file] { flex: 1 1 220px; width: auto; }
