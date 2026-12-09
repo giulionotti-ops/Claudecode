@@ -1238,6 +1238,306 @@
     "long"
    ],
    "source": "lemo-opuscar"
+  },
+  {
+   "id": "hf-dark-deco",
+   "name": "Dark Deco",
+   "skill": "neesmo-higgsfield",
+   "look": "Hand-inked Art Deco cel on black card: blocky geometric figures, six flat colours only where light lands, searchlights, setback towers, zeppelins. Rendered with Higgsfield (needs the owner's Higgsfield account).",
+   "best_for": "noir mysteries, 1920s-30s history, heists, city legends",
+   "preview": "styles/hf-dark-deco.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo",
+   "needs": "higgsfield",
+   "prompts": "neesmo-higgsfield/styles/dark-deco.md"
+  },
+  {
+   "id": "hf-cel-noir",
+   "name": "Cel-shaded Noir",
+   "skill": "neesmo-higgsfield",
+   "look": "Near-monochrome cel shading with two hard tones, venetian-blind light bars, rain, and one red accent. Rendered with Higgsfield (needs the owner's Higgsfield account).",
+   "best_for": "crime, mysteries, true stories told dark",
+   "preview": "styles/hf-cel-noir.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo",
+   "needs": "higgsfield",
+   "prompts": "neesmo-higgsfield/styles/cel-noir.md"
+  },
+  {
+   "id": "hf-rubber-hose",
+   "name": "Rubber Hose",
+   "skill": "neesmo-higgsfield",
+   "look": "Late-1920s black-and-white cartoon: circle-built characters with bendy no-joint limbs, white gloves, film jitter and scratches. Rendered with Higgsfield (needs the owner's Higgsfield account).",
+   "best_for": "funny tales, chases, retro comedy",
+   "preview": "styles/hf-rubber-hose.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo",
+   "needs": "higgsfield",
+   "prompts": "neesmo-higgsfield/styles/rubber-hose.md"
+  },
+  {
+   "id": "hf-flat-retro",
+   "name": "Flat Retro Mid-Century",
+   "skill": "neesmo-higgsfield",
+   "look": "1950s screen-print look: flat graphic shapes, dusty mustard/teal/orange palette, off-register colour, paper grain. Rendered with Higgsfield (needs the owner's Higgsfield account).",
+   "best_for": "adventure, travel, science of the past, upbeat explainers",
+   "preview": "styles/hf-flat-retro.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo",
+   "needs": "higgsfield",
+   "prompts": "neesmo-higgsfield/styles/flat-retro.md"
+  },
+  {
+   "id": "hf-thick-line",
+   "name": "Thick-Line Graphic",
+   "skill": "neesmo-higgsfield",
+   "look": "Bold poster comic: huge tapered ink lines, solid black masses, two or three acid colours, smear motion. Rendered with Higgsfield (needs the owner's Higgsfield account).",
+   "best_for": "action, post-apocalypse, edgy stories",
+   "preview": "styles/hf-thick-line.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo",
+   "needs": "higgsfield",
+   "prompts": "neesmo-higgsfield/styles/thick-line.md"
+  },
+  {
+   "id": "hf-vinyl-toy",
+   "name": "Vinyl Toy",
+   "skill": "neesmo-higgsfield",
+   "look": "Designer vinyl toy photographed in a real scene: big glossy head, matte body, mitten hands, mould seams. Rendered with Higgsfield (needs the owner's Higgsfield account).",
+   "best_for": "cute characters, mascots, gentle stories",
+   "preview": "styles/hf-vinyl-toy.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo",
+   "needs": "higgsfield",
+   "prompts": "neesmo-higgsfield/styles/vinyl-toy.md"
+  },
+  {
+   "id": "hf-ligne-claire",
+   "name": "Ligne Claire",
+   "skill": "neesmo-higgsfield",
+   "look": "European clear-line comic: one even line weight, flat bright colours, precise architecture, sunny coasts. Rendered with Higgsfield (needs the owner's Higgsfield account).",
+   "best_for": "travel, history, mysteries, adventure",
+   "preview": "styles/hf-ligne-claire.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo",
+   "needs": "higgsfield",
+   "prompts": "neesmo-higgsfield/styles/ligne-claire.md"
+  },
+  {
+   "id": "hf-cyberpunk-cel",
+   "name": "Cyberpunk Cel",
+   "skill": "neesmo-higgsfield",
+   "look": "1990s anime cel over painted backgrounds: rainy neon city at night, magenta and cyan signs, steam and grain. Rendered with Higgsfield (needs the owner's Higgsfield account).",
+   "best_for": "sci-fi, tech, future cities, night stories",
+   "preview": "styles/hf-cyberpunk-cel.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo",
+   "needs": "higgsfield",
+   "prompts": "neesmo-higgsfield/styles/cyberpunk-cel.md"
+  },
+  {
+   "id": "hf-sports-anime",
+   "name": "Chunky Sports Anime",
+   "skill": "neesmo-higgsfield",
+   "look": "Modern sports-anime key frame: heavy powerful bodies, hot rim light, speed lines, saturated sky. Rendered with Higgsfield (needs the owner's Higgsfield account).",
+   "best_for": "sport, challenges, hero journeys, motivation",
+   "preview": "styles/hf-sports-anime.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo",
+   "needs": "higgsfield",
+   "prompts": "neesmo-higgsfield/styles/sports-anime.md"
+  },
+  {
+   "id": "hf-ukiyo-e-print",
+   "name": "Ukiyo-e Woodblock",
+   "skill": "neesmo-higgsfield",
+   "look": "Japanese woodblock print on washi: brush keyline, flat indigo and red blocks, wiped gradients, stylised rain and waves. Rendered with Higgsfield (needs the owner's Higgsfield account).",
+   "best_for": "samurai, Japanese legends, duels, folklore",
+   "preview": "styles/hf-ukiyo-e-print.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo",
+   "needs": "higgsfield",
+   "prompts": "neesmo-higgsfield/styles/ukiyo-e-print.md"
+  },
+  {
+   "id": "hf-paper-cutout",
+   "name": "Paper Cutout",
+   "skill": "neesmo-higgsfield",
+   "look": "Real cut and torn paper layers under a rostrum camera, soft shadows between layers, mixed paper stocks. Rendered with Higgsfield (needs the owner's Higgsfield account).",
+   "best_for": "fairy tales, myths, dragons, kids stories",
+   "preview": "styles/hf-paper-cutout.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo",
+   "needs": "higgsfield",
+   "prompts": "neesmo-higgsfield/styles/paper-cutout.md"
+  },
+  {
+   "id": "hf-clay-stop-motion",
+   "name": "Stop-Motion Clay",
+   "skill": "neesmo-higgsfield",
+   "look": "Hand-sculpted plasticine puppet on a miniature set: thumbprints, waxy sheen, tiny practical lights. Rendered with Higgsfield (needs the owner's Higgsfield account).",
+   "best_for": "adventures, cosy tales, lost worlds",
+   "preview": "styles/hf-clay-stop-motion.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo",
+   "needs": "higgsfield",
+   "prompts": "neesmo-higgsfield/styles/clay-stop-motion.md"
+  },
+  {
+   "id": "hf-puppet-film",
+   "name": "Puppet Film",
+   "skill": "neesmo-higgsfield",
+   "look": "Feature-film stop-motion puppet: fabric costume, glass eyes, built miniature set, warm practical light in a cold world. Rendered with Higgsfield (needs the owner's Higgsfield account).",
+   "best_for": "emotional stories, robots and kids, fables",
+   "preview": "styles/hf-puppet-film.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo",
+   "needs": "higgsfield",
+   "prompts": "neesmo-higgsfield/styles/puppet-film.md"
+  },
+  {
+   "id": "hf-ps1-low-poly",
+   "name": "Low-Poly PS1",
+   "skill": "neesmo-higgsfield",
+   "look": "Late-90s console 3D on a CRT: few polygons, wobbly pixel textures, fog, scanlines. Rendered with Higgsfield (needs the owner's Higgsfield account).",
+   "best_for": "horror, creepy places, retro game stories",
+   "preview": "styles/hf-ps1-low-poly.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo",
+   "needs": "higgsfield",
+   "prompts": "neesmo-higgsfield/styles/ps1-low-poly.md"
+  },
+  {
+   "id": "hf-ps2-cinematic",
+   "name": "PS2 Game Cinematic",
+   "skill": "neesmo-higgsfield",
+   "look": "Early-2000s in-engine cutscene: blocky characters, painted textures, one hard light, letterbox. Rendered with Higgsfield (needs the owner's Higgsfield account).",
+   "best_for": "dark fantasy, game-like quests, gothic tales",
+   "preview": "styles/hf-ps2-cinematic.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo",
+   "needs": "higgsfield",
+   "prompts": "neesmo-higgsfield/styles/ps2-cinematic.md"
+  },
+  {
+   "id": "hf-vaporwave-chrome",
+   "name": "Vaporwave Chrome",
+   "skill": "neesmo-higgsfield",
+   "look": "Early-90s chrome and neon: striped sunset sun, wire grid, palm trees, VHS glow. Rendered with Higgsfield (needs the owner's Higgsfield account).",
+   "best_for": "music, nostalgia, 80s-90s culture, night drives",
+   "preview": "styles/hf-vaporwave-chrome.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo",
+   "needs": "higgsfield",
+   "prompts": "neesmo-higgsfield/styles/vaporwave-chrome.md"
+  },
+  {
+   "id": "hf-y2k-glossy",
+   "name": "Y2K Glossy",
+   "skill": "neesmo-higgsfield",
+   "look": "Millennium bubble style: wet glossy iridescent surfaces, pastel lilac sky, holographic shine. Rendered with Higgsfield (needs the owner's Higgsfield account).",
+   "best_for": "lifestyle, music, dreamy or cute topics",
+   "preview": "styles/hf-y2k-glossy.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo",
+   "needs": "higgsfield",
+   "prompts": "neesmo-higgsfield/styles/y2k-glossy.md"
+  },
+  {
+   "id": "hf-matte-clay-3d",
+   "name": "Matte Clay 3D",
+   "skill": "neesmo-higgsfield",
+   "look": "Soft matte clay 3D render: rounded shapes, pastel chalky colours, soft light and big gentle shadows. Rendered with Higgsfield (needs the owner's Higgsfield account).",
+   "best_for": "calm explainers, kids, gentle adventures",
+   "preview": "styles/hf-matte-clay-3d.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo",
+   "needs": "higgsfield",
+   "prompts": "neesmo-higgsfield/styles/matte-clay-3d.md"
+  },
+  {
+   "id": "hf-grease-pencil",
+   "name": "Grease Pencil",
+   "skill": "neesmo-higgsfield",
+   "look": "Rough animator pencil drawing: red and blue construction lines, loose hatching, paper texture, boiling lines. Rendered with Higgsfield (needs the owner's Higgsfield account).",
+   "best_for": "dreamy stories, behind-the-scenes, sketchy journeys",
+   "preview": "styles/hf-grease-pencil.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo",
+   "needs": "higgsfield",
+   "prompts": "neesmo-higgsfield/styles/grease-pencil.md"
+  },
+  {
+   "id": "hf-charcoal",
+   "name": "Charcoal",
+   "skill": "neesmo-higgsfield",
+   "look": "Compressed charcoal on heavy paper: deep velvety blacks, erased highlights, ghosts of earlier strokes. Rendered with Higgsfield (needs the owner's Higgsfield account).",
+   "best_for": "dark fantasy, horror, war, sad or epic stories",
+   "preview": "styles/hf-charcoal.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo",
+   "needs": "higgsfield",
+   "prompts": "neesmo-higgsfield/styles/charcoal.md"
   }
  ]
 }
