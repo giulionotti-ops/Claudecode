@@ -394,9 +394,13 @@ async def draft_voice(did: str, mode: str = Form("stock"), file: UploadFile | No
                       voice_id: str = Form(""), voice_name: str = Form("")):
     _draft_or_404(did)
     if mode == "elevenlabs":
-        if not re.fullmatch(r"[A-Za-z0-9]{8,64}", voice_id):
-            raise HTTPException(400, "Pick an ElevenLabs voice first.")
-        state.save_draft(did, voice={"mode": "elevenlabs", "voice_id": voice_id, "name": voice_name.strip()[:80]}, step="connect")
+        if voice_id and not re.fullmatch(r"[A-Za-z0-9]{8,64}", voice_id):
+            raise HTTPException(400, "That isn't an ElevenLabs voice.")
+        from . import eleven
+        if not eleven.key():
+            raise HTTPException(400, "Connect ElevenLabs first.")
+        # no voice picked: the agent starts on a default and the owner picks from samples with the first video
+        state.save_draft(did, voice={"mode": "elevenlabs", "voice_id": voice_id or None, "name": voice_name.strip()[:80]}, step="connect")
         return {"ok": True}
     if mode != "clone":
         state.save_draft(did, voice={"mode": "stock"}, step="connect")
@@ -828,9 +832,26 @@ def video_get(aid: str, vid: str):
         from . import ytseo
         p = ytseo.with_defaults(aid, state.with_tag(aid, v)) if "youtube" in state.channel_platforms(aid) else state.with_tag(aid, v)
         out_v["post_text"] = {"title": p.get("title") or "", "description": p.get("description") or "", "tags": p.get("tags") or []}
+    from . import voicepick
+    out_v["voice_pick"] = voicepick.view(aid, vid)
     return {"video": out_v,
             "platforms": {p: _platform_view(aid, v, p, rows) for p in state.channel_platforms(aid)},
             "chat": video_chat.view(aid, vid)}
+
+
+class VoicePickIn(BaseModel):
+    voice_id: str
+
+
+@router.post("/channels/{aid}/voice/pick")
+def voice_pick(aid: str, b: VoicePickIn):
+    """The owner picked a voice from the samples sent with the first video."""
+    _channel_or_404(aid)
+    from . import voicepick
+    try:
+        return voicepick.pick(aid, b.voice_id)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
 
 
 @router.get("/channels/{aid}/videos/{vid}/chat")
@@ -1065,7 +1086,7 @@ def channel_media(aid: str, p: str):
     _channel_or_404(aid)
     root = state.channel_dir(aid).resolve()
     f = (root / p).resolve() if not os.path.isabs(p) else Path(p).resolve()
-    if root not in f.parents or not f.is_file() or f.suffix.lower() not in (".jpg", ".png", ".mp4", ".webp"):
+    if root not in f.parents or not f.is_file() or f.suffix.lower() not in (".jpg", ".png", ".mp4", ".webp", ".mp3"):
         raise HTTPException(404)
     return FileResponse(f)
 

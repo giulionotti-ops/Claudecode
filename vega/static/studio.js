@@ -364,10 +364,9 @@ function wVoice(box) {
   const paintEl = r => {
     if (!el.isConnected) return;
     if (r.connected && r.voices.length) {
-      el.innerHTML = `<b>ElevenLabs <small>✓ already connected</small></b><p>Use a voice from your ElevenLabs account.</p>
-        <select id="vo-el-v">${r.voices.map(v => `<option value="${esc(v.id)}" data-name="${esc(v.name)}">${esc(v.name)}${v.kind && v.kind !== 'premade' ? ` (${esc(v.kind)})` : ''}</option>`).join('')}</select>
-        <div class="btns"><button type="button" class="main" id="vo-el-go">Use this voice</button></div>`;
-      $('#vo-el-go').onclick = e => { const o = $('#vo-el-v').selectedOptions[0]; send(form({ mode: 'elevenlabs', voice_id: o.value, voice_name: o.dataset.name }), e.target); };
+      el.innerHTML = `<b>ElevenLabs <small>✓ connected</small></b><p>${r.voices.length} voices ready in your library. No need to pick one now: with the first video, a few of them read its hook and you pick the one you like.</p>
+        <div class="btns"><button type="button" class="main" id="vo-el-go">Use ElevenLabs</button></div>`;
+      $('#vo-el-go').onclick = e => send(form({ mode: 'elevenlabs' }), e.target);
       return;
     }
     el.innerHTML = `<b>ElevenLabs</b><p>${r.error ? esc(r.error) + ' ' : ''}Have a paid ElevenLabs account? Paste your API key (elevenlabs.io › Profile › API keys). It stays on this computer.</p>
@@ -376,10 +375,10 @@ function wVoice(box) {
     $('#vo-el-f').onclick = async e => { const b = e.target; err('');
       const r = await fetchKey('elevenlabs', b, b.closest('.btns') || b);
       if (!r.ok) return;
-      const v = (r.voices || [])[0];
-      if (!v) { err('The key works, but this ElevenLabs account has no voices yet. Add one at elevenlabs.io › Voices.'); return; }
-      el.innerHTML = `<b>ElevenLabs <small>✓ key found</small></b><p>Found in <code>${esc(r.where)}</code> and it works. Using the voice <b>${esc(v.name)}</b>: you can change it with Back.</p>`;
-      setTimeout(() => send(form({ mode: 'elevenlabs', voice_id: v.id, voice_name: v.name })), 1400); };
+      const n = (r.voices || []).length;
+      if (!n) { err('The key works, but this ElevenLabs account has no voices yet. Add one at elevenlabs.io › Voices.'); return; }
+      el.innerHTML = `<b>ElevenLabs <small>✓ key found</small></b><p>Found in <code>${esc(r.where)}</code> and it works. ${n} voices ready: you'll hear a few with the first video and pick one.</p>`;
+      setTimeout(() => send(form({ mode: 'elevenlabs' })), 1400); };
     $('#vo-el-c').onclick = async e => { e.target.disabled = true; err('');
       try { paintEl(await J('/elevenlabs', { key: $('#vo-el-k').value.trim() })); } catch (x) { err(x.message); e.target.disabled = false; } };
   };
@@ -694,6 +693,18 @@ function chatHtml(c) {
   return c.messages.map(m => `<p class="${who[m.role] || 'vega'}${m.error ? ' err' : ''}">${esc(m.text)}</p>`).join('')
     + (c.busy ? `<p class="vega wait">${c.busy === 'compacting' ? 'Tidying up this chat to keep it cheap…' : 'Working on it…'}</p>` : '');
 }
+// Voice samples sent with the first video: the owner hears a few ElevenLabs voices read its hook and picks one.
+function voicePickHtml(aid, p) {
+  const cur = p.samples.find(s => s.id === p.current), made = p.samples.find(s => s.id === p.made_with);
+  const rows = p.samples.map(s => `<div class="vp-row${s.id === p.current && p.done ? ' on' : ''}"><span><b>${esc(s.name)}</b>${s.id === p.made_with ? ' <small>(this video)</small>' : ''}<small>${esc(s.desc || s.kind || '')}</small></span>
+    <audio controls preload="none" src="${media(aid, s.file)}"></audio>
+    ${s.id === p.current && p.done ? '<b class="vp-ok">✓ Chosen</b>' : `<button type="button" data-vp="${esc(s.id)}">Use this voice</button>`}</div>`).join('');
+  const head = p.done
+    ? `<b>This channel's voice: ${esc(cur ? cur.name : '')}</b><p>Every next video uses it. You can still switch below.</p>`
+    : `<b>Pick this channel's voice</b><p>${made ? `This video uses <b>${esc(made.name)}</b>. ` : ''}Here ${p.samples.length > 1 ? `are ${p.samples.length} voices` : 'is a voice'} from your ElevenLabs library reading ${p.samples.some(s => s.reads === 'hook') ? 'this video\'s hook' : 'a short sample'}. The one you pick speaks every next video.</p>`;
+  const redo = p.done && p.current !== p.made_with ? '<div class="btns"><button type="button" data-vredo="1">Redo this video with it</button></div>' : '';
+  return head + rows + redo;
+}
 async function openVideo(aid, vid, tab) {
   const box = $('#chd-b'), vp = chp(aid) + '/videos/' + encodeURIComponent(vid);
   let d; try { d = await G(vp); } catch (x) { return say(x.message, 'vega'); }
@@ -708,6 +719,7 @@ async function openVideo(aid, vid, tab) {
         <div id="vd-pane">${platPane(tab, d.platforms[tab])}</div>
         ${v.video ? `<video class="play" src="${media(aid, v.video)}" controls playsinline preload="metadata"></video>` : ''}
         ${v.hook ? `<p class="cmp"><b>Hook:</b> ${esc(v.hook)}</p>` : ''}
+        ${v.voice_pick ? `<div class="guide" id="vd-voice">${voicePickHtml(aid, v.voice_pick)}</div>` : ''}
         ${v.post_text ? `<div class="guide" id="vd-post"><b>Post it yourself</b>
           <p>1. <a href="${media(aid, v.video)}" download>Download the video</a>. 2. Upload it${v.publish_at ? ` around ${esc(new Date(v.publish_at).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' }))}` : ''} and paste this text. 3. Press "I posted it".</p>
           <label>Title</label><textarea readonly rows="2" data-cp>${esc(v.post_text.title)}</textarea>
@@ -731,6 +743,13 @@ async function openVideo(aid, vid, tab) {
   q('#vd-f').onsubmit = async e => { e.preventDefault(); const t = q('#vd-q').value.trim(); if (!t) return; q('#vd-q').value = '';
     try { paint(await J(vp + '/chat', { text: t })); } catch (x) { say(x.message, 'vega'); } };
   box.querySelectorAll('[data-cp]').forEach(t => t.onclick = () => { t.select(); navigator.clipboard?.writeText(t.value).catch(() => {}); });
+  const vv = q('#vd-voice'); if (vv) vv.onclick = async e => {
+    const b = e.target.closest('[data-vp],[data-vredo]'); if (!b) return; b.disabled = true;
+    try {
+      if (b.dataset.vp) { v.voice_pick = await J(chp(aid) + '/voice/pick', { voice_id: b.dataset.vp }); vv.innerHTML = voicePickHtml(aid, v.voice_pick); }
+      else { const s = v.voice_pick.samples.find(x => x.id === v.voice_pick.current);
+        paint(await J(vp + '/chat', { text: `Redo this video's voice-over with the ElevenLabs voice "${s ? s.name : ''}" (voice_id ${v.voice_pick.current}). Keep everything else the same.` })); b.textContent = '✓ Asked in the chat'; }
+    } catch (x) { say(x.message, 'vega'); b.disabled = false; } };
   const pb = q('#vd-posted'); if (pb) pb.onclick = async () => { pb.disabled = true;
     try { await J(vp + '/posted', { url: q('#vd-url').value.trim() }); delete S.ch[aid]; openVideo(aid, vid, tab); }
     catch (x) { q('#vd-perr').textContent = x.message; pb.disabled = false; } };

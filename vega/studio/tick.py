@@ -111,10 +111,18 @@ def _reviews(aid: str, review, notify) -> None:
         if v.get("status") in ("ready_for_review", "needs_owner") and not v.get("review_sent"):
             if not state.channel(aid).get("learn_note_sent"):   # tell the owner once, on the first video they see
                 state.save_channel(aid, learn_note_sent=True)
+                from . import voicepick
+                voice = ""
+                try:
+                    if voicepick.on_first_video(aid, v):
+                        voice = (" Pick this channel's voice too: a few voices from your ElevenLabs library read its "
+                                 "hook on the video page. The one you pick speaks every next video.")
+                except Exception as e:   # samples are a nice extra: never block the review
+                    channel.event(aid, "error", f"Voice samples failed: {str(e)[:160]}")
                 notify("important", "Your first video is ready",
                        "From now on I learn from what you ask. Every time you approve a video, ask for changes or "
                        "reject one, those notes shape the next script - so while you are still approving each video "
-                       "in the first week, the videos keep getting closer to what you want.", {"agent": aid})
+                       "in the first week, the videos keep getting closer to what you want." + voice, {"agent": aid})
             review(aid, v)
             channel.update_video(aid, v["id"], review_sent=state.now().isoformat(timespec="seconds"))
 
