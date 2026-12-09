@@ -411,3 +411,7 @@ html.robot.night:not(#z) #onb #w-close:not(#z) { background: rgba(255,255,255,.1
 html.robot.night:not(#z) #onb button.busy { color: #0d1712; }
 #onb .kf-note { margin: 6px 0 0; font-size: .85em; opacity: .8; } #onb .kf-note:empty { display: none; }
 #onb .kf-note.bad { color: var(--err); opacity: 1; }
+.chd .vp-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--dim, rgba(0,0,0,.1)); }
+.chd .vp-row span small { display: block; opacity: .7; color: inherit; font-weight: 400; } .chd .vp-row audio { height: 34px; max-width: 220px; }
+.chd .vp-row.on b:first-child { color: #2F8F5B; } .chd .vp-ok { color: #2F8F5B; white-space: nowrap; }
+@media (max-width: 640px) { .chd .vp-row { grid-template-columns: 1fr auto; } .chd .vp-row audio { grid-column: 1 / -1; max-width: none; width: 100%; } }

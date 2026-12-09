@@ -253,7 +253,9 @@ def _write_claude_md(p: dict) -> None:
         "If it has `\"voice\": \"elevenlabs\"`, the owner's ElevenLabs account is used: POST\n"
         "`https://api.elevenlabs.io/v1/text-to-speech/<voice_id>/with-timestamps` with header `xi-api-key: $ELEVENLABS_API_KEY`\n"
         "and model `eleven_multilingual_v2` (the timestamps give exact caption timing). If the key is missing or the call\n"
-        "fails, fall back to the stock voice and write a line on `neesmo/board.md`.\n\n"
+        "fails, fall back to the stock voice and write a line on `neesmo/board.md`. If `voice_id` is empty, use the first\n"
+        "voice from `GET https://api.elevenlabs.io/v1/voices`. Never ask the owner to pick a voice: Neesmo sends them\n"
+        "samples with the first video by itself (`\"voice_pick\": \"samples\"`) and updates `voice_id` when they pick.\n\n"
         "## Automations are scripts\n"
         "When the owner wants something to happen by itself (on a schedule, after each video, after each post), the\n"
         "Director writes it once as a Python script, so it runs with no AI and no tokens. Use the `neesmo-automator` skill:\n"
@@ -311,8 +313,13 @@ def create(name: str, brief: str, edition: str | None = None, style: str | None 
             vd.mkdir(parents=True, exist_ok=True)
             shutil.copy2(vs["ref"], vd / Path(vs["ref"]).name)
             vextra = {"voice_ref": f"neesmo/voice/{Path(vs['ref']).name}"}
-        if vs.get("mode") == "elevenlabs" and vs.get("voice_id"):
-            vextra = {"voice": "elevenlabs", "voice_id": vs["voice_id"], "voice_name": vs.get("name") or ""}
+        if vs.get("mode") == "elevenlabs":
+            if vs.get("voice_id"):
+                vextra = {"voice": "elevenlabs", "voice_id": vs["voice_id"], "voice_name": vs.get("name") or "", "voice_pick": "done"}
+            else:   # no pick in setup: start on a default, samples go to the owner with the first video
+                from . import voicepick
+                dv = voicepick.default_voice() or {}
+                vextra = {"voice": "elevenlabs", "voice_id": dv.get("id"), "voice_name": dv.get("name") or "", "voice_pick": "samples"}
         write_json(p["style"], {
             "format": "short", "size": "1080x1920", "max_seconds": 58, "engine": ENGINE_FOR_STYLE.get(style, "neesmo-3d"),
             "art_style": style, "voice": "clone" if vextra.get("voice_ref") else VOICES.get(edition, "en-US-AndrewNeural"), **vextra, "music_level": 0.3,
