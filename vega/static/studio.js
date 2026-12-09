@@ -229,7 +229,9 @@ async function renderWiz() {
   const typing = box.contains(document.activeElement) && document.activeElement.matches('input,textarea');
   if (typing && box.dataset.wstep === d.step && d.step !== 'look') return;
   box.dataset.wstep = d.step; box.dataset.aid = d.aid || ''; $('#onb').hidden = false;
-  ({ job: wJob, name: wName, look: wLook, voice: wVoice, connect: wConnect, snapchat: wSnap, warmup: wWarm, brief: wBrief }[d.step] || wJob)(box, d);
+  await ({ job: wJob, name: wName, look: wLook, voice: wVoice, connect: wConnect, snapchat: wSnap, warmup: wWarm, brief: wBrief }[d.step] || wJob)(box, d);   // await: wLook fills the box after a fetch
+  if (!S.wiz || box.dataset.wstep !== d.step) return;
+  box.querySelector('#w-close')?.remove();
   box.insertAdjacentHTML('afterbegin', '<button type="button" id="w-close" aria-label="Close" title="Close">×</button>');
   const c = $('#w-close'); if (c) c.onclick = closeWizard;
   const i = WSTEPS.indexOf(d.step), btns = box.querySelector(':scope > .btns');
