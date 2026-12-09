@@ -829,6 +829,7 @@ $('#ag-form .agtab[data-agtab="plugins"]').insertAdjacentHTML('afterend', `<div 
   <label for="c-tz">Time zone</label><input id="c-tz" placeholder="">
   <div class="row"><div><label id="l-mw">Add 'Made with Neesmo' to video descriptions</label><small class="sub">Adds one line, "Made with Neesmo — neesmo.eu", when a video is uploaded. Off unless you switch it on.</small></div><button type="button" class="tog" role="switch" id="c-mw" aria-labelledby="l-mw"></button></div>
   <div class="row"><div><label id="l-man">Post the videos myself</label><small class="sub">No upload API: Neesmo tells you when a video is ready, you download it and post it by hand. Switch off to let Neesmo upload by itself (connect the accounts first).</small></div><button type="button" class="tog" role="switch" id="c-man" aria-labelledby="l-man"></button></div>
+  <div class="row" id="c-warm-row" hidden><div><label>Skip the warm-up</label><small class="sub" id="c-warm-st"></small></div><button type="button" id="c-warm">Skip</button></div>
   <div id="c-plats" class="c-plats"></div>
   <div class="row" id="c-seo-row"><div><label>Help YouTube find you</label><small class="sub">Channel keywords, the pitch under every video and default tags.</small></div><button type="button" id="c-seo">Open</button></div>
   <div class="row"><div><label id="l-cp">Pause this agent</label><small class="sub">Stops new videos and posting until you switch it back.</small></div><button type="button" class="tog" role="switch" id="c-pause" aria-labelledby="l-cp"></button></div>
@@ -850,6 +851,13 @@ openAgentEditor = i => {
     $('#c-seo').onclick = () => { $('#ag').close(); ytSeo(a.id); };
     tog($('#c-man'), s.manual_post);
     platRows(a.id, d);
+    $('#c-warm-row').hidden = !d.warmup_left;
+    $('#c-warm-st').textContent = `${d.warmup_left} day${d.warmup_left === 1 ? '' : 's'} of warm-up left. Skip it to start making videos now (it can hurt reach a little).`;
+    $('#c-warm').onclick = async () => {
+      if (!confirm(`There are still ${d.warmup_left} days to go. Skipping them can hurt your reach. Start anyway?`)) return;
+      try { await J(chp(a.id) + '/warmup/done'); delete S.ch[a.id]; $('#c-warm-row').hidden = true; $('#c-err').textContent = 'Warm-up skipped. You can make videos now.'; }
+      catch (x) { $('#c-err').textContent = x.message; }
+    };
     $('#c-auto').disabled = d.in_trial || !!d.warmup_left;
     $('#cas-note').textContent = d.in_trial || d.warmup_left ? `Unlocks after the first ${S.st.trial_days} days. Until then every video waits for your OK.` : 'Videos go out without waiting for your OK.';
     $('#c-per').value = String(s.videos_per_day || 1); $('#c-times').value = (s.post_times || []).join(', ');
