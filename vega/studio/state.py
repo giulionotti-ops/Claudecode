@@ -139,6 +139,7 @@ CHANNEL_DEFAULTS = {
     "trial_start": None,                # first video made (ISO date)
     "paused": False,
     "max_fix_rounds": 2,
+    "manual_post": False,               # the owner posts by hand: Neesmo gets the file and text ready, no upload API needed
     "made_with": False,                 # add "Made with Neesmo" to the description when uploading (off unless the owner turns it on)
 }
 
