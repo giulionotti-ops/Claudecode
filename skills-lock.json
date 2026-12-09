@@ -1,36 +1,43 @@
 {
-  "version": 2,
   "skills": {
     "caveman": {
-      "source": "JuliusBrussee/caveman",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/caveman/SKILL.md",
-      "computedHash": ""
+      "source": "JuliusBrussee/caveman",
+      "sourceType": "github"
     },
     "moneyprinterturbo-video": {
-      "source": "harry0703/MoneyPrinterTurbo",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "docs/skill/SKILL.md",
-      "computedHash": ""
+      "source": "harry0703/MoneyPrinterTurbo",
+      "sourceType": "github"
+    },
+    "music-production": {
+      "commit": "6afdda4ad7f9dd0fb001709c075c22a7a1f3bb78",
+      "computedHash": "0e7f8d2f53963c6d9b3401a1540d8e55fb21912bfa6f85312e2aa389be1d4ac3",
+      "skillPath": "skills/music-production/SKILL.md",
+      "source": "owoevan-dev/music-skill",
+      "sourceType": "github"
     },
     "sound-effects": {
-      "source": "owoevan-dev/sfx-skill",
       "commit": "56d2136d2f794402feefa82786bc94a0e02bf73f",
-      "sourceType": "github",
+      "computedHash": "a438a43ba486be450507f0e091061ee1ab6561ccdce3d233ac2cd6dc98fc9784",
       "skillPath": "skills/sound-effects/SKILL.md",
-      "computedHash": "a438a43ba486be450507f0e091061ee1ab6561ccdce3d233ac2cd6dc98fc9784"
+      "source": "owoevan-dev/sfx-skill",
+      "sourceType": "github"
     },
     "task-observer": {
-      "source": "rebelytics/one-skill-to-rule-them-all",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "SKILL.md",
-      "computedHash": ""
+      "source": "rebelytics/one-skill-to-rule-them-all",
+      "sourceType": "github"
     },
     "voicestudio": {
-      "source": "debpalash/VoiceStudio",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/voicestudio/SKILL.md",
-      "computedHash": ""
+      "source": "debpalash/VoiceStudio",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

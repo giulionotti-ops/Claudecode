@@ -55,3 +55,11 @@ bash shorts/setup.sh
 if ! command -v graphify >/dev/null 2>&1; then
   uv tool install graphifyy
 fi
+
+# music-production skill (in .claude/skill-library): config + lite banks live in ~/.music-skill.
+# Never download here (slow); just point at the config or print a hint.
+if [ -f "$HOME/.music-skill/local-config.studio.json" ]; then
+  [ -n "${CLAUDE_ENV_FILE:-}" ] && echo "export MUSIC_SKILL_CONFIG=$HOME/.music-skill/local-config.studio.json" >> "$CLAUDE_ENV_FILE"
+else
+  echo "music skill not installed in this container: run 'bash .claude/hooks/music-setup.sh' (about 4 GB, several minutes) before making music."
+fi
