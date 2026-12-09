@@ -184,6 +184,30 @@
    "source": "neesmo"
   },
   {
+   "id": "pink-dream",
+   "name": "Pink Dream",
+   "skill": "neesmo-pink-dream",
+   "look": "Dreamy pastel pink meadow photo world with frosted-glass UI cards and keys, glowing orange sparkle orb, iridescent bubbles, glossy 3D pink stars, mixed type (heavy dark sans, red italic serif in a selection box, red script payoff, mono pill) and a glitch cut to black.",
+   "best_for": "social media tips, apps and AI, lifestyle, beauty, dreamy 'what if' hooks",
+   "preview": "styles/pink-dream.webp",
+   "formats": [
+    "short"
+   ],
+   "source": "neesmo"
+  },
+  {
+   "id": "off-trend",
+   "name": "Off-Trend",
+   "skill": "neesmo-off-trend",
+   "look": "Fast-cut motion graphics: glowing orange and crimson gradient stages with halftone dot grids, a crisp pixel-art character that bursts into pixels, a lit voxel 3D room, and simple white Inter text with one red accent word.",
+   "best_for": "creator and self-improvement stories, motivation, tech and internet culture, punchy opinion hooks",
+   "preview": "styles/off-trend.webp",
+   "formats": [
+    "short"
+   ],
+   "source": "neesmo"
+  },
+  {
    "id": "archive-lighttable",
    "name": "Archive lighttable",
    "look": "Old archive photos and scans laid out on a glowing light table.",
