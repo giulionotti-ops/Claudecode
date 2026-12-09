@@ -252,7 +252,9 @@ def _status() -> dict:
         except ValueError as e:
             return {"state": "invalid", "error": str(e)}
     if not PRODUCT:
-        return {"state": "owner"}
+        if _edition() != "director":   # the owner's own copy has every studio
+            _set_edition("director")
+        return {"state": "owner", "edition": "director"}
     return {"state": "locked"}
 
 

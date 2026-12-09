@@ -325,7 +325,7 @@ function wConnect(box, d) {
   }
   box.innerHTML = html + `<p class="err" id="onb-err"></p><div class="btns"><button type="button" class="main" id="ob-next">${(plats.includes('youtube') ? c.youtube : true) && (plats.includes('instagram') ? c.instagram : true) ? 'Continue' : 'Skip'}</button></div>`;
   wireGuides(box, renderWiz);
-  $('#ob-next').onclick = () => wstep('snapchat');
+  $('#ob-next').onclick = () => wstep(plats.includes('instagram') ? 'snapchat' : 'warmup');   // Snapchat tip only for socials agents
 }
 
 function wSnap(box) {
