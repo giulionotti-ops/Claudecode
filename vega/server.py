@@ -334,10 +334,10 @@ async def local_names_only(request: Request, call_next):
 
 @app.middleware("http")
 async def require_license(request: Request, call_next):
-    """A product copy whose trial ended keeps its settings, license and guide pages, but stops doing work."""
+    """A product copy with no working key keeps its settings, license and guide pages, but stops doing work."""
     if license.PRODUCT and request.method == "POST" and _PAID.match(request.url.path) \
             and not await asyncio.to_thread(license.allowed):
-        return JSONResponse({"detail": "Your Neesmo trial has ended. Add a key in Settings → License."}, status_code=402)
+        return JSONResponse({"detail": "Neesmo needs a license key. Add yours in Settings → License."}, status_code=402)
     return await call_next(request)
 
 

@@ -106,7 +106,7 @@ def _reviews(aid: str, review, notify) -> None:
                 notify("important", "Your first video is ready",
                        "From now on I learn from what you ask. Every time you approve a video, ask for changes or "
                        "reject one, those notes shape the next script - so while you are still approving each video "
-                       "in the trial, the videos keep getting closer to what you want.", {"agent": aid})
+                       "in the first week, the videos keep getting closer to what you want.", {"agent": aid})
             review(aid, v)
             channel.update_video(aid, v["id"], review_sent=state.now().isoformat(timespec="seconds"))
 
@@ -139,7 +139,7 @@ def _trial(aid: str, notify) -> None:
     c = state.channel(aid)
     if c.get("trial_start") and not state.in_trial(aid) and not c.get("auto_schedule") and not c.get("auto_schedule_asked"):
         state.save_channel(aid, auto_schedule_asked=True)
-        notify("auto_schedule", "Trial week done",
+        notify("auto_schedule", "First week done",
                "The first week went well. Can I schedule new videos by myself from now on? You can change this any time.",
                {"agent": aid})
 

@@ -368,7 +368,11 @@ html.robot.night:not(#z):not(#y) .chd .roles span:not(.on) { background: none; }
 #setup-card .sc-x { min-width: 44px; min-height: 44px; margin: -10px -10px -10px 0; background: none; border: 0; cursor: pointer; font-size: 16px; }
 #setup-card .sc-bar { height: 6px; border-radius: 3px; background: var(--dim); margin: 4px 0 8px; overflow: hidden; } #setup-card .sc-bar i { display: block; height: 100%; background: var(--c); }
 #setup-card ul { list-style: none; margin: 0; padding: 0; } #setup-card li { min-height: 44px; display: flex; align-items: center; }
-#setup-card li.ok { opacity: .6; } #setup-card li button { width: 100%; min-height: 44px; text-align: left; background: none; border: 0; padding: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+#setup-card li.ok { opacity: .6; } #setup-card li + li { margin-top: 6px; }
+#setup-card li button { width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; padding: 0 14px; border-radius: 10px;
+  background: rgba(239,135,70,.14); border: 1px solid rgba(239,135,70,.45); color: inherit; font: inherit; font-weight: 600; cursor: pointer; transition: background .15s; }
+#setup-card li button::after { content: "→"; color: #EF8746; font-weight: 700; }
+#setup-card li button:hover, #setup-card li button:focus-visible { background: rgba(239,135,70,.26); }
 #setup-card .sc-n { margin: 6px 0 0; font-size: 13px; line-height: 1.4; }
 html.night #setup-card { background: rgba(30,23,19,.98); color: #F3E9DF; border-color: rgba(255,255,255,.12); box-shadow: 0 8px 30px rgba(0,0,0,.5); }
 html.night #setup-card .sc-x { color: inherit; } html.night #setup-card .sc-bar { background: rgba(255,255,255,.12); } html.night #setup-card .sc-bar i { background: #EF8746; }

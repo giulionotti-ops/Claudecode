@@ -3,7 +3,7 @@
 A key is "NEESMO-<payload>.<signature>" (base64url): payload JSON like {"id", "plan", "to", "issued"}, signature
 Ed25519 over the payload bytes. Only the seller holds the private key, so no server is needed to check a key.
 
-Every copy is a trial until it has a key. The seller's server holds owner.key: a signed key tied to that one machine.
+There is no free trial: a copy does no work until it has a key. The seller's server holds owner.key: a signed key tied to that one machine.
 Two kinds of key:
 - Store keys (Polar, "NEESMO-YT-..." or "NEESMO-IG-..."): activated once online (one of 2 seats), re-checked weekly,
   30 days of grace offline. Removing the key frees the seat. The prefix says the edition (YT youtube, IG instagram).
@@ -29,7 +29,6 @@ PUBLIC_KEY = "6q10xKeKwpPQR9GmAD5KbimjDo1xa2G28RUclx7oEwI="
 PRIVATE_KEY = Path(os.environ.get("NEESMO_SELLER_KEY", Path.home() / ".config" / "neesmo-seller" / "license_private.pem"))
 DIR = Path(os.environ.get("NEESMO_DIR", Path.home() / ".config" / "neesmo"))
 FILE = DIR / "license.json"
-TRIAL_DAYS = 14
 # Polar sells the keys. The customer-portal license endpoints are public: no secret token ships in the app.
 STORE = os.environ.get("NEESMO_POLAR_API", "https://api.polar.sh") + "/v1/customer-portal/license-keys"
 POLAR_ORG = os.environ.get("NEESMO_POLAR_ORG", "2ebf20eb-accd-49e8-b82d-bba9486ddaa6")   # keys from other Polar shops are refused
@@ -40,7 +39,6 @@ RECHECK_DAYS, GRACE_DAYS = 7, 30
 _STOREKEY = re.compile(r"^NEESMO-(YT|IG)-[0-9A-Za-z-]{8,}$", re.I)   # Polar keys: prefix per edition, no "." (signed keys have one)
 EDITION_OF = {"YT": "youtube", "IG": "instagram"}
 OWNER_FILE = DIR / "owner.key"
-MARK = Path.home() / ".local" / "state" / "neesmo" / "first"   # second copy of the trial start, outside the settings folder
 
 
 def _host() -> str:
@@ -255,29 +253,7 @@ def _status() -> dict:
             return {"state": "invalid", "error": str(e)}
     if not PRODUCT:
         return {"state": "owner"}
-    left = TRIAL_DAYS - _age(_first_run(d))
-    return {"state": "trial" if left > 0 else "expired", "days_left": max(0, left)}
-
-
-def _first_run(d: dict) -> str:
-    """The day the trial began: the earliest of the two saved copies, so deleting one does not restart it."""
-    days = []
-    for v in (d.get("first_run"), MARK.read_text().strip() if MARK.is_file() else None):
-        try:
-            days.append(datetime.date.fromisoformat(v).isoformat())
-        except (TypeError, ValueError):
-            pass
-    first = min(days) if days else _today()
-    if d.get("first_run") != first:
-        d["first_run"] = first
-        _save(d)
-    try:
-        if not MARK.is_file() or MARK.read_text().strip() != first:
-            MARK.parent.mkdir(parents=True, exist_ok=True)
-            MARK.write_text(first)
-    except OSError:
-        pass
-    return first
+    return {"state": "locked"}
 
 
 def activate(key: str) -> dict:
@@ -342,8 +318,8 @@ def remove() -> dict:
 
 
 def allowed() -> bool:
-    """False only for a product copy whose trial ended with no working key."""
-    return status()["state"] in ("owner", "licensed", "trial")
+    """False for a product copy with no working key."""
+    return status()["state"] in ("owner", "licensed")
 
 
 def issue(plan: str, to: str, expires: str | None = None, host: str = "", edition: str = "") -> str:
@@ -391,13 +367,7 @@ if __name__ == "__main__":
         except ValueError:
             pass
         import tempfile
-        t = Path(tempfile.mkdtemp()); FILE = t / "license.json"; MARK = t / "mark"
-        old = (datetime.date.today() - datetime.timedelta(days=20)).isoformat()
-        assert _first_run({}) == _today()
-        MARK.write_text(old); FILE.unlink()
-        assert _first_run({}) == old and json.loads(FILE.read_text())["first_run"] == old
-        MARK.unlink()
-        assert _first_run(_load()) == old and MARK.read_text() == old
+        t = Path(tempfile.mkdtemp()); FILE = t / "license.json"
         bad = k[:-4] + ("AAAA" if not k.endswith("AAAA") else "BBBB")
         for b in (bad, "hello", "NEESMO-x.y"):
             try:

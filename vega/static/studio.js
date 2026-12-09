@@ -385,7 +385,7 @@ async function setupCard() {
   const first = (S.st.channels || [])[0];
   const steps = [
     { t: 'Install Neesmo', ok: true },
-    { t: 'Start your free trial', ok: ['trial', 'licensed', 'owner'].includes(l.state), go: () => { if ($('#pop-s').hidden) $('#gear').click(); showTab('license'); } },
+    { t: 'Add your license key', ok: ['licensed', 'owner'].includes(l.state), go: () => { if ($('#pop-s').hidden) $('#gear').click(); showTab('license'); } },
     { t: 'Connect your channel', ok: linked, go: () => window.studioNewAgent() },
     { t: 'Make your own style or character', ok: localStorage.getItem('neesmo-own-style') === '1', go: () => first ? openChd(first) : window.studioNewAgent() },
     { t: 'Make your first video', ok: made, go: () => first ? openChd(first) : window.studioNewAgent() }];
@@ -413,7 +413,7 @@ async function openChd(id, soft) {
   const a = (lastAgents || []).find(x => x.id === id) || { name: id };
   dlg.style.setProperty('--a', AGENT_COLORS[id] || 'var(--c)');
   const c = d.counts || {}, s = d.settings || {}, r = d.running || {}, st = d.stats || {};
-  const sub = d.warmup_left ? `Warm-up: ${d.warmup_left} days left` : d.in_trial ? `Trial week: every video waits for your OK` : s.auto_schedule ? 'Schedules by itself' : 'Every video waits for your OK';
+  const sub = d.warmup_left ? `Warm-up: ${d.warmup_left} days left` : d.in_trial ? `First week: every video waits for your OK` : s.auto_schedule ? 'Schedules by itself' : 'Every video waits for your OK';
   const vids = (d.videos || []).slice().reverse();
   if (soft && document.activeElement?.closest?.('#chd form, #chd-kick')) return;   // don't redraw under typing
   box.innerHTML = `<header><div><h2 id="chd-t">${esc(a.name)}</h2><small>${esc(sub)}${s.paused ? ' · paused' : ''}${d.warmup_left ? ' · <a href="#" id="chd-skipw">end warm-up</a>' : ''}</small></div>
@@ -643,7 +643,7 @@ openAgentEditor = i => {
     showBrand(a, d);
     tog($('#c-auto'), s.auto_schedule); tog($('#c-pause'), s.paused); tog($('#c-mw'), s.made_with);
     $('#c-auto').disabled = d.in_trial || !!d.warmup_left;
-    $('#cas-note').textContent = d.in_trial || d.warmup_left ? `Unlocks after the ${S.st.trial_days}-day trial week. Until then every video waits for your OK.` : 'Videos go out without waiting for your OK.';
+    $('#cas-note').textContent = d.in_trial || d.warmup_left ? `Unlocks after the first ${S.st.trial_days} days. Until then every video waits for your OK.` : 'Videos go out without waiting for your OK.';
     $('#c-per').value = String(s.videos_per_day || 1); $('#c-times').value = (s.post_times || []).join(', ');
     $('#c-tz').value = s.timezone || ''; $('#c-tz').placeholder = Intl.DateTimeFormat().resolvedOptions().timeZone; $('#c-err').textContent = '';
   }).catch(() => {});

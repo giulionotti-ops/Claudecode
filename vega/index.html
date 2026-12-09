@@ -1879,18 +1879,16 @@ $('#ag-del').onclick = async () => {
   if (await saveAgents(agCfg.agents.filter((_, i) => i !== agEdit))) { $('#ag').close(); if ($('#report').open) $('#report').close(); }
 };
 // ── remembered devices (only when login is on) ──
-window.licenseNote = l => l.state === 'trial' && l.days_left <= 3
-  ? `Your trial ends in ${l.days_left} day${l.days_left === 1 ? '' : 's'}. Your styles, characters and videos stay saved — add a key to keep making.`
-  : l.state === 'expired' ? 'Your trial has ended. Everything you made is still here and saved. Add a key to keep making videos.' : '';
+window.licenseNote = l => l.state === 'locked' ? 'Add your license key to start making videos. It came with your download email.' : '';
 function showLicense(l) {
   const txt = { owner: 'Owner copy · no key needed', licensed: `Licensed · ${l.plan || 'pro'}${l.to ? ' · ' + l.to : ''}${l.expires ? ' · until ' + l.expires : ''}`,
-    trial: `Trial · ${l.days_left} day${l.days_left === 1 ? '' : 's'} left`, expired: 'Trial ended · add a key', invalid: 'Key problem: ' + (l.error || '') };
+    locked: 'No key yet · add your key', invalid: 'Key problem: ' + (l.error || '') };
   $('#lic-state').textContent = txt[l.state] || l.state;
   $('#lic-note').textContent = window.licenseNote(l);
   $('#to-license').hidden = l.state === 'owner';
   if (l.state === 'owner' && settingsTab === 'license' && !$('#pop-s').hidden) showTab('system');
   if (l.state === 'licensed' && /early/.test(l.plan || '')) $('#lic-state').textContent += ' · thank you for backing Neesmo early. Every update is yours, free.';
-  const buy = $('#lic-buy'); buy.hidden = !l.buy || !['trial', 'expired', 'invalid'].includes(l.state); if (l.buy) buy.href = l.buy;
+  const buy = $('#lic-buy'); buy.hidden = !l.buy || !['locked', 'invalid'].includes(l.state); if (l.buy) buy.href = l.buy;
   $('#lic-form').hidden = l.state === 'owner' || l.state === 'licensed'; $('#lic-rm').hidden = l.state !== 'licensed' && l.state !== 'invalid';
 }
 async function loadLicense() { try { showLicense(await (await api('/api/license')).json()); } catch { $('#lic-state').textContent = 'unknown'; } }
