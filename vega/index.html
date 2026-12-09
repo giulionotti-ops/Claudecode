@@ -493,6 +493,12 @@
     html.robot body:has(#agents-r:empty) #agents-l .card.agent .st { font-size: 12.5px; }
     html.robot body:has(#agents-r:empty) #agents-l .card.agent .mono-a { display: grid; top: 50%; translate: 0 -50%; width: 44px; height: 44px; font-size: 20px; }
   }
+  /* desktop: the lone agent card spans the whole row (no "+ New channel agent" card next to it) */
+  @media (min-width: 901px) and (min-height: 501px) {
+    html.robot body:has(#agents-r:empty) #agents-l .card.agent { flex: 1 1 100%; max-width: none; min-height: 112px; display: flex; flex-direction: column; justify-content: center; padding-right: 72px; }
+    html.robot body:has(#agents-r:empty) #agents-l .card.agent b { font-size: 28px !important; }
+    html.robot body:has(#agents-r:empty) #agents-l .card.agent .mono-a { display: grid; top: 50%; translate: 0 -50%; width: 46px; height: 46px; font-size: 21px; }
+  }
   /* phone turned sideways: short screen. NEESMO top left, robot on the right under the top bar, cards in two rows over its legs, chat uses the full height */
   @media (orientation: landscape) and (max-height: 500px) {
     html.robot { --sl: max(16px, env(safe-area-inset-left)); --sr: max(16px, env(safe-area-inset-right)); --bw: min(40vw, calc((100dvh - 60px) * .896)); }
