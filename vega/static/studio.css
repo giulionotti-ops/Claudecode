@@ -415,3 +415,13 @@ html.robot.night:not(#z) #onb button.busy { color: #0d1712; }
 .chd .vp-row span small { display: block; opacity: .7; color: inherit; font-weight: 400; } .chd .vp-row audio { height: 34px; max-width: 220px; }
 .chd .vp-row.on b:first-child { color: #2F8F5B; } .chd .vp-ok { color: #2F8F5B; white-space: nowrap; }
 @media (max-width: 640px) { .chd .vp-row { grid-template-columns: 1fr auto; } .chd .vp-row audio { grid-column: 1 / -1; max-width: none; width: 100%; } }
+/* Channel settings: one row per platform; a platform outside this edition shows locked */
+.c-plats .c-plat label { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.c-plats .pl { width: 18px; height: 18px; border-radius: 5px; flex: none; }
+.c-plats .pl.yt { background: #FF0033; } .c-plats .pl.ig { background: linear-gradient(45deg, #FEDA75, #FA7E1E 30%, #D62976 60%, #962FBF 85%, #4F5BD5); }
+.c-plats .okc { color: #14A97A; }
+.c-plats .lk { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: rgba(239,135,70,.16); color: #C9652A; }
+.c-plats .locked > div { opacity: .62; } .c-plats .locked .pl { filter: grayscale(1); }
+.c-plats .locked a.btn { display: inline-block; padding: 8px 14px; border-radius: 99px; background: #EF8746; color: #fff; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.c-plats [data-addp] { white-space: nowrap; }
+.c-plats .c-perr { color: #D9453B; font-size: 13px; margin: 4px 0 0; } .c-plats .c-perr:empty { display: none; }
