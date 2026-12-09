@@ -149,6 +149,19 @@ function guide(l, ok, start = 1) {
   const steps = ok || !l.steps ? '' : `<ol start="${start}">${l.steps.map(x => `<li>${lnk(x)}</li>`).join('')}</ol>`;
   return `<div class="guide${ok ? ' done' : ''}"><b>${esc(l.title)}</b>${steps}${act}</div>`;
 }
+// A fetch button that fills with Neesmo green while it works. Fast start (the plain look), then a slow climb while
+// the Claude helper searches; once it slows down a light pulse runs from the left edge to the fill, so it reads as alive.
+function busyBar(b) {
+  b.classList.add('busy'); b.disabled = true;
+  const t0 = Date.now();
+  const tick = () => { const s = (Date.now() - t0) / 1000;
+    const p = s < 3 ? 30 * s / 3 : 30 + 62 * (1 - Math.exp(-(s - 3) / 25));
+    b.style.setProperty('--p', p.toFixed(1) + '%'); b.classList.toggle('stall', s > 8); };
+  tick(); const iv = setInterval(tick, 400);
+  return ok => { clearInterval(iv); b.classList.remove('stall');
+    if (ok) { b.style.setProperty('--p', '100%'); return; }
+    b.classList.remove('busy'); b.style.removeProperty('--p'); b.disabled = false; };
+}
 function wireGuides(box, onDone) {
   const err = t => { const e = box.querySelector('#onb-err') || box.querySelector('.err'); if (e) e.textContent = t || ''; };
   const A = () => encodeURIComponent(box.dataset.aid || '');
@@ -163,8 +176,9 @@ function wireGuides(box, onDone) {
         clearInterval(S.gh); let n = 0;
         S.gh = setInterval(async () => { if (++n > 150) return clearInterval(S.gh); try { const st = await G('/state'); if (st.connectors.github) { clearInterval(S.gh); refresh(); } } catch {} }, 4000);
       } else if (b.dataset.act === 'yt-claude') {
-        const t = b.textContent; b.textContent = 'Asking Claude…';
-        const r = await J('/keys/google/fetch', {}).finally(() => { b.textContent = t; });
+        const t = b.textContent; b.textContent = 'Asking Claude…'; const done = busyBar(b);
+        const r = await J('/keys/google/fetch', {}).catch(x => ({ ok: false, msg: x.message }));
+        done(r.ok); b.textContent = r.ok ? '✓ Found it' : t;
         if (!r.ok) throw new Error(r.msg);
         b.insertAdjacentHTML('afterend', `<p>✓ Found in <code>${esc(r.where)}</code> and it works.</p>`);
         await new Promise(res => setTimeout(res, 1200)); await after();
@@ -341,14 +355,15 @@ function wVoice(box) {
     el.innerHTML = `<b>ElevenLabs</b><p>${r.error ? esc(r.error) + ' ' : ''}Have a paid ElevenLabs account? Paste your API key (elevenlabs.io › Profile › API keys). It stays on this computer.</p>
       <input id="vo-el-k" type="password" placeholder="ElevenLabs API key" autocomplete="off">
       <div class="btns"><button type="button" id="vo-el-f" title="Neesmo asks Claude where the key is, checks it and goes on">It's already on Claude: fetch it</button><button type="button" id="vo-el-c">Connect ElevenLabs</button></div>`;
-    $('#vo-el-f').onclick = async e => { const b = e.target; b.disabled = true; err(''); b.textContent = 'Asking Claude…';
+    $('#vo-el-f').onclick = async e => { const b = e.target; err(''); b.textContent = 'Asking Claude…'; const done = busyBar(b);
       try {
-        const r = await J('/keys/elevenlabs/fetch', {});
+        const r = await J('/keys/elevenlabs/fetch', {}).catch(x => ({ ok: false, msg: x.message }));
+        done(r.ok);
         if (!r.ok) throw new Error(r.msg);
         const v = (r.voices || [])[0]; if (!v) throw new Error('The key works, but this ElevenLabs account has no voices yet.');
         el.innerHTML = `<b>ElevenLabs <small>✓ key found</small></b><p>Found in <code>${esc(r.where)}</code> and it works. Using the voice <b>${esc(v.name)}</b>: you can change it with Back.</p>`;
         setTimeout(() => send(form({ mode: 'elevenlabs', voice_id: v.id, voice_name: v.name })), 1400);
-      } catch (x) { err(x.message); b.disabled = false; b.textContent = "It's already on Claude: fetch it"; } };
+      } catch (x) { err(x.message); done(false); b.textContent = "It's already on Claude: fetch it"; } };
     $('#vo-el-c').onclick = async e => { e.target.disabled = true; err('');
       try { paintEl(await J('/elevenlabs', { key: $('#vo-el-k').value.trim() })); } catch (x) { err(x.message); e.target.disabled = false; } };
   };

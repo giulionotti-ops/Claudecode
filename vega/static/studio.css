@@ -401,3 +401,11 @@ html.robot.night:not(#z) #onb #w-close:not(#z) { background: rgba(255,255,255,.1
 #onb select { font: inherit; font-size: max(16px, 1em); padding: 9px 10px; border-radius: 10px; border: 1px solid var(--dim); background: rgba(255,255,255,.6); color: inherit; width: 100%; }
 #onb code { font: 12px var(--mono); overflow-wrap: anywhere; }
 #onb .g-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } #onb .g-row input[type=file] { flex: 1 1 220px; width: auto; }
+
+/* fetch-key button: fills with Neesmo green while Claude looks; light pulse sweeps over the fill once it slows */
+#onb button.busy:not(#z) { position: relative; overflow: hidden; isolation: isolate; opacity: 1; cursor: progress; }
+#onb button.busy::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--p, 0%); background: #14E2A1; z-index: -1; transition: width .4s linear; }
+#onb button.busy.stall::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--p, 0%); z-index: -1; transition: width .4s linear;
+  background: linear-gradient(90deg, transparent, #9FF8D8 50%, transparent) no-repeat; background-size: 45% 100%; animation: nfpulse 1.3s ease-in-out infinite; }
+@keyframes nfpulse { from { background-position: -82% 0; } to { background-position: 182% 0; } }
+html.robot.night:not(#z) #onb button.busy { color: #0d1712; }
