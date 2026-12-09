@@ -446,8 +446,10 @@ function wBrief(box, d) {
 }
 // ---- after the agent is made (YouTube jobs): the 3 settings that tell a new channel's algorithm who it is for
 const csv = t => t.split(/[,\n]/).map(x => x.trim()).filter(Boolean);
+// #onb is a plain overlay: an open modal window (agent dashboard, settings) would sit on top of it and hide it.
+const onbFront = () => document.querySelectorAll('dialog[open]').forEach(d => d.close());
 async function ytSeo(aid) {
-  S.seo = aid; const box = $('#onb-b'); box.dataset.step = 'seo'; $('#onb').hidden = false;
+  onbFront(); S.seo = aid; const box = $('#onb-b'); box.dataset.step = 'seo'; $('#onb').hidden = false;
   box.innerHTML = `<h2>Help YouTube find you</h2><p>Writing suggestions from your brief…</p>`;
   let d; try { d = await G(chp(aid) + '/ytseo'); } catch (x) { d = { keywords: [], description: '', tags: [] }; }
   if (S.seo !== aid) return;
@@ -482,7 +484,7 @@ window.studioYtSeo = ytSeo;
 
 // ---- connect an agent's accounts after it was made (from Settings › Channel), e.g. to switch from posting by hand to automatic
 async function connectLater(aid) {
-  S.seo = aid; const box = $('#onb-b'); box.dataset.step = 'connect-later'; box.dataset.aid = aid; $('#onb').hidden = false;
+  onbFront(); S.seo = aid; const box = $('#onb-b'); box.dataset.step = 'connect-later'; box.dataset.aid = aid; $('#onb').hidden = false;
   let d; try { d = await G(chp(aid)); } catch (x) { return say(x.message, 'vega'); }
   if (S.seo !== aid) return;
   const g = S.st.guides || {}, c = d.accounts || {}, plats = d.platforms || [], man = d.settings?.manual_post;
