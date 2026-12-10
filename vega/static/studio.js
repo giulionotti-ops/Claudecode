@@ -235,10 +235,10 @@ function vIntro(box) {
 // Pinterest login (optional): neesmo searches Pinterest for reference images when a video needs more,
 // or when you ask for a video without giving an image. Skipped? Settings › System › Pinterest.
 function pinForm(done, skip) {
-  return `<label>Pinterest email or username<input data-in="pin-e" type="text" autocomplete="username" spellcheck="false"></label>
-    <label>Pinterest password<input data-in="pin-p" type="password" autocomplete="current-password"></label>
+  return `<div class="lform"><label>Email or username<input data-in="pin-e" type="text" autocomplete="username" spellcheck="false"></label>
+    <label>Password<input data-in="pin-p" type="password" autocomplete="current-password"></label>
     <p class="err" data-pin-err hidden></p>
-    <div class="btns">${skip ? `<button type="button" data-pin="skip">${skip}</button>` : ''}<button type="button" class="main" data-pin="save">${done}</button></div>`;
+    <div class="btns">${skip ? `<button type="button" data-pin="skip">${skip}</button>` : ''}<button type="button" class="main" data-pin="save">${done}</button></div></div>`;
 }
 function pinWire(root, after) {
   root.querySelectorAll('[data-pin]').forEach(b => b.onclick = async () => {
@@ -991,13 +991,13 @@ async function paintLogins() {
 }
 
 function hfForm() {
-  return `<p>A <b>free</b> Hugging Face account (no subscription) lets Hunyuan3D paint each creature itself, faces included: about one textured creature a day.</p>
+  return `<div class="lform"><p>A <b>free</b> Hugging Face account (no subscription) lets Hunyuan3D paint each creature itself, faces included: about one textured creature a day.</p>
     <ol><li>Make an account on <a href="https://huggingface.co/join" target="_blank" rel="noopener">huggingface.co</a>.</li>
     <li>Settings › Access Tokens › New token, type <b>Read</b>.</li>
     <li>Paste it below (it is saved on this server in <code>~/.env</code> as <code>HF_TOKEN</code> and never shown again), or save that line in <code>~/.env</code> yourself and press Check.</li></ol>
     <label>Read token<input data-in="hf-t" type="password" autocomplete="off" spellcheck="false" placeholder="hf_…"></label>
     <p class="err" data-hf-err hidden></p>
-    <div class="btns"><button type="button" data-hf="check">Check</button><button type="button" class="main" data-hf="save">Save</button></div>`;
+    <div class="btns"><button type="button" data-hf="check">Check</button><button type="button" class="main" data-hf="save">Save</button></div></div>`;
 }
 function hfWire(root, after) {
   root.querySelectorAll('[data-hf]').forEach(b => b.onclick = async () => {
