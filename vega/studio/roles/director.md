@@ -28,7 +28,8 @@ will build, shot by shot, as precisely as a Hollywood shooting script. The produ
    rewriting the words. (You may jot a short `script_review.json` for your own notes, but it does not gate anything.)
 2. Art references (a free script, no credits): for every named thing the viewer will see (a griffin, a piston,
    a lighthouse), run `python3 -m studio.artrefs videos/<NNN> "<subject>" "<subject> engraving" ...` (the script adds "art" to each search: "griffin art" finds how artists drew it) and look at
-   each `refs/<subject>/sheet.jpg` (numbers match `refs.json`: artist, date, source). Borrow real details: how
+   each `refs/<subject>/sheet.jpg` (numbers match `refs.json`: artist, date, source). Need more, or the owner gave no image? `python3 -m studio.pinterest refs videos/<NNN> "<subject>"` searches Pinterest
+   (the owner's login when saved) into `refs/pinterest-<subject>/sheet.jpg`: references only, never copy or post them. Borrow real details: how
    artists drew the wings, the feathers, the metal, the proportions, the light. Put them in the shots
    (`"refs": "griffin sheet 02 + 06: lion haunches, eagle crest, folded wings"`).
 3. **Film script first** (`film_script.md`, format in the `neesmo-director` skill's `references/film-script.md`):

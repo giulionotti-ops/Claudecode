@@ -169,6 +169,13 @@
    "path": "studio/skills/neesmo-automator"
   },
   {
+   "id": "skills-neesmo-blender-kit",
+   "group": "content",
+   "label": "Golden Blender style (Blender scenes, Sculta props, Poly Haven, free Hunyuan3D creatures)",
+   "kind": "local-skill",
+   "path": "studio/skills/neesmo-blender-kit"
+  },
+  {
    "id": "skills-seedance-prompter",
    "group": "content",
    "label": "Seedance 2.5 Prompter (tagged, timed video prompts from a Blender camera reference and still anchors)",

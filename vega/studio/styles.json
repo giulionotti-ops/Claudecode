@@ -54,6 +54,18 @@
    "source": "neesmo"
   },
   {
+   "id": "blender-gold",
+   "name": "Golden Blender",
+   "skill": "neesmo-blender-kit",
+   "look": "Story clips built in Blender under an old gold sun: strong saturated paint, matte surfaces, light haze near the ground; creatures from a character sheet, carved props, real plants. You OK the stills before the full render.",
+   "best_for": "legends, myths, creatures, temples and old places, fables",
+   "preview": "styles/blender-gold.webp",
+   "formats": [
+    "short"
+   ],
+   "source": "neesmo"
+  },
+  {
    "id": "vox-explainer",
    "name": "Vox-style explainer",
    "skill": "vox-explainer-skill",

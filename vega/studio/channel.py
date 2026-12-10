@@ -201,7 +201,34 @@ def role_dir(aid: str, role: str) -> Path:
         if not (link.is_symlink() or link.exists()):
             link.symlink_to(Path("..") / ".." / name)
     _link(r, list(dict.fromkeys(x for g in ROLE_GROUPS[role] for x in SKILL_GROUPS[g])))
+    if role in ("producer", "editor"):
+        _link_engine(r, read_json(d / "neesmo" / "style.json", {}).get("engine"))
     return r
+
+
+def _link_engine(r: Path, engine: str | None) -> None:
+    """The style's engine skill (style.json `engine`) belongs to whoever builds the picture. Style skills ship
+    in vega/studio/skills; the kit's installed copy wins when there is one."""
+    if not engine or "/" in engine:
+        return
+    sk = r / ".claude" / "skills"
+    for old in sk.iterdir() if sk.exists() else []:   # a style change drops the previous style's engine
+        if old.is_symlink() and old.name != engine and old.name not in SKILLS and \
+                (state.STUDIO / "skills" / old.name).exists():
+            old.unlink()
+    src = next((p for p in (state.KIT / ".claude" / "skills" / engine, state.STUDIO / "skills" / engine)
+                if p.is_dir()), None)
+    link = sk / engine
+    if src and not (link.is_symlink() or link.exists()):
+        sk.mkdir(parents=True, exist_ok=True)
+        link.symlink_to(src.resolve())
+    if engine == "neesmo-blender-kit":   # the kit's Blender subagents + skills (text only), once per role folder
+        if not (r / ".claude" / "agents" / "blender-critic.md").exists():
+            try:
+                from . import blenderkit
+                blenderkit.kit("install-skills", "--project", r)
+            except (Exception, SystemExit):
+                pass
 
 
 def _link_skills(d: Path) -> list[str]:
