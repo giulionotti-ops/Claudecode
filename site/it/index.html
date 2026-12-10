@@ -104,6 +104,32 @@ img{height:auto}
 .tile{border-radius:14px;overflow:hidden;background:#0a3a2c;box-shadow:0 26px 40px -18px rgba(0,0,0,.6)}
 .tile img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
 .tile span{display:block;padding:9px 12px;font-size:13px}
+.tiles>.tile.gb.gb{grid-column:1/-1;width:auto;justify-self:stretch;position:relative;overflow:visible}
+.gb-car{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:14px 14px 0 0;outline:none;touch-action:pan-y}
+.gb-car:focus-visible{box-shadow:inset 0 0 0 3px #f3b562}
+.gb-slides img{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;object-fit:cover;opacity:0;transform:scale(1.06);transition:opacity .9s cubic-bezier(.4,0,.2,1),transform 6s linear}
+.gb-slides img.on{opacity:1;transform:scale(1)}
+.gb-nav{position:absolute;top:50%;width:46px;height:46px;margin-top:-23px;border:0;border-radius:50%;background:rgba(10,30,24,.55);backdrop-filter:blur(6px);color:#fff;cursor:pointer;opacity:0;transition:opacity .3s,transform .3s,background .3s;display:grid;place-items:center}
+.gb-nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.gb-prev{left:14px;transform:translateX(-8px)}.gb-next{right:14px;transform:translateX(8px)}
+.gb-car:hover .gb-nav,.gb-car:focus-within .gb-nav{opacity:1;transform:none}
+.gb-nav:hover{background:rgba(243,181,98,.85);color:#1a0f08}
+.gb-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px}
+.tile .gb-name{display:inline-flex;white-space:nowrap;align-items:center;gap:8px;padding:0;font-size:16px;font-weight:700;position:relative}
+.gb-i{width:20px;height:20px;border-radius:50%;border:1.5px solid currentColor;background:none;color:inherit;font:italic 700 12px/1 Georgia,serif;cursor:help;opacity:.8;transition:opacity .2s,background .2s,color .2s}
+.gb-i:hover,.gb-i:focus-visible,.gb-name.show .gb-i{opacity:1;background:#f3b562;border-color:#f3b562;color:#1a0f08}
+.gb-tip{position:absolute;left:0;white-space:normal;bottom:calc(100% + 12px);width:min(320px,80vw);padding:10px 13px;border-radius:10px;background:#1a0f08;color:#f6ecdf;font:400 13px/1.45 inherit;font-style:normal;box-shadow:0 14px 30px -10px rgba(0,0,0,.6);opacity:0;transform:translateY(6px);pointer-events:none;transition:opacity .25s,transform .25s;z-index:5}
+.gb-name:hover .gb-tip,.gb-i:focus-visible+.gb-tip,.gb-name.show .gb-tip{opacity:1;transform:none}
+.gb-dots{display:flex;gap:8px}
+.gb-dots button{position:relative;width:10px;height:10px;padding:0;border:0;border-radius:6px;background:rgba(255,255,255,.3);cursor:pointer;overflow:hidden;transition:width .45s cubic-bezier(.4,0,.2,1),background .3s}
+.gb-dots button:hover{background:rgba(255,255,255,.55)}
+.gb-dots button.on{width:34px}
+.gb-dots button.on::after{content:"";position:absolute;inset:0;background:#f3b562;transform-origin:left;animation:gbfill var(--gbt,5s) linear forwards}
+.gb.paused .gb-dots button.on::after{animation-play-state:paused}
+@keyframes gbfill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.gb-slides img{transition:opacity .2s;transform:none!important}.gb-dots button.on::after{animation:none;transform:none}}
+@media (hover:none){.gb-nav{opacity:1;transform:none;width:38px;height:38px;margin-top:-19px}}
+
 /* restored sections */
 .h3x{font-family:Archivo;font-style:italic;font-weight:900;font-size:clamp(34px,4.4vw,60px);line-height:.95;margin-bottom:22px}
 .flow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;counter-reset:f}
@@ -259,6 +285,23 @@ img{height:auto}
    <div class="two">
     <div class="card lift" style="--z:30px"><h3>YouTube Studio</h3><p>Un agente del canale con un marketer, un produttore, un supervisore e un analista.</p><ul><li>Scrive, crea, controlla e programma i tuoi video</li><li>Avatar e banner disegnati nello stile che scegli</li><li>Impara dai numeri di ogni video</li></ul></div>
     <div class="card lift" style="--z:50px"><h3>Socials Studio</h3><p>The same crew for one account: each video posts to Instagram Reels and Facebook Reels at once. Snapchat Spotlight: ready to post by hand.</p><ul><li>Scrive, crea, controlla e programma i tuoi post</li><li>Avatar disegnato nello stile che scegli</li><li>Impara dai numeri di ogni post</li></ul></div>
+   </div>
+  </div>
+  <div class="pn b-gr tp t0" data-sec="3">
+   <div class="tiles">
+    <div class="tile lift gb" style="--z:40px">
+     <div class="gb-car" role="region" aria-roledescription="carousel" aria-label="Anteprime Golden Blender" tabindex="0">
+      <div class="gb-slides">
+      <img src="/img/styles/mine/blender-gold/01.webp" alt="Golden Blender: un leone del tempio sotto un sole dorato" width="1280" height="720" decoding="async" fetchpriority="low">
+      <img src="/img/styles/mine/blender-gold/02.webp" alt="Golden Blender: lanterne del tempio e fumo d&#x27;incenso" width="1280" height="720" decoding="async" loading="lazy">
+      <img src="/img/styles/mine/blender-gold/03.webp" alt="Golden Blender: una strada di città costruita in Blender" width="1280" height="720" decoding="async" loading="lazy">
+      <img src="/img/styles/mine/blender-gold/04.webp" alt="Golden Blender: una pagoda sotto la luna" width="1280" height="720" decoding="async" loading="lazy">
+      </div>
+      <button type="button" class="gb-nav gb-prev" aria-label="Anteprima precedente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button type="button" class="gb-nav gb-next" aria-label="Anteprima successiva"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+     </div>
+     <div class="gb-foot"><span class="gb-name">Golden Blender<button type="button" class="gb-i" aria-label="Info su Golden Blender" aria-describedby="gb-tip">i</button><em class="gb-tip" id="gb-tip" role="tooltip">Serve un computer con scheda grafica (GPU). Senza, uno short richiede molte ore. Solo short. Un login gratuito a Hugging Face è facoltativo: colora le creature.</em></span><div class="gb-dots"></div></div>
+    </div>
    </div>
   </div>
   <div class="pn b-gr tp t0" data-sec="3">
@@ -500,6 +543,27 @@ addEventListener('resize',remeasure);addEventListener('load',()=>{if(measure())d
 new ResizeObserver(()=>{if(measure())draw()}).observe(world.querySelector('.hero'));
 document.fonts&&document.fonts.ready.then(()=>{if(measure())draw()});
 measure();frame();
+</script>
+<script>
+(()=>{const g=document.querySelector('.gb');if(!g)return;
+const car=g.querySelector('.gb-car'),ims=[...g.querySelectorAll('.gb-slides img')],dots=g.querySelector('.gb-dots'),nm=g.querySelector('.gb-name');
+const RMO=matchMedia('(prefers-reduced-motion:reduce)').matches,T=5000;let i=0,tm=null,left=T,t0=0,paused=false;
+ims.forEach((im,k)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',im.alt||String(k+1));b.onclick=()=>go(k,true);dots.append(b)});
+const ds=[...dots.children];g.style.setProperty('--gbt',T/1000+'s');
+function show(){ims.forEach((im,k)=>{im.classList.toggle('on',k===i);im.setAttribute('aria-hidden',k!==i)});
+ ds.forEach((d,k)=>{d.classList.remove('on');if(k===i){void d.offsetWidth;d.classList.add('on');d.setAttribute('aria-current','true')}else d.removeAttribute('aria-current')})}
+function arm(ms){clearTimeout(tm);if(RMO||paused)return;t0=Date.now();left=ms;tm=setTimeout(()=>go(i+1),ms)}
+function go(k,user){i=(k+ims.length)%ims.length;show();arm(T)}
+function pause(){if(paused)return;paused=true;g.classList.add('paused');clearTimeout(tm);left=Math.max(0,left-(Date.now()-t0))}
+function resume(){if(!paused)return;paused=false;g.classList.remove('paused');arm(left)}
+g.querySelector('.gb-prev').onclick=()=>go(i-1,true);g.querySelector('.gb-next').onclick=()=>go(i+1,true);
+car.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(i-1,true);if(e.key==='ArrowRight')go(i+1,true)});
+car.addEventListener('mouseenter',pause);car.addEventListener('mouseleave',resume);
+let sx=null;car.addEventListener('pointerdown',e=>{sx=e.clientX});car.addEventListener('pointerup',e=>{if(sx!==null&&Math.abs(e.clientX-sx)>40)go(i+(e.clientX<sx?1:-1),true);sx=null});
+g.querySelector('.gb-i').onclick=e=>{e.stopPropagation();nm.classList.toggle('show')};document.addEventListener('click',()=>nm.classList.remove('show'));
+new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?resume():pause()),{threshold:.3}).observe(car);
+document.addEventListener('visibilitychange',()=>document.hidden?pause():resume());
+show();arm(T)})();
 </script>
 </body>
 </html>
