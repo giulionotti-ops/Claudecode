@@ -14,7 +14,7 @@ const lookUrl = p => '/api/studio/looks/' + encodeURIComponent(p.split('/').pop(
 const media = (aid, p) => `/api/studio/channels/${encodeURIComponent(aid)}/media?p=${encodeURIComponent(p)}`;
 const ago = ts => { if (!ts) return ''; const m = Math.round((Date.now() - new Date(ts)) / 6e4);
   return m < 1 ? 'now' : m < 60 ? m + 'm' : m < 1440 ? Math.round(m / 60) + 'h' : Math.round(m / 1440) + 'd'; };
-const STATUS = { making: 'Making', ready_for_review: 'Waiting for you', needs_owner: 'Needs you', approved: 'Approved',
+const STATUS = { making: 'Making', ready_for_review: 'Waiting for you', needs_owner: 'Needs you', stills_review: 'Stills for you', approved: 'Approved',
   scheduled: 'Scheduled', to_post: 'Ready for you to post', posted: 'Posted', rejected: 'Rejected', failed: 'Failed' };
 
 document.body.insertAdjacentHTML('beforeend', `
@@ -33,11 +33,11 @@ async function refresh() {
 }
 
 // ------------------------------------------------------------------ first-run setup (once) + "New channel agent" wizard (per agent)
-const STEP_N = ['install', 'intro', 'permissions'];
+const STEP_N = ['install', 'intro', 'pinterest', 'permissions'];
 const dots = (s, list = STEP_N) => `<div class="dots" aria-hidden="true">${list.map((x, i) => `<i class="${i <= list.indexOf(s) ? 'on' : ''}"></i>`).join('')}</div>`;
 const step = s => J('/step', { step: s }).then(refresh);
 const lnk = t => esc(t).replace(/https?:\/\/[^\s)]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
-const GLOBAL = ['install', 'intro', 'permissions'];
+const GLOBAL = ['install', 'intro', 'pinterest', 'permissions'];
 
 function onboarding() {
   const st = S.st, box = $('#onb-b'), onb = $('#onb');
@@ -50,7 +50,7 @@ function onboarding() {
     if (box.dataset.step === s && typing) { onb.hidden = false; return; }
     if (box.dataset.step !== s) { S.polls = 0; clearInterval(S.gh); }
     box.dataset.step = s; box.dataset.aid = ''; onb.hidden = false;
-    ({ install: vInstall, intro: vIntro, permissions: vPerm }[s])(box, st);
+    ({ install: vInstall, intro: vIntro, pinterest: vPin, permissions: vPerm }[s])(box, st);
     return;
   }
   // first agent: open the wizard by itself (older installs that already have agents are left alone)
@@ -229,7 +229,34 @@ function vIntro(box) {
     <p>Neesmo can use paid tools if you have them, like a paid AI video model (Higgsfield, Kling, Veo, Runway...) or ElevenLabs (voice). But the setup works just as well with no extra subscriptions.</p>
     <p><b>So my advice: follow every step.</b> I'll keep it simple and tell you what to do each time.</p>
     <div class="btns"><button type="button" class="main" id="ob-go">Got it, let's go</button></div>`;
-  $('#ob-go').onclick = () => step('permissions');
+  $('#ob-go').onclick = () => step('pinterest');
+}
+
+// Pinterest login (optional): neesmo searches Pinterest for reference images when a video needs more,
+// or when you ask for a video without giving an image. Skipped? Settings › System › Pinterest.
+function pinForm(done, skip) {
+  return `<label>Pinterest email or username<input data-in="pin-e" type="text" autocomplete="username" spellcheck="false"></label>
+    <label>Pinterest password<input data-in="pin-p" type="password" autocomplete="current-password"></label>
+    <p class="err" data-pin-err hidden></p>
+    <div class="btns">${skip ? `<button type="button" data-pin="skip">${skip}</button>` : ''}<button type="button" class="main" data-pin="save">${done}</button></div>`;
+}
+function pinWire(root, after) {
+  root.querySelectorAll('[data-pin]').forEach(b => b.onclick = async () => {
+    const er = root.querySelector('[data-pin-err]');
+    if (b.dataset.pin === 'skip') return after(false);
+    const email = root.querySelector('[data-in="pin-e"]').value.trim(), password = root.querySelector('[data-in="pin-p"]').value;
+    b.disabled = true; const t = b.textContent; b.textContent = 'Logging in…'; er.hidden = true;
+    try { await J('/pinterest', { email, password }); root.querySelector('[data-in="pin-p"]').value = ''; after(true); }
+    catch (x) { er.textContent = x.message; er.hidden = false; }
+    b.disabled = false; b.textContent = t;
+  });
+}
+function vPin(box) {
+  box.innerHTML = `${dots('pinterest')}<h2>Pinterest for references?</h2>
+    <p>When a video needs more reference images, or you ask for a video without giving an image, neesmo searches Pinterest with your login and gives the pictures to the agents as references (they are never posted).</p>
+    <p>Your login stays on this server only. You can add or remove it any time in Settings › System.</p>
+    ${pinForm('Log in', 'Skip for now')}`;
+  pinWire(box, () => step('permissions'));
 }
 
 function vPerm(box) {
@@ -528,7 +555,7 @@ async function enhance() {
     const pic = d.banner ? media(id, d.banner) + '&v=' + encodeURIComponent(d.banner_v ?? '') : d.last_poster ? media(id, d.last_poster) : '';
     if (d.avatar && el.querySelector('.mono-a')) el.querySelector('.mono-a').innerHTML = `<img src="${media(id, d.avatar)}&v=${encodeURIComponent(d.avatar_v ?? '')}" alt="">`;
     el.querySelector('small').insertAdjacentHTML('afterend', `<span class="more"><span class="more-in">${pic ? `<img class="pv${d.banner ? ' bn' : ''}" src="${pic}" alt="">` : ''}
-      <span class="dash"><span><b>${(c.ready_for_review || 0) + (c.needs_owner || 0)}</b>review</span><span><b>${(c.scheduled || 0) + (c.to_post || 0)}</b>sched.</span><span><b>${c.posted || 0}</b>live</span><span><b>${kfmt(d.stats?.views)}</b>views</span></span>
+      <span class="dash"><span><b>${(c.ready_for_review || 0) + (c.needs_owner || 0) + (c.stills_review || 0)}</b>review</span><span><b>${(c.scheduled || 0) + (c.to_post || 0)}</b>sched.</span><span><b>${c.posted || 0}</b>live</span><span><b>${kfmt(d.stats?.views)}</b>views</span></span>
       <span class="run${d.busy ? ' on' : ''}">${esc(run)}</span></span></span>`);
     if (d.busy) el.querySelector('b').textContent = 'Working';
   }
@@ -551,7 +578,7 @@ async function setupCard() {
   if ((noAgent ? sessionStorage : localStorage).getItem('neesmo-setup-off') === '1' || !S.st?.studio || GLOBAL.includes(S.st.step || 'install')) { if (el) el.hidden = true; return; }
   let l = {}; try { l = await (await api('/api/license')).json(); } catch {}
   const chs = (S.st.channels || []).map(id => S.ch[id]).filter(Boolean);
-  const made = chs.some(d => ['posted', 'scheduled', 'approved', 'ready_for_review', 'needs_owner'].some(k => (d.counts || {})[k] > 0));
+  const made = chs.some(d => ['posted', 'scheduled', 'approved', 'ready_for_review', 'needs_owner', 'stills_review'].some(k => (d.counts || {})[k] > 0));
   const linked = chs.some(d => Object.entries(d.accounts || {}).some(([k, v]) => v && k !== 'facebook'));
   const first = (S.st.channels || [])[0];
   const steps = [
@@ -592,10 +619,10 @@ async function openChd(id, soft) {
     <section id="chd-kick"${d.kickoff ? '' : ' hidden'}></section>
     <div class="kp">
       <div class="k hero o"><span class="kh"><i class="ri" data-i="eye"></i><small>Views</small></span><b>${kfmt(st.views)}</b><small>across ${(d.platforms || ['youtube']).length} platform${(d.platforms || []).length > 1 ? 's' : ''}</small></div>
-      <div class="k hero g"><div><span class="kh"><i class="ri" data-i="users"></i><small>${yt() ? 'Subscribers' : 'Followers'}</small></span><b>+${kfmt(st.subs)}</b><small>gained</small></div>${ring(c.posted || 0, (c.posted || 0) + (c.scheduled || 0) + (c.ready_for_review || 0) + (c.needs_owner || 0))}</div>
+      <div class="k hero g"><div><span class="kh"><i class="ri" data-i="users"></i><small>${yt() ? 'Subscribers' : 'Followers'}</small></span><b>+${kfmt(st.subs)}</b><small>gained</small></div>${ring(c.posted || 0, (c.posted || 0) + (c.scheduled || 0) + (c.ready_for_review || 0) + (c.needs_owner || 0) + (c.stills_review || 0))}</div>
       <div class="k"><i class="ri" data-i="play"></i><b>${c.posted || 0}</b><small>live</small></div>
       <div class="k"><i class="ri" data-i="clock"></i><b>${c.scheduled || 0}</b><small>scheduled</small></div>
-      <div class="k${(c.ready_for_review || 0) + (c.needs_owner || 0) ? ' hot' : ''}"><i class="ri" data-i="inbox"></i><b>${(c.ready_for_review || 0) + (c.needs_owner || 0)}</b><small>waiting for you</small></div>
+      <div class="k${(c.ready_for_review || 0) + (c.needs_owner || 0) + (c.stills_review || 0) ? ' hot' : ''}"><i class="ri" data-i="inbox"></i><b>${(c.ready_for_review || 0) + (c.needs_owner || 0) + (c.stills_review || 0)}</b><small>waiting for you</small></div>
       <div class="k"><i class="ri" data-i="coin"></i><b>$${(d.cost_usd || 0).toFixed(2)}</b><small>Claude use (est.)</small></div>
     </div>
     <nav class="roles" aria-label="Crew">${d.roles.map(x => `<span class="${d.busy && r.role === x.id ? 'on' : ''}"><i data-i="${ROLE_ICON[x.id] || 'spark'}"></i>${esc(x.label)}${d.busy && r.role === x.id ? ' · working' : ''}</span>`).join('')}</nav>
@@ -643,7 +670,17 @@ async function kickoff(id, el, d0) {
     <small style="display:block;margin-top:8px;opacity:.7">Style pictures: <a href="/static/styles/CREDITS.md" target="_blank" rel="noopener">Lemo-Opuscar by Lemomo (CC BY 4.0)</a></small>
       ${yt ? `<p><b>Long videos:</b> ${esc(k.long || '')}<br><b>Shorts:</b> ${esc(k.short || '')}</p>` : '<p><small>Shorts only on this account.</small></p>'}
       <div class="btns"><button type="button" id="kk-more">Suggest 3 others</button></div>`;
-    el.querySelectorAll('.kcard .main').forEach(b => b.onclick = () => { b.disabled = true; again('/kickoff/pick', { index: +b.dataset.i }); });
+    el.querySelectorAll('.kcard .main').forEach(b => b.onclick = async () => { b.disabled = true;
+      const o = k.options[+b.dataset.i];
+      if (o.id !== 'blender-gold') return again('/kickoff/pick', { index: +b.dataset.i });
+      try { await J(chp(id) + '/kickoff/pick', { index: +b.dataset.i }); } catch (x) { say(x.message, 'vega'); return kickoff(id, el, d0); }
+      // Golden Blender: offer the optional free Hugging Face login (creatures painted by Hunyuan3D)
+      const hf = await G('/huggingface').catch(() => ({ connected: true }));
+      if (hf.connected) return kickoff(id, el, d0);
+      el.innerHTML = `<h3>One optional login for Golden Blender</h3>${hfForm()}<div class="btns"><button type="button" id="kk-hf-skip">Not now</button></div>
+        <small>You can add it later in Settings › System › Logins. The style works without it.</small>`;
+      hfWire(el, () => { say('Hugging Face token saved.', 'vega'); kickoff(id, el, d0); });
+      el.querySelector('#kk-hf-skip').onclick = () => kickoff(id, el, d0); });
     el.querySelector('#kk-more').onclick = () => again('/kickoff/more', {});
     return;
   }
@@ -935,6 +972,44 @@ $('#b-save').onclick = async () => {
 };
 
 // ------------------------------------------------------------------ System settings: permissions, notifications, updates
+// Settings › System › Logins: Pinterest (references) and Hugging Face (Golden Blender). Secrets are never shown back.
+async function paintLogins() {
+  const pin = await G('/pinterest').catch(() => ({})), hf = await G('/huggingface').catch(() => ({}));
+  $('#s-pin-s').textContent = pin.connected ? `Connected${pin.email ? ' as ' + pin.email : ''}. Used for reference images.` : 'Not connected. Add it so neesmo can find reference images.';
+  $('#s-pin-b').textContent = pin.connected ? 'Remove' : 'Connect';
+  $('#s-pin-b').onclick = async () => {
+    if (pin.connected) { await J('/pinterest', null, 'DELETE').catch(() => {}); return paintLogins(); }
+    const f = $('#s-pin-f'); f.hidden = !f.hidden; f.innerHTML = pinForm('Log in', 'Cancel');
+    pinWire(f, () => { f.hidden = true; paintLogins(); });
+  };
+  $('#s-hf-s').textContent = hf.connected ? 'Token saved. Creatures get painted by Hunyuan3D.' : 'Not set. Optional: Golden Blender works without it.';
+  $('#s-hf-b').textContent = hf.connected ? 'Remove' : 'Add';
+  $('#s-hf-b').onclick = async () => {
+    if (hf.connected) { await J('/huggingface', null, 'DELETE').catch(() => {}); return paintLogins(); }
+    const f = $('#s-hf-f'); f.hidden = !f.hidden; f.innerHTML = hfForm(); hfWire(f, () => { f.hidden = true; paintLogins(); });
+  };
+}
+
+function hfForm() {
+  return `<p>A <b>free</b> Hugging Face account (no subscription) lets Hunyuan3D paint each creature itself, faces included: about one textured creature a day.</p>
+    <ol><li>Make an account on <a href="https://huggingface.co/join" target="_blank" rel="noopener">huggingface.co</a>.</li>
+    <li>Settings › Access Tokens › New token, type <b>Read</b>.</li>
+    <li>Paste it below (it is saved on this server in <code>~/.env</code> as <code>HF_TOKEN</code> and never shown again), or save that line in <code>~/.env</code> yourself and press Check.</li></ol>
+    <label>Read token<input data-in="hf-t" type="password" autocomplete="off" spellcheck="false" placeholder="hf_…"></label>
+    <p class="err" data-hf-err hidden></p>
+    <div class="btns"><button type="button" data-hf="check">Check</button><button type="button" class="main" data-hf="save">Save</button></div>`;
+}
+function hfWire(root, after) {
+  root.querySelectorAll('[data-hf]').forEach(b => b.onclick = async () => {
+    const er = root.querySelector('[data-hf-err]'); er.hidden = true;
+    try {
+      if (b.dataset.hf === 'check') { const r = await G('/huggingface'); if (r.connected) return after(true); throw new Error('No HF_TOKEN in ~/.env yet.'); }
+      await J('/huggingface', { token: root.querySelector('[data-in="hf-t"]').value.trim() });
+      root.querySelector('[data-in="hf-t"]').value = ''; after(true);
+    } catch (x) { er.textContent = x.message; er.hidden = false; }
+  });
+}
+
 function settingsBlock() {
   const st = S.st, sys = $('.tab[data-tab="system"]');
   let el = $('#studio-sys');
@@ -945,6 +1020,11 @@ function settingsBlock() {
         <div class="row"><i class="ri" data-i="shield"></i><div class="rl"><label id="l-sap">Auto permissions</label><small class="sub">Fewer questions.</small></div><button type="button" class="tog" role="switch" id="s-ap" aria-labelledby="l-sap"></button></div>
         <div class="row col"><div class="rh"><i class="ri" data-i="bell"></i><span class="rl" id="l-snt">Phone notifications</span></div>
           <div class="seg sm" id="s-nt" role="radiogroup" aria-labelledby="l-snt"><button type="button" role="radio" data-v="important">Important</button><button type="button" role="radio" data-v="all">Everything</button><button type="button" role="radio" data-v="off">Off</button></div></div>
+      </div>
+      <h3>Logins</h3>
+      <div class="grp" id="s-logins">
+        <div class="row col"><div class="rh"><i class="ri" data-i="palette"></i><div class="rl"><span>Pinterest</span><small class="sub" id="s-pin-s">References for videos.</small></div><button type="button" class="ib" id="s-pin-b"></button></div><div id="s-pin-f" hidden></div></div>
+        <div class="row col"><div class="rh"><i class="ri" data-i="key"></i><div class="rl"><span>Hugging Face</span><small class="sub" id="s-hf-s">Golden Blender creatures. Free.</small></div><button type="button" class="ib" id="s-hf-b"></button></div><div id="s-hf-f" hidden></div></div>
       </div>
       <h3>Updates</h3>
       <div class="grp">
@@ -966,6 +1046,7 @@ function settingsBlock() {
       $('#s-go').disabled = false;
     };
   }
+  if (!S.loginsPainted) { S.loginsPainted = true; paintLogins(); }
   tog($('#s-ap'), st.auto_permissions); tog($('#s-au'), st.auto_update); paintNt(st.notify || 'important');
   $('#s-ver').textContent = `${st.version} · ${st.studio_label || platform() + ' edition'}`;
   paintUpd();

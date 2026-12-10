@@ -371,6 +371,61 @@ def elevenlabs_save(body: ElevenIn):
         raise HTTPException(400, str(e))
 
 
+class PinterestIn(BaseModel):
+    email: str
+    password: str
+
+
+@router.get("/pinterest")
+def pinterest_get():
+    """Is a Pinterest login saved (the email is shown masked; the password never leaves the server)."""
+    from . import pinterest
+    return pinterest.status()
+
+
+@router.post("/pinterest")
+def pinterest_save(body: PinterestIn):
+    from . import pinterest
+    try:
+        return pinterest.connect(body.email, body.password)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@router.delete("/pinterest")
+def pinterest_forget():
+    from . import pinterest
+    return pinterest.forget()
+
+
+class TokenIn(BaseModel):
+    token: str
+
+
+@router.get("/huggingface")
+def huggingface_get():
+    """Golden Blender: is a free Hugging Face read token saved in ~/.env (never returns the token)."""
+    from . import blenderkit
+    return {"connected": blenderkit.hf_connected()}
+
+
+@router.post("/huggingface")
+def huggingface_save(body: TokenIn):
+    from . import blenderkit
+    try:
+        blenderkit.save_hf_token(body.token)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return {"connected": True}
+
+
+@router.delete("/huggingface")
+def huggingface_forget():
+    from . import blenderkit
+    blenderkit.forget_hf_token()
+    return {"connected": blenderkit.hf_connected()}
+
+
 @router.post("/keys/{kind}/fetch")
 def keys_fetch(kind: str):
     """The owner says the key is already on Claude: start the background search (find it, check it, save it)."""
@@ -1198,6 +1253,9 @@ def _review_sync(aid: str, v: dict) -> None:
     trial = state.in_trial(aid)
     media = [m for m in (v.get("video"), v.get("poster")) if m and Path(m).is_file()]
     title = f"{a['name']}: approve this video?" if v.get("status") == "ready_for_review" else f"{a['name']}: this video needs your eye"
+    if v.get("status") == "stills_review":   # Golden Blender: stills before the full render
+        media = [m for m in (v.get("stills"),) if m and Path(m).is_file()]
+        title = f"{a['name']}: approve these stills?"
     details = "\n".join(x for x in (v.get("summary"), f"Title: {v.get('title')}", v.get("description"),
                                     f"Pinned comment: {v['pinned']}" if v.get("pinned") else None,
                                     "Trial week: every video waits for your OK." if trial else None) if x)

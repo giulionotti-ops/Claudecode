@@ -23,7 +23,7 @@ TRIAL_DAYS = 7       # every video needs the owner's OK before it is scheduled
 # first-run steps, in order
 # (the per-agent setup - job, name, look, voice, accounts, warm-up - is the "New channel agent" wizard, see drafts below;
 # installs from before that kept step names like "name"/"look"/"warmup": they all count as "setup done")
-STEPS = ["install", "intro", "permissions", "ready"]
+STEPS = ["install", "intro", "pinterest", "permissions", "ready"]
 
 DEFAULTS = {
     "edition": os.environ.get("NEESMO_EDITION", "youtube"),  # youtube | instagram | director (both; set by the license / build)

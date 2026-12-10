@@ -1,0 +1,6 @@
+[
+  {"scene": "street", "preset": "draft", "frames": "10,118,236"},
+  {"scene": "street", "preset": "final", "sheet": true},
+  {"scene": "street", "preset": "final", "seed": 21, "out": "out/street_seed21", "args": ["--title", "Night Shift"]},
+  {"scene": "lion", "preset": "final", "sheet": true, "args": ["--save-blend"]}
+]

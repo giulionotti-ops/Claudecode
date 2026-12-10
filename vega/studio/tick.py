@@ -108,8 +108,8 @@ def _post(aid: str, notify) -> None:
 
 def _reviews(aid: str, review, notify) -> None:
     for v in channel.queue(aid):
-        if v.get("status") in ("ready_for_review", "needs_owner") and not v.get("review_sent"):
-            if not state.channel(aid).get("learn_note_sent"):   # tell the owner once, on the first video they see
+        if v.get("status") in ("ready_for_review", "needs_owner", "stills_review") and not v.get("review_sent"):
+            if v.get("status") != "stills_review" and not state.channel(aid).get("learn_note_sent"):   # tell the owner once, on the first video they see
                 state.save_channel(aid, learn_note_sent=True)
                 from . import voicepick
                 voice = ""
@@ -135,7 +135,7 @@ def _buffer(aid: str) -> None:
         return
     q = channel.queue(aid)
     now = state.now()
-    waiting = [v for v in q if v.get("status") in ("making", "ready_for_review", "needs_owner", "approved")
+    waiting = [v for v in q if v.get("status") in ("making", "stills_review", "ready_for_review", "needs_owner", "approved")
                or (v.get("status") in ("scheduled", "to_post") and (_when(v) or now) > now)]
     made_today = [v for v in q if (v.get("created") or "")[:10] == now.date().isoformat()]
     per_day = max(1, int(c.get("videos_per_day", 1)))
@@ -240,6 +240,14 @@ def decide(aid: str, vid: str, decision: str, note: str = "") -> dict | None:
     v = next((x for x in channel.queue(aid) if x["id"] == vid), None)
     if not v:
         return None
+    if v.get("status") == "stills_review":   # Golden Blender: the answer on the stills, not the video
+        if decision == "reject":
+            v = channel.update_video(aid, vid, status="rejected")
+            channel.event(aid, "rejected", f"You rejected the stills of video {vid}", video=vid)
+        else:
+            channel.update_video(aid, vid, status="making", review_sent=None)
+            spawn("stills", aid, vid, "ok" if decision == "approve" else "redo", note or "")
+        return v
     channel.remember_feedback(aid, vid, decision, note)   # the marketer learns from every owner verdict
     if decision == "approve":
         v = channel.update_video(aid, vid, status="approved", approved=state.now().isoformat(timespec="seconds"))

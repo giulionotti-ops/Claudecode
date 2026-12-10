@@ -40,6 +40,12 @@ the script after the film script or shot list changes.
   the film frame the shot list names; if it would not cut into that film, it is not done.
   **Render with `python3 -m studio.shotrender <video> scene.html`** (look check, each shot on its own, hard cuts; pieces render in parallel, drafts at scale 0.75 - never loop render.js yourself for the full film, and fix one shot with `--only <id>`).
   Never one continuous move through the whole film: merged or skipped shots fail the gate.
+- With `neesmo-blender-kit` (Golden Blender): follow its SKILL.md and `RECIPE.md` to the letter. Scripts do
+  the work: `python3 -m studio.blenderkit args|stills|render videos/<NNN>` and `... kit prop|asset|model|critic`.
+  The pipeline runs you twice: a STILLS PHASE (key stills only, the owner says yes first) and a RENDER PHASE.
+  Never render the full video in the stills phase.
+- More references while building: `python3 -m studio.pinterest refs videos/<NNN> "<thing>"` (Pinterest) or
+  `python3 -m studio.artrefs videos/<NNN> "<thing>"` (museums). References only: never copy them into the video.
 - `video-director` - its build contract (time is the only input) and, before you finish, its QA script:
   `python3 -I <video-director skill>/scripts/qa_video.py video.mp4 --out qa` - fix every FAIL, explain or fix
   each frozen stretch, and look at `qa/hook_sheet.jpg`.

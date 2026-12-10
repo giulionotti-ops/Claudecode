@@ -14,6 +14,7 @@ it reviews the script (and can send it back to the marketer once) and writes `sh
 plan the producer builds. `studio.shotlist` checks it; `studio.director_learn` logs every video and rewrites the
 director's playbook from the real numbers, so the director improves with every video.
 """
+import datetime as dt
 import json
 import os
 import re
@@ -363,6 +364,7 @@ def make(aid: str, draft: bool = False, script: Path | None = None) -> dict:
             channel.update_video(aid, vid, status="failed", summary=_script_ok(vdir))
             channel.event(aid, "failed", f"Video {vid} stopped: {_script_ok(vdir)}", video=vid, important=True)
             return channel.update_video(aid, vid)
+    _pinterest_refs(aid, vid, vdir)
     try:
         directed = _direct(aid, vid, vdir)
     except Exception as e:   # a broken director pass never stops the video: the producer works from the script
@@ -378,7 +380,102 @@ def make(aid: str, draft: bool = False, script: Path | None = None) -> dict:
         channel.event(aid, "video", f"Video {vid}: {summary}", video=vid, status="needs_owner", important=True)
         return channel.update_video(aid, vid)
     _pick_skills(aid, vdir)
+    if _stills_first(aid):   # Golden Blender: the owner approves draft stills before the full render
+        return _stills_phase(aid, vid, vdir)
     _role(aid, vid, vdir, "producer")
+    verdict = _check(aid, vid, vdir)
+    verdict = _fix_rounds(aid, vid, vdir, verdict)
+    return _finish(aid, vid, vdir, verdict)
+
+
+STILLS_PHASE = ("STILLS PHASE (Golden Blender): build the scene and render ONLY the draft stills of the key moments "
+                "with `python3 -m studio.blenderkit stills {v}` (it writes {v}/blender/stills_sheet.jpg). "
+                "Story -> scene arguments are already in {v}/blender/scene_args.json. If inspiration/ holds a target "
+                "image for this video, run the critic step first (CRITIC.md, at most 3 rounds). Look at the sheet "
+                "yourself. Do NOT render the full video: the owner approves the stills first.")
+RENDER_PHASE = ("RENDER PHASE (Golden Blender): the owner approved the stills in {v}/blender/stills_sheet.jpg. "
+                "Keep that look. Run `python3 -m studio.blenderkit render {v}`, look at {v}/blender/sheet.jpg, then "
+                "finish {v}/video.mp4 from {v}/blender/picture.mp4 with the channel's voice, captions, music and "
+                "SFX, and {v}/poster.jpg.")
+
+
+def _pinterest_refs(aid: str, vid: str, vdir: Path) -> None:
+    """No new image from the owner for this video and a Pinterest login: fetch references for the story first,
+    so the director and producer have real images to work from (studio.pinterest; never stops the video)."""
+    from . import pinterest
+    if not pinterest.connected():
+        return
+    q = channel.queue(aid)
+    prev = [v.get("created") or "" for v in q if v["id"] != vid]
+    since = max(prev)[:19] if prev else ""
+    insp = channel.paths(aid)["inspiration"]
+    new = [f for f in (insp.iterdir() if insp.is_dir() else [])
+           if f.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp") and
+           dt.datetime.fromtimestamp(f.stat().st_mtime, dt.timezone.utc).isoformat(timespec="seconds")[:19] > since]
+    if new:
+        return
+    s = channel.read_json(vdir / "script.json", {})
+    query = (s.get("title") or s.get("hook") or "").strip()
+    if not query:
+        return
+    try:
+        r = pinterest.refs(vdir, query, 12)
+    except Exception as e:
+        r = {"ok": False, "error": str(e)}
+    if r.get("ok"):
+        rel = Path(r["sheet"]).relative_to(state.channel_dir(aid))
+        channel.event(aid, "refs", f"Video {vid}: {len(r['refs'])} Pinterest references for \"{query}\"", video=vid)
+        channel.board_post(aid, "owner", f"@director @producer Pinterest references (no image from the owner): {rel}")
+    else:
+        channel.event(aid, "refs", f"Video {vid}: Pinterest references failed: {r.get('error', '')[:120]}", video=vid)
+
+
+def _stills_first(aid: str) -> bool:
+    from . import blenderkit
+    return channel.read_json(channel.paths(aid)["style"], {}).get("engine") == blenderkit.ENGINE
+
+
+def _stills_phase(aid: str, vid: str, vdir: Path, note: str = "") -> dict:
+    """Producer builds the scene and renders the key stills; the video waits in `stills_review` for the owner."""
+    from . import blenderkit
+    try:
+        blenderkit.scene_args(vdir)
+    except Exception as e:
+        channel.event(aid, "error", f"Scene arguments failed: {str(e)[:160]}", video=vid)
+    rel = str(vdir.relative_to(state.channel_dir(aid)))
+    sheet = vdir / "blender" / "stills_sheet.jpg"
+    sheet.unlink(missing_ok=True)
+    extra = STILLS_PHASE.format(v=rel) + (f"\nThe owner's notes on the last stills (they beat the style): {note}" if note else "")
+    _role(aid, vid, vdir, "producer", extra)
+    if not sheet.exists():
+        _role(aid, vid, vdir, "producer", extra + f"\nThe last try left no {rel}/blender/stills_sheet.jpg: make it now.")
+    s = channel.read_json(vdir / "script.json", {})
+    if not sheet.exists():
+        channel.update_video(aid, vid, status="needs_owner", title=s.get("title"),
+                             summary="The Blender stills did not render; the video needs your eye.")
+        channel.event(aid, "video", f"Video {vid}: the stills did not render.", video=vid, status="needs_owner",
+                      important=True)
+        return channel.update_video(aid, vid)
+    v = channel.update_video(aid, vid, status="stills_review", stills=str(sheet), review_sent=None,
+                             title=s.get("title"), hook=s.get("hook"),
+                             summary="Draft stills of the key moments. Say yes to render the full video, "
+                                     "or ask for changes to get new stills.")
+    channel.event(aid, "stills", f"Video {vid}: stills are ready for your OK: {s.get('title', '')}", video=vid,
+                  status="stills_review", important=True)
+    return v
+
+
+def stills(aid: str, vid: str, answer: str, note: str = "") -> dict:
+    """The owner's answer on the stills: `ok` renders the full video (then checks and the usual approval),
+    `redo` makes new stills from their note."""
+    vdir = channel.paths(aid)["videos"] / vid
+    channel.update_video(aid, vid, status="making", review_sent=None)
+    if answer != "ok":
+        channel.event(aid, "stills", f"Video {vid}: new stills from your note", video=vid)
+        return _stills_phase(aid, vid, vdir, note)
+    channel.event(aid, "stills", f"Video {vid}: you approved the stills; rendering the full video", video=vid)
+    rel = str(vdir.relative_to(state.channel_dir(aid)))
+    _role(aid, vid, vdir, "producer", RENDER_PHASE.format(v=rel) + (f"\nOwner's note: {note}" if note else ""))
     verdict = _check(aid, vid, vdir)
     verdict = _fix_rounds(aid, vid, vdir, verdict)
     return _finish(aid, vid, vdir, verdict)
@@ -430,7 +527,7 @@ def main(argv: list[str]) -> int:
             return 2
         script = Path(argv[i + 1]).resolve()
         del argv[i:i + 2]
-    if len(argv) < 2 or argv[0] not in ("make", "fix", "analyse"):
+    if len(argv) < 2 or argv[0] not in ("make", "fix", "analyse", "stills"):
         print(__doc__)
         return 2
     lock = channel.paths(argv[1])["n"] / "pipeline.lock"
@@ -447,6 +544,8 @@ def main(argv: list[str]) -> int:
             out = make(argv[1], draft=draft, script=script)
         elif argv[0] == "fix":
             out = fix(argv[1], argv[2], argv[3])
+        elif argv[0] == "stills":
+            out = stills(argv[1], argv[2], argv[3], argv[4] if len(argv) > 4 else "")
         else:
             out = analyse(argv[1])
         print(json.dumps(out, default=str))
