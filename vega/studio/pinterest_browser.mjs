@@ -16,11 +16,20 @@ try { ({ chromium } = require('playwright')); } catch {
 }
 
 const out = (o) => { process.stdout.write(JSON.stringify(o) + '\n'); };
+// the browser download can vanish (a cleared ~/.cache): fetch it again once, then launch
+async function launch() {
+  try { return await chromium.launch(); } catch (e) {
+    if (!/Executable doesn't exist|playwright install/i.test(String(e && e.message))) throw e;
+    const cli = path.join(path.dirname(require.resolve('playwright/package.json', { paths: [execSync('npm root -g').toString().trim()] })), 'cli.js');
+    execSync(`node "${cli}" install chromium`, { stdio: 'ignore', timeout: 600000 });
+    return await chromium.launch();
+  }
+}
 const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
 
 async function login(credsFile, stateFile) {
   const { email, password } = JSON.parse(fs.readFileSync(credsFile, 'utf8'));
-  const browser = await chromium.launch();
+  const browser = await launch();
   try {
     const ctx = await browser.newContext({ userAgent: UA, locale: 'en-US', viewport: { width: 1280, height: 900 } });
     const page = await ctx.newPage();
@@ -36,6 +45,11 @@ async function login(credsFile, stateFile) {
       const err = await page.locator('[data-test-id="login-error"], #email-error, #password-error, div[role="alert"]').first()
         .textContent({ timeout: 500 }).catch(() => null);
       if (err && err.trim()) { out({ ok: false, error: err.trim().slice(0, 200) }); return; }
+      const body = await page.locator('body').innerText({ timeout: 500 }).catch(() => '');
+      if (/reset your password|may be compromised|strange activity/i.test(body)) {
+        out({ ok: false, error: 'Pinterest locked this login for safety and reset the password. Open the email Pinterest sent, set a new password, log in once on your phone or computer, then try again here.' }); return; }
+      if (/verification code|enter the code|confirm it's you|captcha/i.test(body)) {
+        out({ ok: false, error: 'Pinterest wants a security check (a code or a captcha). Log in once on your phone or computer from the same network, then try again here.' }); return; }
       await page.waitForTimeout(1000);
     }
     if (!authed) { out({ ok: false, error: 'Pinterest did not accept the login (check the email and password, or a security check is asking for a code).' }); return; }
@@ -46,7 +60,7 @@ async function login(credsFile, stateFile) {
 }
 
 async function search(stateFile, query, n) {
-  const browser = await chromium.launch();
+  const browser = await launch();
   try {
     const opts = { userAgent: UA, locale: 'en-US', viewport: { width: 1280, height: 1600 } };
     if (stateFile !== '-' && fs.existsSync(stateFile)) opts.storageState = stateFile;
