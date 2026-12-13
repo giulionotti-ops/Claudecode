@@ -5,19 +5,22 @@ description: "Chinese ink style: Chinese ink-wash painting on rice paper: misty 
 
 # Chinese ink
 
-Vertical 1080x1920 reel at 30 fps, drawn fully in code. `examples/reference.png` is the look to match; `examples/f1..f3.jpg` are frames of the working demo (A ferryman poles his boat through mist as a crane glides down across the mountains.).
+Vertical 1080x1920 reel at 30 fps, drawn fully in code. `examples/reference.png` is the look to match; `examples/f1..f3.jpg` are frames of the current `engine/scene.html` (misty peaks, waterfall, pagoda, bamboo, sun). The older ferryman/crane demo is kept as `engine/scene-ferryman.html`.
 
 ## Look (match this level of detail)
-- Warm rice-paper base (pale beige-grey) with soft fibre texture and subtle vignette; rounded-corner picture.
-- Ink-wash mountains: layered peaks, each with a confident dark brush outline (varying width, dry-brush breaks) on the ridge, and soft grey wash fading downward into mist; far layers very pale, near layers darker; mist bands between layers.
-- Little pine trees drawn as stacked horizontal brush dabs on thin trunks on ridges; small dots/moss marks on slopes.
-- Auspicious curl clouds: outlined spiral cloud shapes (ink line, unfilled).
-- Red square seal stamp with a spiral glyph in the top-right corner.
-- Subject in ink: dark line drawing with grey wash shading, fine scale or feather texture lines, darker accents; slightly transparent like ink on paper.
-- Motion: subject moves through, mist drifts, slight parallax, ink strokes can "paint in".
+- Near-white rice paper (#fbfaf7) with faint fibres, speckle and a soft warm vignette; no frame.
+- Tall misty grey mountains: each mass is a wash that is dark at the crest and fades to nothing toward the base, covered with dry-brush strokes (many thin vertical strokes plus a few long wide folds) and a broken dark outline on the ridge. Far peaks very pale, near cliffs dark with crack marks.
+- Soft white mist bands drift between layers and swallow the lower half of the peaks; plenty of empty paper.
+- Waterfall: white ribbon between dark cliffs with falling streaks and rising spray at the foot, into a pale river with drifting ripple strokes.
+- Pagoda with upturned roofs on a cliff among pines (stacked needle tufts on thin trunks) and round foliage clumps with bare twigs.
+- Big red sun (rough edge, brush-mottled) in the top corner, a small flock of birds with flapping wings.
+- Bamboo in the foreground: ink stalks with nodes and many pointed leaves that sway in the wind.
+- Tiny boat with a standing boatman bobbing on the river; ripples behind it.
+- Two small red seal stamps in the bottom-left corner.
+- Motion: mist drift, water streaks, leaf sway, wing flaps, boat bob, slow parallax camera drift and push.
 
 ## Engine (`engine/`)
-- `scene.html` - the working demo. Copy it per video, keep its drawing helpers, swap the subject and rewrite the timeline in `window.frame(t)` (deterministic: seeded random only, no real clock). `window.ready` may preload.
+- `scene.html` - the default demo (authored in 686x1056 ref units, scaled to 1080x1920; render.js launches plain `chromium.launch()`). Copy it per video, keep its drawing helpers, swap the subject and rewrite the timeline in `window.frame(t)` (deterministic: seeded random only, no real clock). `window.ready` may preload.
 - Stills: `node engine/render.js <scene.html> <outdir> 30 <seconds> 0.5,2.5,4.5` - check them against `examples/reference.png` before the full render.
 - Full: `node engine/render.js <scene.html> <outdir>/frames 30 <seconds>` then `engine/encode.sh <outdir>/frames <out.mp4> [mix.wav]`.
 - Sound: use the `sound-effects` skill for a bed plus SFX matched to the action.
