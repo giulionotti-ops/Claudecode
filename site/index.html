@@ -316,7 +316,7 @@ img{height:auto}
    </div>
   </div>
   <div class="pn b-gr tp t0" data-sec="3">
-   <h3 class="h3x ih"><span class="it">Cinematic studios.<button type="button" class="gb-i" aria-label="About Cinematic studios" aria-describedby="tip-ci">i</button><em class="gb-tip" id="tip-ci" role="tooltip">With a strong enough graphics card (GPU), Neesmo films them on your computer with local AI video models. Without one, Neesmo sets up RunPod and films them for you with zero work, for a fraction of an AI plan's cost, from $0.50 an hour.</em></span></h3>
+   <h3 class="h3x ih"><span class="it">Cinematic studios.<button type="button" class="gb-i" aria-label="About Cinematic studios" aria-describedby="tip-ci">i</button><em class="gb-tip" id="tip-ci" role="tooltip">Don't want to pay for an AI plan? You can:<br><b>•</b> With a strong enough graphics card (GPU), Neesmo films them on your computer with local AI video models.<br><b>•</b> Without one, Neesmo sets up RunPod and films them for you with zero work, for a fraction of an AI plan's cost, from $0.50 an hour.</em></span></h3>
    <p class="mut">Made in Neesmo, filmed with AI. Uses your AI video plan. 20 looks.</p>
   </div>
   <div class="pn b-gr tp" data-sec="3">
@@ -576,7 +576,7 @@ function tipHide(){if(tipOpen)tipOpen.classList.remove('show');tipOpen=null;tb.c
 let tipRaf=0;function tipLoop(){tipRaf=0;if(!tipOpen)return;tipPos();tipRaf=requestAnimationFrame(tipLoop)}
 function tipPos(){if(!tipOpen)return;const r=tipOpen.querySelector('.gb-i').getBoundingClientRect();if(r.bottom<0||r.top>innerHeight){tipHide();return}
   const w=tb.offsetWidth,c=r.left+r.width/2;let l=Math.max(8,Math.min(innerWidth-w-8,c-28));tb.style.left=l+'px';tb.style.top=(r.bottom+12)+'px';tb.style.setProperty('--ax',Math.max(8,Math.min(w-24,c-l-8))+'px')}
-function tipShow(t){if(tipOpen&&tipOpen!==t)tipOpen.classList.remove('show');tipOpen=t;tb.textContent=t.querySelector('.gb-tip').textContent;t.classList.add('show');tb.classList.add('on');tipPos();if(!tipRaf)tipRaf=requestAnimationFrame(tipLoop)}
+function tipShow(t){if(tipOpen&&tipOpen!==t)tipOpen.classList.remove('show');tipOpen=t;tb.innerHTML=t.querySelector('.gb-tip').innerHTML;t.classList.add('show');tb.classList.add('on');tipPos();if(!tipRaf)tipRaf=requestAnimationFrame(tipLoop)}
 const fine=matchMedia('(hover:hover)').matches;
 document.querySelectorAll('.it').forEach(t=>{const b=t.querySelector('.gb-i');
   if(fine){t.addEventListener('mouseenter',()=>tipShow(t));t.addEventListener('mouseleave',()=>{if(!t._pin)tipHide()})}

@@ -279,5 +279,8 @@
  "Your own computer checks the key, offline. Neesmo never calls home to check it.": "Twój własny komputer sprawdza klucz, offline. Neesmo nigdy nie łączy się z serwerem, by go sprawdzić.",
  "The same crew for one account: each video posts to Instagram Reels and Facebook Reels at once. Snapchat Spotlight: ready to post by hand.": "Ta sama ekipa dla jednego konta: każdy film trafia jednocześnie na Instagram Reels i Facebook Reels. Snapchat Spotlight: gotowe do ręcznej publikacji.",
  "Each video posts to Instagram and Facebook at once. Snapchat Spotlight: ready to post by hand.": "Każdy film trafia jednocześnie na Instagram i Facebook. Snapchat Spotlight: gotowe do ręcznej publikacji.",
- "Blocky 3D video studio style": "Styl wideo: 3D z klocków"
+ "Blocky 3D video studio style": "Styl wideo: 3D z klocków",
+ "Don't want to pay for an AI plan? You can:": "Nie chcesz płacić za plan AI? Możesz:",
+ "With a strong enough graphics card (GPU), Neesmo films them on your computer with local AI video models.": "Z mocną kartą graficzną (GPU) Neesmo nagrywa je na twoim komputerze lokalnymi modelami wideo AI.",
+ "Without one, Neesmo sets up RunPod and films them for you with zero work, for a fraction of an AI plan's cost, from $0.50 an hour.": "Bez niej Neesmo konfiguruje RunPod i nagrywa je za ciebie bez wysiłku, za ułamek ceny planu AI, od 0,50 € za godzinę."
 }
