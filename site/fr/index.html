@@ -316,7 +316,7 @@ img{height:auto}
    </div>
   </div>
   <div class="pn b-gr tp t0" data-sec="3">
-   <h3 class="h3x ih"><span class="it">Studios cinéma.<button type="button" class="gb-i" aria-label="À propos des studios cinéma" aria-describedby="tip-ci">i</button><em class="gb-tip" id="tip-ci" role="tooltip">Avec une carte graphique (GPU) assez puissante, Neesmo les tourne sur votre ordinateur avec des modèles vidéo IA locaux. Sans elle, Neesmo configure RunPod et les tourne pour vous sans effort, pour une fraction du prix d'un abonnement IA, dès 0,50 $ de l'heure.</em></span></h3>
+   <h3 class="h3x ih"><span class="it">Studios cinéma.<button type="button" class="gb-i" aria-label="À propos des studios cinéma" aria-describedby="tip-ci">i</button><em class="gb-tip" id="tip-ci" role="tooltip">Vous ne voulez pas payer un abonnement IA ? Vous pouvez :<br><b>•</b> Avec une carte graphique (GPU) assez puissante, Neesmo les tourne sur votre ordinateur avec des modèles vidéo IA locaux.<br><b>•</b> Sans elle, Neesmo configure RunPod et les tourne pour vous sans effort, pour une fraction du prix d'un abonnement IA, dès 0,50 € de l'heure.</em></span></h3>
    <p class="mut">Créés dans Neesmo, filmés par l'IA. Utilise votre abonnement vidéo IA. 20 styles.</p>
   </div>
   <div class="pn b-gr tp" data-sec="3">
@@ -360,12 +360,12 @@ img{height:auto}
     <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/vox-explainer-v2.webp" alt="Style de studio vidéo : explainer façon Vox" width="760" height="475" decoding="async" fetchpriority="low"><span>Explainer style Vox</span></div>
     <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/pixel-diorama.webp" alt="Style vidéo Pixel Diorama : pixel art dans un diorama 3D" width="760" height="570" decoding="async" fetchpriority="low"><span>Pixel Diorama</span></div>
     <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/pixel-hud.webp" alt="Style vidéo Pixel HUD : mécanisme 3D en pixel art avec HUD pixelisé" width="760" height="475" decoding="async" fetchpriority="low"><span>Pixel HUD</span></div>
-    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/pink-dream-still.webp" alt="Style vidéo Pink Dream : prairie rose onirique avec interface en verre" width="760" height="475" decoding="async" fetchpriority="low"><span>Pink Dream</span></div>
+    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/pink-dream-text.webp" alt="Style vidéo Pink Dream : prairie rose onirique avec interface en verre" width="760" height="475" decoding="async" fetchpriority="low"><span>Pink Dream</span></div>
    </div>
   </div>
   <div class="pn b-gr tp" data-sec="3">
    <div class="tiles">
-    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/off-trend-still.webp" alt="Style vidéo Off-Trend : motion design orange et carmin avec personnage en pixel art" width="760" height="475" decoding="async" fetchpriority="low"><span>Off-Trend</span></div>
+    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/off-trend-text.webp" alt="Style vidéo Off-Trend : motion design orange et carmin avec personnage en pixel art" width="760" height="475" decoding="async" fetchpriority="low"><span>Off-Trend</span></div>
     <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/blocky-3d-everrot-still.webp" alt="Style studio vidéo 3D en blocs" width="760" height="475" decoding="async" fetchpriority="low"><span>Blocky 3D</span></div>
     <div class="tile lift" style="--z:40px"><img src="/img/styles/lib/pop-art.webp" alt="Style studio vidéo pop art" width="420" height="242" decoding="async" fetchpriority="low"><span>Pop art</span></div>
     <div class="tile lift" style="--z:40px"><img src="/img/styles/lib/watercolor.webp" alt="Style studio vidéo aquarelle" width="420" height="240" decoding="async" fetchpriority="low"><span>Aquarelle</span></div>
@@ -576,7 +576,7 @@ function tipHide(){if(tipOpen)tipOpen.classList.remove('show');tipOpen=null;tb.c
 let tipRaf=0;function tipLoop(){tipRaf=0;if(!tipOpen)return;tipPos();tipRaf=requestAnimationFrame(tipLoop)}
 function tipPos(){if(!tipOpen)return;const r=tipOpen.querySelector('.gb-i').getBoundingClientRect();if(r.bottom<0||r.top>innerHeight){tipHide();return}
   const w=tb.offsetWidth,c=r.left+r.width/2;let l=Math.max(8,Math.min(innerWidth-w-8,c-28));tb.style.left=l+'px';tb.style.top=(r.bottom+12)+'px';tb.style.setProperty('--ax',Math.max(8,Math.min(w-24,c-l-8))+'px')}
-function tipShow(t){if(tipOpen&&tipOpen!==t)tipOpen.classList.remove('show');tipOpen=t;tb.textContent=t.querySelector('.gb-tip').textContent;t.classList.add('show');tb.classList.add('on');tipPos();if(!tipRaf)tipRaf=requestAnimationFrame(tipLoop)}
+function tipShow(t){if(tipOpen&&tipOpen!==t)tipOpen.classList.remove('show');tipOpen=t;tb.innerHTML=t.querySelector('.gb-tip').innerHTML;t.classList.add('show');tb.classList.add('on');tipPos();if(!tipRaf)tipRaf=requestAnimationFrame(tipLoop)}
 const fine=matchMedia('(hover:hover)').matches;
 document.querySelectorAll('.it').forEach(t=>{const b=t.querySelector('.gb-i');
   if(fine){t.addEventListener('mouseenter',()=>tipShow(t));t.addEventListener('mouseleave',()=>{if(!t._pin)tipHide()})}

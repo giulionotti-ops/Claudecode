@@ -279,5 +279,8 @@
  "Your own computer checks the key, offline. Neesmo never calls home to check it.": "Din egen dator kontrollerar nyckeln, offline. Neesmo ringer aldrig hem för att kontrollera den.",
  "The same crew for one account: each video posts to Instagram Reels and Facebook Reels at once. Snapchat Spotlight: ready to post by hand.": "Samma crew för ett konto: varje video läggs ut på Instagram Reels och Facebook Reels samtidigt. Snapchat Spotlight: klar att lägga upp för hand.",
  "Each video posts to Instagram and Facebook at once. Snapchat Spotlight: ready to post by hand.": "Varje video läggs ut på Instagram och Facebook samtidigt. Snapchat Spotlight: klar att lägga upp för hand.",
- "Blocky 3D video studio style": "Blockig 3D‑videostudiostil"
+ "Blocky 3D video studio style": "Blockig 3D‑videostudiostil",
+ "Don't want to pay for an AI plan? You can:": "Vill du inte betala för en AI-plan? Du kan:",
+ "With a strong enough graphics card (GPU), Neesmo films them on your computer with local AI video models.": "Med ett tillräckligt starkt grafikkort (GPU) filmar Neesmo dem på din dator med lokala AI-videomodeller.",
+ "Without one, Neesmo sets up RunPod and films them for you with zero work, for a fraction of an AI plan's cost, from $0.50 an hour.": "Utan ett sätter Neesmo upp RunPod och filmar dem åt dig helt utan arbete, för en bråkdel av en AI-plans kostnad, från 0,50 € i timmen."
 }

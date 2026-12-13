@@ -134,7 +134,7 @@
    "id": "tarot-card",
    "name": "Tarot card",
    "skill": "neesmo-tarot-card",
-   "look": "A vintage tarot card filling the screen: aged cream card stock, gold double borders, arched window, roman numeral and title ribbon; inside a muted printed landscape with hatching, puffy outlined clouds and one symbolic hero.",
+   "look": "Classic vintage tarot cards in woodcut/engraving print, one card at a time: aged cream card stock, black keyline, Roman numeral and serif title, one frontal symbolic figure with props, dense hatching, flat muted print colours.",
    "best_for": "fortune, fate and mystery stories, myths, symbolic tales, mystic or esoteric topics",
    "preview": "styles/tarot-card.webp",
    "formats": [

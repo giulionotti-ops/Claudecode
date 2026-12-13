@@ -316,7 +316,7 @@ img{height:auto}
    </div>
   </div>
   <div class="pn b-gr tp t0" data-sec="3">
-   <h3 class="h3x ih"><span class="it">Filmstudio's.<button type="button" class="gb-i" aria-label="Over de filmstudio&#x27;s" aria-describedby="tip-ci">i</button><em class="gb-tip" id="tip-ci" role="tooltip">Met een sterke videokaart (GPU) filmt Neesmo ze op je computer met lokale AI-videomodellen. Zonder zet Neesmo RunPod op en filmt ze voor je zonder moeite, voor een fractie van een AI-abonnement, vanaf $0,50 per uur.</em></span></h3>
+   <h3 class="h3x ih"><span class="it">Filmstudio's.<button type="button" class="gb-i" aria-label="Over de filmstudio&#x27;s" aria-describedby="tip-ci">i</button><em class="gb-tip" id="tip-ci" role="tooltip">Wil je niet betalen voor een AI-abonnement? Je kunt:<br><b>•</b> Met een sterke videokaart (GPU) filmt Neesmo ze op je computer met lokale AI-videomodellen.<br><b>•</b> Zonder zet Neesmo RunPod op en filmt ze voor je zonder moeite, voor een fractie van een AI-abonnement, vanaf € 0,50 per uur.</em></span></h3>
    <p class="mut">Gemaakt in Neesmo, gefilmd met AI. Gebruikt je AI-video-abonnement. 20 looks.</p>
   </div>
   <div class="pn b-gr tp" data-sec="3">
@@ -360,12 +360,12 @@ img{height:auto}
     <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/vox-explainer-v2.webp" alt="Videostudiostijl: uitlegvideo in Vox-stijl" width="760" height="475" decoding="async" fetchpriority="low"><span>Uitlegvideo in Vox-stijl</span></div>
     <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/pixel-diorama.webp" alt="Videostijl Pixel Diorama: pixelart in een 3D-diorama" width="760" height="570" decoding="async" fetchpriority="low"><span>Pixel Diorama</span></div>
     <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/pixel-hud.webp" alt="Videostijl Pixel HUD: 3D-mechanisme in pixelart met pixel-HUD" width="760" height="475" decoding="async" fetchpriority="low"><span>Pixel HUD</span></div>
-    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/pink-dream-still.webp" alt="Videostijl Pink Dream: roze droomweide met glazen interface" width="760" height="475" decoding="async" fetchpriority="low"><span>Pink Dream</span></div>
+    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/pink-dream-text.webp" alt="Videostijl Pink Dream: roze droomweide met glazen interface" width="760" height="475" decoding="async" fetchpriority="low"><span>Pink Dream</span></div>
    </div>
   </div>
   <div class="pn b-gr tp" data-sec="3">
    <div class="tiles">
-    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/off-trend-still.webp" alt="Videostijl Off-Trend: oranje en karmozijnrode motion graphics met pixelart-figuur" width="760" height="475" decoding="async" fetchpriority="low"><span>Off-Trend</span></div>
+    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/off-trend-text.webp" alt="Videostijl Off-Trend: oranje en karmozijnrode motion graphics met pixelart-figuur" width="760" height="475" decoding="async" fetchpriority="low"><span>Off-Trend</span></div>
     <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/blocky-3d-everrot-still.webp" alt="Blokkerige 3D video‑studio stijl" width="760" height="475" decoding="async" fetchpriority="low"><span>Blocky 3D</span></div>
     <div class="tile lift" style="--z:40px"><img src="/img/styles/lib/pop-art.webp" alt="Pop art video‑studio stijl" width="420" height="242" decoding="async" fetchpriority="low"><span>Pop art</span></div>
     <div class="tile lift" style="--z:40px"><img src="/img/styles/lib/watercolor.webp" alt="Aquarel video‑studio stijl" width="420" height="240" decoding="async" fetchpriority="low"><span>Aquarel</span></div>
@@ -576,7 +576,7 @@ function tipHide(){if(tipOpen)tipOpen.classList.remove('show');tipOpen=null;tb.c
 let tipRaf=0;function tipLoop(){tipRaf=0;if(!tipOpen)return;tipPos();tipRaf=requestAnimationFrame(tipLoop)}
 function tipPos(){if(!tipOpen)return;const r=tipOpen.querySelector('.gb-i').getBoundingClientRect();if(r.bottom<0||r.top>innerHeight){tipHide();return}
   const w=tb.offsetWidth,c=r.left+r.width/2;let l=Math.max(8,Math.min(innerWidth-w-8,c-28));tb.style.left=l+'px';tb.style.top=(r.bottom+12)+'px';tb.style.setProperty('--ax',Math.max(8,Math.min(w-24,c-l-8))+'px')}
-function tipShow(t){if(tipOpen&&tipOpen!==t)tipOpen.classList.remove('show');tipOpen=t;tb.textContent=t.querySelector('.gb-tip').textContent;t.classList.add('show');tb.classList.add('on');tipPos();if(!tipRaf)tipRaf=requestAnimationFrame(tipLoop)}
+function tipShow(t){if(tipOpen&&tipOpen!==t)tipOpen.classList.remove('show');tipOpen=t;tb.innerHTML=t.querySelector('.gb-tip').innerHTML;t.classList.add('show');tb.classList.add('on');tipPos();if(!tipRaf)tipRaf=requestAnimationFrame(tipLoop)}
 const fine=matchMedia('(hover:hover)').matches;
 document.querySelectorAll('.it').forEach(t=>{const b=t.querySelector('.gb-i');
   if(fine){t.addEventListener('mouseenter',()=>tipShow(t));t.addEventListener('mouseleave',()=>{if(!t._pin)tipHide()})}
