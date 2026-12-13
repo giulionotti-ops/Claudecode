@@ -1073,7 +1073,6 @@ function paintUpd() {
 
 refresh().then(() => loadAgents());
 setInterval(() => { if (!document.hidden) refresh(); }, 30000);
-})();
 
 
 // ------------------------------------------------------------------ cinematic studios: how to film
@@ -1081,7 +1080,7 @@ setInterval(() => { if (!document.hidden) refresh(); }, 30000);
 // or RunPod (the owner's own account: they pick a model, then one of the suggested cards).
 function renderDialog(aid) {
   let d = $('#rndlg');
-  if (!d) { document.body.insertAdjacentHTML('beforeend', '<dialog class="chd" id="rndlg" aria-label="How to film"><div class="rp" id="rndlg-b"></div></dialog>'); d = $('#rndlg'); }
+  if (!d) { document.body.insertAdjacentHTML('beforeend', '<dialog class="chd" id="rndlg" aria-label="How to film"><div class="rp" id="rndlg-b"></div></dialog><style>#rndlg .looks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px 0}#rndlg .look{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:14px 16px;border-radius:14px;height:auto;white-space:normal}#rndlg .look b{font-size:15px}#rndlg .look small{line-height:1.4;opacity:.8}#rndlg .look.on{outline:2px solid currentColor}#rndlg .look:disabled{opacity:.4}</style>'); d = $('#rndlg'); }
   d.showModal(); renderPick(aid, $('#rndlg-b'), () => d.close());
 }
 async function renderPick(aid, el, done) {
@@ -1095,7 +1094,7 @@ async function renderPick(aid, el, done) {
   const g = o.gpu, sg = o.suggest, rec = sg.mode;
   const card = (m, t, sub) => `<button type="button" class="look" data-m="${m}"><b>${t}${m === rec || (m === 'provider' && !g) ? ' ✓' : ''}</b><small>${sub}</small></button>`;
   el.innerHTML = `<h3>How should Neesmo film this studio?</h3>
-    <small>${g ? `Your graphics card: <b>${esc(g.name)}</b>, ${g.vram_gb} GB.` : 'No graphics card found on this computer.'} ${esc(sg.why)}</small>
+    <small>${g ? `Your graphics card: <b>${esc(g.name)}</b>, ${g.vram_gb} GB. ` : ''}${esc(sg.why)}</small>
     <div class="looks">${card('provider', 'My AI video plan', 'Higgsfield, Kling, Veo, Runway… Uses the plan you already pay for.')}
       ${card('local', 'This computer', g ? `Free. Local AI video model on your ${g.vram_gb} GB card.` : 'Needs a graphics card with 8 GB or more.')}
       ${card('runpod', 'RunPod', 'Your own RunPod account, from about $0.30–0.50 an hour. No work for you.')}</div>
@@ -1105,7 +1104,7 @@ async function renderPick(aid, el, done) {
   const back = '<button type="button" data-back>Back</button>';
   const wireBack = () => el.querySelector('[data-back]').onclick = () => renderPick(aid, el, done);
   const models = (pick, fit) => `<div class="looks">${o.models.map(m => `<button type="button" class="look${m.id === pick ? ' on' : ''}" data-mod="${m.id}"${fit && fit < m.min_vram ? ' disabled' : ''}>
-      <b>${esc(m.name)}${m.id === pick ? ' (suggested)' : ''}</b><small>${m.quality}. ${m.clip} clips. Needs ${m.min_vram} GB, best ${m.rec_vram} GB. ${m.audio ? 'Sound built in.' : 'No sound: Neesmo adds voice, ACE-Step music and SFX.'} ${esc(m.note)}</small></button>`).join('')}</div>`;
+      <b>${esc(m.name)}${m.id === pick ? ' (suggested)' : ''}</b><small>${m.quality}. ${m.clip} clips. Needs ${m.min_vram} GB, best ${m.rec_vram} GB. ${m.audio ? 'Sound built in.' : 'No sound: Neesmo adds voice, music and SFX.'} ${esc(m.note)}</small></button>`).join('')}</div>`;
   function provider() {
     el.innerHTML = `<h3>Your AI video plan</h3><p>Which service do you use?</p>
       <div class="looks">${o.providers.map(p => `<button type="button" class="look" data-p="${p}"><b>${p}</b></button>`).join('')}</div>
@@ -1182,3 +1181,4 @@ if (localStorage.getItem('pinHelp')) G('/pinterest').then(p => {
   if (p.connected) return pinHelpDone();
   pinHelp(localStorage.getItem('pinHelp')); $('#pinhelp').close(); pinWarn();   // build it closed, show only the button
 }).catch(() => {});
+})();
