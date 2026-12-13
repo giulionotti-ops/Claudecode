@@ -118,7 +118,7 @@ img{height:auto}
 .tile .gb-name{display:inline-flex;white-space:nowrap;align-items:center;gap:8px;padding:0;font-size:16px;font-weight:700;position:relative}
 .gb-i{width:20px;height:20px;border-radius:50%;border:1.5px solid currentColor;background:none;color:inherit;font:italic 700 12px/1 Georgia,serif;cursor:help;opacity:.8;transition:opacity .2s,background .2s,color .2s}
 .gb-i:hover,.gb-i:focus-visible,.gb-name.show .gb-i{opacity:1;background:#f3b562;border-color:#f3b562;color:#1a0f08}
-.gb-tip{position:absolute;left:0;white-space:normal;bottom:calc(100% + 12px);width:min(320px,80vw);padding:10px 13px;border-radius:10px;background:#1a0f08;color:#f6ecdf;font:400 13px/1.45 inherit;font-style:normal;box-shadow:0 14px 30px -10px rgba(0,0,0,.6);opacity:0;transform:translateY(6px);pointer-events:none;transition:opacity .25s,transform .25s;z-index:5}
+.gb-tip{position:absolute;left:0;white-space:normal;bottom:calc(100% + 12px);width:min(320px,80vw);padding:10px 13px;border-radius:10px;background:#1a0f08;color:#f6ecdf;font:400 13px/1.45 Geist,system-ui,sans-serif;font-style:normal;box-shadow:0 14px 30px -10px rgba(0,0,0,.6);opacity:0;transform:translateY(6px);pointer-events:none;transition:opacity .25s,transform .25s;z-index:5}
 .gb-name:hover .gb-tip,.gb-i:focus-visible+.gb-tip,.gb-name.show .gb-tip{opacity:1;transform:none}
 .gb-dots{display:flex;gap:8px}
 .gb-dots button{position:relative;width:10px;height:10px;padding:0;border:0;border-radius:6px;background:rgba(255,255,255,.3);cursor:pointer;overflow:hidden;transition:width .45s cubic-bezier(.4,0,.2,1),background .3s}
@@ -131,6 +131,8 @@ img{height:auto}
 @media (hover:none){.gb-nav{opacity:1;transform:none;width:38px;height:38px;margin-top:-19px}}
 
 /* restored sections */
+.gbp .h3x{margin-bottom:14px}.h3x.ih .it{display:inline-flex;align-items:center;gap:12px;position:relative}.h3x.ih .gb-i{width:28px;height:28px;font-size:16px;flex:none;vertical-align:middle}.h3x.ih .gb-tip{top:calc(100% + 10px);bottom:auto;font-family:Geist,system-ui,sans-serif;font-style:normal;font-weight:400;font-size:14px;line-height:1.45;width:min(360px,80vw);letter-spacing:0}.it:hover .gb-tip,.it.show .gb-tip{opacity:1;transform:none}.it.show .gb-i{opacity:1;background:#f3b562;border-color:#f3b562;color:#1a0f08}
+.gbp .tile.gb .gb-foot{padding:14px 20px}.gbp .tile .gb-name{font-size:20px}.gbp .gb-dots{gap:10px}.gbp .gb-dots button{width:13px;height:13px;border-radius:8px}.gbp .gb-dots button.on{width:42px}
 .h3x{font-family:Archivo;font-style:italic;font-weight:900;font-size:clamp(34px,4.4vw,60px);line-height:.95;margin-bottom:22px}
 .flow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;counter-reset:f}
 .flow .card{padding:16px}.flow .card h3{font-size:16px}.flow .card p{font-size:13px}
@@ -169,6 +171,7 @@ img{height:auto}
 .ok{font-size:44px;color:#0d9b6f}
 .hint{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);font:12px "Geist Mono";color:var(--mut);z-index:20;transition:opacity .4s}
 @media (max-width:760px){
+  .pn.gbp{padding-left:4vw;padding-right:4vw}.gbp .tile .gb-name{font-size:17px}.gbp .tile.gb .gb-foot{padding:12px 14px}
   .idx{display:none}
   .world{width:120vw}.pn{padding:28px 15vw}
   .hero-in,.row{grid-template-columns:1fr}.hero-img img{width:52vw}
@@ -191,7 +194,7 @@ img{height:auto}
   <div class="pn hero" data-sec="0">
    <div class="hero-in">
     <div>
-     <h1>Een regisseur.<br>Studio's. <em>Minder tokens.</em></h1>
+     <h1>Een regisseur.<br>Kant-en-klare studio's. <em>Minder tokens.</em></h1>
      <p class="kicker who">Neesmo voor Claude Code</p>
      <div class="ctas">
       <a class="buy" data-buy href="https://buy.stripe.com/fZu8wPgDbfiU6Xv9iY0Fi09">Nu halen</a>
@@ -287,7 +290,8 @@ img{height:auto}
     <div class="card lift" style="--z:50px"><h3>Socials Studio</h3><p>The same crew for one account: each video posts to Instagram Reels and Facebook Reels at once. Snapchat Spotlight: ready to post by hand.</p><ul><li>Schrijft, maakt, checkt en plant je posts</li><li>Avatar getekend in de stijl die jij kiest</li><li>Leert van de nummers van elke post</li></ul></div>
    </div>
   </div>
-  <div class="pn b-gr tp t0" data-sec="3">
+  <div class="pn b-gr tp t0 gbp" data-sec="3">
+   <h3 class="h3x ih"><span class="it">Blender-studio's.<button type="button" class="gb-i" aria-label="Over de Blender-studio&#x27;s" aria-describedby="tip-bl">i</button><em class="gb-tip" id="tip-bl" role="tooltip">Vraagt een computer met videokaart (GPU). Zonder duurt een short vele uren.</em></span></h3>
    <div class="tiles">
     <div class="tile lift gb" style="--z:40px">
      <div class="gb-car" role="region" aria-roledescription="carousel" aria-label="Golden Blender voorbeelden" tabindex="0">
@@ -296,27 +300,24 @@ img{height:auto}
       <img src="/img/styles/mine/blender-gold/02.webp" alt="Golden Blender: een oude man met een gloeiende hamer" width="1280" height="720" decoding="async" loading="lazy">
       <img src="/img/styles/mine/blender-gold/03.webp" alt="Golden Blender: een gorillastrijder bij een vestingpoort" width="1280" height="720" decoding="async" loading="lazy">
       <img src="/img/styles/mine/blender-gold/04.webp" alt="Golden Blender: twee soldaten in een donkere tunnel" width="1280" height="720" decoding="async" loading="lazy">
-      <img src="/img/styles/mine/blender-gold/05.webp" alt="Golden Blender: een bosvijver bij zonsopgang" width="1280" height="720" decoding="async" loading="lazy">
-      <img src="/img/styles/mine/blender-gold/06.webp" alt="Golden Blender: een sportwagen in een fotostudio" width="1280" height="720" decoding="async" loading="lazy">
-      <img src="/img/styles/mine/blender-gold/07.webp" alt="Golden Blender: een jongen in een groene rioolhal" width="1280" height="720" decoding="async" loading="lazy">
-      <img src="/img/styles/mine/blender-gold/08.webp" alt="Golden Blender: een wasbeer op een kapotte brug" width="1280" height="720" decoding="async" loading="lazy">
+      <img src="/img/styles/mine/blender-gold/05.webp" alt="Golden Blender: een zwarte kat in een verzonken stad" width="1280" height="720" decoding="async" loading="lazy">
       </div>
       <button type="button" class="gb-nav gb-prev" aria-label="Vorig voorbeeld"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button type="button" class="gb-nav gb-next" aria-label="Volgend voorbeeld"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
      </div>
-     <div class="gb-foot"><span class="gb-name">Golden Blender<button type="button" class="gb-i" aria-label="Over Golden Blender" aria-describedby="gb-tip">i</button><em class="gb-tip" id="gb-tip" role="tooltip">Vereist een computer met een videokaart (GPU). Zonder duurt een short vele uren. Alleen shorts. Een gratis Hugging Face-login is optioneel: die schildert de wezens.</em></span><div class="gb-dots"></div></div>
+     <div class="gb-foot"><span class="gb-name">Golden Blender</span><div class="gb-dots"></div></div>
     </div>
    </div>
   </div>
   <div class="pn b-gr tp t0" data-sec="3">
-   <h3 class="h3x">Filmstudio's.</h3>
-   <p class="mut">Gemaakt in Neesmo, gefilmd met Higgsfield. Gebruikt je eigen Higgsfield-abonnement. 20 looks.</p>
+   <h3 class="h3x ih"><span class="it">Filmstudio's.<button type="button" class="gb-i" aria-label="Over de filmstudio&#x27;s" aria-describedby="tip-ci">i</button><em class="gb-tip" id="tip-ci" role="tooltip">Met een sterke videokaart (GPU) filmt Neesmo ze op je computer met lokale AI-videomodellen. Zonder zet Neesmo RunPod op en filmt ze voor je zonder moeite, voor een fractie van een AI-abonnement, vanaf $0,50 per uur.</em></span></h3>
+   <p class="mut">Gemaakt in Neesmo, gefilmd met AI. Gebruikt je AI-video-abonnement. 20 looks.</p>
   </div>
   <div class="pn b-gr tp" data-sec="3">
    <div class="tiles">
-    <div class="tile lift" style="--z:40px"><img src="/img/styles/hf/dark-deco.webp" alt="Videostijl donkere art-deco-cartoon" width="760" height="400" decoding="async" fetchpriority="low"><span>Dark Deco</span></div>
+    <div class="tile lift" style="--z:40px"><img src="/img/styles/hf/cinematic-painterly.webp" alt="Schilderachtige filmische anime-videostijl" width="760" height="400" decoding="async" fetchpriority="low"><span>Cinematic Painterly</span></div>
     <div class="tile lift" style="--z:40px"><img src="/img/styles/hf/rubber-hose.webp" alt="Videostijl tekenfilm uit de jaren 20" width="760" height="400" decoding="async" fetchpriority="low"><span>Rubber Hose</span></div>
-    <div class="tile lift" style="--z:40px"><img src="/img/styles/hf/flat-retro.webp" alt="Videostijl retro jaren 50" width="760" height="400" decoding="async" fetchpriority="low"><span>Flat Retro</span></div>
+    <div class="tile lift" style="--z:40px"><img src="/img/styles/hf/chibi-pixel.webp" alt="Chibi-pixelart-animatie-videostijl" width="760" height="400" decoding="async" fetchpriority="low"><span>Chibi animation</span></div>
     <div class="tile lift" style="--z:40px"><img src="/img/styles/hf/vinyl-toy.webp" alt="Videostijl vinyl speelgoed" width="760" height="400" decoding="async" fetchpriority="low"><span>Vinyl Toy</span></div>
    </div>
   </div>
@@ -564,7 +565,7 @@ g.querySelector('.gb-prev').onclick=()=>go(i-1,true);g.querySelector('.gb-next')
 car.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(i-1,true);if(e.key==='ArrowRight')go(i+1,true)});
 car.addEventListener('mouseenter',pause);car.addEventListener('mouseleave',resume);
 let sx=null;car.addEventListener('pointerdown',e=>{sx=e.clientX});car.addEventListener('pointerup',e=>{if(sx!==null&&Math.abs(e.clientX-sx)>40)go(i+(e.clientX<sx?1:-1),true);sx=null});
-g.querySelector('.gb-i').onclick=e=>{e.stopPropagation();nm.classList.toggle('show')};document.addEventListener('click',()=>nm.classList.remove('show'));
+document.querySelectorAll('.it').forEach(t=>{t.querySelector('.gb-i').onclick=e=>{e.stopPropagation();t.classList.toggle('show')}});document.addEventListener('click',()=>document.querySelectorAll('.it.show').forEach(t=>t.classList.remove('show')));
 new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?resume():pause()),{threshold:.3}).observe(car);
 document.addEventListener('visibilitychange',()=>document.hidden?pause():resume());
 show();arm(T)})();
