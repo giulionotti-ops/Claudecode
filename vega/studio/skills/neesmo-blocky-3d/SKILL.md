@@ -39,6 +39,9 @@ First use: `cd demo && npm ci` (three 0.170 + Baloo/Nunito fonts). Playwright Ch
    types in `episodes/<ep>/cast.js` (export `SCENES`) and set `"module": "cast.js"` in script.json.
    If the user names a copyrighted character, make an original one in the same genre/mood instead.
    Example: `episodes/survivor-ruins/` (survivor, spore-infected, ruined street).
+   Full 10 s example: `episodes/everrot-day412/` (three story scenes, a lead with his own faces, an
+   infected variant, end title in `overlay2d`, minor `chords`/`bpm` for a darker bed, hand timing in
+   `timeline.json` because it has no voice). Preview: `examples/everrot_day412.mp4`, `examples/everrot_contact_sheet.jpg`.
 3. **New scene types** go in `scenes.js` (`make(p, ctx) → {scene, camera, update(t), overlay2d?}`) and the `SCENES` map.
 4. **Contact sheet.** `node tools/render.mjs <ep> --preview` → `build/preview.jpg`. Show it.
 5. **Voice** (optional): VoiceStudio (free) or `tools/voice.py` (needs ElevenLabs key) → `build/timeline.json`

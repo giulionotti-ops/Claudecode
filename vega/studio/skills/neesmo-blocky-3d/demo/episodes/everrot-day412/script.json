@@ -1,0 +1,61 @@
+{
+ "title": "Everrot: Day 412 (10 s test)",
+ "module": "cast.js",
+ "tail": 0,
+ "loop": false,
+ "bpm": 84,
+ "chords": [
+  [
+   57,
+   60,
+   64
+  ],
+  [
+   53,
+   57,
+   60
+  ],
+  [
+   55,
+   59,
+   62
+  ],
+  [
+   52,
+   56,
+   59
+  ]
+ ],
+ "music": 0.9,
+ "lines": [
+  {
+   "text": "Day 412.",
+   "scene": {
+    "type": "street",
+    "captionY": 1500
+   }
+  },
+  {
+   "text": "The city is quiet."
+  },
+  {
+   "text": "Too quiet.",
+   "scene": {
+    "type": "hideout",
+    "scareAt": "@behind",
+    "captionY": 1560
+   }
+  },
+  {
+   "text": "Behind you."
+  },
+  {
+   "text": "RUN!",
+   "scene": {
+    "type": "bridge",
+    "titleAt": 8.3,
+    "captionY": 1450
+   }
+  }
+ ]
+}

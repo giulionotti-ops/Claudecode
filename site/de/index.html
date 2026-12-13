@@ -74,7 +74,7 @@ a.buy{display:inline-block;text-decoration:none}
 /* hero */
 .hero-in{display:grid;grid-template-columns:1.1fr .9fr;gap:4vw;align-items:center;width:100%}
 .kicker{font:13px "Geist Mono";color:var(--green);letter-spacing:.08em;text-transform:uppercase;margin-bottom:18px}
-h1{font-family:Archivo;font-style:italic;font-weight:900;font-size:clamp(44px,6.6vw,92px);line-height:.95;letter-spacing:-.01em}
+h1{font-family:Archivo;font-style:italic;font-weight:900;font-size:clamp(44px,6.6vw,92px);line-height:.95;letter-spacing:-.01em}h1 .nw{white-space:nowrap}.hero-in>div{min-width:0}
 h1 em{color:var(--or);font-style:inherit}
 .ctas{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .ctas .buy{padding:14px 22px;font-size:16px}
@@ -132,6 +132,7 @@ img{height:auto}
 
 /* restored sections */
 .gbp .h3x{margin-bottom:14px}.h3x.ih .it{display:inline-flex;align-items:center;gap:12px;position:relative}.h3x.ih .gb-i{width:28px;height:28px;font-size:16px;flex:none;vertical-align:middle}.h3x.ih .gb-tip{top:calc(100% + 10px);bottom:auto;font-family:Geist,system-ui,sans-serif;font-style:normal;font-weight:400;font-size:14px;line-height:1.45;width:min(360px,80vw);letter-spacing:0}.it:hover .gb-tip,.it.show .gb-tip{opacity:1;transform:none}.it.show .gb-i{opacity:1;background:#f3b562;border-color:#f3b562;color:#1a0f08}
+#tipbox{position:fixed;left:0;top:0;z-index:1000;width:max-content;max-width:min(360px,86vw);padding:10px 13px;border-radius:10px;background:#1a0f08;color:#f6ecdf;font:400 14px/1.45 Geist,system-ui,sans-serif;box-shadow:0 14px 30px -10px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .2s}#tipbox.on{opacity:1}#tipbox::after{content:"";position:absolute;bottom:100%;left:var(--ax,20px);border:8px solid transparent;border-bottom-color:#1a0f08}.h3x.ih .gb-tip{visibility:hidden!important}
 .h3x.ih,.h3x.ih .it{transform-style:preserve-3d}.h3x.ih .gb-tip{top:calc(100% + 16px);bottom:auto;left:var(--tx,0px);transform:translate3d(0,-6px,48px);z-index:50}.h3x.ih .it:hover .gb-tip,.h3x.ih .it.show .gb-tip{transform:translate3d(0,0,48px)}.h3x.ih .gb-tip::after{content:"";position:absolute;bottom:100%;left:var(--ax,20px);border:8px solid transparent;border-bottom-color:#1a0f08}
 .gbp .tile.gb .gb-foot{padding:14px 20px}.gbp .tile .gb-name{font-size:20px}.gbp .gb-dots{gap:10px}.gbp .gb-dots button{width:13px;height:13px;border-radius:8px}.gbp .gb-dots button.on{width:42px}
 .h3x{font-family:Archivo;font-style:italic;font-weight:900;font-size:clamp(34px,4.4vw,60px);line-height:.95;margin-bottom:22px}
@@ -195,7 +196,7 @@ img{height:auto}
   <div class="pn hero" data-sec="0">
    <div class="hero-in">
     <div>
-     <h1>Ein Regisseur.<br>Fertige Studios. <em>Weniger Tokens.</em></h1>
+     <h1>Ein Regisseur.<br><span class="nw">Fertige Studios.</span> <em class="nw">Weniger Tokens.</em></h1><script>(()=>{const h=document.currentScript.previousElementSibling,fit=()=>{h.style.fontSize="";const W=h.parentElement.clientWidth;let m=0;h.querySelectorAll(".nw").forEach(s=>m=Math.max(m,s.getBoundingClientRect().width));if(m>W)h.style.fontSize=parseFloat(getComputedStyle(h).fontSize)*W/m*.97+"px"};fit();document.fonts&&document.fonts.ready.then(fit);addEventListener("resize",fit)})()</script>
      <p class="kicker who">Neesmo für Claude Code</p>
      <div class="ctas">
       <a class="buy" data-buy href="https://buy.stripe.com/fZu8wPgDbfiU6Xv9iY0Fi09">Holen</a>
@@ -359,13 +360,13 @@ img{height:auto}
     <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/vox-explainer-v2.webp" alt="Videostudio-Stil: Erklärvideo im Vox-Stil" width="760" height="475" decoding="async" fetchpriority="low"><span>Erklärvideo im Vox-Stil</span></div>
     <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/pixel-diorama.webp" alt="Videostil Pixel Diorama: Pixel-Art in einem 3D-Diorama" width="760" height="570" decoding="async" fetchpriority="low"><span>Pixel Diorama</span></div>
     <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/pixel-hud.webp" alt="Videostil Pixel HUD: 3D-Mechanik in Pixel-Art mit Pixel-HUD" width="760" height="475" decoding="async" fetchpriority="low"><span>Pixel HUD</span></div>
-    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/pink-dream.webp" alt="Videostil Pink Dream: rosa Traumwiese mit Glas-Oberfläche" width="760" height="475" decoding="async" fetchpriority="low"><span>Pink Dream</span></div>
+    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/pink-dream-still.webp" alt="Videostil Pink Dream: rosa Traumwiese mit Glas-Oberfläche" width="760" height="475" decoding="async" fetchpriority="low"><span>Pink Dream</span></div>
    </div>
   </div>
   <div class="pn b-gr tp" data-sec="3">
    <div class="tiles">
-    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/off-trend.webp" alt="Videostil Off-Trend: Motion Graphics in Orange und Karmesin mit Pixel-Art-Figur" width="760" height="475" decoding="async" fetchpriority="low"><span>Off-Trend</span></div>
-    <div class="tile lift" style="--z:40px"><img src="/img/styles/lib/art-deco.webp" alt="Art‑Deco‑Video‑Studio‑Stil" width="420" height="240" decoding="async" fetchpriority="low"><span>Art déco</span></div>
+    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/off-trend-still.webp" alt="Videostil Off-Trend: Motion Graphics in Orange und Karmesin mit Pixel-Art-Figur" width="760" height="475" decoding="async" fetchpriority="low"><span>Off-Trend</span></div>
+    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/blocky-3d-everrot-still.webp" alt="Block‑3D‑Video‑Studio‑Stil" width="760" height="475" decoding="async" fetchpriority="low"><span>Blocky 3D</span></div>
     <div class="tile lift" style="--z:40px"><img src="/img/styles/lib/pop-art.webp" alt="Pop‑Art‑Video‑Studio‑Stil" width="420" height="242" decoding="async" fetchpriority="low"><span>Pop-Art</span></div>
     <div class="tile lift" style="--z:40px"><img src="/img/styles/lib/watercolor.webp" alt="Aquarell‑Video‑Studio‑Stil" width="420" height="240" decoding="async" fetchpriority="low"><span>Aquarell</span></div>
    </div>
@@ -540,7 +541,7 @@ function draw(){
   live.forEach((el,i)=>{const v=vis[i]?1:0;if(el._v!==v){el.style.visibility=v?'visible':'hidden';el._v=v}});
   idx.forEach((b,i)=>b.classList.toggle('on',i===on));
   egg.classList.toggle('up',scrollY+innerHeight>=document.documentElement.scrollHeight-8);
-  hint.style.opacity=cur>40?0:1;idxNav.classList.toggle('show',cur>40);
+  window.tipPos&&tipPos();hint.style.opacity=cur>40?0:1;idxNav.classList.toggle('show',cur>40);
 }
 function goTo(sec){if(!sec){scrollTo({top:0,behavior:'smooth'});return}const i=pns.findIndex(p=>+p.dataset.sec===sec);
   scrollTo({top:Math.max(0,(cum[i]+hs[i]-hs[0]+VH*0.45)/SPEED+INTRO()*0.5),behavior:'smooth'})}
@@ -570,11 +571,18 @@ g.querySelector('.gb-prev').onclick=()=>go(i-1,true);g.querySelector('.gb-next')
 car.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(i-1,true);if(e.key==='ArrowRight')go(i+1,true)});
 car.addEventListener('mouseenter',pause);car.addEventListener('mouseleave',resume);
 let sx=null;car.addEventListener('pointerdown',e=>{sx=e.clientX});car.addEventListener('pointerup',e=>{if(sx!==null&&Math.abs(e.clientX-sx)>40)go(i+(e.clientX<sx?1:-1),true);sx=null});
-const tipAt=t=>{const b=t.querySelector('.gb-i'),tip=t.querySelector('.gb-tip'),pn=t.closest('.pn');if(!b||!tip||!pn)return;
-  const cs=getComputedStyle(pn),pad=parseFloat(cs.paddingLeft)||0,pw=pn.clientWidth,w=tip.offsetWidth,bx=b.offsetLeft+b.offsetWidth/2;
-  let x=t.offsetLeft,el=t.offsetParent;while(el&&el!==pn){x+=el.offsetLeft;el=el.offsetParent}
-  let l=bx-28;l=Math.min(l,pw-pad-w-x);l=Math.max(l,pad-x);tip.style.setProperty('--tx',l+'px');tip.style.setProperty('--ax',Math.max(8,Math.min(w-24,bx-l-8))+'px')};
-document.querySelectorAll('.it').forEach(t=>{tipAt(t);t.addEventListener('mouseenter',()=>tipAt(t));t.querySelector('.gb-i').addEventListener('focus',()=>tipAt(t));t.querySelector('.gb-i').onclick=e=>{e.stopPropagation();tipAt(t);t.classList.toggle('show')}});addEventListener('resize',()=>document.querySelectorAll('.it').forEach(tipAt));document.addEventListener('click',()=>document.querySelectorAll('.it.show').forEach(t=>t.classList.remove('show')));
+const tb=document.createElement('div');tb.id='tipbox';tb.setAttribute('aria-hidden','true');document.body.appendChild(tb);var tipOpen=null;
+function tipHide(){if(tipOpen)tipOpen.classList.remove('show');tipOpen=null;tb.classList.remove('on')}
+let tipRaf=0;function tipLoop(){tipRaf=0;if(!tipOpen)return;tipPos();tipRaf=requestAnimationFrame(tipLoop)}
+function tipPos(){if(!tipOpen)return;const r=tipOpen.querySelector('.gb-i').getBoundingClientRect();if(r.bottom<0||r.top>innerHeight){tipHide();return}
+  const w=tb.offsetWidth,c=r.left+r.width/2;let l=Math.max(8,Math.min(innerWidth-w-8,c-28));tb.style.left=l+'px';tb.style.top=(r.bottom+12)+'px';tb.style.setProperty('--ax',Math.max(8,Math.min(w-24,c-l-8))+'px')}
+function tipShow(t){if(tipOpen&&tipOpen!==t)tipOpen.classList.remove('show');tipOpen=t;tb.textContent=t.querySelector('.gb-tip').textContent;t.classList.add('show');tb.classList.add('on');tipPos();if(!tipRaf)tipRaf=requestAnimationFrame(tipLoop)}
+const fine=matchMedia('(hover:hover)').matches;
+document.querySelectorAll('.it').forEach(t=>{const b=t.querySelector('.gb-i');
+  if(fine){t.addEventListener('mouseenter',()=>tipShow(t));t.addEventListener('mouseleave',()=>{if(!t._pin)tipHide()})}
+  b.addEventListener('focus',()=>tipShow(t));b.addEventListener('blur',()=>{if(!t._pin)tipHide()});
+  b.onclick=e=>{e.stopPropagation();if(tipOpen===t&&t._pin){t._pin=false;tipHide()}else{document.querySelectorAll('.it').forEach(x=>x._pin=false);t._pin=true;tipShow(t)}}});
+document.addEventListener('click',()=>{document.querySelectorAll('.it').forEach(x=>x._pin=false);tipHide()});addEventListener('resize',tipPos);
 new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?resume():pause()),{threshold:.3}).observe(car);
 document.addEventListener('visibilitychange',()=>document.hidden?pause():resume());
 show();arm(T)})();

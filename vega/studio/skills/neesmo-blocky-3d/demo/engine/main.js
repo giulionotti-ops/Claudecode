@@ -8,6 +8,7 @@ const Q = new URLSearchParams(location.search);
 const EP = Q.get('ep') || 'esempio';
 const j = u => fetch(u).then(r => r.ok ? r.json() : null).catch(() => null);
 const [script, brandFile, tl0] = await Promise.all([j(`/episodes/${EP}/script.json`), j('/brand.json'), j(`/episodes/${EP}/build/timeline.json`)]);
+const tlEp = tl0 ? null : await j(`/episodes/${EP}/timeline.json`);   // hand-timed episode (no voice) ships its own timing
 const B = { ...(brandFile || {}), ...(script.brand || {}) };
 // Story-specific cast and scene types live in the episode folder: "module": "cast.js" exporting SCENES.
 if (script.module) Object.assign(SCENES, (await import(`/episodes/${EP}/${script.module}`)).SCENES || {});
@@ -19,7 +20,7 @@ function fakeTimeline(lines) {
   lines.forEach((l, li) => { const s = t; for (const w of l.text.split(/\s+/).filter(Boolean)) { const d = .12 + .055 * w.length; words.push({ w, s: t, e: t + d, line: li }); t += d + .04; } L.push({ s, e: t }); t += .25; });
   return { duration: t + (script.tail ?? 2.5), words, lines: L, fake: true };
 }
-const TL = tl0 || fakeTimeline(script.lines);
+const TL = tl0 || tlEp || fakeTimeline(script.lines);
 const DUR = TL.duration;
 
 // ---- resolve "@word", "@word#2", "@word+0.3" against the words of a scene's span ----
