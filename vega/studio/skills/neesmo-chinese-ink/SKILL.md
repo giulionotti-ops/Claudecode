@@ -7,15 +7,15 @@ description: "Chinese ink style: Chinese ink-wash painting on rice paper: misty 
 
 Vertical 1080x1920 reel at 30 fps, drawn fully in code. `examples/reference.png` is the look to match; `examples/f1..f3.jpg` are frames of the current `engine/scene.html` (misty peaks, waterfall, pagoda, bamboo, sun). The older ferryman/crane demo is kept as `engine/scene-ferryman.html`.
 
-## Look (v3: hand-painted with a real brush, sumi-e / shuimo)
+## Look (v4: hand-painted with a real brush, sumi-e / shuimo)
 Not clean vector. Study refs: monk and fisherman in a few huge loose dry-brush strokes with grey wash inside, misty wet-ink mountains with dark pine accents, bird/branch in a few confident strokes, dragon with feathery dry-brush and splatter.
 - Every mark is a brush stroke from `engine/brush.js`: tapered, made of many bristle lines with wobble and dry breaks; wet wash with blurred, grain-eroded edges and a darker pooled rim; ink splatter; rice paper with mottling, fibres and speckle. Ink layers are transparent canvases, multiplied onto the paper.
 - Ink density runs from pale grey wash to rich black; most of the paper stays empty; touches of red only (sun, seals, crane crown, berries).
 - Mountains: wash that fades to nothing toward the base, dry vertical cun strokes, broken dark ridge line, dark wet accents, pines as stacked side-brush tufts, small pagodas. Mist is a soft white sprite with dry streaks.
 - Calligraphy columns (pseudo-characters from strokes) and red carved seals.
-- Fisherman: big straw hat, heavy raincoat made of wide wet strokes with ragged straw hem, white beard; crane: grey wash body, dry-brush wings with black feathery tips, red crown.
+- Fisherman: big straw hat, hunched old man: head+hat about a quarter of seated height, sitting low on sloping shoulders with no neck, white beard falling over the coat, sleeves down to hands on the oar, loose raincoat of wide wet strokes with ragged dry-brush hem and side flares; crane: grey wash body, dry-brush wings with black feathery tips, red crown.
 - Motion: rowing, wing flaps, mist drift, slow camera push; static layers are cached to offscreen canvases.
-- Weakest spots now: wing shapes are still rod-like, bamboo leaves read stiff, face is a blank paper oval. Dragon not included.
+- Weakest spots now: wing shapes are still rod-like, bamboo leaves read stiff, face is a blank paper oval, raincoat is still a smooth dome silhouette (hem flares are faint). Dragon not included.
 
 ## Engine (`engine/`)
 - `brush.js` (brush toolkit) + `ink-scene.js` (shared painted scene); `scene.html` (landscape demo) and `scene-story.html` (5 s story) are thin wrappers calling `InkScene.init({story})`. Pixel space 1080x1920; render.js serves the engine folder. Old demo: `scene-ferryman.html`.
