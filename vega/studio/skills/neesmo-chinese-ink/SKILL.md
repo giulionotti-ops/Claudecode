@@ -14,6 +14,7 @@ Not clean vector. Study refs: monk and fisherman in a few huge loose dry-brush s
 - Mountains: wash that fades to nothing toward the base, dry vertical cun strokes, broken dark ridge line, dark wet accents, pines as stacked side-brush tufts, small pagodas. Mist is a soft white sprite with dry streaks.
 - Calligraphy columns (pseudo-characters from strokes) and red carved seals.
 - Fisherman: big straw hat, hunched old man: head+hat about a quarter of seated height, sitting low on sloping shoulders with no neck, white beard falling over the coat, sleeves down to hands on the oar, loose raincoat of wide wet strokes with ragged dry-brush hem and side flares; crane: grey wash body, dry-brush wings with black feathery tips, red crown.
+- Proportions rule: every character has natural human proportions. A seated figure is about 3.5-4 head-heights tall (hat included), shoulders 2-2.5 head widths, with the coat following the body (sloped shoulders, hunched back, knees under the lap), never a dome or haystack. Figure vs props: the boat is clearly bigger than the person (he is about 1/4-1/3 of its length) and the hull rim covers his lower legs. Check against a real seated person before shipping.
 - Motion: rowing, wing flaps, mist drift, slow camera push; static layers are cached to offscreen canvases.
 - Weakest spots now: wing shapes are still rod-like, bamboo leaves read stiff, face is a blank paper oval, raincoat is still a smooth dome silhouette (hem flares are faint). Dragon not included.
 

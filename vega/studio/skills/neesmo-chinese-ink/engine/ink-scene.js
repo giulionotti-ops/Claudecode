@@ -155,26 +155,26 @@ const InkScene = (() => {
       for (let i = 0; i < 9; i++) { const x = -180 + i * 46; B.stroke(g, [[x, 56], [x + 4, 85 + (i % 3) * 14], [x - 2, 105 + (i % 3) * 14]], { w: 12, ink: '60,60,64', a: .18, tin: .1, tout: .7, dry: .5, bristles: 7, seed: 60 + i, step: 6 }); }
       B.splatter(g, 0, -10, 150, 20, { seed: 2, max: 3, a: .6 });
     });
-    // raincoat: ~12 big wet strokes fanning down from the shoulders, dark at top fading to grey (refs fisherman 1,3,8)
-    L.body = sprite(480, 360, 240, 330, g => {
+    // raincoat v5: seated old man, natural proportions (shoulders ~2.5 head widths, ~100 units seat to shoulder), sloped shoulders, hunched back, knees under the coat at the front
+    L.body = sprite(360, 260, 200, 235, g => {
       const r = R(31);
-      B.wash(g, [[-72, -250], [-30, -292], [40, -298], [96, -262], [142, -170], [160, -60], [150, 0], [-156, 0], [-142, -80], [-112, -190]], { ink: '95,95,100', a: .5, blur: 7, amp: 6, grain: .35, pool: .2, seed: 3 });
-      for (let i = 0; i < 12; i++) {
-        const f = i / 11, sx = -80 + f * 176, sy = -288 + 58 * Math.pow(2 * f - 1, 2), ex = -152 + f * 304 + (r() - .5) * 14, ey = -6 + r() * 12;
-        B.stroke(g, [[sx, sy], [(sx + ex) / 2 + (f - .5) * 36, -150 + r() * 30], [ex, ey]], { w: 60 + r() * 30, ink: INK, a: .8 + r() * .12, tin: .04, tout: .2, dry: .5, bristles: 36, seed: 20 + i, step: 6, wob: 3, body: .55 });
+      B.wash(g, [[72, 6], [70, -40], [62, -80], [40, -104], [6, -114], [-24, -108], [-42, -86], [-48, -60], [-54, -46], [-86, -52], [-106, -46], [-114, -20], [-112, 8]], { ink: '95,95,100', a: .5, blur: 5, amp: 4, grain: .35, pool: .2, seed: 3 });
+      // cape tiers fanning down from the shoulders, following the hunched back
+      for (let i = 0; i < 7; i++) {
+        const f = i / 6, sx = -34 + f * 84, sy = -108 + 22 * f * f, ex = -50 + f * 124 + (r() - .5) * 6, ey = -8 + r() * 10;
+        B.stroke(g, [[sx, sy], [(sx + ex) / 2 + 6 + f * 8, -58 + r() * 14], [ex, ey]], { w: 24 + r() * 8, ink: INK, a: .8 + r() * .12, tin: .04, tout: .2, dry: .5, bristles: 22, seed: 20 + i, step: 5, wob: 2, body: .55 });
       }
-      B.stroke(g, [[-112, -212], [-40, -262], [60, -262], [124, -200]], { w: 46, ink: INK, a: .8, tin: .04, tout: .12, dry: .5, bristles: 28, seed: 90, step: 6, wob: 3, body: .6 });
-      B.stroke(g, [[-150, -118], [-40, -165], [70, -160], [152, -108]], { w: 44, ink: INK, a: .62, tin: .04, tout: .12, dry: .6, bristles: 26, seed: 91, step: 6, wob: 3 });
-      for (const ty of [-182, -108]) for (let i = 0; i < 8; i++) { const x = -135 + i * 38 + r() * 10 + (ty > -150 ? 8 : 0); B.stroke(g, [[x, ty], [x + (r() - .5) * 16, ty + 30 + r() * 22]], { w: 17 + r() * 7, ink: INK, a: .7, tin: .05, tout: .85, dry: .35, bristles: 6, seed: 170 + i + (ty > -150 ? 20 : 0), step: 4 }); }
-      for (let i = 0; i < 8; i++) { const x = -165 + i * 44 + r() * 10; B.stroke(g, [[x, -34], [x + (r() - .5) * 16, 6 + r() * 14]], { w: 15 + r() * 8, ink: INK, a: .8, tin: .05, tout: .85, dry: .3, bristles: 6, seed: 70 + i, step: 4 }); }
+      B.stroke(g, [[-36, -100], [0, -114], [40, -104], [66, -76]], { w: 20, ink: INK, a: .8, tin: .04, tout: .12, dry: .5, bristles: 20, seed: 90, step: 5, wob: 2, body: .6 });
+      // lap and knees: coat draped over the thighs, shins hanging down in front
+      B.stroke(g, [[-44, -42], [-72, -48], [-104, -42]], { w: 26, ink: INK, a: .8, tin: .04, tout: .2, dry: .5, bristles: 18, seed: 92, step: 5, wob: 2, body: .6 });
+      for (let i = 0; i < 6; i++) { const x = -108 + i * 15 + r() * 4; B.stroke(g, [[x, -40 + r() * 4], [x + (r() - .5) * 6, -16 + r() * 8], [x + (r() - .5) * 8, 8]], { w: 11 + r() * 4, ink: INK, a: .75, tin: .05, tout: .6, dry: .4, bristles: 8, seed: 70 + i, step: 4 }); }
+      // straw skirt strands on the chest and back
+      for (const ty of [-84, -52]) for (let i = 0; i < 7; i++) { const x = -42 + i * 15 + r() * 4 + (ty > -70 ? 6 : 0); B.stroke(g, [[x, ty], [x + (r() - .5) * 8, ty + 16 + r() * 12]], { w: 9 + r() * 4, ink: INK, a: .7, tin: .05, tout: .85, dry: .35, bristles: 5, seed: 170 + i + (ty > -70 ? 20 : 0), step: 4 }); }
       g.save(); g.globalCompositeOperation = 'destination-out';
-      const gr = g.createLinearGradient(0, -250, 0, 0); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.55)'); g.fillStyle = gr; g.fillRect(-240, -330, 480, 340);
-      for (let i = 0; i < 7; i++) { const x = -110 + r() * 220, y = -220 + r() * 90; B.stroke(g, [[x, y], [x - 14 + r() * 28, y + 70 + r() * 60], [x - 24 + r() * 48, y + 150 + r() * 60]], { w: 9 + r() * 10, ink: '0,0,0', a: .5, tin: .1, tout: .7, dry: .7, bristles: 12, seed: 140 + i, step: 5, wob: 2 }); }
+      for (let i = 0; i < 5; i++) { const x = -20 + r() * 80, y = -90 + r() * 40; B.stroke(g, [[x, y], [x - 6 + r() * 12, y + 30 + r() * 20], [x - 10 + r() * 20, y + 60 + r() * 20]], { w: 5 + r() * 5, ink: '0,0,0', a: .5, tin: .1, tout: .7, dry: .7, bristles: 8, seed: 140 + i, step: 4, wob: 1 }); }
       g.restore();
-      for (let i = 0; i < 6; i++) { const sd = i % 2 ? 1 : -1, y0 = -150 + r() * 80; B.stroke(g, [[sd * (110 + r() * 20), y0], [sd * (150 + r() * 25), y0 + 50 + r() * 20], [sd * (170 + r() * 30), -6 + r() * 14]], { w: 14 + r() * 8, ink: INK, a: .35, tin: .05, tout: .7, dry: .8, bristles: 16, seed: 200 + i, step: 5, wob: 4 }); }
-      for (let i = 0; i < 9; i++) { const x = -170 + i * 42 + r() * 14; B.stroke(g, [[x, -40 + r() * 20], [x + (r() - .5) * 40, -4], [x + (r() - .5) * 60, 14 + r() * 14]], { w: 8 + r() * 8, ink: INK, a: .3, tin: .05, tout: .8, dry: .8, bristles: 8, seed: 230 + i, step: 4, wob: 3 }); }
-      B.splatter(g, -30, -60, 150, 14, { seed: 7, max: 3, a: .6 });
-      B.splatter(g, 0, -10, 190, 10, { seed: 9, max: 3, a: .5 });
+      for (let i = 0; i < 4; i++) { const x = 40 + r() * 30, y0 = -70 + r() * 40; B.stroke(g, [[x, y0], [x + 14, y0 + 30], [x + 20 + r() * 10, 2]], { w: 8 + r() * 4, ink: INK, a: .35, tin: .05, tout: .7, dry: .8, bristles: 10, seed: 200 + i, step: 4, wob: 2 }); }
+      B.splatter(g, -20, -40, 90, 8, { seed: 7, max: 3, a: .6 });
     });
     // head: white-bearded old face in profile (pale skin wash, fine lines) + conical straw hat sitting on it; painted source-over so pale paint hides what is behind
     L.head = sprite(360, 300, 180, 250, g => {
@@ -233,17 +233,19 @@ const InkScene = (() => {
     const lean = e * .05 * (u < .5 ? Math.sin(Math.PI * u / .5) : 0) + (1 - e) * .015 + .012 * Math.sin(t * 1.1);
     const look = story ? sm(3.0, 3.8, t) : 0, turn = Math.cos(Math.PI * look);
     const tip0 = oarTip(u), fx = (tip0[0] + 18) / 30, TIP = [lerp(-215, -210 + 220 * fx, e), lerp(10, tip0[1] * U, e)];
-    const H = [lerp(-86, -102 + 22 * fx, e), lerp(-168, -152 - 10 * Math.sin(Math.PI * u), e)];
-    g.save(); g.translate(20, -8); g.rotate(lean); put(g, L.body);
+    const H = [lerp(-86, -100 + 20 * fx, e), lerp(-62, -58 - 12 * Math.sin(Math.PI * u), e)];
+    // body is clipped at the hull rim so the hull covers his lower legs
+    g.save(); g.beginPath(); g.moveTo(-320, -300); g.lineTo(300, -300); g.lineTo(300, -36); g.lineTo(250, -34); g.lineTo(160, -8); g.lineTo(30, -2); g.lineTo(-100, -6); g.lineTo(-230, -26); g.lineTo(-320, -66); g.closePath(); g.clip();
+    g.translate(55, 8); g.rotate(lean); put(g, L.body);
     // sloping shoulders + sleeves down to the oar hand (no neck column)
-    B.stroke(g, [[-96, -226], [-40, -270], [14, -272], [70, -246], [112, -200]], { w: 34, ink: INK, a: .85, tin: .05, tout: .1, dry: .45, bristles: 24, seed: 7, step: 6, wob: 3, body: .6 });
-    B.stroke(g, [[-50, -258], [(-50 + H[0]) / 2 - 22, (-258 + H[1]) / 2 + 6], H], { w: 34, ink: INK, a: .9, tin: .05, tout: .2, dry: .4, bristles: 20, seed: 6, step: 6, wob: 2, body: .6 });
-    B.stroke(g, [[40, -250], [(40 + H[0]) / 2 + 20, (-250 + H[1]) / 2 + 20], [H[0] + 14, H[1] + 4]], { w: 30, ink: INK, a: .85, tin: .05, tout: .2, dry: .4, bristles: 18, seed: 8, step: 6, wob: 2, body: .6 });
-    for (const k of [0, 1]) B.stroke(g, [[H[0] - 9, H[1] - 4 + k * 8], [H[0] + 2, H[1] - 1 + k * 8], [H[0] + 10, H[1] + k * 8]], { w: 6, ink: '215,170,135', a: .9, tin: .1, tout: .1, dry: .1, bristles: 3, seed: 16 + k, step: 2 });
-    g.save(); g.translate(10, -246); g.rotate(-.5 * B.sm(look) + .035 * Math.sin(t * 1.3)); g.scale(.68 * (Math.abs(turn) < .08 ? .08 * Math.sign(turn || 1) : turn), .68); g.globalCompositeOperation = 'source-over'; put(g, L.head); g.restore();
+    B.stroke(g, [[-34, -98], [-4, -112], [34, -106], [62, -80]], { w: 22, ink: INK, a: .85, tin: .05, tout: .1, dry: .45, bristles: 18, seed: 7, step: 5, wob: 2, body: .6 });
+    B.stroke(g, [[-26, -98], [(-26 + H[0]) / 2 - 8, (-98 + H[1]) / 2 + 6], H], { w: 20, ink: INK, a: .9, tin: .05, tout: .2, dry: .4, bristles: 16, seed: 6, step: 5, wob: 1.5, body: .6 });
+    B.stroke(g, [[8, -100], [(8 + H[0]) / 2 + 12, (-100 + H[1]) / 2 + 14], [H[0] + 10, H[1] + 4]], { w: 18, ink: INK, a: .85, tin: .05, tout: .2, dry: .4, bristles: 14, seed: 8, step: 5, wob: 1.5, body: .6 });
+    for (const k of [0, 1]) B.stroke(g, [[H[0] - 7, H[1] - 3 + k * 6], [H[0] + 2, H[1] - 1 + k * 6], [H[0] + 9, H[1] + k * 6]], { w: 5, ink: '215,170,135', a: .9, tin: .1, tout: .1, dry: .1, bristles: 3, seed: 16 + k, step: 2 });
+    g.save(); g.translate(-8, -96); g.rotate(-.5 * B.sm(look) + .035 * Math.sin(t * 1.3)); g.scale(.66 * (Math.abs(turn) < .08 ? .08 * Math.sign(turn || 1) : turn), .66); g.globalCompositeOperation = 'source-over'; put(g, L.head); g.restore();
     g.restore();
     // oar: one thin brush line + small blade, held in his hand
-    { const dx = TIP[0] - H[0], dy = TIP[1] - H[1], dl = Math.hypot(dx, dy) || 1, nx = dx / dl, ny = dy / dl, hx = 20 + H[0], hy = -8 + H[1];
+    { const dx = TIP[0] - H[0], dy = TIP[1] - H[1], dl = Math.hypot(dx, dy) || 1, nx = dx / dl, ny = dy / dl, hx = 55 + H[0], hy = 8 + H[1];
       B.stroke(g, [[hx - nx * 34, hy - ny * 34], [hx, hy], [20 + TIP[0], -8 + TIP[1]]], { w: 7, ink: INK, a: .92, tin: .04, tout: .06, dry: .1, bristles: 5, seed: 3, step: 8, wob: .4 });
       B.stroke(g, [[20 + TIP[0] - nx * 4, -8 + TIP[1] - ny * 4], [20 + TIP[0] + nx * 54, -8 + TIP[1] + ny * 54]], { w: 17, ink: INK, a: .85, tin: .1, tout: .4, dry: .25, bristles: 7, seed: 4, step: 6, body: .7 });
       B.wash(g, [[hx - 8, hy - 6], [hx + 8, hy - 6], [hx + 7, hy + 10], [hx - 8, hy + 10]], { ink: '225,185,150', a: .8, blur: 2, amp: 1.5, grain: 0, pool: 0, seed: 15 }); }
