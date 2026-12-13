@@ -71,7 +71,7 @@
    "skill": "vox-explainer-skill",
    "look": "Clean documentary explainer: keyframe pictures, gentle animation, voiceover, music, maps and diagrams.",
    "best_for": "explaining a topic, news, history, business, how the world works",
-   "preview": "styles/vox-explainer.webp",
+   "preview": "styles/vox-explainer-v2.webp",
    "formats": [
     "short",
     "long"
@@ -149,7 +149,7 @@
    "skill": "neesmo-chinese-ink",
    "look": "Chinese ink-wash painting on rice paper: misty grey mountain layers fading to white, dry-brush ridges, tiny pines, sparse figures, a red seal stamp, lots of empty space.",
    "best_for": "Chinese and East Asian legends, poems, calm wisdom tales, journeys, nature stories",
-   "preview": "styles/chinese-ink.webp",
+   "preview": "styles/chinese-ink-v2.webp",
    "formats": [
     "short",
     "long"
