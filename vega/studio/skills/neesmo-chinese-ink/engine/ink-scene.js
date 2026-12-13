@@ -171,7 +171,10 @@ const InkScene = (() => {
       const gr = g.createLinearGradient(0, -250, 0, 0); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.55)'); g.fillStyle = gr; g.fillRect(-240, -330, 480, 340);
       for (let i = 0; i < 7; i++) { const x = -110 + r() * 220, y = -220 + r() * 90; B.stroke(g, [[x, y], [x - 14 + r() * 28, y + 70 + r() * 60], [x - 24 + r() * 48, y + 150 + r() * 60]], { w: 9 + r() * 10, ink: '0,0,0', a: .5, tin: .1, tout: .7, dry: .7, bristles: 12, seed: 140 + i, step: 5, wob: 2 }); }
       g.restore();
+      for (let i = 0; i < 6; i++) { const sd = i % 2 ? 1 : -1, y0 = -150 + r() * 80; B.stroke(g, [[sd * (110 + r() * 20), y0], [sd * (150 + r() * 25), y0 + 50 + r() * 20], [sd * (170 + r() * 30), -6 + r() * 14]], { w: 14 + r() * 8, ink: INK, a: .35, tin: .05, tout: .7, dry: .8, bristles: 16, seed: 200 + i, step: 5, wob: 4 }); }
+      for (let i = 0; i < 9; i++) { const x = -170 + i * 42 + r() * 14; B.stroke(g, [[x, -40 + r() * 20], [x + (r() - .5) * 40, -4], [x + (r() - .5) * 60, 14 + r() * 14]], { w: 8 + r() * 8, ink: INK, a: .3, tin: .05, tout: .8, dry: .8, bristles: 8, seed: 230 + i, step: 4, wob: 3 }); }
       B.splatter(g, -30, -60, 150, 14, { seed: 7, max: 3, a: .6 });
+      B.splatter(g, 0, -10, 190, 10, { seed: 9, max: 3, a: .5 });
     });
     // head: white-bearded old face in profile (pale skin wash, fine lines) + conical straw hat sitting on it; painted source-over so pale paint hides what is behind
     L.head = sprite(360, 300, 180, 250, g => {
@@ -232,9 +235,12 @@ const InkScene = (() => {
     const tip0 = oarTip(u), fx = (tip0[0] + 18) / 30, TIP = [lerp(-215, -210 + 220 * fx, e), lerp(10, tip0[1] * U, e)];
     const H = [lerp(-86, -102 + 22 * fx, e), lerp(-168, -152 - 10 * Math.sin(Math.PI * u), e)];
     g.save(); g.translate(20, -8); g.rotate(lean); put(g, L.body);
-    const sh = [-6, -262];
-    B.stroke(g, [sh, [(sh[0] + H[0]) / 2 - 8, (sh[1] + H[1]) / 2 + 22], H], { w: 38, ink: '40,40,44', a: .8, tin: .08, tout: .2, dry: .35, bristles: 20, seed: 6, step: 8, body: .6 });
-    g.save(); g.translate(8, -292); g.rotate(-.5 * B.sm(look) + .035 * Math.sin(t * 1.3)); g.scale(1.15 * (Math.abs(turn) < .08 ? .08 * Math.sign(turn || 1) : turn), 1.15); g.globalCompositeOperation = 'source-over'; put(g, L.head); g.restore();
+    // sloping shoulders + sleeves down to the oar hand (no neck column)
+    B.stroke(g, [[-96, -226], [-40, -270], [14, -272], [70, -246], [112, -200]], { w: 34, ink: INK, a: .85, tin: .05, tout: .1, dry: .45, bristles: 24, seed: 7, step: 6, wob: 3, body: .6 });
+    B.stroke(g, [[-50, -258], [(-50 + H[0]) / 2 - 22, (-258 + H[1]) / 2 + 6], H], { w: 34, ink: INK, a: .9, tin: .05, tout: .2, dry: .4, bristles: 20, seed: 6, step: 6, wob: 2, body: .6 });
+    B.stroke(g, [[40, -250], [(40 + H[0]) / 2 + 20, (-250 + H[1]) / 2 + 20], [H[0] + 14, H[1] + 4]], { w: 30, ink: INK, a: .85, tin: .05, tout: .2, dry: .4, bristles: 18, seed: 8, step: 6, wob: 2, body: .6 });
+    for (const k of [0, 1]) B.stroke(g, [[H[0] - 9, H[1] - 4 + k * 8], [H[0] + 2, H[1] - 1 + k * 8], [H[0] + 10, H[1] + k * 8]], { w: 6, ink: '215,170,135', a: .9, tin: .1, tout: .1, dry: .1, bristles: 3, seed: 16 + k, step: 2 });
+    g.save(); g.translate(10, -246); g.rotate(-.5 * B.sm(look) + .035 * Math.sin(t * 1.3)); g.scale(.68 * (Math.abs(turn) < .08 ? .08 * Math.sign(turn || 1) : turn), .68); g.globalCompositeOperation = 'source-over'; put(g, L.head); g.restore();
     g.restore();
     // oar: one thin brush line + small blade, held in his hand
     { const dx = TIP[0] - H[0], dy = TIP[1] - H[1], dl = Math.hypot(dx, dy) || 1, nx = dx / dl, ny = dy / dl, hx = 20 + H[0], hy = -8 + H[1];
