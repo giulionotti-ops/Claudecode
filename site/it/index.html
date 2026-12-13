@@ -74,7 +74,7 @@ a.buy{display:inline-block;text-decoration:none}
 /* hero */
 .hero-in{display:grid;grid-template-columns:1.1fr .9fr;gap:4vw;align-items:center;width:100%}
 .kicker{font:13px "Geist Mono";color:var(--green);letter-spacing:.08em;text-transform:uppercase;margin-bottom:18px}
-h1{font-family:Archivo;font-style:italic;font-weight:900;font-size:clamp(44px,6.6vw,92px);line-height:.95;letter-spacing:-.01em}
+h1{font-family:Archivo;font-style:italic;font-weight:900;font-size:clamp(44px,6.6vw,92px);line-height:.95;letter-spacing:-.01em}h1 .nw{white-space:nowrap}.hero-in>div{min-width:0}
 h1 em{color:var(--or);font-style:inherit}
 .ctas{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .ctas .buy{padding:14px 22px;font-size:16px}
@@ -195,7 +195,7 @@ img{height:auto}
   <div class="pn hero" data-sec="0">
    <div class="hero-in">
     <div>
-     <h1>Un regista.<br>Studio pronti. <em>Meno token.</em></h1>
+     <h1>Un regista.<br><span class="nw">Studio pronti.</span> <em class="nw">Meno token.</em></h1><script>(()=>{const h=document.currentScript.previousElementSibling,fit=()=>{h.style.fontSize="";const W=h.parentElement.clientWidth;let m=0;h.querySelectorAll(".nw").forEach(s=>m=Math.max(m,s.getBoundingClientRect().width));if(m>W)h.style.fontSize=parseFloat(getComputedStyle(h).fontSize)*W/m*.97+"px"};fit();document.fonts&&document.fonts.ready.then(fit);addEventListener("resize",fit)})()</script>
      <p class="kicker who">Neesmo per Claude Code</p>
      <div class="ctas">
       <a class="buy" data-buy href="https://buy.stripe.com/fZu8wPgDbfiU6Xv9iY0Fi09">Inizia</a>
