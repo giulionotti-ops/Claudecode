@@ -8,19 +8,18 @@ description: "Viking art style: a Norse folk-art mural panel with flat side-on f
 Vertical 1080x1920 reel at 30 fps, drawn fully in code. `examples/reference.jpg` is a 5-frame sheet of the working demo (a smith hammers a glowing sword, raises it, the sun rises while a wolf chases it round the sky and tiny warriors march below).
 
 ## Look (match this level of detail)
-- Painted, grungy panel: deep indigo sky turning rust, ochre and red at dawn; overlay of stains, scratches, fine speckle and a dark vignette. Plain flat areas break the style.
-- Figures are flat, side-on folk-art shapes cut from pewter metal: grey-silver gradient, dark outline, light top-left bevel, dark bottom-right bevel, rivets at joints and hems, simple line details (belt, hem zigzag, chest spirals, braided hair).
-- Knotwork: thick red two-strand braids as the left, right and top frame; thin silver braid along the bottom and around the sky medallion; braids tether wolves to the sun and moon. All use over/under crossings with outline and highlight.
-- Rune rows: elder-futhark glyphs between two rules, engraved in ochre on the ground, in blocks in the sky corners, big single runes carved on the mountains.
+- Two clearly separate layers: a flat PAINTED background (brushy grungy paint, bristle streaks, worn chips, scratches, vignette; indigo sky turning rust/ochre/red at dawn) and raised cut-metal pieces HAMMERED on top. The grunge is applied to the paint layer only; metal gets just a light patina.
+- Every metal piece (`pew`, `seg`, `shoe`, `spike`, `hinge`): sharp polygon, gradient pewter fill, hammered dent texture, bevel (light top-left, dark bottom-right), dark outline, and a drop shadow onto the painted surface. Large domed rivets (highlight, shadow) at joints, corners and hems (`rivet`, `rivets`).
+- Angular folk-art figures, like the references: pointed cap/hood, beak nose, long pointed beard, spiky hair, triangular tunic with zigzag hem, tapered kite-shaped limbs with sharp elbow/knee spikes, pointy shoes with upturned toes, pointed mitten hands. No rounded tube limbs.
+- Wolves: polygon body with sawtooth fur, pointed ears, long snout, bushy pointed tail, tapered legs with pointed paws, spirals on shoulder, hip, tail and ear. Tiny warriors: pointed helmets, triangular tunics, leaf-tip spears, pointy shoes, small shadow.
+- Knotwork: the red interlaced frame is washed down: muted brick/rust (#7b3a30), 82% opacity, grey-brown wash, paint-wear streaks and blotches, so it sits back behind the metal story. Silver braid at the bottom has hinge end plates, hex plates with rivets and a strap; the sky medallion braid has riveted plates at 8 points. All braids use over/under crossings.
+- Rune rows engraved in ochre on the ground, in blocks in the sky corners, big single runes on the mountains.
 - Flat ochre/gold mountain range with a crown-like spire, dark pines, a muted green hill, a dusky back range.
-- Scattered four-point silver stars that twinkle (fade at dawn).
-- Spiral-jointed beasts: wolves in pewter or gold with spirals on shoulder, hip, tail and ear, galloping legs by two-bone IK; sun and moon discs carry a three-spiral symbol.
-- Tiny stick-figure warriors in rows of five, marching with spears (spears go up when they cheer).
-- Iron corner clasps with rivets and spiral ends.
+- Four-point silver stars that twinkle (fade at dawn); sun and moon discs with a three-spiral symbol; iron corner clasps with rivets and spirals.
 
 ## Engine (`engine/`)
-- `scene.html` is the working demo. Copy it per video, keep the helpers (`pew`, `limb`, `ik`, `braid`, `rune`/`runeRow`, `wolf`, `tinyMan`/`marchRow`, `star`, `spiral`, `rivet`), swap the subject and rewrite the timeline in `window.frame(t)` (deterministic: seeded random only, no real clock).
-- Stills: `PW_DIR=/usr/local/lib NODE_PATH=/usr/local/lib/node_modules node engine/render.js <scene.html> <outdir> 30 <seconds> 0.5,2.5,4.5`. Check them against `examples/reference.jpg` before the full render.
+- `scene.html` is the working demo. Copy it per video, keep the helpers (`pew`, `seg`, `shoe`, `spike`, `ik`, `braid`, `rune`/`runeRow`, `wolf`, `tinyMan`/`marchRow`, `star`, `spiral`, `rivet`), swap the subject and rewrite the timeline in `window.frame(t)` (deterministic: seeded random only, no real clock).
+- Stills: `PW_DIR=/usr/local/lib NODE_PATH=/usr/local/lib/node_modules node engine/render.js <scene.html> <outdir> 30 <seconds> 0.5,2.5,4.5`. The frame draws in two passes (paint, then metal via `cam(...)`); keep that order. Check them against `examples/reference.jpg` before the full render.
 - Full: `node engine/render.js <scene.html> <outdir>/frames 30 <seconds>` then `engine/encode.sh <outdir>/frames <out.mp4> [mix.wav]`. Delete the frames afterwards. Rendering takes about 1.4 s per frame.
 - Sound: use the `sound-effects` skill (anvil ring on each hammer hit, low drone and drum bed).
 
