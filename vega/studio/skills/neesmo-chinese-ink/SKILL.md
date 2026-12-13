@@ -7,20 +7,19 @@ description: "Chinese ink style: Chinese ink-wash painting on rice paper: misty 
 
 Vertical 1080x1920 reel at 30 fps, drawn fully in code. `examples/reference.png` is the look to match; `examples/f1..f3.jpg` are frames of the current `engine/scene.html` (misty peaks, waterfall, pagoda, bamboo, sun). The older ferryman/crane demo is kept as `engine/scene-ferryman.html`.
 
-## Look (match this level of detail)
-- Near-white rice paper (#fbfaf7) with faint fibres, speckle and a soft warm vignette; no frame.
-- Tall misty grey mountains: each mass is a wash that is dark at the crest and fades to nothing toward the base, covered with dry-brush strokes (many thin vertical strokes plus a few long wide folds) and a broken dark outline on the ridge. Far peaks very pale, near cliffs dark with crack marks.
-- Soft white mist bands drift between layers and swallow the lower half of the peaks; plenty of empty paper.
-- Waterfall: white ribbon between dark cliffs with falling streaks and rising spray at the foot, into a pale river with drifting ripple strokes.
-- Pagoda with upturned roofs on a cliff among pines (stacked needle tufts on thin trunks) and round foliage clumps with bare twigs.
-- Big red sun (rough edge, brush-mottled) in the top corner, a small flock of birds with flapping wings.
-- Bamboo in the foreground: ink stalks with nodes and many pointed leaves that sway in the wind.
-- Tiny boat with a standing boatman bobbing on the river; ripples behind it.
-- Two small red seal stamps in the bottom-left corner.
-- Motion: mist drift, water streaks, leaf sway, wing flaps, boat bob, slow parallax camera drift and push.
+## Look (v3: hand-painted with a real brush, sumi-e / shuimo)
+Not clean vector. Study refs: monk and fisherman in a few huge loose dry-brush strokes with grey wash inside, misty wet-ink mountains with dark pine accents, bird/branch in a few confident strokes, dragon with feathery dry-brush and splatter.
+- Every mark is a brush stroke from `engine/brush.js`: tapered, made of many bristle lines with wobble and dry breaks; wet wash with blurred, grain-eroded edges and a darker pooled rim; ink splatter; rice paper with mottling, fibres and speckle. Ink layers are transparent canvases, multiplied onto the paper.
+- Ink density runs from pale grey wash to rich black; most of the paper stays empty; touches of red only (sun, seals, crane crown, berries).
+- Mountains: wash that fades to nothing toward the base, dry vertical cun strokes, broken dark ridge line, dark wet accents, pines as stacked side-brush tufts, small pagodas. Mist is a soft white sprite with dry streaks.
+- Calligraphy columns (pseudo-characters from strokes) and red carved seals.
+- Fisherman: big straw hat, heavy raincoat made of wide wet strokes with ragged straw hem, white beard; crane: grey wash body, dry-brush wings with black feathery tips, red crown.
+- Motion: rowing, wing flaps, mist drift, slow camera push; static layers are cached to offscreen canvases.
+- Weakest spots now: wing shapes are still rod-like, bamboo leaves read stiff, face is a blank paper oval. Dragon not included.
 
 ## Engine (`engine/`)
-- `scene.html` - the default demo (authored in 686x1056 ref units, scaled to 1080x1920; render.js launches plain `chromium.launch()`). Copy it per video, keep its drawing helpers, swap the subject and rewrite the timeline in `window.frame(t)` (deterministic: seeded random only, no real clock). `window.ready` may preload.
+- `brush.js` (brush toolkit) + `ink-scene.js` (shared painted scene); `scene.html` (landscape demo) and `scene-story.html` (5 s story) are thin wrappers calling `InkScene.init({story})`. Pixel space 1080x1920; render.js serves the engine folder. Old demo: `scene-ferryman.html`.
+- (old text) `scene.html` - Copy it per video, keep its drawing helpers, swap the subject and rewrite the timeline in `window.frame(t)` (deterministic: seeded random only, no real clock). `window.ready` may preload.
 - Stills: `node engine/render.js <scene.html> <outdir> 30 <seconds> 0.5,2.5,4.5` - check them against `examples/reference.png` before the full render.
 - Full: `node engine/render.js <scene.html> <outdir>/frames 30 <seconds>` then `engine/encode.sh <outdir>/frames <out.mp4> [mix.wav]`.
 - Sound: use the `sound-effects` skill for a bed plus SFX matched to the action.

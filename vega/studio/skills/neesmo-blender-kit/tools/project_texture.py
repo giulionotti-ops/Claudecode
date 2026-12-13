@@ -1,9 +1,10 @@
 """Clean an image-to-3D mesh and paint it from turnaround views (run inside Blender).
 
 blender -b --factory-startup -P tools/project_texture.py -- \
-    --mesh shape.glb --front front.png --back back.png --left left.png --right right.png \
+    --mesh shape.glb|creature.blend --front front.png --back back.png --left left.png --right right.png \
     --out creature.blend [--faces 120000] [--height 1.9] [--head -x]
 
+- --mesh may be a .blend holding a 'Creature' (re-paint an existing creature; use --head +x for it)
 - keeps the biggest connected piece and drops floating crumbs
 - decimates to --faces (default 120k), stands it on z=0, head toward +X, scales to --height metres
 - paints it: every face takes its colour from the view it faces most (front/back/left/right),
@@ -30,7 +31,16 @@ ap.add_argument("--head", default="-x", help="where the head points in the gener
 A = ap.parse_args(sys.argv[sys.argv.index("--") + 1:])
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.import_scene.gltf(filepath=A.mesh)
+if A.mesh.lower().endswith(".blend"):
+    # an already-cleaned creature (kit.py model's result): take its 'Creature' mesh and paint it afresh
+    with bpy.data.libraries.load(A.mesh) as (src, dst):
+        dst.objects = [n for n in src.objects if n.startswith("Creature")][:1]
+    bpy.context.scene.collection.objects.link(dst.objects[0])
+    dst.objects[0].data.materials.clear()
+    for l in list(dst.objects[0].data.uv_layers):
+        dst.objects[0].data.uv_layers.remove(l)
+else:
+    bpy.ops.import_scene.gltf(filepath=A.mesh)
 meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
 for o in bpy.context.scene.objects:
     o.select_set(o in meshes)
