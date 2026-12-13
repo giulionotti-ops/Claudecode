@@ -1289,19 +1289,19 @@
    "source": "lemo-opuscar"
   },
   {
-   "id": "hf-dark-deco",
-   "name": "Dark Deco",
+   "id": "hf-cinematic-painterly",
+   "name": "Cinematic Painterly",
    "skill": "neesmo-higgsfield",
-   "look": "Hand-inked Art Deco cel on black card: blocky geometric figures, six flat colours only where light lands, searchlights, setback towers, zeppelins. Rendered with a paid AI video model (Higgsfield, Kling, Veo, Runway or any the owner has).",
-   "best_for": "noir mysteries, 1920s-30s history, heists, city legends",
-   "preview": "styles/hf-dark-deco.webp",
+   "look": "Premium painterly anime: thick gouache and oil brushwork, semi-real anime faces, warm gold key light on deep petroleum-blue shadow, fantasy concept-art worlds. The owner's own style rule. Rendered with a paid AI video model, local AI video models on a GPU, or RunPod.",
+   "best_for": "adventure, pirates, fantasy quests, legends, character stories",
+   "preview": "styles/hf-cinematic-painterly.webp",
    "formats": [
     "short",
     "long"
    ],
    "source": "neesmo",
    "needs": "paid-video",
-   "prompts": "neesmo-higgsfield/styles/dark-deco.md"
+   "prompts": "neesmo-higgsfield/styles/cinematic-painterly.md"
   },
   {
    "id": "hf-cel-noir",
@@ -1334,19 +1334,19 @@
    "prompts": "neesmo-higgsfield/styles/rubber-hose.md"
   },
   {
-   "id": "hf-flat-retro",
-   "name": "Flat Retro Mid-Century",
+   "id": "hf-chibi-pixel",
+   "name": "Chibi animation",
    "skill": "neesmo-higgsfield",
-   "look": "1950s screen-print look: flat graphic shapes, dusty mustard/teal/orange palette, off-register colour, paper grain. Rendered with a paid AI video model (Higgsfield, Kling, Veo, Runway or any the owner has).",
-   "best_for": "adventure, travel, science of the past, upbeat explainers",
-   "preview": "styles/hf-flat-retro.webp",
+   "look": "Cinematic HD pixel art: chibi heroes with big heads and big gear, retro-RPG detail, cobalt skies, golden light, pixel-cluster fire and sparks. The owner's own style rule. Rendered with a paid AI video model, local AI video models on a GPU, or RunPod.",
+   "best_for": "history battles, medieval tales, game-style adventures, funny epics",
+   "preview": "styles/hf-chibi-pixel.webp",
    "formats": [
     "short",
     "long"
    ],
    "source": "neesmo",
    "needs": "paid-video",
-   "prompts": "neesmo-higgsfield/styles/flat-retro.md"
+   "prompts": "neesmo-higgsfield/styles/chibi-pixel.md"
   },
   {
    "id": "hf-thick-line",
