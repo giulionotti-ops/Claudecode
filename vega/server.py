@@ -243,6 +243,16 @@ async def _studio_start():
 notes.hook_token()  # create the hook's secret at start, so approval_hook.py can read it
 app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 
+
+@app.middleware("http")
+async def fresh_app_code(request: Request, call_next):
+    """Phones (iOS home-screen app) keep old JS/CSS for days without this; no-cache = ask each time (ETag, cheap)."""
+    r = await call_next(request)
+    p = request.url.path
+    if p == "/" or p.endswith((".js", ".css", ".html", ".mjs")):
+        r.headers["Cache-Control"] = "no-cache"
+    return r
+
 # Cross-origin: locked to same-origin unless NEESMO_ORIGIN lists the site's own domain(s) (set this with your domain).
 _ORIGINS = [o.strip() for o in os.environ.get("NEESMO_ORIGIN", "").split(",") if o.strip()]
 if _ORIGINS:
