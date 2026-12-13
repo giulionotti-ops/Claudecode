@@ -132,6 +132,7 @@ img{height:auto}
 
 /* restored sections */
 .gbp .h3x{margin-bottom:14px}.h3x.ih .it{display:inline-flex;align-items:center;gap:12px;position:relative}.h3x.ih .gb-i{width:28px;height:28px;font-size:16px;flex:none;vertical-align:middle}.h3x.ih .gb-tip{top:calc(100% + 10px);bottom:auto;font-family:Geist,system-ui,sans-serif;font-style:normal;font-weight:400;font-size:14px;line-height:1.45;width:min(360px,80vw);letter-spacing:0}.it:hover .gb-tip,.it.show .gb-tip{opacity:1;transform:none}.it.show .gb-i{opacity:1;background:#f3b562;border-color:#f3b562;color:#1a0f08}
+.h3x.ih,.h3x.ih .it{transform-style:preserve-3d}.h3x.ih .gb-tip{top:calc(100% + 16px);bottom:auto;left:var(--tx,0px);transform:translate3d(0,-6px,48px);z-index:50}.h3x.ih .it:hover .gb-tip,.h3x.ih .it.show .gb-tip{transform:translate3d(0,0,48px)}.h3x.ih .gb-tip::after{content:"";position:absolute;bottom:100%;left:var(--ax,20px);border:8px solid transparent;border-bottom-color:#1a0f08}
 .gbp .tile.gb .gb-foot{padding:14px 20px}.gbp .tile .gb-name{font-size:20px}.gbp .gb-dots{gap:10px}.gbp .gb-dots button{width:13px;height:13px;border-radius:8px}.gbp .gb-dots button.on{width:42px}
 .h3x{font-family:Archivo;font-style:italic;font-weight:900;font-size:clamp(34px,4.4vw,60px);line-height:.95;margin-bottom:22px}
 .flow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;counter-reset:f}
@@ -299,12 +300,12 @@ img{height:auto}
       <img src="/img/styles/mine/blender-gold/01.webp" alt="Golden Blender: en svärdskämpe möter ett behornat odjur" width="1280" height="720" decoding="async" fetchpriority="low">
       <img src="/img/styles/mine/blender-gold/02.webp" alt="Golden Blender: en gammal man med en glödande hammare" width="1280" height="720" decoding="async" loading="lazy">
       <img src="/img/styles/mine/blender-gold/03.webp" alt="Golden Blender: en gorillakrigare vid en fästningsport" width="1280" height="720" decoding="async" loading="lazy">
-      <img src="/img/styles/mine/blender-gold/04.webp" alt="Golden Blender: två soldater i en mörk tunnel" width="1280" height="720" decoding="async" loading="lazy">
+      <img src="/img/styles/mine/blender-gold/04-hd.webp" alt="Golden Blender: två soldater i en mörk tunnel" width="1280" height="720" decoding="async" loading="lazy">
       <img src="/img/styles/mine/blender-gold/05.webp" alt="Golden Blender: en svart katt i en sjunken stad" width="1280" height="720" decoding="async" loading="lazy">
-      <img src="/img/styles/mine/blender-gold/06.webp" alt="Golden Blender: a raccoon guard on a ruined bridge by a canal" width="1280" height="720" decoding="async" loading="lazy">
-      <img src="/img/styles/mine/blender-gold/07.webp" alt="Golden Blender: a boy with a flare in a giant green tunnel" width="1280" height="720" decoding="async" loading="lazy">
-      <img src="/img/styles/mine/blender-gold/08.webp" alt="Golden Blender: a hidden river pool in a pine forest at sunset" width="1280" height="720" decoding="async" loading="lazy">
-      <img src="/img/styles/mine/blender-gold/09.webp" alt="Golden Blender: a sports car in a grey photo studio" width="1280" height="720" decoding="async" loading="lazy">
+      <img src="/img/styles/mine/blender-gold/06-hd.webp" alt="Golden Blender: a raccoon guard on a ruined bridge by a canal" width="1280" height="720" decoding="async" loading="lazy">
+      <img src="/img/styles/mine/blender-gold/07-hd.webp" alt="Golden Blender: a boy with a flare in a giant green tunnel" width="1280" height="720" decoding="async" loading="lazy">
+      <img src="/img/styles/mine/blender-gold/08-hd.webp" alt="Golden Blender: a hidden river pool in a pine forest at sunset" width="1280" height="720" decoding="async" loading="lazy">
+      <img src="/img/styles/mine/blender-gold/09-hd.webp" alt="Golden Blender: a sports car in a grey photo studio" width="1280" height="720" decoding="async" loading="lazy">
       </div>
       <button type="button" class="gb-nav gb-prev" aria-label="Föregående förhandsvisning"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button type="button" class="gb-nav gb-next" aria-label="Nästa förhandsvisning"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -569,7 +570,11 @@ g.querySelector('.gb-prev').onclick=()=>go(i-1,true);g.querySelector('.gb-next')
 car.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(i-1,true);if(e.key==='ArrowRight')go(i+1,true)});
 car.addEventListener('mouseenter',pause);car.addEventListener('mouseleave',resume);
 let sx=null;car.addEventListener('pointerdown',e=>{sx=e.clientX});car.addEventListener('pointerup',e=>{if(sx!==null&&Math.abs(e.clientX-sx)>40)go(i+(e.clientX<sx?1:-1),true);sx=null});
-document.querySelectorAll('.it').forEach(t=>{t.querySelector('.gb-i').onclick=e=>{e.stopPropagation();t.classList.toggle('show')}});document.addEventListener('click',()=>document.querySelectorAll('.it.show').forEach(t=>t.classList.remove('show')));
+const tipAt=t=>{const b=t.querySelector('.gb-i'),tip=t.querySelector('.gb-tip'),pn=t.closest('.pn');if(!b||!tip||!pn)return;
+  const cs=getComputedStyle(pn),pad=parseFloat(cs.paddingLeft)||0,pw=pn.clientWidth,w=tip.offsetWidth,bx=b.offsetLeft+b.offsetWidth/2;
+  let x=t.offsetLeft,el=t.offsetParent;while(el&&el!==pn){x+=el.offsetLeft;el=el.offsetParent}
+  let l=bx-28;l=Math.min(l,pw-pad-w-x);l=Math.max(l,pad-x);tip.style.setProperty('--tx',l+'px');tip.style.setProperty('--ax',Math.max(8,Math.min(w-24,bx-l-8))+'px')};
+document.querySelectorAll('.it').forEach(t=>{tipAt(t);t.addEventListener('mouseenter',()=>tipAt(t));t.querySelector('.gb-i').addEventListener('focus',()=>tipAt(t));t.querySelector('.gb-i').onclick=e=>{e.stopPropagation();tipAt(t);t.classList.toggle('show')}});addEventListener('resize',()=>document.querySelectorAll('.it').forEach(tipAt));document.addEventListener('click',()=>document.querySelectorAll('.it.show').forEach(t=>t.classList.remove('show')));
 new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?resume():pause()),{threshold:.3}).observe(car);
 document.addEventListener('visibilitychange',()=>document.hidden?pause():resume());
 show();arm(T)})();
