@@ -21,6 +21,8 @@ python3 kit.py queue jobs.example.json         # several renders back to back
 python3 kit.py render guardian                 # 5 s story clip: the temple lion roars at golden hour
 python3 kit.py render guardian -- --blocking --preset draft --frames 1,49,69   # grey key poses
 python3 kit.py model lion --sheet sheet.png --box front=... --box left=... --box back=...
+python3 kit.py rig shishi_hy3d                 # Rigify rig + automatic weights -> assets/shishi_hy3d_rigified.blend
+python3 kit.py texture shishi_hy3d --sheet lion_sheet.png --box front=... --box left=... --box back=...   # ComfyUI-refined paint
 python3 kit.py prop stone_lantern              # props/stone_lantern.sculta -> assets/props/stone_lantern.glb
 python3 kit.py asset find shrub                # all libraries at once, Poly Haven included
 python3 kit.py asset get shrub_02 fern_02      # Poly Haven, CC0, 1k textures -> assets/plants/
@@ -57,6 +59,27 @@ Everything after `--` goes to the scene script. Each scene's options are in its 
 Result: `assets/<name>.blend` with one object, `Creature`. Rig it in the scene script (see guardian.py).
 Sheets work best as clean orthographic front, side and back views, neutral pose, mouth closed, even light.
 With projected paint keep the face within ~30 degrees of a side view: frontal faces read muddled.
+
+## Rigging with Rigify, textures with ComfyUI
+- `kit.py rig <name>` (tools/rigify_rig.py): adds Blender's built-in Rigify metarig (quadruped: cat by default,
+  wolf and horse too; `--kind human` for people), turns it to the kit's frame, fits it to the mesh (bounding boxes,
+  then a landmarks JSON of exact joints, e.g. `assets/shishi_landmarks.json`), drops the finger and face bones,
+  generates the rig (IK legs, FK/IK, spine, neck, head, jaw, tail controls) and skins the mesh with automatic weights
+  (envelope, then nearest bone, if that fails). `guardian.py` rigs through it by default (`--rig rigify`) and is
+  animated through the Rigify controls (`neck`, `head`, `jaw`, `chest`, `tail.001..004`, `brow.L/R`); `--rig hand`
+  keeps the older hand-placed rig, and a Rigify failure falls back to it by itself. Rigify is part of Blender
+  (GPL-3.0-or-later); the rigs you make are yours.
+- `kit.py texture <name> --sheet ... --box ...` (tools/comfy_texture.py): sends the sheet's four views to a local
+  ComfyUI (`/prompt` with `workflows/texture_img2img_api.json`: SD 1.5 img2img, denoise 0.35, 512 px, standard
+  library only), then paints the mesh from the refined views with tools/project_texture.py. If ComfyUI is not
+  running it prints how to start it (`main.py --cpu --listen 127.0.0.1 --port 8188`) and projects the plain views.
+  Server install notes: `/root/comfyui/START.md`. Licences: ComfyUI GPL-3.0; Stable Diffusion 1.5 weights
+  (Comfy-Org/stable-diffusion-v1-5-archive, fp16) CreativeML OpenRAIL-M (free, commercial use allowed, with use
+  restrictions). Nothing is sent off the computer.
+- GPU notes: this server has none, so ComfyUI runs on the CPU (measured: about 40 s per sampling step, 7 to 11 min per 512 px view at 10 steps; the whole lion sheet took 36 min) and Eevee renders are
+  slow (minutes per frame). On a user's NVIDIA GPU ComfyUI takes seconds per view (drop `--cpu`, use CUDA PyTorch)
+  and Eevee renders in real time. UniRig stays optional (needs CUDA); Rigify needs none.
+  Measured result on the lion: at denoise 0.35 SD 1.5 repaints details (jade medallion lost, back view turned into a different creature), so the original paint was kept for the render; use `--denoise 0.2` or skip the texture step unless the sheet is rough.
 
 ## Critic step
 In the stills phase, when the user gives a target image of the shot (made with ChatGPT), `kit.py critic`

@@ -9,13 +9,15 @@ Built with the street recipe (RECIPE.md), stage by stage in code, shown only as 
   Light     low gold sun, lantern and window glow, a key on the lion's face (rule 10)
   Air       ground haze, incense smoke, dust motes, leaves blown by the roar
 
-The lion is rigged here: spine, neck, head, jaw, brows, four legs, a 4-bone tail, weights by bone heat.
+The lion is rigged with Blender's Rigify (tools/rigify_rig.py; --rig rigify, the default) and animated through its
+controls (neck, head, jaw, brows, chest, tail). --rig hand (or a Rigify failure) uses the older hand-placed rig:
+spine, neck, head, jaw, brows, four legs, a 4-bone tail, weights by bone heat.
 Animation is keyed as blocking poses first (--blocking renders them stepped), then splined.
 
 Run:
   blender -b --factory-startup -P guardian.py -- --out OUT [--model assets/shishi_hy3d.blend]
           [--plants assets/plants] [--preset draft|final] [--seconds 5] [--frames 1,60,100]
-          [--blocking] [--keep-frames] [--save-blend] [--title "Claude + Blender"] [--no-overlay]
+          [--rig rigify|hand] [--landmarks lm.json] [--blocking] [--keep-frames] [--save-blend] [--title "Claude + Blender"] [--no-overlay]
 Output: OUT/guardian.mp4
 """
 import argparse, glob, math, os, random, shutil, sys
@@ -35,6 +37,10 @@ ap.add_argument("--preset", choices=["draft", "final"], default="final")
 ap.add_argument("--seconds", type=float, default=5.0)
 ap.add_argument("--fps", type=int, default=24)
 ap.add_argument("--frames", default="")
+ap.add_argument("--rig", choices=["rigify", "hand"], default="rigify",
+                help="rigify: Blender's Rigify rig (falls back to the hand rig if it fails); hand: the old hand-placed bones")
+ap.add_argument("--landmarks", default=os.path.join(KIT, "assets", "shishi_landmarks.json"),
+                help="joint positions that fit the Rigify metarig to the model (tools/rigify_rig.py)")
 ap.add_argument("--blocking", action="store_true", help="stepped key poses, grey workbench render")
 ap.add_argument("--keep-frames", action="store_true")
 ap.add_argument("--save-blend", action="store_true")
@@ -758,8 +764,9 @@ for i in range(260):
 
 # ================================================================ Life: the lion
 with bpy.data.libraries.load(os.path.abspath(A.model)) as (src, dst):
-    dst.objects = ["Creature"]
-lion = dst.objects[0]
+    dst.objects = ["Creature"] + (["Rig"] if "Rig" in src.objects else [])
+lion = next(o for o in dst.objects if o.name.startswith("Creature"))
+PRE_RIG = next((o for o in dst.objects if o is not lion), None)     # a kit.py rig <name> blend already holds the Rigify rig
 sc.collection.objects.link(lion)
 lion.name = "Lion"
 
@@ -783,82 +790,119 @@ for slot in lion.material_slots:
     p.inputs["Specular IOR Level"].default_value = 0.3
 
 # ---------------------------------------------------------------- rig (model frame: head +X, left +Y, up +Z)
-arm_d = bpy.data.armatures.new("Lion_Rig")
-arm = bpy.data.objects.new("Lion_Rig", arm_d)
-sc.collection.objects.link(arm)
-arm_d.display_type = "STICK"
-for o in sc.objects:
-    o.select_set(False)
-vl.objects.active = arm
-arm.select_set(True)
-bpy.ops.object.mode_set(mode="EDIT")
-eb = arm_d.edit_bones
+RIG_KIND = "hand"
+if A.rig == "rigify":
+    try:
+        sys.path.insert(0, os.path.join(KIT, "tools"))
+        import rigify_rig
+        if PRE_RIG is not None:
+            arm = PRE_RIG
+            sc.collection.objects.link(arm)
+            RIG_REPORT = ["rigify rig loaded from the model blend"]
+        else:
+            for o in sc.objects:
+                o.select_set(False)
+            arm, RIG_REPORT = rigify_rig.build(lion, "quadruped", "cat", A.landmarks if os.path.exists(A.landmarks) else None)
+        for line in RIG_REPORT:
+            print("RIG", line)
+        if not any(g.name.startswith("DEF-") for g in lion.vertex_groups):
+            raise RuntimeError("no deform weights on the lion")
+        for o in bpy.data.objects:
+            if o.name.startswith(("WGT", "metarig")):
+                o.hide_render = True
+                o.hide_viewport = True
+        arm.data.display_type = "STICK"
+        for pb in arm.pose.bones:
+            pb.rotation_mode = "QUATERNION"
+        RIG_KIND = "rigify"
+        BONE = {"spine": "chest", "tail": ["tail.001", "tail.002", "tail.003", "tail.004"]}   # Rigify controls
+    except Exception as e:
+        print("RIG rigify failed, using the hand rig:", e)
+        for o in list(bpy.data.objects):
+            if o.name.startswith(("WGT", "metarig", "rig", "Rig")) and o is not lion:
+                bpy.data.objects.remove(o)
+        lion.parent = None
+        lion.modifiers.clear() if hasattr(lion.modifiers, "clear") else None
+        lion.vertex_groups.clear()
+if RIG_KIND == "hand":
+    arm_d = bpy.data.armatures.new("Lion_Rig")
+    arm = bpy.data.objects.new("Lion_Rig", arm_d)
+    sc.collection.objects.link(arm)
+    arm_d.display_type = "STICK"
+    for o in sc.objects:
+        o.select_set(False)
+    vl.objects.active = arm
+    arm.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    eb = arm_d.edit_bones
 
 
-def bone(name, head, tail, parent=None, deform=True, connect=False):
-    b = eb.new(name)
-    b.head, b.tail = Vector(head), Vector(tail)
-    b.use_deform = deform
-    if parent:
-        b.parent = eb[parent]
-        b.use_connect = connect
-    return b
+    def bone(name, head, tail, parent=None, deform=True, connect=False):
+        b = eb.new(name)
+        b.head, b.tail = Vector(head), Vector(tail)
+        b.use_deform = deform
+        if parent:
+            b.parent = eb[parent]
+            b.use_connect = connect
+        return b
 
 
-# landmarks read off orthographic views of the mesh (10 cm grid)
-bone("root", (0, 0, 0), (-0.5, 0, 0), deform=False)
-bone("hips", (-0.05, 0, 1.0), (-0.42, 0, 1.0), "root")
-bone("spine", (-0.05, 0, 1.0), (0.3, 0, 1.05), "root")
-bone("chest", (0.3, 0, 1.05), (0.5, 0, 1.15), "spine", connect=True)
-bone("neck", (0.5, 0, 1.15), (0.6, 0, 1.45), "chest", connect=True)
-bone("head", (0.6, 0, 1.45), (0.95, 0, 1.55), "neck", connect=True)
-bone("jaw", (0.62, 0, 1.42), (0.83, 0, 1.31), "head")
-for side, s in (("L", 1), ("R", -1)):
-    bone(f"brow.{side}", (0.68, s * 0.1, 1.66), (0.78, s * 0.1, 1.66), "head")
-LEG = {   # thigh top, knee/elbow, ankle/wrist, toe
-    "FL": [(0.38, 0.25, 1.0), (0.46, 0.25, 0.66), (0.66, 0.27, 0.3), (0.82, 0.28, 0.04)],
-    "FR": [(0.38, -0.25, 1.0), (0.42, -0.25, 0.67), (0.5, -0.26, 0.31), (0.65, -0.28, 0.04)],
-    "BL": [(-0.3, 0.22, 0.95), (-0.42, 0.22, 0.6), (-0.68, 0.22, 0.33), (-0.56, 0.25, 0.04)],
-    "BR": [(-0.3, -0.22, 0.95), (-0.28, -0.22, 0.6), (-0.3, -0.22, 0.3), (-0.13, -0.24, 0.04)],
-}
-for tag, (a, k, an, toe) in LEG.items():
-    parent = "chest" if tag[0] == "F" else "hips"
-    bone(f"thigh.{tag}", a, k, parent)
-    bone(f"shin.{tag}", k, an, f"thigh.{tag}", connect=True)
-    bone(f"paw.{tag}", an, toe, f"shin.{tag}", connect=True)
-TAILP = [(-0.42, 0, 1.05), (-0.64, 0, 1.0), (-0.79, 0, 1.24), (-0.72, 0, 1.5), (-0.46, 0, 1.6)]
-TAIL = []
-for i in range(len(TAILP) - 1):
-    bone(f"tail.{i}", TAILP[i], TAILP[i + 1], "hips" if i == 0 else f"tail.{i - 1}", connect=i > 0)
-    TAIL.append(f"tail.{i}")
-bpy.ops.object.mode_set(mode="OBJECT")
-for pb in arm.pose.bones:
-    pb.rotation_mode = "QUATERNION"
+    # landmarks read off orthographic views of the mesh (10 cm grid)
+    bone("root", (0, 0, 0), (-0.5, 0, 0), deform=False)
+    bone("hips", (-0.05, 0, 1.0), (-0.42, 0, 1.0), "root")
+    bone("spine", (-0.05, 0, 1.0), (0.3, 0, 1.05), "root")
+    bone("chest", (0.3, 0, 1.05), (0.5, 0, 1.15), "spine", connect=True)
+    bone("neck", (0.5, 0, 1.15), (0.6, 0, 1.45), "chest", connect=True)
+    bone("head", (0.6, 0, 1.45), (0.95, 0, 1.55), "neck", connect=True)
+    bone("jaw", (0.62, 0, 1.42), (0.83, 0, 1.31), "head")
+    for side, s in (("L", 1), ("R", -1)):
+        bone(f"brow.{side}", (0.68, s * 0.1, 1.66), (0.78, s * 0.1, 1.66), "head")
+    LEG = {   # thigh top, knee/elbow, ankle/wrist, toe
+        "FL": [(0.38, 0.25, 1.0), (0.46, 0.25, 0.66), (0.66, 0.27, 0.3), (0.82, 0.28, 0.04)],
+        "FR": [(0.38, -0.25, 1.0), (0.42, -0.25, 0.67), (0.5, -0.26, 0.31), (0.65, -0.28, 0.04)],
+        "BL": [(-0.3, 0.22, 0.95), (-0.42, 0.22, 0.6), (-0.68, 0.22, 0.33), (-0.56, 0.25, 0.04)],
+        "BR": [(-0.3, -0.22, 0.95), (-0.28, -0.22, 0.6), (-0.3, -0.22, 0.3), (-0.13, -0.24, 0.04)],
+    }
+    for tag, (a, k, an, toe) in LEG.items():
+        parent = "chest" if tag[0] == "F" else "hips"
+        bone(f"thigh.{tag}", a, k, parent)
+        bone(f"shin.{tag}", k, an, f"thigh.{tag}", connect=True)
+        bone(f"paw.{tag}", an, toe, f"shin.{tag}", connect=True)
+    TAILP = [(-0.42, 0, 1.05), (-0.64, 0, 1.0), (-0.79, 0, 1.24), (-0.72, 0, 1.5), (-0.46, 0, 1.6)]
+    TAIL = []
+    for i in range(len(TAILP) - 1):
+        bone(f"tail.{i}", TAILP[i], TAILP[i + 1], "hips" if i == 0 else f"tail.{i - 1}", connect=i > 0)
+        TAIL.append(f"tail.{i}")
+    bpy.ops.object.mode_set(mode="OBJECT")
+    for pb in arm.pose.bones:
+        pb.rotation_mode = "QUATERNION"
 
-# skin by bone heat; any vertex heat leaves out goes to its nearest bone
-for o in sc.objects:
-    o.select_set(False)
-lion.select_set(True)
-arm.select_set(True)
-vl.objects.active = arm
-with bpy.context.temp_override(active_object=arm, selected_objects=[lion, arm], selected_editable_objects=[lion, arm]):
-    bpy.ops.object.parent_set(type="ARMATURE_AUTO")
-groups = {g.index: g.name for g in lion.vertex_groups}
-deform = [b.name for b in arm.data.bones if b.use_deform]
-missing = [v.index for v in lion.data.vertices if sum(g.weight for g in v.groups if groups.get(g.group) in deform) < 1e-3]
-if missing:
-    segs = [(n, arm.data.bones[n].head_local, arm.data.bones[n].tail_local) for n in deform]
+    # skin by bone heat; any vertex heat leaves out goes to its nearest bone
+    for o in sc.objects:
+        o.select_set(False)
+    lion.select_set(True)
+    arm.select_set(True)
+    vl.objects.active = arm
+    with bpy.context.temp_override(active_object=arm, selected_objects=[lion, arm], selected_editable_objects=[lion, arm]):
+        bpy.ops.object.parent_set(type="ARMATURE_AUTO")
+    groups = {g.index: g.name for g in lion.vertex_groups}
+    deform = [b.name for b in arm.data.bones if b.use_deform]
+    missing = [v.index for v in lion.data.vertices if sum(g.weight for g in v.groups if groups.get(g.group) in deform) < 1e-3]
+    if missing:
+        segs = [(n, arm.data.bones[n].head_local, arm.data.bones[n].tail_local) for n in deform]
 
-    def seg_d(p, a, b):
-        ab = b - a
-        t = max(0.0, min(1.0, (p - a).dot(ab) / ab.length_squared))
-        return (p - (a + ab * t)).length
-    for vi in missing:
-        p = lion.data.vertices[vi].co
-        n = min(segs, key=lambda s: seg_d(p, s[1], s[2]))[0]
-        vg = lion.vertex_groups.get(n) or lion.vertex_groups.new(name=n)
-        vg.add([vi], 1.0, "REPLACE")
-print("WEIGHTS", len(lion.data.vertices), "verts,", len(missing), "filled by nearest bone")
+        def seg_d(p, a, b):
+            ab = b - a
+            t = max(0.0, min(1.0, (p - a).dot(ab) / ab.length_squared))
+            return (p - (a + ab * t)).length
+        for vi in missing:
+            p = lion.data.vertices[vi].co
+            n = min(segs, key=lambda s: seg_d(p, s[1], s[2]))[0]
+            vg = lion.vertex_groups.get(n) or lion.vertex_groups.new(name=n)
+            vg.add([vi], 1.0, "REPLACE")
+    print("WEIGHTS", len(lion.data.vertices), "verts,", len(missing), "filled by nearest bone")
+    BONE = {"spine": "spine", "tail": TAIL}
+print("RIG used:", RIG_KIND)
 
 # stand the lion in the courtyard facing -Y
 arm.rotation_euler = (0, 0, math.radians(-118))   # flank to the camera: the sharpest side of the paint
@@ -905,9 +949,9 @@ for bname, keys in KEYS.items():
 for f in range(1, N + 1, 3):
     sec = (f - 1) / A.fps * (5.0 / A.seconds)
     br = 1.0 + 0.012 * math.sin(2 * math.pi * sec / 2.2) + (0.02 if 2.3 < sec < 2.8 else 0.0)
-    arm.pose.bones["spine"].scale = (br, 1.0, br)
-    arm.pose.bones["spine"].keyframe_insert("scale", frame=f)
-    for i, tb in enumerate(TAIL):
+    arm.pose.bones[BONE["spine"]].scale = (br, 1.0, br)
+    arm.pose.bones[BONE["spine"]].keyframe_insert("scale", frame=f)
+    for i, tb in enumerate(BONE["tail"]):
         sway = 7 * math.sin(2 * math.pi * (sec / 2.6) - i * 0.7)
         lift = 3 * math.sin(2 * math.pi * (sec / 3.1) - i * 0.5)
         if 2.8 < sec < 3.6:
