@@ -30,3 +30,32 @@ Renders run on the owner's own paid plan, on whichever AI video service they use
 Veo, Runway, Sora, fal, ...). Check which one is set up (a CLI, an MCP connector or an API key) and use it.
 If none is set up, tell the owner in one line and offer the closest free built-in studio instead
 (no silent fallback).
+
+## Cinematic pipeline (owner's rule)
+
+Every cinematic video goes in this order. Never skip step 1.
+
+1. **Storytelling blockout in three.js.** Grey-box every shot with the `neesmo-3d` engine: simple shapes for
+   characters and sets, the real camera moves, the real timing and cuts, no textures. Render
+   `videos/<id>/draft/blockout.mp4`. This fixes story, staging and rhythm before any paid frame.
+2. **Draft.** Make each shot cheaply from the blockout (the blockout frame or clip as the composition/control
+   reference, the style file's prompts for the look). Higgsfield drafts are free: always use draft mode there.
+   Local or RunPod: low resolution and few steps. Cut `draft/draft.mp4` and a contact sheet
+   `draft/draft_sheet.jpg`.
+3. **Owner approval** (agent setting "Approve drafts first", on by default). Yes: go to step 4. Changes: make a
+   new draft from the owner's note (step 2 again; step 1 too if the staging changes). Setting off: go straight on,
+   quality may drop.
+4. **Upscale.** Final shots at full quality on the same route, same seeds, refs and timing as the approved draft.
+
+## Render route
+
+`style.json` → `render` says how this agent films (`python3 -m studio.render show <aid>` prints it):
+
+- `provider`: the owner's AI video plan (Higgsfield, Kling, Veo, Runway...). Their CLI, MCP or API key.
+- `local`: the named model on this computer's GPU (ComfyUI or the model's own script). Install it on first use.
+- `runpod`: the named model on a RunPod pod with the chosen GPU, through `RUNPOD_API_KEY` (in ~/.env, never print
+  it). Start the pod only for the render, stop it right after: the owner pays per hour.
+
+Models without native audio (all but LTX-2.5): after the video, add voice (Qwen3-TTS), music (ACE-Step 1.5) and
+SFX (MMAudio). When `audio_after` is true, unload the video model first; the card cannot hold both.
+If `render` is missing, ask the owner once (agent settings › Cinematic studio) and draft on the free route meanwhile.
