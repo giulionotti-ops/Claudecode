@@ -157,12 +157,12 @@
    "source": "neesmo"
   },
   {
-   "id": "shadow-theatre",
-   "name": "Shadow theatre",
-   "skill": "neesmo-shadow-theatre",
-   "look": "Shadow-puppet theatre: black cut-out puppets with lace-like punched patterns and jointed limbs on rods, against a glowing amber paper screen with faint layered scenery.",
-   "best_for": "folk tales, Asian and Middle-Eastern legends, fables, journeys, spooky or warm stories",
-   "preview": "styles/shadow-theatre.webp",
+   "id": "motion-studio",
+   "name": "Motion studio",
+   "skill": "neesmo-motion-studio",
+   "look": "Hand-made animation drawn frame by frame in code in the look of your reference pictures: inked lines that boil, paper and grain, riso, watercolour or engraving textures, one idea with a payoff, and a soundtrack synced to every move.",
+   "best_for": "any story or idea where you have reference pictures of the look you want; reels, promos, journeys, showcases",
+   "preview": "styles/motion-studio.webp",
    "formats": [
     "short",
     "long"
@@ -279,17 +279,6 @@
    "name": "Bauhaus shapes",
    "look": "Plain circles, squares and triangles in primary colours, Bauhaus poster style.",
    "preview": "styles/bauhaus-shapes.webp",
-   "formats": [
-    "short",
-    "long"
-   ],
-   "source": "lemo-opuscar"
-  },
-  {
-   "id": "blueprint",
-   "name": "Blueprint",
-   "look": "White technical line drawings on a blue engineering sheet.",
-   "preview": "styles/blueprint.webp",
    "formats": [
     "short",
     "long"

@@ -51,8 +51,11 @@ the script after the film script or shot list changes.
   each frozen stretch, and look at `qa/hook_sheet.jpg`.
 
 ## Sound
-Every shot's `sfx` (hit, bed, detail) and `music` cue goes into the mix. Use free sound sources (generate with
-ffmpeg/sox synths or CC0 files); keep the one planned silence silent.
+Every shot's `sfx` (hit, bed, detail) and `music` cue goes into the mix; keep the one planned silence silent.
+SFX: free sources (ffmpeg/sox synths or CC0 files), unchanged.
+Music: use the `neesmo-music` skill (CPU, sampled banks; banks in `/root/.music-skill` on the server): one 15-60 s
+cue per video, 2-5 parts, following the shot list's `music` cues; export WAV, mix under the voice at `music_level`.
+ACE-Step 1.5 only when the render route has a GPU (own GPU or RunPod).
 
 ## Voice (free)
 DRAFT runs (`draft.json`): no voice at all. Skip edge-tts; captions carry the script, each held long enough to
