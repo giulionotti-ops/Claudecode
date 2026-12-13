@@ -382,7 +382,8 @@ def make(aid: str, draft: bool = False, script: Path | None = None) -> dict:
     _pick_skills(aid, vdir)
     if _stills_first(aid):   # Golden Blender: the owner approves draft stills before the full render
         return _stills_phase(aid, vid, vdir)
-    _role(aid, vid, vdir, "producer")
+    _role(aid, vid, vdir, "producer", ("Cinematic studio, draft approval is OFF: blockout -> draft -> upscale without "
+                                       "waiting for the owner. " + _render_note(aid)) if _cinematic(aid) else "")
     verdict = _check(aid, vid, vdir)
     verdict = _fix_rounds(aid, vid, vdir, verdict)
     return _finish(aid, vid, vdir, verdict)
@@ -393,6 +394,15 @@ STILLS_PHASE = ("STILLS PHASE (Golden Blender): build the scene and render ONLY 
                 "Story -> scene arguments are already in {v}/blender/scene_args.json. If inspiration/ holds a target "
                 "image for this video, run the critic step first (CRITIC.md, at most 3 rounds). Look at the sheet "
                 "yourself. Do NOT render the full video: the owner approves the stills first.")
+DRAFT_PHASE = ("DRAFT PHASE (cinematic studio, neesmo-higgsfield SKILL.md > Cinematic pipeline): 1) storytelling "
+               "blockout in three.js (grey-box Three.js shots rendered with the neesmo-3d engine: simple shapes, camera moves, timing, no textures) -> {v}/draft/blockout.mp4; 2) a cheap DRAFT "
+               "of every shot from the blockout (Higgsfield draft mode is free; local or RunPod: low resolution, few steps) "
+               "-> {v}/draft/draft.mp4; 3) a contact sheet of the key frames -> {v}/draft/draft_sheet.jpg. Look at it yourself. "
+               "Do NOT upscale or make the final: the owner approves the draft first.")
+UPSCALE_PHASE = ("UPSCALE PHASE (cinematic studio): the owner approved the draft in {v}/draft/. Keep its shots, timing and "
+                 "look. Make the final shots at full quality (upscale/re-render on the same route, same seeds and refs), "
+                 "add sound (models without native audio: voice, ACE-Step music and SFX after the video), then finish "
+                 "{v}/video.mp4 with captions and {v}/poster.jpg.")
 RENDER_PHASE = ("RENDER PHASE (Golden Blender): the owner approved the stills in {v}/blender/stills_sheet.jpg. "
                 "Keep that look. Run `python3 -m studio.blenderkit render {v}`, look at {v}/blender/sheet.jpg, then "
                 "finish {v}/video.mp4 from {v}/blender/picture.mp4 with the channel's voice, captions, music and "
@@ -430,9 +440,28 @@ def _pinterest_refs(aid: str, vid: str, vdir: Path) -> None:
         channel.event(aid, "refs", f"Video {vid}: Pinterest references failed: {r.get('error', '')[:120]}", video=vid)
 
 
+HF_ENGINE = "neesmo-higgsfield"
+
+
+def _cinematic(aid: str) -> bool:
+    return channel.read_json(channel.paths(aid)["style"], {}).get("engine") == HF_ENGINE
+
+
 def _stills_first(aid: str) -> bool:
+    """Golden Blender always shows stills first; cinematic studios show a draft first unless the owner
+    turned draft approval off (agent settings)."""
     from . import blenderkit
-    return channel.read_json(channel.paths(aid)["style"], {}).get("engine") == blenderkit.ENGINE
+    eng = channel.read_json(channel.paths(aid)["style"], {}).get("engine")
+    return eng == blenderkit.ENGINE or (eng == HF_ENGINE and state.channel(aid).get("draft_approval", True))
+
+
+def _sheet(aid: str, vdir: Path) -> Path:
+    return vdir / ("draft" if _cinematic(aid) else "blender") / ("draft_sheet.jpg" if _cinematic(aid) else "stills_sheet.jpg")
+
+
+def _render_note(aid: str) -> str:
+    from . import render
+    return "Render route: " + render.describe(channel.read_json(channel.paths(aid)["style"], {}).get("render") or {})
 
 
 def _stills_phase(aid: str, vid: str, vdir: Path, note: str = "") -> dict:
@@ -443,23 +472,25 @@ def _stills_phase(aid: str, vid: str, vdir: Path, note: str = "") -> dict:
     except Exception as e:
         channel.event(aid, "error", f"Scene arguments failed: {str(e)[:160]}", video=vid)
     rel = str(vdir.relative_to(state.channel_dir(aid)))
-    sheet = vdir / "blender" / "stills_sheet.jpg"
+    sheet = _sheet(aid, vdir)
     sheet.unlink(missing_ok=True)
-    extra = STILLS_PHASE.format(v=rel) + (f"\nThe owner's notes on the last stills (they beat the style): {note}" if note else "")
+    extra = (DRAFT_PHASE.format(v=rel) + "\n" + _render_note(aid) if _cinematic(aid) else STILLS_PHASE.format(v=rel)) + (f"\nThe owner's notes on the last stills (they beat the style): {note}" if note else "")
     _role(aid, vid, vdir, "producer", extra)
     if not sheet.exists():
-        _role(aid, vid, vdir, "producer", extra + f"\nThe last try left no {rel}/blender/stills_sheet.jpg: make it now.")
+        _role(aid, vid, vdir, "producer", extra + f"\nThe last try left no {sheet.relative_to(state.channel_dir(aid))}: make it now.")
     s = channel.read_json(vdir / "script.json", {})
     if not sheet.exists():
         channel.update_video(aid, vid, status="needs_owner", title=s.get("title"),
-                             summary="The Blender stills did not render; the video needs your eye.")
+                             summary="The draft did not render; the video needs your eye." if _cinematic(aid) else "The Blender stills did not render; the video needs your eye.")
         channel.event(aid, "video", f"Video {vid}: the stills did not render.", video=vid, status="needs_owner",
                       important=True)
         return channel.update_video(aid, vid)
     v = channel.update_video(aid, vid, status="stills_review", stills=str(sheet), review_sent=None,
                              title=s.get("title"), hook=s.get("hook"),
-                             summary="Draft stills of the key moments. Say yes to render the full video, "
-                                     "or ask for changes to get new stills.")
+                             summary=("Draft of the video (free draft). Say yes to make the full-quality version, "
+                                      "or ask for changes to get a new draft.") if _cinematic(aid) else
+                                     ("Draft stills of the key moments. Say yes to render the full video, "
+                                      "or ask for changes to get new stills."))
     channel.event(aid, "stills", f"Video {vid}: stills are ready for your OK: {s.get('title', '')}", video=vid,
                   status="stills_review", important=True)
     return v
@@ -475,7 +506,8 @@ def stills(aid: str, vid: str, answer: str, note: str = "") -> dict:
         return _stills_phase(aid, vid, vdir, note)
     channel.event(aid, "stills", f"Video {vid}: you approved the stills; rendering the full video", video=vid)
     rel = str(vdir.relative_to(state.channel_dir(aid)))
-    _role(aid, vid, vdir, "producer", RENDER_PHASE.format(v=rel) + (f"\nOwner's note: {note}" if note else ""))
+    phase = UPSCALE_PHASE.format(v=rel) + "\n" + _render_note(aid) if _cinematic(aid) else RENDER_PHASE.format(v=rel)
+    _role(aid, vid, vdir, "producer", phase + (f"\nOwner's note: {note}" if note else ""))
     verdict = _check(aid, vid, vdir)
     verdict = _fix_rounds(aid, vid, vdir, verdict)
     return _finish(aid, vid, vdir, verdict)

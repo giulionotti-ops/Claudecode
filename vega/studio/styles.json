@@ -157,12 +157,12 @@
    "source": "neesmo"
   },
   {
-   "id": "shadow-theatre",
-   "name": "Shadow theatre",
-   "skill": "neesmo-shadow-theatre",
-   "look": "Shadow-puppet theatre: black cut-out puppets with lace-like punched patterns and jointed limbs on rods, against a glowing amber paper screen with faint layered scenery.",
-   "best_for": "folk tales, Asian and Middle-Eastern legends, fables, journeys, spooky or warm stories",
-   "preview": "styles/shadow-theatre.webp",
+   "id": "motion-studio",
+   "name": "Motion studio",
+   "skill": "neesmo-motion-studio",
+   "look": "Hand-made animation drawn frame by frame in code in the look of your reference pictures: inked lines that boil, paper and grain, riso, watercolour or engraving textures, one idea with a payoff, and a soundtrack synced to every move.",
+   "best_for": "any story or idea where you have reference pictures of the look you want; reels, promos, journeys, showcases",
+   "preview": "styles/motion-studio.webp",
    "formats": [
     "short",
     "long"
@@ -279,17 +279,6 @@
    "name": "Bauhaus shapes",
    "look": "Plain circles, squares and triangles in primary colours, Bauhaus poster style.",
    "preview": "styles/bauhaus-shapes.webp",
-   "formats": [
-    "short",
-    "long"
-   ],
-   "source": "lemo-opuscar"
-  },
-  {
-   "id": "blueprint",
-   "name": "Blueprint",
-   "look": "White technical line drawings on a blue engineering sheet.",
-   "preview": "styles/blueprint.webp",
    "formats": [
     "short",
     "long"
@@ -1289,19 +1278,19 @@
    "source": "lemo-opuscar"
   },
   {
-   "id": "hf-dark-deco",
-   "name": "Dark Deco",
+   "id": "hf-cinematic-painterly",
+   "name": "Cinematic Painterly",
    "skill": "neesmo-higgsfield",
-   "look": "Hand-inked Art Deco cel on black card: blocky geometric figures, six flat colours only where light lands, searchlights, setback towers, zeppelins. Rendered with a paid AI video model (Higgsfield, Kling, Veo, Runway or any the owner has).",
-   "best_for": "noir mysteries, 1920s-30s history, heists, city legends",
-   "preview": "styles/hf-dark-deco.webp",
+   "look": "Premium painterly anime: thick gouache and oil brushwork, semi-real anime faces, warm gold key light on deep petroleum-blue shadow, fantasy concept-art worlds. The owner's own style rule. Rendered with a paid AI video model, local AI video models on a GPU, or RunPod.",
+   "best_for": "adventure, pirates, fantasy quests, legends, character stories",
+   "preview": "styles/hf-cinematic-painterly.webp",
    "formats": [
     "short",
     "long"
    ],
    "source": "neesmo",
    "needs": "paid-video",
-   "prompts": "neesmo-higgsfield/styles/dark-deco.md"
+   "prompts": "neesmo-higgsfield/styles/cinematic-painterly.md"
   },
   {
    "id": "hf-cel-noir",
@@ -1334,19 +1323,19 @@
    "prompts": "neesmo-higgsfield/styles/rubber-hose.md"
   },
   {
-   "id": "hf-flat-retro",
-   "name": "Flat Retro Mid-Century",
+   "id": "hf-chibi-pixel",
+   "name": "Chibi animation",
    "skill": "neesmo-higgsfield",
-   "look": "1950s screen-print look: flat graphic shapes, dusty mustard/teal/orange palette, off-register colour, paper grain. Rendered with a paid AI video model (Higgsfield, Kling, Veo, Runway or any the owner has).",
-   "best_for": "adventure, travel, science of the past, upbeat explainers",
-   "preview": "styles/hf-flat-retro.webp",
+   "look": "Cinematic HD pixel art: chibi heroes with big heads and big gear, retro-RPG detail, cobalt skies, golden light, pixel-cluster fire and sparks. The owner's own style rule. Rendered with a paid AI video model, local AI video models on a GPU, or RunPod.",
+   "best_for": "history battles, medieval tales, game-style adventures, funny epics",
+   "preview": "styles/hf-chibi-pixel.webp",
    "formats": [
     "short",
     "long"
    ],
    "source": "neesmo",
    "needs": "paid-video",
-   "prompts": "neesmo-higgsfield/styles/flat-retro.md"
+   "prompts": "neesmo-higgsfield/styles/chibi-pixel.md"
   },
   {
    "id": "hf-thick-line",

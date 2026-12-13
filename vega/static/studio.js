@@ -246,8 +246,8 @@ function pinWire(root, after) {
     if (b.dataset.pin === 'skip') return after(false);
     const email = root.querySelector('[data-in="pin-e"]').value.trim(), password = root.querySelector('[data-in="pin-p"]').value;
     b.disabled = true; const t = b.textContent; b.textContent = 'Logging in…'; er.hidden = true;
-    try { await J('/pinterest', { email, password }); root.querySelector('[data-in="pin-p"]').value = ''; after(true); }
-    catch (x) { er.textContent = x.message; er.hidden = false; }
+    try { await J('/pinterest', { email, password }); root.querySelector('[data-in="pin-p"]').value = ''; pinHelpDone(); after(true); }
+    catch (x) { er.textContent = x.message; er.hidden = false; pinHelp(x.message); }
     b.disabled = false; b.textContent = t;
   });
 }
@@ -672,6 +672,10 @@ async function kickoff(id, el, d0) {
       <div class="btns"><button type="button" id="kk-more">Suggest 3 others</button></div>`;
     el.querySelectorAll('.kcard .main').forEach(b => b.onclick = async () => { b.disabled = true;
       const o = k.options[+b.dataset.i];
+      if (o.id.startsWith('hf-')) {   // cinematic studio: ask how to film it before the first video
+        try { await J(chp(id) + '/kickoff/pick', { index: +b.dataset.i }); } catch (x) { say(x.message, 'vega'); return kickoff(id, el, d0); }
+        return renderPick(id, el, () => kickoff(id, el, d0));
+      }
       if (o.id !== 'blender-gold') return again('/kickoff/pick', { index: +b.dataset.i });
       try { await J(chp(id) + '/kickoff/pick', { index: +b.dataset.i }); } catch (x) { say(x.message, 'vega'); return kickoff(id, el, d0); }
       // Golden Blender: offer the optional free Hugging Face login (creatures painted by Hunyuan3D)
@@ -868,11 +872,17 @@ $('#ag-form .agtab[data-agtab="plugins"]').insertAdjacentHTML('afterend', `<div 
   <div class="row"><div><label id="l-mw">Add 'Made with Neesmo' to video descriptions</label><small class="sub">Adds one line to each upload.</small></div><button type="button" class="tog" role="switch" id="c-mw" aria-labelledby="l-mw"></button></div>
   <div class="row"><div><label id="l-man">Post the videos myself</label><small class="sub">You download and post by hand.</small></div><button type="button" class="tog" role="switch" id="c-man" aria-labelledby="l-man"></button></div>
   <div class="row" id="c-warm-row" hidden><div><label>Skip the warm-up</label><small class="sub" id="c-warm-st"></small></div><button type="button" id="c-warm">Skip</button></div>
+  <div id="c-cine" hidden><h3 class="c-h">Cinematic studio</h3>
+    <div class="row"><div><label>How it is filmed</label><small class="sub" id="c-rnd-s"></small></div><button type="button" id="c-rnd">Change</button></div>
+    <div class="row"><div><label id="l-drf">Approve drafts first</label><small class="sub">You see a free draft before the full-quality version.</small></div><button type="button" class="tog" role="switch" id="c-drf" aria-labelledby="l-drf"></button></div></div>
   <div id="c-plats" class="c-plats"></div>
   <div class="row" id="c-seo-row"><div><label>Help YouTube find you</label><small class="sub">Keywords, pitch and tags.</small></div><button type="button" id="c-seo">Open</button></div>
   <div class="row"><div><label id="l-cp">Pause this agent</label><small class="sub">Stops videos and posting.</small></div><button type="button" class="tog" role="switch" id="c-pause" aria-labelledby="l-cp"></button></div>
   <p id="c-err" role="alert"></p><div class="btns"><button type="button" id="c-save">Save channel settings</button></div></div>`);
 const tog = (el, on) => el.setAttribute('aria-checked', String(!!on));
+$('#c-drf').onclick = () => { const on = $('#c-drf').getAttribute('aria-checked') === 'true';
+  if (on && !confirm('Turn off draft approval? Neesmo will go straight to the full-quality video. Quality might drop: you no longer catch a wrong shot at the cheap draft stage.')) return;
+  tog($('#c-drf'), !on); };
 for (const t of ['#c-auto', '#c-pause', '#c-mw', '#c-man']) $(t).onclick = () => { if (!$(t).disabled) tog($(t), $(t).getAttribute('aria-checked') !== 'true'); };
 const _openAgentEditor = openAgentEditor;
 openAgentEditor = i => {
@@ -888,6 +898,9 @@ openAgentEditor = i => {
     $('#c-seo-row').hidden = !(s.platforms || ['youtube']).includes('youtube');
     $('#c-seo').onclick = () => { $('#ag').close(); ytSeo(a.id); };
     tog($('#c-man'), s.manual_post);
+    tog($('#c-drf'), s.draft_approval !== false);
+    G(chp(a.id) + '/render').then(r => { $('#c-cine').hidden = !r.cinematic; $('#c-rnd-s').textContent = r.text;
+      $('#c-rnd').onclick = () => { $('#ag').close(); renderDialog(a.id); }; }).catch(() => { $('#c-cine').hidden = true; });
     platRows(a.id, d);
     $('#c-warm-row').hidden = !d.warmup_left;
     $('#c-warm-st').textContent = `${d.warmup_left} day${d.warmup_left === 1 ? '' : 's'} of warm-up left.`;
@@ -936,7 +949,7 @@ $('#c-save').onclick = async () => {
   const id = $('#ag-form').dataset.chan;
   try {
     await J(chp(id) + `/settings`, {
-      auto_schedule: $('#c-auto').getAttribute('aria-checked') === 'true', paused: $('#c-pause').getAttribute('aria-checked') === 'true', made_with: $('#c-mw').getAttribute('aria-checked') === 'true', manual_post: $('#c-man').getAttribute('aria-checked') === 'true',
+      auto_schedule: $('#c-auto').getAttribute('aria-checked') === 'true', paused: $('#c-pause').getAttribute('aria-checked') === 'true', made_with: $('#c-mw').getAttribute('aria-checked') === 'true', draft_approval: $('#c-drf').getAttribute('aria-checked') === 'true', manual_post: $('#c-man').getAttribute('aria-checked') === 'true',
       videos_per_day: +$('#c-per').value, post_times: $('#c-times').value.split(/[,\s]+/).filter(Boolean),
       timezone: $('#c-tz').value.trim() || Intl.DateTimeFormat().resolvedOptions().timeZone }, 'PUT');
     $('#c-err').textContent = 'Saved.'; delete S.ch[id];
@@ -1061,3 +1074,111 @@ function paintUpd() {
 refresh().then(() => loadAgents());
 setInterval(() => { if (!document.hidden) refresh(); }, 30000);
 })();
+
+
+// ------------------------------------------------------------------ cinematic studios: how to film
+// The AI video plan the owner already pays for, this computer's graphics card (a local model from the shortlist),
+// or RunPod (the owner's own account: they pick a model, then one of the suggested cards).
+function renderDialog(aid) {
+  let d = $('#rndlg');
+  if (!d) { document.body.insertAdjacentHTML('beforeend', '<dialog class="chd" id="rndlg" aria-label="How to film"><div class="rp" id="rndlg-b"></div></dialog>'); d = $('#rndlg'); }
+  d.showModal(); renderPick(aid, $('#rndlg-b'), () => d.close());
+}
+async function renderPick(aid, el, done) {
+  el.innerHTML = '<h3>How should Neesmo film this studio?</h3><small>Checking your computer…</small>';
+  const o = await G('/render/options').catch(() => null);
+  if (!o) { el.innerHTML = '<p class="err">Could not load the options. Try again from the agent settings.</p>'; return; }
+  const M = id => o.models.find(m => m.id === id), save = async body => {
+    try { const r = await J(chp(aid) + '/render', body, 'PUT'); say('Filming: ' + r.text, 'vega'); done(); }
+    catch (x) { const e = el.querySelector('.err'); if (e) { e.textContent = x.message; e.hidden = false; } }
+  };
+  const g = o.gpu, sg = o.suggest, rec = sg.mode;
+  const card = (m, t, sub) => `<button type="button" class="look" data-m="${m}"><b>${t}${m === rec || (m === 'provider' && !g) ? ' ✓' : ''}</b><small>${sub}</small></button>`;
+  el.innerHTML = `<h3>How should Neesmo film this studio?</h3>
+    <small>${g ? `Your graphics card: <b>${esc(g.name)}</b>, ${g.vram_gb} GB.` : 'No graphics card found on this computer.'} ${esc(sg.why)}</small>
+    <div class="looks">${card('provider', 'My AI video plan', 'Higgsfield, Kling, Veo, Runway… Uses the plan you already pay for.')}
+      ${card('local', 'This computer', g ? `Free. Local AI video model on your ${g.vram_gb} GB card.` : 'Needs a graphics card with 8 GB or more.')}
+      ${card('runpod', 'RunPod', 'Your own RunPod account, from about $0.30–0.50 an hour. No work for you.')}</div>
+    <p class="err" hidden></p><div class="btns"><button type="button" id="rp-later">Decide later</button></div>`;
+  el.querySelector('#rp-later').onclick = done;
+  el.querySelector('.looks').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; ({ provider, local, runpod })[b.dataset.m](); };
+  const back = '<button type="button" data-back>Back</button>';
+  const wireBack = () => el.querySelector('[data-back]').onclick = () => renderPick(aid, el, done);
+  const models = (pick, fit) => `<div class="looks">${o.models.map(m => `<button type="button" class="look${m.id === pick ? ' on' : ''}" data-mod="${m.id}"${fit && fit < m.min_vram ? ' disabled' : ''}>
+      <b>${esc(m.name)}${m.id === pick ? ' (suggested)' : ''}</b><small>${m.quality}. ${m.clip} clips. Needs ${m.min_vram} GB, best ${m.rec_vram} GB. ${m.audio ? 'Sound built in.' : 'No sound: Neesmo adds voice, ACE-Step music and SFX.'} ${esc(m.note)}</small></button>`).join('')}</div>`;
+  function provider() {
+    el.innerHTML = `<h3>Your AI video plan</h3><p>Which service do you use?</p>
+      <div class="looks">${o.providers.map(p => `<button type="button" class="look" data-p="${p}"><b>${p}</b></button>`).join('')}</div>
+      <p><small>Set it up once: log in to its app or CLI on this computer (Higgsfield: install its CLI and log in; others: an API key in Settings › System). Drafts are free on Higgsfield; Neesmo upscales only what you approve.</small></p>
+      <p class="err" hidden></p><div class="btns">${back}</div>`;
+    wireBack(); el.querySelectorAll('[data-p]').forEach(b => b.onclick = () => save({ mode: 'provider', provider: b.dataset.p }));
+  }
+  function local() {
+    if (!g || g.vram_gb < 8) { el.innerHTML = `<h3>This computer</h3><p>Neesmo found no graphics card with 8 GB or more, so a local model would take many hours per video. RunPod is the easy way.</p><div class="btns">${back}<button type="button" class="main" id="go-rp">Use RunPod</button></div>`; wireBack(); el.querySelector('#go-rp').onclick = runpod; return; }
+    el.innerHTML = `<h3>Pick a local video model</h3><small>Your card: ${g.vram_gb} GB. Neesmo installs it for you the first time (several GB download).</small>
+      ${models(sg.model, g.vram_gb)}<p><small>Video and sound models run one after another when the card cannot hold both.</small></p><p class="err" hidden></p><div class="btns">${back}</div>`;
+    wireBack(); el.querySelectorAll('[data-mod]').forEach(b => b.onclick = () => save({ mode: 'local', model: b.dataset.mod }));
+  }
+  function runpod() {
+    el.innerHTML = `<h3>RunPod: 1. pick a model</h3>${models('ltx-2.5')}<div class="btns">${back}</div>`;
+    wireBack(); el.querySelectorAll('[data-mod]').forEach(b => b.onclick = () => runpodGpu(b.dataset.mod));
+  }
+  function runpodGpu(mid) {
+    el.innerHTML = `<h3>RunPod: 2. pick a graphics card</h3><small>For ${esc(M(mid).name)}. Prices change; RunPod shows the real one. You pay RunPod only while a video is filming.</small>
+      <div class="looks">${o.runpod_gpus[mid].map((c, i) => `<button type="button" class="look" data-gpu="${esc(c.name)}"><b>${esc(c.name)}${i === 0 ? ' (suggested)' : ''}</b><small>${esc(c.price)}</small></button>`).join('')}</div>
+      <div class="btns"><button type="button" data-back>Back</button></div>`;
+    el.querySelector('[data-back]').onclick = runpod;
+    el.querySelectorAll('[data-gpu]').forEach(b => b.onclick = () => runpodKey(mid, b.dataset.gpu));
+  }
+  async function runpodKey(mid, gpu) {
+    const have = (await G('/runpod').catch(() => ({}))).connected;
+    if (have) return save({ mode: 'runpod', model: mid, gpu });
+    el.innerHTML = `<h3>RunPod: 3. connect your account</h3><ol>
+      <li>Make a free account at <a href="https://www.runpod.io" target="_blank" rel="noopener">runpod.io</a>.</li>
+      <li>Add some credit (Billing). $10 is plenty to start. Neesmo never spends without a video to film.</li>
+      <li>Settings › API Keys › Create API Key (read and write). Copy it.</li>
+      <li>Paste it here. It stays on this computer only and is never shown again.</li></ol>
+      <div class="lform"><label>RunPod API key<input type="password" id="rp-key" autocomplete="off" spellcheck="false"></label></div>
+      <p class="err" hidden></p><div class="btns"><button type="button" data-back>Back</button><button type="button" class="main" id="rp-save">Save and use RunPod</button></div>`;
+    el.querySelector('[data-back]').onclick = () => runpodGpu(mid);
+    el.querySelector('#rp-save').onclick = async () => {
+      const e = el.querySelector('.err');
+      try { await J('/runpod', { token: el.querySelector('#rp-key').value }); el.querySelector('#rp-key').value = ''; save({ mode: 'runpod', model: mid, gpu }); }
+      catch (x) { e.textContent = x.message; e.hidden = false; }
+    };
+  }
+}
+
+// ------------------------------------------------------------------ Pinterest login help
+// A failed login opens a step-by-step guide. Closed, it stays one tap away (the red pin button) until a login works.
+function pinHelp(msg) {
+  localStorage.setItem('pinHelp', msg || 'Pinterest did not accept the login.');
+  let d = $('#pinhelp');
+  if (!d) {
+    document.body.insertAdjacentHTML('beforeend', `<dialog class="chd" id="pinhelp" aria-labelledby="ph-t"><div class="rp" style="padding:18px 20px">
+      <header style="display:flex;justify-content:space-between;align-items:center"><h2 id="ph-t">Fix the Pinterest login</h2><button type="button" id="ph-x" aria-label="Close">✕</button></header>
+      <p class="err" id="ph-msg"></p>
+      <ol style="line-height:1.55">
+        <li><b>Check the email and password</b> by logging in at <a href="https://www.pinterest.com/login/" target="_blank" rel="noopener">pinterest.com</a> in your browser.</li>
+        <li><b>Locked or "reset your password"?</b> Pinterest locks an account after a login from a new place. Open the email Pinterest sent you (check spam), or go to <a href="https://www.pinterest.com/password/reset/" target="_blank" rel="noopener">pinterest.com/password/reset</a>, and choose a new password.</li>
+        <li><b>You log in with Google or Apple?</b> Neesmo needs a real Pinterest password: use the same reset link to make one.</li>
+        <li><b>Security check?</b> Log in once on pinterest.com and approve the "was this you?" message.</li>
+        <li>Come back and type the <b>new</b> password in Settings › System › Pinterest. Never paste it in a chat.</li></ol>
+      <div class="btns"><button type="button" id="ph-later">Later</button><button type="button" class="main" id="ph-go">Open Pinterest settings</button></div></div></dialog>
+      <button type="button" id="pin-warn" hidden title="Pinterest login needs fixing" aria-label="Pinterest login needs fixing" style="position:fixed;right:16px;bottom:84px;z-index:50;width:44px;height:44px;border-radius:50%;border:0;background:#e60023;color:#fff;font:800 20px/1 system-ui;box-shadow:0 6px 18px rgba(0,0,0,.4);cursor:pointer">P<sup style="font-size:12px">!</sup></button>`);
+    d = $('#pinhelp');
+    const close = () => { d.close(); pinWarn(); };
+    $('#ph-x').onclick = close; $('#ph-later').onclick = close; d.addEventListener('cancel', () => setTimeout(pinWarn));
+    $('#ph-go').onclick = () => { d.close(); pinWarn(); if ($('#pop-s').hidden) $('#gear').click(); if (typeof showTab === 'function') showTab('system'); };
+    $('#pin-warn').onclick = () => pinHelp(localStorage.getItem('pinHelp'));
+  }
+  $('#ph-msg').textContent = 'Pinterest said: ' + (msg || localStorage.getItem('pinHelp'));
+  $('#pin-warn').hidden = true;
+  if (!d.open) d.showModal();
+}
+function pinWarn() { const b = $('#pin-warn'); if (b) b.hidden = !localStorage.getItem('pinHelp'); }
+function pinHelpDone() { localStorage.removeItem('pinHelp'); pinWarn(); }
+if (localStorage.getItem('pinHelp')) G('/pinterest').then(p => {
+  if (p.connected) return pinHelpDone();
+  pinHelp(localStorage.getItem('pinHelp')); $('#pinhelp').close(); pinWarn();   // build it closed, show only the button
+}).catch(() => {});

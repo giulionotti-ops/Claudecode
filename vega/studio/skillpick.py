@@ -50,6 +50,8 @@ CATALOG = {
                            r"cartoon|cel|story|fable|legend|folk ?tale|tale|character|bishop|king|villain|hero|mice|mouse"),
     "sound-effects": ("designed sound effects on the impact frames", r"sfx|sound effect|whoosh|thud|splash|clang|squeak|"
                       r"impact|hit|crash|footstep|door|explosion"),
+    "neesmo-music": ("original music cue: sampled instruments, CPU only", r"music|score|soundtrack|melody|"
+                     r"orchestra|drums|silence|build|swell|theme"),
     "lemo-opuscar": ("a short film made in code in a set film style", r"film style|short film|noir|anime|"
                      r"stop-motion|claymation|vhs|retro film"),
     "nano-banana-pro": ("AI stills: character sheets, anchor frames, key art", r"still|anchor|character sheet|"

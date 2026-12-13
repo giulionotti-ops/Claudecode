@@ -12,6 +12,19 @@ TOPIC → 1.Script → 2.Voiceover → 3.Keyframes → 4.Animation → 5.Music �
          (Claude)   (xAI TTS)    (Seedream)    (Omni Flash)  (MiniMax)  (ffmpeg)
 ```
 
+## Free route (Neesmo default when no ATLASCLOUD_API_KEY)
+
+No paid key? Do not call Atlas Cloud and do not spend anything without asking the owner. Same 6 stages and same Vox look (paper/collage texture, archival cutouts with white borders, maps, highlighter-yellow/red marker accents, bold sans captions, gentle Ken Burns and parallax, highlighter strokes drawing on), built free:
+
+1. **Script** - unchanged (Claude). Use one verified fact per beat; check dates.
+2. **Voiceover** - `edge-tts` (`/root/.local/bin/edge-tts`, free, online Microsoft voices): `edge-tts --voice en-US-GuyNeural --rate=+20% --text "..." --write-media vo.mp3 --write-subtitles vo.vtt`. Tune `--rate` until the length fits; word times are estimates from the vtt phrase times.
+3. **Keyframes** - drawn in code: Canvas2D in headless Chromium via Playwright (`require('playwright')`, `chromium.launch()` with no options, never install browsers). Paper texture, bordered cards, maps, marker strokes. Or build cards from public-domain images (Wikimedia Commons PD only; record the file page and licence in `prompts.log`, never use unverified or CC-BY-SA/NC images).
+4. **Animation** - code-driven: draw each frame from time `t` (easing, Ken Burns scale, card slide-ins, strokes drawn on by progress, word-by-word caption highlight), screenshot to PNG. `scripts/free_vox_frames.mjs spec.json outdir` is a working 9:16 beat renderer (map + bust cutout + year + captions); copy and adapt the scene for a new topic. Set `PW_DIR` to a folder where `playwright` resolves.
+5. **Music** - none, or a short synthesized bed (ffmpeg `anoisesrc`/`sine` low pad, -22 dB under VO). Never download unlicensed tracks.
+6. **Assembly** - ffmpeg: `ffmpeg -framerate 24 -i outdir/f%04d.png -i vo.mp3 -af "atrim=0:5,afade=t=out:st=4.8:d=0.2,apad" -t 5 -c:v libx264 -crf 18 -pix_fmt yuv420p -c:a aac -movflags +faststart out.mp4`. Captions are burned in by the renderer. Always look at a contact sheet (`select=...,tile=6x1`) before the final mux and fix overlaps (captions vs cards) first.
+
+The paid route below stays as is for owners who add a key.
+
 ## Prerequisites
 
 - `ATLASCLOUD_API_KEY` environment variable set (get one at atlascloud.ai — free credits on signup)

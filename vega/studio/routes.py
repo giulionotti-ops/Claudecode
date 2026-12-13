@@ -426,6 +426,63 @@ def huggingface_forget():
     return {"connected": blenderkit.hf_connected()}
 
 
+# ---- cinematic studios: how to film (AI video plan, this computer's GPU, or RunPod)
+class RenderIn(BaseModel):
+    mode: str
+    model: str | None = None
+    gpu: str | None = None
+    provider: str | None = None
+
+
+@router.get("/render/options")
+def render_options():
+    from . import render
+    return render.options()
+
+
+@router.get("/channels/{aid}/render")
+def render_get(aid: str):
+    from . import render
+    _channel_or_404(aid)
+    st = channel.read_json(channel.paths(aid)["style"], {})
+    r = st.get("render")
+    return {"render": r, "text": render.describe(r or {}), "cinematic": st.get("engine") == "neesmo-higgsfield"}
+
+
+@router.put("/channels/{aid}/render")
+def render_put(aid: str, b: RenderIn):
+    from . import render
+    _channel_or_404(aid)
+    try:
+        r = render.choose(aid, b.mode, b.model, b.gpu, b.provider)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return {"render": r, "text": render.describe(r)}
+
+
+@router.get("/runpod")
+def runpod_get():
+    from . import render
+    return {"connected": render.runpod_connected()}
+
+
+@router.post("/runpod")
+def runpod_save(body: TokenIn):
+    from . import render
+    try:
+        render.save_runpod_key(body.token)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return {"connected": True}
+
+
+@router.delete("/runpod")
+def runpod_forget():
+    from . import render
+    render.forget_runpod_key()
+    return {"connected": render.runpod_connected()}
+
+
 @router.post("/keys/{kind}/fetch")
 def keys_fetch(kind: str):
     """The owner says the key is already on Claude: start the background search (find it, check it, save it)."""
@@ -975,6 +1032,7 @@ class ChannelSettingsIn(BaseModel):
     paused: bool | None = None
     made_with: bool | None = None
     manual_post: bool | None = None
+    draft_approval: bool | None = None
 
 
 @router.put("/channels/{aid}/settings")
@@ -1255,7 +1313,7 @@ def _review_sync(aid: str, v: dict) -> None:
     title = f"{a['name']}: approve this video?" if v.get("status") == "ready_for_review" else f"{a['name']}: this video needs your eye"
     if v.get("status") == "stills_review":   # Golden Blender: stills before the full render
         media = [m for m in (v.get("stills"),) if m and Path(m).is_file()]
-        title = f"{a['name']}: approve these stills?"
+        title = f"{a['name']}: approve this draft?" if "/draft/" in str(v.get("stills")) else f"{a['name']}: approve these stills?"
     details = "\n".join(x for x in (v.get("summary"), f"Title: {v.get('title')}", v.get("description"),
                                     f"Pinned comment: {v['pinned']}" if v.get("pinned") else None,
                                     "Trial week: every video waits for your OK." if trial else None) if x)
