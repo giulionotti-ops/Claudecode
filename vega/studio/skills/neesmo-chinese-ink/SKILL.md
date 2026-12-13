@@ -29,3 +29,6 @@ Vertical 1080x1920 reel at 30 fps, drawn fully in code. `examples/reference.png`
 - Every story gets its own original cast and scenery in this look (no copies of existing characters or franchises).
 - Keep the density of small details (pieces, lines, patterns, texture) as high as the reference; plain flat areas break the style.
 - Every shot moves: subject motion plus slow camera push or drift, small ambient motion (light, clouds, particles).
+
+## Story scene (`engine/scene-story.html`)
+A 5 s "little story" built on `scene.html` (same landscape, `scene.html` untouched): a fisherman rows out of morning mist toward the waterfall (oar strokes, ripples, wake), a red-crowned crane lifts off a pine and glides past him, he stops rowing and turns to look up as the red sun breaks through the mist, then the crane crosses the sun. Camera pushes in and drifts. Beats are timed in `window.frame(t)`: rowing model `oarTip/boatX`, crane path `CP` keypoints, sun `rise`. Reuse by swapping the cast and editing those timings. Figures are scaled large (boat 3.4x, crane 1.9x) so they read at 1080x1920. Render takes ~4 min for 150 frames.
