@@ -316,7 +316,7 @@ img{height:auto}
    </div>
   </div>
   <div class="pn b-gr tp t0" data-sec="3">
-   <h3 class="h3x ih"><span class="it">Studi cinematografici.<button type="button" class="gb-i" aria-label="Info sugli studio cinematografici" aria-describedby="tip-ci">i</button><em class="gb-tip" id="tip-ci" role="tooltip">Con una scheda grafica (GPU) abbastanza potente, Neesmo li gira sul tuo computer con modelli video AI locali. Senza, Neesmo configura RunPod e li gira per te senza fatica, a una frazione del costo di un piano AI, da 0,50 $ l'ora.</em></span></h3>
+   <h3 class="h3x ih"><span class="it">Studi cinematografici.<button type="button" class="gb-i" aria-label="Info sugli studio cinematografici" aria-describedby="tip-ci">i</button><em class="gb-tip" id="tip-ci" role="tooltip">Non vuoi pagare un piano AI? Puoi:<br><b>•</b> Con una scheda grafica (GPU) abbastanza potente, Neesmo li gira sul tuo computer con modelli video AI locali.<br><b>•</b> Senza, Neesmo configura RunPod e li gira per te senza fatica, a una frazione del costo di un piano AI, da 0,50 € l'ora.</em></span></h3>
    <p class="mut">Creati in Neesmo, girati con l'AI. Usa il tuo piano video AI. 20 stili.</p>
   </div>
   <div class="pn b-gr tp" data-sec="3">
@@ -360,12 +360,12 @@ img{height:auto}
     <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/vox-explainer-v2.webp" alt="Stile di studio video: spiegone in stile Vox" width="760" height="475" decoding="async" fetchpriority="low"><span>Spiegone stile Vox</span></div>
     <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/pixel-diorama.webp" alt="Stile video Pixel Diorama: pixel art in un diorama 3D" width="760" height="570" decoding="async" fetchpriority="low"><span>Pixel Diorama</span></div>
     <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/pixel-hud.webp" alt="Stile video Pixel HUD: meccanismo 3D pixel art con HUD a pixel" width="760" height="475" decoding="async" fetchpriority="low"><span>Pixel HUD</span></div>
-    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/pink-dream-still.webp" alt="Stile video Pink Dream: prato rosa onirico con interfaccia di vetro" width="760" height="475" decoding="async" fetchpriority="low"><span>Pink Dream</span></div>
+    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/pink-dream-text.webp" alt="Stile video Pink Dream: prato rosa onirico con interfaccia di vetro" width="760" height="475" decoding="async" fetchpriority="low"><span>Pink Dream</span></div>
    </div>
   </div>
   <div class="pn b-gr tp" data-sec="3">
    <div class="tiles">
-    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/off-trend-still.webp" alt="Stile video Off-Trend: grafica in movimento arancio e cremisi con personaggio pixel art" width="760" height="475" decoding="async" fetchpriority="low"><span>Off-Trend</span></div>
+    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/off-trend-text.webp" alt="Stile video Off-Trend: grafica in movimento arancio e cremisi con personaggio pixel art" width="760" height="475" decoding="async" fetchpriority="low"><span>Off-Trend</span></div>
     <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/blocky-3d-everrot-still.webp" alt="Stile studio video 3D a blocchi" width="760" height="475" decoding="async" fetchpriority="low"><span>Blocky 3D</span></div>
     <div class="tile lift" style="--z:40px"><img src="/img/styles/lib/pop-art.webp" alt="Stile studio video pop art" width="420" height="242" decoding="async" fetchpriority="low"><span>Pop art</span></div>
     <div class="tile lift" style="--z:40px"><img src="/img/styles/lib/watercolor.webp" alt="Stile studio video acquerello" width="420" height="240" decoding="async" fetchpriority="low"><span>Acquerello</span></div>
@@ -576,7 +576,7 @@ function tipHide(){if(tipOpen)tipOpen.classList.remove('show');tipOpen=null;tb.c
 let tipRaf=0;function tipLoop(){tipRaf=0;if(!tipOpen)return;tipPos();tipRaf=requestAnimationFrame(tipLoop)}
 function tipPos(){if(!tipOpen)return;const r=tipOpen.querySelector('.gb-i').getBoundingClientRect();if(r.bottom<0||r.top>innerHeight){tipHide();return}
   const w=tb.offsetWidth,c=r.left+r.width/2;let l=Math.max(8,Math.min(innerWidth-w-8,c-28));tb.style.left=l+'px';tb.style.top=(r.bottom+12)+'px';tb.style.setProperty('--ax',Math.max(8,Math.min(w-24,c-l-8))+'px')}
-function tipShow(t){if(tipOpen&&tipOpen!==t)tipOpen.classList.remove('show');tipOpen=t;tb.textContent=t.querySelector('.gb-tip').textContent;t.classList.add('show');tb.classList.add('on');tipPos();if(!tipRaf)tipRaf=requestAnimationFrame(tipLoop)}
+function tipShow(t){if(tipOpen&&tipOpen!==t)tipOpen.classList.remove('show');tipOpen=t;tb.innerHTML=t.querySelector('.gb-tip').innerHTML;t.classList.add('show');tb.classList.add('on');tipPos();if(!tipRaf)tipRaf=requestAnimationFrame(tipLoop)}
 const fine=matchMedia('(hover:hover)').matches;
 document.querySelectorAll('.it').forEach(t=>{const b=t.querySelector('.gb-i');
   if(fine){t.addEventListener('mouseenter',()=>tipShow(t));t.addEventListener('mouseleave',()=>{if(!t._pin)tipHide()})}
