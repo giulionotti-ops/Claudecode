@@ -9,7 +9,7 @@ const path = require('path'), fs = require('fs');
   const [html, out, fpsA, secA, only] = process.argv.slice(2);
   const fps = +(fpsA || 30), secs = +(secA || 5);
   fs.mkdirSync(out, { recursive: true });
-  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const b = await chromium.launch({ args: [] });
   const p = await b.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
   p.on('pageerror', e => console.error('PAGE ERROR', e.message));
   p.on('console', m => { if (m.type() === 'error') console.error('console:', m.text()); });
