@@ -13,8 +13,6 @@ Standard library only. Blender does the rendering (and the image work for contac
   python3 kit.py queue jobs.json                      # several renders, one after another
   python3 kit.py install-skills --project ~/neesmo    # Blender skills for the video subagent only
   python3 kit.py render guardian                      # 5 s story clip: the temple lion roars at golden hour
-  python3 kit.py model lion --sheet sheet.png --box front=860,560,1045,925 --box left=1040,560,1385,925 \
-      --box back=1380,560,1536,925                      # creature from a character sheet (free, Hunyuan3D)
   python3 kit.py rig shishi_hy3d                      # Rigify rig + automatic weights -> assets/shishi_hy3d_rigified.blend
   python3 kit.py prop stone_lantern                   # props/stone_lantern.sculta -> assets/props/stone_lantern.glb (Sculta)
   python3 kit.py asset find shrub                     # every library at once: yours and Poly Haven (free, CC0)
@@ -25,7 +23,6 @@ Anything after `--` goes to the scene script unchanged, e.g.
 
 Set BLENDER=/path/to/blender to use a specific Blender.
 Settings can live in .env next to kit.py (git ignores it):
-  HF_TOKEN=...            free Hugging Face read token: Hunyuan3D paints the creature itself (5 GPU min/day)
   ASSET_LIBRARIES=/a:/b   folders of models you already have, searched together with Poly Haven
 """
 import argparse, json, os, shutil, subprocess, sys, tempfile, time
@@ -266,13 +263,11 @@ downloads from Poly Haven. Use 1k textures, place the asset as collection instan
 (stored once, repeated), and check the licence of anything that is not Poly Haven or the user's own.
 
 ## Creatures and characters
-From a character sheet (front, side, back views): `kit.py model <name> --sheet ... --box ...` makes a
-shape with Hunyuan3D (free Hugging Face Space) and paints it (Hunyuan's own texture when HF_TOKEN is set,
-else projected from the sheet's views). Rig it in the scene script (see `{kit}/scenes/guardian.py`: bones
-placed from orthographic views of the mesh, weights by bone heat). Animate blocking first: key poses only,
-render them with `--blocking`, look, then spline. With projected paint, keep the face within about 30
-degrees of a side view (three-quarter profile); a face turned to the camera reads muddled. Never pay for a
-service: ask the user first.
+Pick models from free libraries (`kit asset find` searches Poly Haven and your ASSET_LIBRARIES folders;
+for characters and animals download from Quaternius, Poly Pizza or Kenney (CC0) into a library folder,
+or Sketchfab with a checked licence) or use the models the user gives you. Do not generate creatures with AI.
+Rig it with Rigify (`kit.py rig <name>`, or inline as `{kit}/scenes/guardian.py` does). Animate blocking first: key poses only,
+render them with `--blocking`, look, then spline. Never pay for a service: ask the user first.
 """
 
 
@@ -349,88 +344,6 @@ def install_skills(project, repo=SKILLS_REPO, ref="main"):
     print("The skills sit outside .claude/skills, so only the blender-video subagent reads them.")
 
 
-# ------------------------------------------------------------------ creature models from a character sheet
-HUNYUAN_SPACE = "tencent/Hunyuan3D-2.1"
-MODEL_PY = WORK / ".venv" / "bin" / "python"
-SHAPE_SCRIPT = r'''
-import os, sys, shutil
-from gradio_client import Client, handle_file
-d, out, seed, textured = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4] == "1"
-f = lambda v: handle_file(f"{d}/{v}.png")
-tok = os.environ.get("HF_TOKEN") or None
-try:
-    c = Client("%s", token=tok, verbose=False)
-except TypeError:
-    c = Client("%s", hf_token=tok, verbose=False)
-args = (f("left"), f("front"), f("back"), f("left"), f("right"), 30, 5.0, seed, 256, True, 8000, False)
-r = c.predict(*args, api_name="/generation_all" if textured else "/shape_generation")
-pick = r[1] if textured else r[0]            # /generation_all returns (shape, textured shape, ...)
-src = pick if isinstance(pick, str) else pick["value"]
-shutil.copy(src, out)
-print("SHAPE", out, "textured" if textured else "shape only")
-''' % (HUNYUAN_SPACE, HUNYUAN_SPACE)
-
-
-def model(name, sheet, boxes, seed=1234, height=1.9, faces=120000, head="-x", texture="auto"):
-    """Character sheet -> views -> Hunyuan3D (free Hugging Face Space) -> cleaned, scaled, painted .blend.
-
-    texture: hunyuan = Hunyuan paints it (needs a free HF_TOKEN: the full job is ~4.5 GPU minutes, over the
-    anonymous quota); project = shape only, painted here from the sheet's views; auto = hunyuan when a token
-    is set, falling back to project if the Space refuses."""
-    load_env()
-    work = OUT / "models" / name
-    views = work / "views"
-    views.mkdir(parents=True, exist_ok=True)
-    print(f"{name}: cutting the views out of the sheet")
-    code, _, lines = run_blender(KIT / "tools" / "crop_views.py", [Path(sheet).resolve(), views] + list(boxes), quiet=True)
-    if code != 0:
-        print("".join(lines[-15:])); sys.exit("cutting the views failed")
-    if not MODEL_PY.exists():
-        print("setting up the private Python folder for the Hugging Face client (.venv in the kit)")
-        subprocess.run([sys.executable, "-m", "venv", str(WORK / ".venv")], check=True)
-        subprocess.run([str(MODEL_PY), "-m", "pip", "install", "-q", "gradio_client"], check=True)
-    if texture == "auto":
-        texture = "hunyuan" if os.environ.get("HF_TOKEN") else "project"
-    if texture == "hunyuan" and not os.environ.get("HF_TOKEN"):
-        print("  no HF_TOKEN: the textured job needs a free Hugging Face login; painting from the views instead")
-        texture = "project"
-
-    def generate(textured):
-        out = work / ("textured.glb" if textured else "shape.glb")
-        what = "shape and texture" if textured else "shape"
-        print(f"{name}: generating the {what} on {HUNYUAN_SPACE} (free; the views are sent to Hugging Face)")
-        r = subprocess.run([str(MODEL_PY), "-c", SHAPE_SCRIPT, str(views), str(out), str(seed), "1" if textured else "0"],
-                           capture_output=True, text=True, env=os.environ.copy())
-        if r.returncode != 0:
-            tail = (r.stderr or r.stdout).strip().splitlines()[-1:]
-            print(f"  refused: {tail[0] if tail else 'no output'}")
-            return None
-        print("  " + r.stdout.strip().splitlines()[-1])
-        return out
-
-    shape = generate(texture == "hunyuan")
-    if shape is None and texture == "hunyuan":
-        texture = "project"
-        shape = generate(False)
-    if shape is None:
-        sys.exit("shape generation failed (the free Space has a daily GPU quota: try later, or save a free "
-                 "Hugging Face read token in .env as HF_TOKEN=...)")
-    GEN.mkdir(parents=True, exist_ok=True)
-    blend = GEN / f"{name}.blend"
-    how = "keeping Hunyuan's texture" if texture == "hunyuan" else "painting it from the views"
-    print(f"{name}: cleaning, slimming to {faces} faces, {how}")
-    args = ["--mesh", shape, "--out", blend, "--faces", faces, "--height", height, f"--head={head}"]
-    if texture == "hunyuan":
-        args.append("--keep-texture")
-    for v in ("front", "back", "left", "right"):
-        args += [f"--{v}", views / f"{v}.png"]
-    code, _, lines = run_blender(KIT / "tools" / "project_texture.py", args, quiet=True)
-    if code != 0:
-        print("".join(lines[-15:])); sys.exit("painting failed")
-    print(f"{name}: done -> {blend}")
-    return blend
-
-
 # ------------------------------------------------------------------ rig: Blender's Rigify
 def find_blend(name):
     """A creature .blend by name or path: generated assets first (WORK), then the kit's own."""
@@ -438,7 +351,7 @@ def find_blend(name):
     for c in cands:
         if c.is_file():
             return c.resolve()
-    sys.exit(f"no creature named {name}: looked for {', '.join(str(c) for c in cands[1:])} (make one with kit.py model)")
+    sys.exit(f"no creature named {name}: looked for {', '.join(str(c) for c in cands[1:])} (use the owner's model or a library model)")
 
 
 def rig(name, kind="quadruped", metarig="cat", landmarks=None, out=None):
@@ -576,8 +489,6 @@ def doctor():
     for label, f in (("lion model (lion)", ASSETS / "shishi_guardian_lion.glb"),
                      ("lion model (guardian)", ASSETS / "shishi_hy3d.blend"), ("plants", ASSETS / "plants")):
         print(f"{label}: {'ok' if f.exists() else 'missing: ' + str(f)}")
-    print("HF_TOKEN:", "set (Hunyuan paints creatures)" if os.environ.get("HF_TOKEN") else
-          "not set (creatures are painted from the sheet's views)")
     print("ASSET_LIBRARIES:", os.environ.get("ASSET_LIBRARIES") or "not set (only Poly Haven)")
     print("git:", shutil.which("git") or "missing (needed for install-skills)")
     print("node:", shutil.which("node") or "missing (needed for Sculta props: kit.py prop)")
@@ -608,17 +519,6 @@ def main():
     p.add_argument("--out")
     p.add_argument("--n", type=int, default=12)
     p.add_argument("--cols", type=int, default=6)
-    p = sub.add_parser("model", help="make a creature model from a character sheet (free, Hunyuan3D)")
-    p.add_argument("name")
-    p.add_argument("--sheet", required=True)
-    p.add_argument("--box", action="append", required=True,
-                   help="view=x0,y0,x1,y1 in sheet pixels; views: front, left, back (right = left mirrored)")
-    p.add_argument("--seed", type=int, default=1234)
-    p.add_argument("--height", type=float, default=1.9)
-    p.add_argument("--faces", type=int, default=120000)
-    p.add_argument("--head", default="-x", help="where the head points in the generated mesh")
-    p.add_argument("--texture", choices=["auto", "hunyuan", "project"], default="auto",
-                   help="hunyuan: Hunyuan paints it (needs HF_TOKEN); project: painted from the sheet's views")
     p = sub.add_parser("rig", help="rig a creature with Blender's Rigify (metarig fitted, automatic weights)")
     p.add_argument("name", help="creature name (assets/<name>.blend) or a .blend path holding `Creature`")
     p.add_argument("--kind", choices=["quadruped", "human"], default="quadruped")
@@ -656,8 +556,6 @@ def main():
         sys.exit(0 if res else 1)
     elif a.cmd == "sheet":
         sheet(a.video, a.out, a.n, a.cols)
-    elif a.cmd == "model":
-        model(a.name, a.sheet, a.box, a.seed, a.height, a.faces, a.head, a.texture)
     elif a.cmd == "rig":
         rig(a.name, a.kind, a.metarig, a.landmarks, a.out)
     elif a.cmd == "critic":

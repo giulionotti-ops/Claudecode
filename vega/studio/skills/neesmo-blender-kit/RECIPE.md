@@ -44,8 +44,8 @@ shot for about 1.5 s, cuts to grey and builds it back up.
 11. **Organic things come from libraries.** Plants, rocks and trees from every library available, the
    user's own and Poly Haven (CC0) alike: search them all, take the best fit; placed as collection
    instances. **Hard-surface props come from Sculta** (`kit.py prop`). Code builds the architecture.
-12. **Creatures:** sheet → `kit.py model` → rig in the scene → **blocking first** (key poses, stepped,
-   grey: `--blocking`), look, then spline. Keep a projected-paint face in three-quarter profile.
+12. **Creatures:** owner's model or a free library model → Rigify (`kit.py rig`, never swapped) → **blocking first** (key poses, stepped,
+   grey: `--blocking`), look, then spline.
 13. **Critic before the user** (`CRITIC.md`): draft stills are compared with the user's target image
    (`kit.py critic`), up to 3 rounds; RECIPE rules win over the target.
 14. **Story clips** (like `guardian`) build the same stages behind the scenes and show only the result,
