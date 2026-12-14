@@ -23,6 +23,10 @@ animation prompt (Seedance 2.0) and model route.
 5. Motion: give the video model (Seedance 2.0 or the owner's own) the finished still plus the animation prompt, with one line on what
    moves in this shot. Keep the SFX line as a sound note for the mix.
 6. Keep the same character tag (e.g. `@courier`) across every shot so the edit model keeps them on model.
+7. Character sheets: if the owner uploaded any (`inspiration/characters/`, one sheet per character,
+   file name = character), use that sheet as the reference image for every shot with that character,
+   in the style-lock and edit steps. Match the character to the story by name or description; never
+   redesign a character that has a sheet.
 
 ## Account
 

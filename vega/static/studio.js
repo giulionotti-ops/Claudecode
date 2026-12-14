@@ -632,7 +632,9 @@ async function openChd(id, soft) {
       <section><h3>Team board</h3><pre>${esc(lines(d.board) || 'The agents write to each other here.')}</pre>
         <h3 style="margin-top:12px">What it learned</h3><pre>${esc(lines(d.lessons) || 'Lessons appear after the first videos have numbers.')}</pre>
         <h3 style="margin-top:12px">Inspiration</h3><small>Pictures or clips to copy the feel of.</small>
-        <input type="file" id="chd-insp" accept="image/*,video/mp4" multiple></section>
+        <input type="file" id="chd-insp" accept="image/*,video/mp4" multiple>
+        <div id="chd-chars" hidden><h3 style="margin-top:12px">Character sheets</h3><small>One per main character, named after them (captain.png). Used in every shot.</small>
+        <input type="file" id="chd-char" accept="image/png,image/jpeg,image/webp" multiple><button type="button" id="chd-cprompt">Copy ChatGPT prompt</button></div></section>
     </div>`;
   window.paintIcons?.(box);
   const q = sel => box.querySelector(sel);
@@ -645,6 +647,9 @@ async function openChd(id, soft) {
   q('#chd-make').onclick = async () => { try { const r = await J(chp(id) + `/make`); say(r.ok ? `${a.name} started a new video.` : r.msg, 'vega'); openChd(id, true); } catch (x) { say(x.message, 'vega'); } };
   q('#chd-insp').onchange = async e => { for (const f of e.target.files) { const fd = new FormData(); fd.append('file', f);
     try { await J(chp(id) + `/inspiration`, fd); } catch (x) { say(x.message, 'vega'); } } say('Thanks, the team will use it.', 'vega'); openChd(id, true); };
+  G(chp(id) + '/render').then(r => { if (!r.cinematic) return; q('#chd-chars').hidden = false;
+    q('#chd-cprompt').onclick = () => copyText(CHAR_PROMPT, 'Prompt copied. Change the [brackets] to your character and video, then send it to ChatGPT.');
+    q('#chd-char').onchange = e => upChars(id, e.target.files); }).catch(() => {});
   box.querySelector('.vids').onclick = e => { const b = e.target.closest('.vid'); if (b) openVideo(id, b.dataset.v); };
   if (!dlg.open) dlg.showModal();
 }
@@ -674,7 +679,7 @@ async function kickoff(id, el, d0) {
       const o = k.options[+b.dataset.i];
       if (o.id.startsWith('hf-')) {   // cinematic studio: ask how to film it before the first video
         try { await J(chp(id) + '/kickoff/pick', { index: +b.dataset.i }); } catch (x) { say(x.message, 'vega'); return kickoff(id, el, d0); }
-        return renderPick(id, el, () => kickoff(id, el, d0));
+        return renderPick(id, el, () => charSheets(id, el, () => kickoff(id, el, d0)));
       }
       if (o.id !== 'pixel-zoom') return again('/kickoff/pick', { index: +b.dataset.i });
       try { await J(chp(id) + '/kickoff/pick', { index: +b.dataset.i }); } catch (x) { say(x.message, 'vega'); return kickoff(id, el, d0); }
@@ -1075,6 +1080,46 @@ function paintUpd() {
 refresh().then(() => loadAgents());
 setInterval(() => { if (!document.hidden) refresh(); }, 30000);
 
+
+// ------------------------------------------------------------------ cinematic studios: character sheets
+const CHAR_PROMPT = `Make a character reference sheet for an AI video. I will use it as the reference picture for this character in every shot, so it must be clear and consistent.
+
+Character: [NAME], [role in the story]. [Age, build and height]. [Face: shape, eyes, skin, scars or marks]. [Hair]. [Clothes and armour, with colours]. [Props or weapons they always carry]. [Personality in one line, e.g. brave but tired].
+Video style: [the look of my video, e.g. early-2000s video game cutscene, 3D, warm sunset light].
+
+Layout, on one plain light-grey background:
+- Top row: full body front view, 3/4 view, side view and back view, standing in a neutral pose, all the same size.
+- Bottom row: four head close-ups: neutral, happy, angry, surprised.
+Same proportions, face, colours and outfit in every view. Even soft studio light, no background scenery, no text, no labels, no logos, no watermark. Landscape 16:9, high detail.`;
+function copyText(t, msg) {
+  const ok = () => say(msg, 'vega');
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t).then(ok, () => fallback());
+  fallback();
+  function fallback() { const a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select();
+    try { document.execCommand('copy'); ok(); } catch { say('Could not copy. Select the prompt and copy it by hand.', 'vega'); } a.remove(); }
+}
+async function upChars(aid, files) {
+  let n = 0;
+  for (const f of files) { const fd = new FormData(); fd.append('file', f);
+    try { await J(chp(aid) + '/characters', fd); n++; } catch (x) { say(x.message, 'vega'); } }
+  if (n) say(`${n} character sheet${n > 1 ? 's' : ''} saved. Neesmo uses them in every shot.`, 'vega');
+  return n;
+}
+// after picking a cinematic studio: suggest character sheets for consistent characters (optional)
+function charSheets(aid, el, done) {
+  el.innerHTML = `<h3>Tip: give Neesmo a character sheet for each main character</h3>
+    <p>Cinematic studios film every shot from pictures. With a character sheet Neesmo keeps each character's face, body and outfit the same from the first shot to the last.</p>
+    <ol><li>Press <b>Copy ChatGPT prompt</b>.</li>
+      <li>Paste it in ChatGPT and <b>change the [brackets] to your own character and video idea</b> before you send it. One character per sheet.</li>
+      <li>Save the picture, name it after the character (captain.png) and upload it here.</li></ol>
+    <p><small>The free ChatGPT plan makes a few images a day (about 2-3), enough for a couple of characters. You can add more later in the agent's dashboard › Character sheets.</small></p>
+    <div class="btns"><button type="button" id="cs-copy">Copy ChatGPT prompt</button></div>
+    <div class="lform"><label>Character sheets<input type="file" id="cs-files" accept="image/png,image/jpeg,image/webp" multiple></label></div>
+    <div class="btns"><button type="button" id="cs-skip">Not now</button><button type="button" class="main" id="cs-done" hidden>Done</button></div>`;
+  el.querySelector('#cs-copy').onclick = () => copyText(CHAR_PROMPT, 'Prompt copied. Change the [brackets] to your character and video, then send it to ChatGPT.');
+  el.querySelector('#cs-files').onchange = async e => { if (await upChars(aid, e.target.files)) { el.querySelector('#cs-done').hidden = false; el.querySelector('#cs-skip').textContent = 'Skip the rest'; } };
+  el.querySelector('#cs-skip').onclick = done; el.querySelector('#cs-done').onclick = done;
+}
 
 // ------------------------------------------------------------------ cinematic studios: how to film
 // The AI video plan the owner already pays for, this computer's graphics card (a local model from the shortlist),

@@ -1203,6 +1203,25 @@ def style_preview(style_id: str):
     return FileResponse(p)
 
 
+@router.post("/channels/{aid}/characters")
+async def channel_characters(aid: str, file: UploadFile):
+    """Cinematic studios: a character sheet from the owner, kept for every video (inspiration/characters/)."""
+    _channel_or_404(aid)
+    name = re.sub(r"[^\w.\-]", "_", Path(file.filename or "character.png").name)[-80:]
+    if not name.lower().endswith((".png", ".jpg", ".jpeg", ".webp")):
+        raise HTTPException(400, "Pictures only (PNG, JPG or WebP).")
+    data = await file.read((30 << 20) + 1)
+    if len(data) > 30 << 20:
+        raise HTTPException(413, "Max 30 MB.")
+    d = channel.paths(aid)["inspiration"] / "characters"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / name).write_bytes(data)
+    channel.event(aid, "inspiration", f"New character sheet: {name}")
+    channel.board_post(aid, "owner", f"@director @producer character sheet: inspiration/characters/{name}. "
+                       "Use it as the reference for that character in every shot.")
+    return {"ok": True}
+
+
 @router.post("/channels/{aid}/inspiration")
 async def channel_inspiration(aid: str, file: UploadFile):
     _channel_or_404(aid)
