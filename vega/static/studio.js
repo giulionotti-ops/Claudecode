@@ -676,15 +676,14 @@ async function kickoff(id, el, d0) {
         try { await J(chp(id) + '/kickoff/pick', { index: +b.dataset.i }); } catch (x) { say(x.message, 'vega'); return kickoff(id, el, d0); }
         return renderPick(id, el, () => kickoff(id, el, d0));
       }
-      if (o.id !== 'blender-gold') return again('/kickoff/pick', { index: +b.dataset.i });
+      if (o.id !== 'pixel-zoom') return again('/kickoff/pick', { index: +b.dataset.i });
       try { await J(chp(id) + '/kickoff/pick', { index: +b.dataset.i }); } catch (x) { say(x.message, 'vega'); return kickoff(id, el, d0); }
-      // Golden Blender: offer the optional free Hugging Face login (creatures painted by Hunyuan3D)
-      const hf = await G('/huggingface').catch(() => ({ connected: true }));
-      if (hf.connected) return kickoff(id, el, d0);
-      el.innerHTML = `<h3>One optional login for Golden Blender</h3>${hfForm()}<div class="btns"><button type="button" id="kk-hf-skip">Not now</button></div>
-        <small>You can add it later in Settings › System › Logins. The style works without it.</small>`;
-      hfWire(el, () => { say('Hugging Face token saved.', 'vega'); kickoff(id, el, d0); });
-      el.querySelector('#kk-hf-skip').onclick = () => kickoff(id, el, d0); });
+      // Pixel Zoom: pictures come from the owner's own free Cloudflare account
+      const cf = await G('/cloudflare').catch(() => ({ connected: true }));
+      if (cf.connected) return kickoff(id, el, d0);
+      el.innerHTML = `<h3>Pixel Zoom needs a free Cloudflare login</h3>${cfForm()}
+        <small>You can change it later in Settings › System › Logins.</small>`;
+      cfWire(el, () => { say('Cloudflare connected.', 'vega'); kickoff(id, el, d0); }); });
     el.querySelector('#kk-more').onclick = () => again('/kickoff/more', {});
     return;
   }
@@ -985,9 +984,9 @@ $('#b-save').onclick = async () => {
 };
 
 // ------------------------------------------------------------------ System settings: permissions, notifications, updates
-// Settings › System › Logins: Pinterest (references) and Hugging Face (Golden Blender). Secrets are never shown back.
+// Settings › System › Logins: Pinterest (references) and Cloudflare (Pixel Zoom pictures). Secrets are never shown back.
 async function paintLogins() {
-  const pin = await G('/pinterest').catch(() => ({})), hf = await G('/huggingface').catch(() => ({}));
+  const pin = await G('/pinterest').catch(() => ({})), cf = await G('/cloudflare').catch(() => ({}));
   $('#s-pin-s').textContent = pin.connected ? `Connected${pin.email ? ' as ' + pin.email : ''}. Used for reference images.` : 'Not connected. Add it so neesmo can find reference images.';
   $('#s-pin-b').textContent = pin.connected ? 'Remove' : 'Connect';
   $('#s-pin-b').onclick = async () => {
@@ -995,32 +994,34 @@ async function paintLogins() {
     const f = $('#s-pin-f'); f.hidden = !f.hidden; f.innerHTML = pinForm('Log in', 'Cancel');
     pinWire(f, () => { f.hidden = true; paintLogins(); });
   };
-  $('#s-hf-s').textContent = hf.connected ? 'Token saved. Creatures get painted by Hunyuan3D.' : 'Not set. Optional: Golden Blender works without it.';
-  $('#s-hf-b').textContent = hf.connected ? 'Remove' : 'Add';
-  $('#s-hf-b').onclick = async () => {
-    if (hf.connected) { await J('/huggingface', null, 'DELETE').catch(() => {}); return paintLogins(); }
-    const f = $('#s-hf-f'); f.hidden = !f.hidden; f.innerHTML = hfForm(); hfWire(f, () => { f.hidden = true; paintLogins(); });
+  $('#s-cf-s').textContent = cf.connected ? 'Connected. Pixel Zoom pictures are made on your Cloudflare account.' : 'Not connected. Needed for the Pixel Zoom style.';
+  $('#s-cf-b').textContent = cf.connected ? 'Remove' : 'Connect';
+  $('#s-cf-b').onclick = async () => {
+    if (cf.connected) { await J('/cloudflare', null, 'DELETE').catch(() => {}); return paintLogins(); }
+    const f = $('#s-cf-f'); f.hidden = !f.hidden; f.innerHTML = cfForm(); cfWire(f, () => { f.hidden = true; paintLogins(); });
   };
 }
 
-function hfForm() {
-  return `<div class="lform"><p>A <b>free</b> Hugging Face account (no subscription) lets Hunyuan3D paint each creature itself, faces included: about one textured creature a day.</p>
-    <ol><li>Make an account on <a href="https://huggingface.co/join" target="_blank" rel="noopener">huggingface.co</a>.</li>
-    <li>Settings › Access Tokens › New token, type <b>Read</b>.</li>
-    <li>Paste it below (it is saved on this server in <code>~/.env</code> as <code>HF_TOKEN</code> and never shown again), or save that line in <code>~/.env</code> yourself and press Check.</li></ol>
-    <label>Read token<input data-in="hf-t" type="password" autocomplete="off" spellcheck="false" placeholder="hf_…"></label>
-    <p class="err" data-hf-err hidden></p>
-    <div class="btns"><button type="button" data-hf="check">Check</button><button type="button" class="main" data-hf="save">Save</button></div></div>`;
+function cfForm() {
+  return `<div class="lform"><p>Pixel Zoom draws its pictures with FLUX on <b>Cloudflare Workers AI</b>. The free plan (no card needed) covers about 25 videos a day.</p>
+    <ol><li>Make a free account on <a href="https://dash.cloudflare.com/sign-up" target="_blank" rel="noopener">cloudflare.com</a>.</li>
+    <li>Copy your <b>Account ID</b>: Cloudflare dashboard, Account home, the ⋯ menu next to your account, Copy account ID.</li>
+    <li>My Profile › API Tokens › Create Token › template <b>Workers AI</b> › Create. Copy the token.</li>
+    <li>Paste both below. They stay on this computer (<code>~/.env</code>) and the token is never shown again.</li></ol>
+    <label>Account ID<input data-in="cf-a" autocomplete="off" spellcheck="false" placeholder="32 letters and numbers"></label>
+    <label>API token<input data-in="cf-t" type="password" autocomplete="off" spellcheck="false"></label>
+    <p class="err" data-cf-err hidden></p>
+    <div class="btns"><button type="button" class="main" data-cf="save">Save</button></div></div>`;
 }
-function hfWire(root, after) {
-  root.querySelectorAll('[data-hf]').forEach(b => b.onclick = async () => {
-    const er = root.querySelector('[data-hf-err]'); er.hidden = true;
+function cfWire(root, after) {
+  root.querySelector('[data-cf="save"]').onclick = async e => {
+    const er = root.querySelector('[data-cf-err]'), b = e.currentTarget; er.hidden = true; b.disabled = true;
     try {
-      if (b.dataset.hf === 'check') { const r = await G('/huggingface'); if (r.connected) return after(true); throw new Error('No HF_TOKEN in ~/.env yet.'); }
-      await J('/huggingface', { token: root.querySelector('[data-in="hf-t"]').value.trim() });
-      root.querySelector('[data-in="hf-t"]').value = ''; after(true);
+      await J('/cloudflare', { account: root.querySelector('[data-in="cf-a"]').value.trim(), token: root.querySelector('[data-in="cf-t"]').value.trim() });
+      root.querySelector('[data-in="cf-t"]').value = ''; after(true);
     } catch (x) { er.textContent = x.message; er.hidden = false; }
-  });
+    b.disabled = false;
+  };
 }
 
 function settingsBlock() {
@@ -1037,7 +1038,7 @@ function settingsBlock() {
       <h3>Logins</h3>
       <div class="grp" id="s-logins">
         <div class="row col"><div class="rh"><i class="ri" data-i="palette"></i><div class="rl"><span>Pinterest</span><small class="sub" id="s-pin-s">References for videos.</small></div><button type="button" class="ib" id="s-pin-b"></button></div><div id="s-pin-f" hidden></div></div>
-        <div class="row col"><div class="rh"><i class="ri" data-i="key"></i><div class="rl"><span>Hugging Face</span><small class="sub" id="s-hf-s">Golden Blender creatures. Free.</small></div><button type="button" class="ib" id="s-hf-b"></button></div><div id="s-hf-f" hidden></div></div>
+        <div class="row col"><div class="rh"><i class="ri" data-i="key"></i><div class="rl"><span>Cloudflare</span><small class="sub" id="s-cf-s">Pixel Zoom pictures. Free.</small></div><button type="button" class="ib" id="s-cf-b"></button></div><div id="s-cf-f" hidden></div></div>
       </div>
       <h3>Updates</h3>
       <div class="grp">

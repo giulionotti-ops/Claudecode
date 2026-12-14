@@ -5,13 +5,13 @@ import sys,json,base64,uuid,urllib.request,urllib.error
 import os
 def _creds():
     tok,acc=os.environ.get('CLOUDFLARE_AI_TOKEN'),os.environ.get('CLOUDFLARE_ACCOUNT_ID')
-    if not (tok and acc) and os.path.exists('/root/.env'):
-        for l in open('/root/.env'):
+    if not (tok and acc) and os.path.exists(os.path.expanduser('~/.env')):
+        for l in open(os.path.expanduser('~/.env')):
             if '=' in l and not l.startswith('#'):
-                k,v=l.strip().split('=',1)
+                k,v=l.strip().removeprefix('export ').split('=',1)
                 if k=='CLOUDFLARE_AI_TOKEN' and not tok: tok=v.strip('"\'')
                 if k=='CLOUDFLARE_ACCOUNT_ID' and not acc: acc=v.strip('"\'')
-    if not (tok and acc): raise SystemExit('set CLOUDFLARE_AI_TOKEN and CLOUDFLARE_ACCOUNT_ID (env or /root/.env)')
+    if not (tok and acc): raise SystemExit('set CLOUDFLARE_AI_TOKEN and CLOUDFLARE_ACCOUNT_ID (env or ~/.env)')
     return tok,acc
 tok,acc=_creds()
 a=sys.argv; out,prompt=a[1],a[2]; w,h=(a[3],a[4]) if len(a)>4 else ('576','1024'); ins=a[5:]

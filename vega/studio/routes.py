@@ -402,28 +402,33 @@ class TokenIn(BaseModel):
     token: str
 
 
-@router.get("/huggingface")
-def huggingface_get():
-    """Golden Blender: is a free Hugging Face read token saved in ~/.env (never returns the token)."""
-    from . import blenderkit
-    return {"connected": blenderkit.hf_connected()}
+class CloudflareIn(BaseModel):
+    account: str
+    token: str
 
 
-@router.post("/huggingface")
-def huggingface_save(body: TokenIn):
-    from . import blenderkit
+@router.get("/cloudflare")
+def cloudflare_get():
+    """Pixel Zoom: are a Cloudflare account ID and Workers AI token saved (never returns the token)."""
+    from . import cloudflare
+    return {"connected": cloudflare.connected()}
+
+
+@router.post("/cloudflare")
+def cloudflare_save(body: CloudflareIn):
+    from . import cloudflare
     try:
-        blenderkit.save_hf_token(body.token)
+        cloudflare.save(body.account, body.token)
     except ValueError as e:
         raise HTTPException(400, str(e))
     return {"connected": True}
 
 
-@router.delete("/huggingface")
-def huggingface_forget():
-    from . import blenderkit
-    blenderkit.forget_hf_token()
-    return {"connected": blenderkit.hf_connected()}
+@router.delete("/cloudflare")
+def cloudflare_forget():
+    from . import cloudflare
+    cloudflare.forget()
+    return {"connected": cloudflare.connected()}
 
 
 # ---- cinematic studios: how to film (AI video plan, this computer's GPU, or RunPod)

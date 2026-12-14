@@ -35,40 +35,6 @@ def kit_dir() -> Path:
     raise SystemExit("the Golden Blender kit is not installed (Settings > System > install)")
 
 
-def _env_file_has(key: str) -> bool:
-    for f in (Path.home() / ".env", WORK / ".env"):
-        try:
-            if any(l.strip().startswith(key + "=") and l.split("=", 1)[1].strip().strip("'\"")
-                   for l in f.read_text().splitlines()):
-                return True
-        except OSError:
-            pass
-    return False
-
-
-def hf_connected() -> bool:
-    """True when a Hugging Face token is saved (never returns or prints the token itself)."""
-    return bool(os.environ.get("HF_TOKEN")) or _env_file_has("HF_TOKEN")
-
-
-def save_hf_token(token: str) -> None:
-    """Write HF_TOKEN=... into ~/.env (mode 600), replacing an older one. The token is never logged."""
-    token = token.strip()
-    if not re.fullmatch(r"hf_[A-Za-z0-9]{20,}", token):
-        raise ValueError("That does not look like a Hugging Face token (it starts with hf_).")
-    f = Path.home() / ".env"
-    lines = [l for l in (f.read_text().splitlines() if f.exists() else []) if not l.strip().startswith("HF_TOKEN=")]
-    lines.append(f"HF_TOKEN={token}")
-    f.write_text("\n".join(lines) + "\n")
-    f.chmod(0o600)
-
-
-def forget_hf_token() -> None:
-    f = Path.home() / ".env"
-    if f.exists():
-        f.write_text("".join(l + "\n" for l in f.read_text().splitlines() if not l.strip().startswith("HF_TOKEN=")))
-
-
 def env() -> dict:
     """The kit's environment: work folder, and model libraries (the server's own first, then neesmo's)."""
     e = dict(os.environ)

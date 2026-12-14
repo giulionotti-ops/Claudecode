@@ -21,7 +21,7 @@ Pixel-art cutscene character + zoom-into-the-body science explainer. Worked exam
 Rules: every named thing gets a label (typewriter + dotted leader line), max ~1 per 1.2 s, at most 2 words. True facts only.
 
 ## Pipeline
-1. Art (scripts need CLOUDFLARE_AI_TOKEN + CLOUDFLARE_ACCOUNT_ID, read from env or /root/.env, never print them):
+1. Art (scripts need CLOUDFLARE_AI_TOKEN + CLOUDFLARE_ACCOUNT_ID, read from env or ~/.env (the app saves them there when the owner connects Cloudflare in Settings › System › Logins), never print them):
    - Base character: `python3 scripts/cfedit.py base.png "<style prefix> + subject" 576 1024` (no input images = text to image).
    - Variants: `python3 scripts/cfedit.py annoyed.png "<edit prefix> ... Only change his expression to annoyed" 576 1024 base.png`.
    - Backgrounds/props: `python3 scripts/cfimg.py out.png "prompt"` (schnell, 1024x1024) or cfedit.
