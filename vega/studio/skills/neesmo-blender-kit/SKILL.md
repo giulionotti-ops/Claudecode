@@ -24,7 +24,6 @@ Everything goes through `python3 -m studio.blenderkit`, which calls the kit with
 | Plants, rocks, trees: every library + Poly Haven | `python3 -m studio.blenderkit kit asset find <word>`, `... kit asset get <id> --dir videos/NNN/blender/assets` |
 | Creature from a character sheet | `python3 -m studio.blenderkit kit model <name> --sheet <png> --box front=... --box left=... --box back=...` |
 | Rig a creature (Blender's Rigify, auto weights) | `python3 -m studio.blenderkit kit rig <name>` (the scene script can also rig inline: guardian.py `--rig rigify`, the default; `--rig hand` = old rig) |
-| Texture a creature (ComfyUI img2img on the sheet views, then projection) | `python3 -m studio.blenderkit kit texture <name> --sheet <png> --box front=... --box left=... --box back=...` (needs ComfyUI on :8188, else it prints how to start it and falls back to plain projection) |
 | Critic step (only with an owner target image) | `python3 -m studio.blenderkit kit critic <still> --target <image> --round N`, then the `blender-critic` subagent; max 3 rounds |
 | Draft stills of the key moments + sheet | `python3 -m studio.blenderkit stills videos/NNN` |
 | Full picture in the channel size + contact sheet | `python3 -m studio.blenderkit render videos/NNN` |
@@ -52,7 +51,7 @@ Everything goes through `python3 -m studio.blenderkit`, which calls the kit with
    `videos/NNN/blender/sheet.jpg`, then finish `videos/NNN/video.mp4` the channel's usual way: the picture
    from `blender/picture.mp4` plus the voice, captions, music and SFX the channel always uses, and `poster.jpg`.
 
-GPU: Rigify and the projection need none; ComfyUI runs on the CPU on the server (slow) and fast on a user's GPU; UniRig stays optional (CUDA).
+GPU: Rigify and the projection need none; UniRig stays optional (CUDA). Texture finishing: `python3 tools/hf_texture.py <views> <out>` (free HF Space Akjava/flux1-schnell-img2img, FLUX.1-schnell Apache-2.0, needs HF_TOKEN); cheap rig/walk test: `tools/walk_test.py`. Renders of a creature show ONLY the creature on a plain neutral background (owner rule).
 
 No subscriptions and nothing paid: Hunyuan3D runs on the free Hugging Face Space, Poly Haven is CC0.
 Never print or write the Hugging Face token anywhere.

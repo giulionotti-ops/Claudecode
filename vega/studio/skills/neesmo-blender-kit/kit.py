@@ -16,8 +16,6 @@ Standard library only. Blender does the rendering (and the image work for contac
   python3 kit.py model lion --sheet sheet.png --box front=860,560,1045,925 --box left=1040,560,1385,925 \
       --box back=1380,560,1536,925                      # creature from a character sheet (free, Hunyuan3D)
   python3 kit.py rig shishi_hy3d                      # Rigify rig + automatic weights -> assets/shishi_hy3d_rigified.blend
-  python3 kit.py texture shishi_hy3d --sheet lion_sheet.png --box front=... --box left=... --box back=...
-                                                      # ComfyUI-refined views, projected onto the creature (falls back without ComfyUI)
   python3 kit.py prop stone_lantern                   # props/stone_lantern.sculta -> assets/props/stone_lantern.glb (Sculta)
   python3 kit.py asset find shrub                     # every library at once: yours and Poly Haven (free, CC0)
   python3 kit.py asset get shrub_02 fern_02           # download from Poly Haven into assets/plants/
@@ -471,58 +469,6 @@ def rig(name, kind="quadruped", metarig="cat", landmarks=None, out=None):
     return out
 
 
-# ------------------------------------------------------------------ texture: ComfyUI refines the views, then projection
-def texture(name, sheet=None, boxes=(), mesh=None, denoise=0.35, size=512, seed=1234, prompt=None, server=None,
-            out=None, faces=120000, height=1.9):
-    """Creature texture: the sheet's views are refined by a local ComfyUI (img2img), then tools/project_texture.py
-    paints the mesh from them. Without ComfyUI it says how to start it and projects the plain views (the old way).
-    Result: assets/<name>_textured.blend (one `Creature`, painted)."""
-    load_env()
-    sys.path.insert(0, str(KIT / "tools"))
-    import comfy_texture as ct
-    server = server or ct.DEFAULT_SERVER
-    work = OUT / "models" / name
-    views = work / "views"
-    if sheet:
-        views.mkdir(parents=True, exist_ok=True)
-        if not boxes:
-            sys.exit("--box front=x0,y0,x1,y1 --box left=... --box back=... are needed with --sheet")
-        print(f"{name}: cutting the views out of the sheet")
-        code, _, lines = run_blender(KIT / "tools" / "crop_views.py", [Path(sheet).resolve(), views] + list(boxes), quiet=True)
-        if code != 0:
-            print("".join(lines[-15:])); sys.exit("cutting the views failed")
-    if not (views / "front.png").exists():
-        sys.exit(f"no views in {views}: pass --sheet and --box (as for kit.py model)")
-    src = Path(mesh).resolve() if mesh else (work / "shape.glb" if (work / "shape.glb").exists() else find_blend(name))
-    use = views
-    if ct.up(server):
-        print(f"{name}: ComfyUI at {server}: refining the views (img2img, denoise {denoise}, {size}px)")
-        try:
-            files = ct.refine(views, work / "views_comfy", server, denoise=denoise, size=size, seed=seed,
-                              **({"prompt": prompt} if prompt else {}))
-            if len(files) == 4:
-                use = work / "views_comfy"
-            else:
-                print("  ComfyUI gave fewer than 4 views; using the plain views")
-        except Exception as e:
-            print(f"  ComfyUI failed ({e}); falling back to the plain views")
-    else:
-        print(ct.HOW_TO_START.format(server=server))
-        print(f"{name}: falling back to the plain projected views")
-    out = Path(out) if out else GEN / f"{name}_textured.blend"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    head = "+x" if str(src).endswith(".blend") else "-x"
-    args = ["--mesh", src, "--out", out, "--faces", faces, "--height", height, f"--head={head}"]
-    for v in ("front", "back", "left", "right"):
-        args += [f"--{v}", use / f"{v}.png"]
-    print(f"{name}: projecting {use.name} onto {src.name}")
-    code, secs, lines = run_blender(KIT / "tools" / "project_texture.py", args, quiet=True)
-    if code != 0:
-        print("".join(lines[-15:])); sys.exit("painting failed")
-    print(f"{name}: done in {secs:.0f}s -> {out}")
-    return out
-
-
 # ------------------------------------------------------------------ props: Sculta (hard-surface modelling for agents)
 SCULTA_VERSION = "0.4.6"
 SCULTA_DIR = WORK / ".tools"
@@ -679,17 +625,6 @@ def main():
     p.add_argument("--metarig", choices=["cat", "wolf", "horse"], default="cat", help="quadruped metarig")
     p.add_argument("--landmarks", help="JSON of exact joints (default: assets/<name>_landmarks.json if present)")
     p.add_argument("--out")
-    p = sub.add_parser("texture", help="texture a creature: ComfyUI refines the sheet views, then they are projected")
-    p.add_argument("name")
-    p.add_argument("--sheet", help="character sheet (or reuse the views cut by an earlier model/texture run)")
-    p.add_argument("--box", action="append", default=[], help="view=x0,y0,x1,y1 as for model")
-    p.add_argument("--mesh", help="mesh to paint (.glb or a .blend with `Creature`); default: the creature's .blend")
-    p.add_argument("--denoise", type=float, default=0.35, help="how far ComfyUI may repaint (0.2 subtle .. 0.6 strong)")
-    p.add_argument("--size", type=int, default=512)
-    p.add_argument("--seed", type=int, default=1234)
-    p.add_argument("--prompt", help="override the img2img prompt")
-    p.add_argument("--server", help="ComfyUI address (default http://127.0.0.1:8188, or COMFY_SERVER)")
-    p.add_argument("--out")
     p = sub.add_parser("critic", help="compare a draft still with the user's target image (CRITIC.md)")
     p.add_argument("still")
     p.add_argument("--target", required=True, help="the user's image of the shot")
@@ -725,8 +660,6 @@ def main():
         model(a.name, a.sheet, a.box, a.seed, a.height, a.faces, a.head, a.texture)
     elif a.cmd == "rig":
         rig(a.name, a.kind, a.metarig, a.landmarks, a.out)
-    elif a.cmd == "texture":
-        texture(a.name, a.sheet, a.box, a.mesh, a.denoise, a.size, a.seed, a.prompt, a.server, a.out)
     elif a.cmd == "critic":
         critic(a.still, a.target, a.rnd, a.more)
     elif a.cmd == "prop":

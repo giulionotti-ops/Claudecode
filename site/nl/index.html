@@ -148,7 +148,7 @@ img{height:auto}
 .counts span{font-size:14px;opacity:.8}
 .boss,.boss>div{transform-style:preserve-3d}
 .boss{display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:center}
-.boss img{width:min(300px,100%);display:block;margin:auto;border-radius:30px;box-shadow:0 40px 60px -20px rgba(0,0,0,.6)}
+.boss img{width:min(400px,100%);display:block;margin:auto;border-radius:30px;box-shadow:0 40px 60px -20px rgba(0,0,0,.6)}
 .ticks{margin-top:16px;padding-left:18px;display:grid;gap:8px;font-size:15px;line-height:1.45}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
 .two ul{margin-top:12px;padding-left:18px;font-size:14.5px;line-height:1.6;opacity:.85}
@@ -177,7 +177,7 @@ img{height:auto}
   .idx{display:none}
   .world{width:128vw}.pn{padding:28px 4vw}.pn.hero{padding-left:18vw;padding-right:18vw}.pn.last{padding-left:10vw;padding-right:10vw}
   .hero-in,.row{grid-template-columns:1fr}.hero-img img{width:52vw}
-  .grid,.steps,.boss,.two,.six{grid-template-columns:1fr}.flow,.counts{grid-template-columns:repeat(2,1fr)}.counts b{font-size:40px}.tiles{grid-template-columns:repeat(2,1fr);gap:10px}.pn.tp{padding-top:5px;padding-bottom:5px}.pn.tp.t0{padding-top:28px}.pn.tp.tl{padding-bottom:28px}.tiles>.tile:only-child{grid-column:1/-1;width:auto;justify-self:stretch}.tiles>.tile:first-child:nth-last-child(2){grid-column:auto}.tile span{padding:7px 9px;font-size:12px}
+  .grid,.steps,.boss,.two,.six{grid-template-columns:1fr}.boss>div:first-child{padding:0 3vw}.boss .ticks{padding:0 4vw 0 calc(18px + 4vw)}.boss img{width:min(86vw,520px)}.flow,.counts{grid-template-columns:repeat(2,1fr)}.counts b{font-size:40px}.tiles{grid-template-columns:repeat(2,1fr);gap:10px}.pn.tp{padding-top:5px;padding-bottom:5px}.pn.tp.t0{padding-top:28px}.pn.tp.tl{padding-bottom:28px}.tiles>.tile:only-child{grid-column:1/-1;width:auto;justify-self:stretch}.tiles>.tile:first-child:nth-last-child(2){grid-column:auto}.tile span{padding:7px 9px;font-size:12px}
 }
 </style>
 </head>
@@ -341,34 +341,34 @@ img{height:auto}
   </div>
   <div class="pn b-gr tp" data-sec="3">
    <div class="tiles">
-    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/mouse-tower.webp" alt="Cartoon karikatuur video‑studio stijl" width="760" height="475" decoding="async" fetchpriority="low"><span>Cartoonkarikatuur</span></div>
-    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/sticker-man-low-poly.webp" alt="Sticker Man Low Poly videostudiostijl: low-poly 3D-wereld met stickerfiguren" width="760" height="570" decoding="async" fetchpriority="low"><span>Sticker Man Low Poly</span></div>
-    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/stained-glass.webp" alt="Videostudiostijl glas-in-lood" width="760" height="570" decoding="async" fetchpriority="low"><span>Glas-in-lood</span></div>
+    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/pixel-zoom.webp" alt="Pixel Zoom-videostudiostijl: pixel-art-personage, dan inzoomen in het lichaam" width="760" height="475" decoding="async" fetchpriority="low"><span>Pixel Zoom</span></div>
+    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/blocky-3d-everrot-still.webp" alt="Blokkerige 3D video‑studio stijl" width="760" height="475" decoding="async" fetchpriority="low"><span>Blocky 3D</span></div>
+    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/pink-dream-text.webp" alt="Videostijl Pink Dream: roze droomweide met glazen interface" width="760" height="475" decoding="async" fetchpriority="low"><span>Pink Dream</span></div>
     <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/cinematic-realism.webp" alt="Videostudiostijl filmisch realisme" width="760" height="570" decoding="async" fetchpriority="low"><span>Filmisch realisme</span></div>
    </div>
   </div>
   <div class="pn b-gr tp" data-sec="3">
    <div class="tiles">
+    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/stained-glass.webp" alt="Videostudiostijl glas-in-lood" width="760" height="570" decoding="async" fetchpriority="low"><span>Glas-in-lood</span></div>
+    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/sticker-man-low-poly.webp" alt="Sticker Man Low Poly videostudiostijl: low-poly 3D-wereld met stickerfiguren" width="760" height="570" decoding="async" fetchpriority="low"><span>Sticker Man Low Poly</span></div>
+    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/pixel-hud.webp" alt="Videostijl Pixel HUD: 3D-mechanisme in pixelart met pixel-HUD" width="760" height="475" decoding="async" fetchpriority="low"><span>Pixel HUD</span></div>
+    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/vox-explainer-v2.webp" alt="Videostudiostijl: uitlegvideo in Vox-stijl" width="760" height="475" decoding="async" fetchpriority="low"><span>Uitlegvideo in Vox-stijl</span></div>
+   </div>
+  </div>
+  <div class="pn b-gr tp" data-sec="3">
+   <div class="tiles">
+    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/pixel-diorama.webp" alt="Videostijl Pixel Diorama: pixelart in een 3D-diorama" width="760" height="570" decoding="async" fetchpriority="low"><span>Pixel Diorama</span></div>
+    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/off-trend-desk.webp" alt="Videostijl Off-Trend: oranje en karmozijnrode motion graphics met pixelart-figuur" width="760" height="475" decoding="async" fetchpriority="low"><span>Off-Trend</span></div>
+    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/mouse-tower.webp" alt="Cartoon karikatuur video‑studio stijl" width="760" height="475" decoding="async" fetchpriority="low"><span>Cartoonkarikatuur</span></div>
     <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/viking-art-v2.webp" alt="Vikingkunst (video studio style)" width="760" height="570" decoding="async" fetchpriority="low"><span>Vikingkunst</span></div>
-    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/tarot-card.webp" alt="Videostudiostijl tarotkaart" width="760" height="570" decoding="async" fetchpriority="low"><span>Tarotkaart</span></div>
+   </div>
+  </div>
+  <div class="pn b-gr tp" data-sec="3">
+   <div class="tiles">
+    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/tarot-card-v2.webp" alt="Videostudiostijl tarotkaart" width="760" height="570" decoding="async" fetchpriority="low"><span>Tarotkaart</span></div>
     <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/chinese-ink-v5.webp" alt="Videostudiostijl chinese inktschildering" width="760" height="570" decoding="async" fetchpriority="low"><span>Chinese inkt</span></div>
     <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/motion-studio.webp" alt="Motion-studio: handgemaakte animatie, in code getekend naar je referentiebeelden" width="760" height="570" decoding="async" fetchpriority="low"><span>Motion-studio</span></div>
-   </div>
-  </div>
-  <div class="pn b-gr tp" data-sec="3">
-   <div class="tiles">
-    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/vox-explainer-v2.webp" alt="Videostudiostijl: uitlegvideo in Vox-stijl" width="760" height="475" decoding="async" fetchpriority="low"><span>Uitlegvideo in Vox-stijl</span></div>
-    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/pixel-diorama.webp" alt="Videostijl Pixel Diorama: pixelart in een 3D-diorama" width="760" height="570" decoding="async" fetchpriority="low"><span>Pixel Diorama</span></div>
-    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/pixel-hud.webp" alt="Videostijl Pixel HUD: 3D-mechanisme in pixelart met pixel-HUD" width="760" height="475" decoding="async" fetchpriority="low"><span>Pixel HUD</span></div>
-    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/pink-dream-text.webp" alt="Videostijl Pink Dream: roze droomweide met glazen interface" width="760" height="475" decoding="async" fetchpriority="low"><span>Pink Dream</span></div>
-   </div>
-  </div>
-  <div class="pn b-gr tp" data-sec="3">
-   <div class="tiles">
-    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/off-trend-text.webp" alt="Videostijl Off-Trend: oranje en karmozijnrode motion graphics met pixelart-figuur" width="760" height="475" decoding="async" fetchpriority="low"><span>Off-Trend</span></div>
-    <div class="tile lift" style="--z:40px"><img src="/img/styles/mine/blocky-3d-everrot-still.webp" alt="Blokkerige 3D video‑studio stijl" width="760" height="475" decoding="async" fetchpriority="low"><span>Blocky 3D</span></div>
     <div class="tile lift" style="--z:40px"><img src="/img/styles/lib/pop-art.webp" alt="Pop art video‑studio stijl" width="420" height="242" decoding="async" fetchpriority="low"><span>Pop art</span></div>
-    <div class="tile lift" style="--z:40px"><img src="/img/styles/lib/watercolor.webp" alt="Aquarel video‑studio stijl" width="420" height="240" decoding="async" fetchpriority="low"><span>Aquarel</span></div>
    </div>
   </div>
   <div class="pn b-gr tp tl" data-sec="3">
