@@ -5,7 +5,6 @@
 
 1. checks Python 3.11+, Blender 5.x, git and Node (says what is missing and how to get it)
 2. makes .env from .env.example if there is none, with ASSET_LIBRARIES filled in from --libraries
-   (HF_TOKEN stays empty: the user saves their own token there when they pick this style)
 3. installs the Blender skills and the blender-video and blender-critic subagents into neesmo
 4. builds the Sculta stone lantern (installs Sculta into .tools on first use)
 5. with --test, renders draft stills of street and guardian to prove Blender works
@@ -57,7 +56,7 @@ def make_env(libraries):
         text = text.replace("ASSET_LIBRARIES=\n", f"ASSET_LIBRARIES={libraries}\n")
     env.write_text(text)
     env.chmod(0o600)
-    print(f"wrote {env} (HF_TOKEN empty: the user saves their own when they pick the style)")
+    print(f"wrote {env}")
 
 
 def run(args, what):

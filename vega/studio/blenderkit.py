@@ -7,7 +7,7 @@ decides how they are called inside neesmo: work folder, logins, the video folder
     python3 -m studio.blenderkit args   videos/NNN                 # story -> blender/scene_args.json (no tokens)
     python3 -m studio.blenderkit stills videos/NNN [--scene S]     # draft stills of the key moments + stills_sheet.jpg
     python3 -m studio.blenderkit render videos/NNN [--scene S]     # the full picture -> blender/picture.mp4 + sheet
-    python3 -m studio.blenderkit kit <kit.py args...>              # prop / asset / model / critic / sheet, same env
+    python3 -m studio.blenderkit kit <kit.py args...>              # prop / asset / rig / critic / sheet, same env
 
 S is a kit scene name (guardian, street) or a scene script; default videos/NNN/blender/scene.py.
 """

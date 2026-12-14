@@ -1,6 +1,6 @@
 ---
 name: neesmo-blender-kit
-description: Golden Blender style - story clips built in Blender (bpy) in the approved old-gold look (RECIPE.md), with Sculta props, Poly Haven and library assets, Hunyuan3D creatures, a critic step and stills approval before the full render. Use when neesmo/style.json engine is neesmo-blender-kit.
+description: Golden Blender style - story clips built in Blender (bpy) in the approved old-gold look (RECIPE.md), with Sculta props, Poly Haven and library assets, library or owner-supplied creatures rigged with Rigify, a critic step and stills approval before the full render. Use when neesmo/style.json engine is neesmo-blender-kit.
 ---
 
 # Golden Blender (neesmo-blender-kit)
@@ -14,7 +14,7 @@ looks like; `reference/street.mp4` is the approved look and build method.
 
 ## Commands (run from the role folder; scripts do the work, you write the scene)
 Everything goes through `python3 -m studio.blenderkit`, which calls the kit with neesmo's work folder
-(`~/.config/neesmo/studio/blender`), the owner's Hugging Face login and model libraries:
+(`~/.config/neesmo/studio/blender`), and model libraries:
 
 | Step | Command |
 |---|---|
@@ -22,7 +22,6 @@ Everything goes through `python3 -m studio.blenderkit`, which calls the kit with
 | Story -> scene arguments (length, fps, key frames, title) | `python3 -m studio.blenderkit args videos/NNN` |
 | Hard-surface prop (Sculta) | write `~/.config/neesmo/studio/blender/props/<name>.sculta`, then `python3 -m studio.blenderkit kit prop <name>` (`kit prop --spec` = language) |
 | Plants, rocks, trees: every library + Poly Haven | `python3 -m studio.blenderkit kit asset find <word>`, `... kit asset get <id> --dir videos/NNN/blender/assets` |
-| Creature from a character sheet | `python3 -m studio.blenderkit kit model <name> --sheet <png> --box front=... --box left=... --box back=...` |
 | Rig a creature (Blender's Rigify, auto weights) | `python3 -m studio.blenderkit kit rig <name>` (the scene script can also rig inline: guardian.py `--rig rigify`, the default; `--rig hand` = old rig) |
 | Critic step (only with an owner target image) | `python3 -m studio.blenderkit kit critic <still> --target <image> --round N`, then the `blender-critic` subagent; max 3 rounds |
 | Draft stills of the key moments + sheet | `python3 -m studio.blenderkit stills videos/NNN` |
@@ -37,9 +36,11 @@ Everything goes through `python3 -m studio.blenderkit`, which calls the kit with
   that lights nothing, light ground haze. Use `--no-overlay` for channel videos (neesmo adds its own captions).
 - Assets as collection instances. Check the licence of anything that is not Poly Haven or the owner's own,
   and note it in `SOURCES.md`.
-- Creatures: rig in the scene through Rigify (guardian.py does: `tools/rigify_rig.py`, animate the controls `neck`, `head`,
+- **Models (owner rule):** use the models the owner gives you; otherwise pick from free libraries (Poly Haven,
+  Quaternius, Poly Pizza, Kenney: CC0; Sketchfab only with a checked licence, noted in `SOURCES.md`). Do not
+  generate models with AI (Hunyuan3D, Meshy, etc.): the owner found them messy.
+- Creatures: **rigging is Rigify (owner rule, do not swap it)**. Rig in the scene through Rigify (guardian.py does: `tools/rigify_rig.py`, animate the controls `neck`, `head`,
   `jaw`, `chest`, `tail.001..004`; a landmarks JSON fits it to the mesh), hand rig as fallback; animate blocking first (`--blocking`), then spline.
-  Without a Hugging Face login keep the face within ~30 degrees of a side view.
 - Blender subagents: `.claude/agents/blender-video.md` (reads `.claude/blender-skills/`) and
   `.claude/agents/blender-critic.md` (cheap, read only) are in the role folder.
 
@@ -51,7 +52,6 @@ Everything goes through `python3 -m studio.blenderkit`, which calls the kit with
    `videos/NNN/blender/sheet.jpg`, then finish `videos/NNN/video.mp4` the channel's usual way: the picture
    from `blender/picture.mp4` plus the voice, captions, music and SFX the channel always uses, and `poster.jpg`.
 
-GPU: Rigify and the projection need none; UniRig stays optional (CUDA). Texture finishing: `python3 tools/hf_texture.py <views> <out>` (free HF Space Akjava/flux1-schnell-img2img, FLUX.1-schnell Apache-2.0, needs HF_TOKEN); cheap rig/walk test: `tools/walk_test.py`. Renders of a creature show ONLY the creature on a plain neutral background (owner rule).
+No GPU needed: Rigify runs on the CPU. Cheap rig/walk test: `tools/walk_test.py`. Renders of a creature show ONLY the creature on a plain neutral background (owner rule).
 
-No subscriptions and nothing paid: Hunyuan3D runs on the free Hugging Face Space, Poly Haven is CC0.
-Never print or write the Hugging Face token anywhere.
+No subscriptions and nothing paid: library models, Poly Haven is CC0.

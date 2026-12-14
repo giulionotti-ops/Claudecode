@@ -3,7 +3,8 @@
 Short videos made with Blender from Python. Architecture and materials are built in code; hard-surface
 props are modelled in Sculta; plants and other organic things come from your model libraries and Poly
 Haven (free, CC0), searched together;
-creatures come from a character sheet through Hunyuan3D (free). Eevee renders, Blender encodes H.264,
+creatures are the owner's own models or free library models (Quaternius, Poly Pizza, Kenney, Sketchfab
+with a checked licence), rigged with Rigify. No AI-generated models. Eevee renders, Blender encodes H.264,
 and the PNG frames are deleted.
 
 Read RECIPE.md first: the stages and rules every video follows.
@@ -20,15 +21,13 @@ python3 kit.py critic out/guardian/still_0070.png --target shot.png --round 1   
 python3 kit.py queue jobs.example.json         # several renders back to back
 python3 kit.py render guardian                 # 5 s story clip: the temple lion roars at golden hour
 python3 kit.py render guardian -- --blocking --preset draft --frames 1,49,69   # grey key poses
-python3 kit.py model lion --sheet sheet.png --box front=... --box left=... --box back=...
 python3 kit.py rig shishi_hy3d                 # Rigify rig + automatic weights -> assets/shishi_hy3d_rigified.blend
 python3 kit.py prop stone_lantern              # props/stone_lantern.sculta -> assets/props/stone_lantern.glb
 python3 kit.py asset find shrub                # all libraries at once, Poly Haven included
 python3 kit.py asset get shrub_02 fern_02      # Poly Haven, CC0, 1k textures -> assets/plants/
 python3 kit.py install-skills --project ~/neesmo
 ```
-Settings go in `.env` (copy `.env.example`; git ignores `.env`): `HF_TOKEN` (free Hugging Face read
-token) and `ASSET_LIBRARIES` (your model folders).
+Settings go in `.env` (copy `.env.example`; git ignores `.env`): `ASSET_LIBRARIES` (your model folders).
 Everything after `--` goes to the scene script. Each scene's options are in its docstring.
 
 ## Scenes
@@ -41,23 +40,16 @@ Everything after `--` goes to the scene script. Each scene's options are in its 
   anklets, jade, tassels on the rig) and the faster settings: 30% less fur, lighter fog, shadows on
   the 3 nearest lanterns only.
 
-- `scenes/guardian.py`: *The Guardian*, 5 s. The Hunyuan3D lion (`assets/shishi_hy3d.blend`), rigged in
+- `scenes/guardian.py`: *The Guardian*, 5 s. The lion (`assets/shishi_hy3d.blend`), rigged in
   the script, lifts its head to the lanterns and roars in a temple courtyard built in code (granite,
   marble terrace and stairs, lacquer columns, lattice doors over lit paper, painted beams, bracket sets,
   curved glazed-tile roof, silk lanterns, stone lantern, bronze incense burner with smoke) with Poly
   Haven plants in stone planters. `--blocking` renders the key poses stepped in grey.
 
-## Creatures from a character sheet
-`kit.py model <name> --sheet <png> --box view=x0,y0,x1,y1 ...` (front, left, back; right = left mirrored):
-1. cuts the views (tools/crop_views.py, inside Blender);
-2. sends them to the free Hunyuan3D 2.1 Space on Hugging Face (the views leave this computer);
-3. with `HF_TOKEN` set, Hunyuan paints the model too (about 4.5 of the free account's 5 GPU minutes a
-   day); without it, or if the Space refuses, the shape only (about 30 s, fits the anonymous quota);
-4. tools/project_texture.py cleans it (drops crumbs, 120k faces, feet on the floor, head +X, metres) and,
-   for a shape only, paints it from the sheet: each face from the sharpest view that can see it.
-Result: `assets/<name>.blend` with one object, `Creature`. Rig it in the scene script (see guardian.py).
-Sheets work best as clean orthographic front, side and back views, neutral pose, mouth closed, even light.
-With projected paint keep the face within ~30 degrees of a side view: frontal faces read muddled.
+## Creatures
+Use the owner's models, or pick one from a free library into a folder under `ASSET_LIBRARIES`. Save it as
+`assets/<name>.blend` with one object, `Creature`, then rig it with Rigify (below). Never swap Rigify for
+another rigger, and never generate models with AI (owner rules).
 
 ## Rigging with Rigify
 - `kit.py rig <name>` (tools/rigify_rig.py): adds Blender's built-in Rigify metarig (quadruped: cat by default,
@@ -68,16 +60,10 @@ With projected paint keep the face within ~30 degrees of a side view: frontal fa
   animated through the Rigify controls (`neck`, `head`, `jaw`, `chest`, `tail.001..004`, `brow.L/R`); `--rig hand`
   keeps the older hand-placed rig, and a Rigify failure falls back to it by itself. Rigify is part of Blender
   (GPL-3.0-or-later); the rigs you make are yours.
-- Texture finishing (free, no GPU here): `tools/hf_texture.py VIEWS_DIR OUT_DIR [--strength 0.3]` sends the four paint
-  views to the public Hugging Face Space `Akjava/flux1-schnell-img2img` (gradio_client; HF_TOKEN from the environment,
-  read-only role is enough, never printed). Space code MIT, model FLUX.1-schnell Apache-2.0 (commercial use allowed).
-  Runs on the Space's free ZeroGPU quota: no cost; if the quota is out the original view is kept. About 30 s for four
-  views at strength 0.3 (0.2 keeps more of the original; higher repaints). Then paint the mesh from OUT_DIR with
-  tools/project_texture.py, or swap the images into a rigged blend with `walk_test.py --views OUT_DIR`.
 - `tools/walk_test.py` (cheap rig test, Workbench, no ground or set, the lion alone on a plain background):
-  `blender -b --factory-startup -P tools/walk_test.py -- --blend assets/X_rigified.blend --out DIR [--views DIR] [--stills]`
+  `blender -b --factory-startup -P tools/walk_test.py -- --blend assets/X_rigified.blend --out DIR [--stills]`
   writes `rig-walk-test.mp4` (540x960 walk, planted feet), `texture-fit.jpg` (front/side/back/3-4) and posed stills.
-- UniRig stays optional (needs CUDA); Rigify needs none. No GPU here, so Eevee renders are slow (minutes per frame).
+- Rigify needs no GPU. No GPU here, so Eevee renders are slow (minutes per frame).
 
 ## Critic step
 In the stills phase, when the user gives a target image of the shot (made with ChatGPT), `kit.py critic`

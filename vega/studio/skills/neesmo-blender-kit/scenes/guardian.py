@@ -5,7 +5,7 @@ Built with the street recipe (RECIPE.md), stage by stage in code, shown only as 
   Detail    lattice doors, gold studs, bracket sets, curved tile roof, rafters, balustrades,
             lanterns, stone lantern, bronze incense burner, planters
   Color / Texture / Materials   procedural granite, marble, lacquer, painted beams, glaze, bronze
-  Life      the lion (Hunyuan3D shape painted from the character sheet), Poly Haven plants
+  Life      the lion (the shipped lion model), Poly Haven plants
   Light     low gold sun, lantern and window glow, a key on the lion's face (rule 10)
   Air       ground haze, incense smoke, dust motes, leaves blown by the roar
 
