@@ -1107,15 +1107,15 @@ async function upChars(aid, files) {
 }
 // after picking a cinematic studio: suggest character sheets for consistent characters (optional)
 function charSheets(aid, el, done) {
-  el.innerHTML = `<h3>Tip: give Neesmo a character sheet for each main character</h3>
-    <p>Cinematic studios film every shot from pictures. With a character sheet Neesmo keeps each character's face, body and outfit the same from the first shot to the last.</p>
+  el.innerHTML = `<h3>Suggestion: upload character sheets</h3>
+    <p>For the best consistency, we suggest uploading a character sheet for each main character. Cinematic studios film every shot from pictures, and a sheet keeps each character's face, body and outfit the same from the first shot to the last. It's optional: Neesmo works without them.</p>
     <ol><li>Press <b>Copy ChatGPT prompt</b>.</li>
       <li>Paste it in ChatGPT and <b>change the [brackets] to your own character and video idea</b> before you send it. One character per sheet.</li>
       <li>Save the picture, name it after the character (captain.png) and upload it here.</li></ol>
     <p><small>The free ChatGPT plan makes a few images a day (about 2-3), enough for a couple of characters. You can add more later in the agent's dashboard › Character sheets.</small></p>
     <div class="btns"><button type="button" id="cs-copy">Copy ChatGPT prompt</button></div>
     <div class="lform"><label>Character sheets<input type="file" id="cs-files" accept="image/png,image/jpeg,image/webp" multiple></label></div>
-    <div class="btns"><button type="button" id="cs-skip">Not now</button><button type="button" class="main" id="cs-done" hidden>Done</button></div>`;
+    <div class="btns"><button type="button" id="cs-skip">Skip</button><button type="button" class="main" id="cs-done" hidden>Done</button></div>`;
   el.querySelector('#cs-copy').onclick = () => copyText(CHAR_PROMPT, 'Prompt copied. Change the [brackets] to your character and video, then send it to ChatGPT.');
   el.querySelector('#cs-files').onchange = async e => { if (await upChars(aid, e.target.files)) { el.querySelector('#cs-done').hidden = false; el.querySelector('#cs-skip').textContent = 'Skip the rest'; } };
   el.querySelector('#cs-skip').onclick = done; el.querySelector('#cs-done').onclick = done;
