@@ -51,6 +51,30 @@ class Service:
                     h.write(secrets.token_hex(32))
             self.dl_secret = f.read_text().strip().encode()
 
+    # --- updates: latest.json is public (signed manifest only); the zip needs a valid, unrevoked license key ---
+    def updates_dir(self) -> Path:
+        return Path(os.environ.get("NEESMO_SELLER_UPDATES") or self.config.get("updates_dir")
+                    or Path(__file__).resolve().parents[2] / "dist" / "updates")
+
+    def license_ok(self, key: str) -> bool:
+        from cryptography.exceptions import InvalidSignature
+        from cryptography.hazmat.primitives import serialization
+        key = "".join((key or "").split())
+        if not key.startswith("NEESMO-") or "." not in key:
+            return False
+        body, _, sig = key[7:].partition(".")
+        try:
+            dec = lambda t: base64.urlsafe_b64decode(t + "=" * (-len(t) % 4))
+            pub = serialization.load_pem_private_key(keys.private_key_path().read_bytes(), password=None).public_key()
+            raw = dec(body)
+            pub.verify(dec(sig), raw)
+            data = json.loads(raw)
+        except (InvalidSignature, ValueError, OSError):
+            return False
+        if data.get("expires") and data["expires"] < time.strftime("%Y-%m-%d"):
+            return False
+        return data.get("id") not in set(self.store.revoked_ids())
+
     # --- issuing ---
     def issue_for_session(self, session_id: str) -> dict:
         """The key row for a paid session. ValueError with a buyer-safe message if it cannot be issued; OSError on Stripe trouble."""
@@ -171,6 +195,29 @@ def make_handler(svc: Service):
                 self.send_header("Content-Type", "application/zip")
                 self.send_header("Content-Length", str(z.stat().st_size))
                 self.send_header("Content-Disposition", f'attachment; filename="{z.name}"')
+                self.end_headers()
+                with z.open("rb") as f:
+                    while chunk := f.read(1 << 20):
+                        self.wfile.write(chunk)
+                return
+            if u.path.startswith("/updates/"):
+                name = u.path[len("/updates/"):]
+                d = svc.updates_dir()
+                if name == "latest.json":
+                    f = d / name
+                    if not f.is_file():
+                        return self.msg(404, "No update published yet.")
+                    return self.send(200, f.read_bytes(), "application/json")
+                if not _rate_ok(self._ip()):
+                    return self.send(429, b"Slow down.", "text/plain", extra=[("Retry-After", "30")])
+                if "/" in name or not name.endswith(".zip") or not (d / name).is_file():
+                    return self.msg(404, "Not found.")
+                if not svc.license_ok(self.headers.get("X-Neesmo-License", "")):
+                    return self.msg(403, "Updates need a valid Neesmo license key.")
+                z = d / name
+                self.send_response(200)
+                self.send_header("Content-Type", "application/zip")
+                self.send_header("Content-Length", str(z.stat().st_size))
                 self.end_headers()
                 with z.open("rb") as f:
                     while chunk := f.read(1 << 20):
