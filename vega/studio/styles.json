@@ -2,6 +2,18 @@
  "_note": "Style catalog for the kickoff. Plain data. skill = folder in studio/skills (own styles; Lemo-Opuscar styles have none and use the default engine); preview = file relative to vega/static (see static/styles/CREDITS.md).",
  "styles": [
   {
+   "id": "pixel-zoom",
+   "name": "Pixel Zoom",
+   "skill": "neesmo-pixel-zoom",
+   "look": "Detailed 16-bit pixel-art cutscene character with bold outlines and changing expressions, then pixel iris zooms inside the body or object: cross-section cube, cell close-up, animated particles, receptors, lightning and signal pulses, typewriter bitmap labels with dotted leader lines, back to the character for a big yellow payoff word.",
+   "best_for": "how the body works, biology and science 'why does X happen' explainers, nature and everyday-mystery topics",
+   "preview": "styles/pixel-zoom.webp",
+   "formats": [
+    "short"
+   ],
+   "source": "neesmo"
+  },
+  {
    "id": "cel-cartoon",
    "name": "Cel cartoon",
    "skill": "neesmo-cel-cartoon",
