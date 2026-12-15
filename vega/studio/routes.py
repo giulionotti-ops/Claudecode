@@ -639,6 +639,40 @@ def youtube_client_found():
     return {"ok": True}
 
 
+@router.get("/connect-help/{platform}")
+def connect_help_guide(platform: str):
+    from . import connect_help
+    try:
+        return connect_help.guide(platform)
+    except KeyError:
+        raise HTTPException(404, "No guide for that account.")
+
+
+@router.post("/connect-help/{platform}")
+async def connect_help_ask(platform: str, text: str = Form(""), session: str = Form(""),
+                           files: list[UploadFile] | None = None):
+    """Ask the owner's Claude about connecting an account; screenshots attached go to Claude as images."""
+    from . import connect_help
+    if platform not in connect_help.GUIDES:
+        raise HTTPException(404, "No guide for that account.")
+    if session and not re.fullmatch(r"[0-9a-f-]{36}", session):
+        session = ""
+    imgs = []
+    for f in (files or [])[:connect_help.MAX_IMAGES]:
+        if f.content_type not in connect_help.IMAGE_TYPES:
+            raise HTTPException(400, f"{f.filename}: only screenshots (PNG, JPG, WebP, GIF) can be sent.")
+        data = await f.read(connect_help.MAX_IMAGE + 1)
+        if len(data) > connect_help.MAX_IMAGE:
+            raise HTTPException(413, f"{f.filename}: screenshots up to 8 MB.")
+        imgs.append((f.content_type, data))
+    if not text.strip() and not imgs:
+        raise HTTPException(400, "Type a question or add a screenshot.")
+    try:
+        return await connect_help.ask(platform, text.strip()[:4000], imgs, session or None)
+    except Exception as e:
+        raise HTTPException(502, f"Claude did not answer ({type(e).__name__}: {str(e)[:200]}). Is Claude signed in on this computer?")
+
+
 @router.post("/youtube/client")
 async def youtube_client(file: UploadFile):
     """The Google Cloud OAuth client (shared: one Google Cloud app can sign in many channels)."""

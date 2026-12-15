@@ -126,6 +126,7 @@ function guide(l, ok, start = 1) {
   else if (a === 'github') act = `<div class="btns"><button type="button" data-act="github">Connect GitHub</button></div><div data-out="github"></div>`;
   else if (a === 'youtube') return `<div class="guide yt">
     <b>Connect YouTube</b><p class="g-sub">So this agent can post to your channel. About 5 minutes, only once.</p>
+    ${helpBtn('youtube')}
     <div class="g-step${l.client ? ' ok' : ''}"><b>1. Add your Google key file</b>
       ${l.client ? '<p>✓ Done. All your channels use the same file.</p>' : l.found ? `<p>Found one already on this computer: <code>${esc(l.found)}</code></p>
       <div class="btns"><button type="button" class="main" data-act="yt-found">Use this file</button></div>
@@ -142,12 +143,95 @@ function guide(l, ok, start = 1) {
       <input data-in="yt-back" placeholder="Paste the address here" autocomplete="off">
       <div class="btns"><button type="button" class="main" data-act="yt-finish">Connect</button></div></div></div>`;
   else if (a === 'instagram') act = `<input data-in="ig" placeholder="Paste your access token" autocomplete="off">
-    <div class="btns"><button type="button" data-act="ig">Connect</button></div>`;
+    <div class="btns"><button type="button" data-act="ig">Connect</button>${helpBtn('instagram', true)}</div>`;
   else if (a === 'facebook') act = `<input data-in="fb" placeholder="Paste your Page access token" autocomplete="off">
     <input data-in="fb-page" placeholder="Page ID" autocomplete="off">
     <div class="btns"><button type="button" data-act="fb">Connect</button></div>`;
   const steps = ok || !l.steps ? '' : `<ol start="${start}">${l.steps.map(x => `<li>${lnk(x)}</li>`).join('')}</ol>`;
   return `<div class="guide${ok ? ' done' : ''}"><b>${esc(l.title)}</b>${steps}${act}</div>`;
+}
+// "Detailed guide + ask Claude": a popup with the click-by-click guide on one side and a chat with the owner's own
+// Claude on the other. Questions and screenshots (attach, paste or drop) go to Claude, which says what to click.
+const helpBtn = (p, inline) => `${inline ? '' : '<div class="btns">'}<button type="button" class="cx-open" data-act="help" data-p="${p}">Detailed guide + ask Claude</button>${inline ? '' : '</div>'}`;
+const CXH = {};   // per platform: { session, msgs: [{who, text, imgs}] }
+async function connectHelp(p) {
+  const h = CXH[p] ||= { session: '', msgs: [] };
+  let d = $('#cxh');
+  if (!d) {
+    document.body.insertAdjacentHTML('beforeend', `<dialog class="chd" id="cxh" aria-labelledby="cxh-t"><div class="rp cxh">
+      <header><h2 id="cxh-t"></h2><button type="button" id="cxh-x" aria-label="Close">✕</button></header>
+      <div class="cxh-body"><div class="cxh-guide" id="cxh-g"></div>
+        <div class="cxh-chat"><b>Stuck? Ask Claude</b><p class="g-sub">Type a question or add a screenshot of your screen (📎, paste or drop it here). Claude tells you what to click. Never paste passwords or tokens here.</p>
+          <div class="cxh-log" id="cxh-log" aria-live="polite"></div>
+          <div class="cxh-att" id="cxh-att"></div>
+          <p class="err" id="cxh-err"></p>
+          <div class="cxh-in"><textarea id="cxh-q" rows="2" placeholder="e.g. I don't see the Create client button"></textarea>
+            <label class="cxh-clip" title="Add screenshots" aria-label="Add screenshots">📎<input type="file" id="cxh-f" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden></label>
+            <button type="button" class="main" id="cxh-send">Send</button></div></div></div></div></dialog>`);
+    d = $('#cxh');
+    $('#cxh-x').onclick = () => d.close();
+    const add = fs => { for (const f of fs) if (/^image\//.test(f.type) && CXH.att.length < 4) CXH.att.push(f); cxAtt(); };
+    $('#cxh-f').onchange = e => { add(e.target.files); e.target.value = ''; };
+    $('#cxh-q').onpaste = e => { const fs = [...(e.clipboardData?.files || [])]; if (fs.length) { e.preventDefault(); add(fs); } };
+    d.ondragover = e => e.preventDefault();
+    d.ondrop = e => { e.preventDefault(); add(e.dataTransfer.files); };
+    $('#cxh-q').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#cxh-send').click(); } };
+    $('#cxh-send').onclick = () => cxSend(d.dataset.p);
+  }
+  CXH.att = [];
+  d.dataset.p = p; cxAtt(); $('#cxh-err').textContent = '';
+  $('#cxh-t').textContent = p === 'youtube' ? 'Connect YouTube' : 'Connect Instagram';
+  $('#cxh-g').textContent = 'Loading the guide…';
+  cxLog(p);
+  if (!d.open) d.showModal();
+  try { const g = await G('/connect-help/' + p); $('#cxh-t').textContent = g.title; $('#cxh-g').innerHTML = cxMd(g.text); }
+  catch (x) { $('#cxh-g').textContent = 'Could not load the guide: ' + x.message; }
+}
+// guide text: ### headings, numbered steps and the chat's markdown subset
+function cxMd(t) {
+  const m = window.md || esc;
+  return t.split(/\n(?=### )/).map(sec => {
+    const [head, ...rest] = sec.split('\n');
+    const h = head.startsWith('### ') ? `<h3>${esc(head.slice(4))}</h3>` : `<p>${m(head)}</p>`;
+    const items = rest.filter(Boolean), num = items.filter(x => /^\d+\. /.test(x));
+    const body = num.length === items.length && num.length
+      ? `<ol start="${parseInt(num[0])}">${num.map(x => `<li>${m(x.replace(/^\d+\. /, ''))}</li>`).join('')}</ol>`
+      : items.map(x => `<p>${m(x)}</p>`).join('');
+    return h + body;
+  }).join('');
+}
+function cxAtt() {
+  const box = $('#cxh-att'); box.innerHTML = '';
+  CXH.att.forEach((f, i) => {
+    const s = document.createElement('span'); const im = new Image(); im.src = URL.createObjectURL(f); im.alt = f.name;
+    const x = Object.assign(document.createElement('button'), { type: 'button', textContent: '✕', title: 'Remove' });
+    x.onclick = () => { CXH.att.splice(i, 1); cxAtt(); };
+    s.append(im, x); box.append(s);
+  });
+}
+function cxLog(p) {
+  const log = $('#cxh-log'), h = CXH[p];
+  log.innerHTML = h.msgs.length ? '' : '<p class="cx-hint">Example: send a screenshot of the page you are on and ask "what now?"</p>';
+  for (const m of h.msgs) {
+    const el = document.createElement('div'); el.className = 'cx-m ' + m.who;
+    if (m.who === 'you') el.textContent = m.text; else el.innerHTML = (window.md || esc)(m.text);
+    for (const u of m.imgs || []) { const im = new Image(); im.src = u; im.alt = 'screenshot'; el.append(im); }
+    log.append(el);
+  }
+  if (h.busy) log.insertAdjacentHTML('beforeend', '<div class="cx-m claude typing"><i></i><i></i><i></i></div>');
+  log.scrollTop = 1e9;
+}
+async function cxSend(p) {
+  const h = CXH[p], q = $('#cxh-q'), text = q.value.trim(), att = CXH.att;
+  if (h.busy || (!text && !att.length)) return;
+  $('#cxh-err').textContent = '';
+  const fd = new FormData(); fd.append('text', text); fd.append('session', h.session);
+  att.forEach(f => fd.append('files', f, f.name));
+  h.msgs.push({ who: 'you', text, imgs: att.map(f => URL.createObjectURL(f)) });
+  q.value = ''; CXH.att = []; cxAtt(); h.busy = true; cxLog(p);
+  try { const r = await J('/connect-help/' + p, fd); h.session = r.session || ''; h.msgs.push({ who: 'claude', text: r.reply }); }
+  catch (x) { $('#cxh-err').textContent = x.message; }
+  h.busy = false; if ($('#cxh').dataset.p === p) cxLog(p);
 }
 // A fetch button that fills with Neesmo green as the key search really goes (the server reports progress). When the
 // fill stops moving but the search still works, a light pulse runs from the left edge to the fill, so it reads as alive.
@@ -195,6 +279,8 @@ function wireGuides(box, onDone) {
         box.querySelector('[data-out="github"]').innerHTML = `<p>Open <a href="${/^https:\/\//.test(r.url || '') ? esc(r.url) : 'https://github.com/login/device'}" target="_blank" rel="noopener">github.com/login/device</a> and type:</p><p class="code">${esc(r.code)}</p><p>Neesmo notices by itself when you're done.</p>`;
         clearInterval(S.gh); let n = 0;
         S.gh = setInterval(async () => { if (++n > 150) return clearInterval(S.gh); try { const st = await G('/state'); if (st.connectors.github) { clearInterval(S.gh); refresh(); } } catch {} }, 4000);
+      } else if (b.dataset.act === 'help') {
+        connectHelp(b.dataset.p);
       } else if (b.dataset.act === 'yt-claude') {
         const r = await fetchKey('google', b, b.closest('.g-row') || b);
         if (r.ok) {
@@ -421,7 +507,7 @@ function wConnect(box, d) {
   let html = `${wdots('connect')}<h2>Connect your accounts</h2><p>Only for <b>${esc(d.name)}</b>. Not now? Press Skip and do it later in the agent's Settings.</p>`;
   if (plats.includes('youtube')) html += guide({ ...g.youtube, client: d.client, found: d.client_found }, c.youtube);
   if (plats.includes('instagram')) {
-    if (g.meta && !metaDone) html += `<div class="guide"><b>${esc(g.meta.title)}</b><ol>${g.meta.steps.map(x => `<li>${lnk(x)}</li>`).join('')}</ol></div>`;
+    if (g.meta && !metaDone) html += `<div class="guide"><b>${esc(g.meta.title)}</b><ol>${g.meta.steps.map(x => `<li>${lnk(x)}</li>`).join('')}</ol>${helpBtn('instagram')}</div>`;
     html += guide(g.instagram || {}, c.instagram, 5) + guide(g.facebook || {}, c.facebook, 6);
     if (g.meta?.done) html += `<p><small>${esc(g.meta.done)}</small></p>`;
   }
@@ -518,7 +604,7 @@ async function connectLater(aid) {
   let html = `<h2>Connect accounts</h2><p>Connected accounts let Neesmo upload by itself. Only for this agent.</p>`;
   if (plats.includes('youtube')) html += guide({ ...g.youtube, client: d.client, found: d.client_found }, c.youtube);
   if (plats.includes('instagram')) {
-    if (g.meta && !(c.instagram && c.facebook)) html += `<div class="guide"><b>${esc(g.meta.title)}</b><ol>${g.meta.steps.map(x => `<li>${lnk(x)}</li>`).join('')}</ol></div>`;
+    if (g.meta && !(c.instagram && c.facebook)) html += `<div class="guide"><b>${esc(g.meta.title)}</b><ol>${g.meta.steps.map(x => `<li>${lnk(x)}</li>`).join('')}</ol>${helpBtn('instagram')}</div>`;
     html += guide(g.instagram || {}, c.instagram, 5) + guide(g.facebook || {}, c.facebook, 6);
   }
   const ready = (!plats.includes('youtube') || c.youtube) && (!plats.includes('instagram') || c.instagram);
