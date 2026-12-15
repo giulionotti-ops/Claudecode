@@ -735,12 +735,12 @@ const PUSH=document.documentElement.hasAttribute('data-intro')||/[?&](intro|push
 function pushMark(){
   if(!markDone)return;
   if(!R0){const r=mark.getBoundingClientRect();if(r.width)R0=r;else return}
-  const y0=scrollY,R1=logo.getBoundingClientRect(),s0=Math.max(0,R0.top-R1.top),D=100;
-  const q=Math.min(1,Math.max(0,(y0-s0)/D)),k=q*q*(3-2*q);
+  const y0=scrollY,R1=logo.getBoundingClientRect(),s0=Math.max(1,R0.top-R1.top),S=Math.max(s0,innerWidth<=760?260:0);
+  const q=Math.min(1,Math.max(0,y0/S)),k=(1-Math.cos(Math.PI*q))/2;
   const on=y0>0.5&&q<1;mark.style.visibility=y0>0.5?'hidden':'';logo.classList.toggle('on',q>=1);
   if(!on){fly.style.opacity=0;return}
   const rt=parseFloat(getComputedStyle(logo).fontSize)/parseFloat(fly.style.fontSize||getComputedStyle(fly).fontSize),sc=1+(rt-1)*k;
-  const x=R0.left+(R1.left-R0.left)*k,y=y0<s0?R0.top-y0:R1.top;
+  const x=R0.left+(R1.left-R0.left)*k,y=R0.top-Math.min(y0,s0);
   fly.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${sc.toFixed(4)})`;
   const c=[243+(239-243)*k,233+(135-233)*k,223+(70-223)*k].map(Math.round).join(',');
   fly.style.backgroundImage=`linear-gradient(90deg,rgba(${c},.95) 10%,rgba(${c},${k.toFixed(2)}) 92%)`;
