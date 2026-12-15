@@ -404,6 +404,8 @@ main{position:relative}
 .s5{background-image:var(--grain),radial-gradient(60vw 50vh at 0 60%,rgba(239,135,70,.14),transparent 70%),linear-gradient(180deg,#3B2418 0,#2a1a12 30vh,#17110E 60vh,#17110E 100%)}
 @media (max-width:760px){.sec>.pn{padding-top:30px;padding-bottom:30px}.sec>.pn.tp{padding-top:10px;padding-bottom:10px}}
 
+.sec .leanm .meter.card,.sec .leanm .meter{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+.s2 .ticks li:first-child{color:#0d5a43;font-weight:600}
 </style>
 </head>
 <body>
@@ -684,16 +686,16 @@ function fitMark(){mark.style.fontSize='';const W=document.documentElement.clien
 function flyMark(){
   if(!R0&&cur<.5){const r=mark.getBoundingClientRect();if(r.width)R0=r}
   const p=Math.min(1,Math.max(0,cur/(INTRO()*.6)));
-  mark.style.opacity=(1-Math.min(1,p/.2)).toFixed(3);
+  mark.style.visibility=(R0&&p>0)?'hidden':'';
   {const q=Math.min(1,Math.max(0,cur/(INTRO()*.8)));heroP.style.setProperty('--fo',(1-q*q*(3-2*q)).toFixed(3))}logo.classList.toggle('on',p>=1||!R0);
   if(!R0||p<=0||p>=1){fly.style.opacity=0;return}
   const R1=logo.getBoundingClientRect(),k=1-Math.pow(1-p,3),s=1+(parseFloat(getComputedStyle(logo).fontSize)/parseFloat(getComputedStyle(fly).fontSize)-1)*k;
   fly.style.transform=`translate(${(R0.left+(R1.left-R0.left)*k).toFixed(1)}px,${(R0.top+(R1.top-R0.top)*k).toFixed(1)}px) scale(${s.toFixed(4)})`;
   const c=[243+(239-243)*k,233+(135-233)*k,223+(70-223)*k].map(Math.round).join(',');
   fly.style.backgroundImage=`linear-gradient(90deg,rgba(${c},.95) 10%,rgba(${c},${k.toFixed(2)}) 92%)`;
-  fly.style.opacity=Math.min(1,p/.15).toFixed(3);
+  fly.style.opacity=1;
 }
-mark.addEventListener('animationend',()=>{R0=null;dirty=true});fitMark();document.fonts&&document.fonts.ready.then(()=>{fitMark();dirty=true});addEventListener('resize',()=>{fitMark();dirty=true});
+mark.addEventListener('animationend',()=>{mark.style.animation='none';mark.style.opacity='1';R0=null;dirty=true});fitMark();document.fonts&&document.fonts.ready.then(()=>{fitMark();dirty=true});addEventListener('resize',()=>{fitMark();dirty=true});
 
 /* ---- flat poster layout: titles fit the grid width ---- */
 function fitTitles(){document.querySelectorAll('.ttl').forEach(t=>{t.style.fontSize='100px';const cs=getComputedStyle(t.parentElement),W=t.parentElement.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),w=t.getBoundingClientRect().width;
