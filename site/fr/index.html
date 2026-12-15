@@ -61,7 +61,6 @@ a.buy{display:inline-block;text-decoration:none}
 .lp summary::-webkit-details-marker{display:none}
 .lp .langs{position:absolute;right:0;top:calc(100% + 8px);display:grid;gap:2px;background:#16100c;border:1px solid rgba(243,233,223,.14);border-radius:12px;padding:8px;min-width:150px;flex-basis:auto;opacity:1}
 .lp .langs a{padding:6px 10px;border-radius:8px;color:var(--ink);text-decoration:none}.lp .langs a:hover{background:rgba(243,233,223,.08)}
-.egg{position:absolute;left:0;right:0;top:100%;height:230px;overflow:hidden;pointer-events:none}.egg-in{position:absolute;left:50%;top:-6px;display:flex;flex-direction:column-reverse;align-items:center;transform:translate(-50%,-105%);transition:transform .7s cubic-bezier(.3,1.6,.5,1)}.egg.up .egg-in{transform:translate(-50%,0);transition-delay:.25s}.egg-say{font:900 italic 20px Archivo,sans-serif;color:#1a0f08;background:#EDE2D6;padding:6px 14px;border-radius:14px;margin-top:8px;opacity:0;transition:opacity .3s .9s}.egg.up .egg-say{opacity:1}.egg-eyes{animation:blink 4s infinite;transform-origin:60px 90px}.egg svg{transform-origin:50% 0}.egg.up svg{animation:swing 2.6s ease-in-out 1s infinite}@keyframes swing{50%{transform:rotate(5deg)}0%,100%{transform:rotate(-5deg)}}@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}@media (prefers-reduced-motion:reduce){.egg-in,.egg-say{transition:none}.egg-eyes,.egg.up svg{animation:none}}
 /* hero: big fading wordmark behind a full-height robot, small copy underneath */
 .mark,.fly{font-family:Archivo;font-style:italic;font-weight:900;line-height:.82;letter-spacing:-.02em;white-space:nowrap;color:transparent;-webkit-background-clip:text;background-clip:text;background-image:linear-gradient(90deg,rgba(243,233,223,.95) 10%,rgba(243,233,223,0) 92%);padding:0 .06em;user-select:none;pointer-events:none}
 .mark{position:relative;width:max-content;font-size:15vw;margin-left:-.06em;animation:markIn 1.6s cubic-bezier(.2,.7,.2,1) both}
@@ -297,10 +296,8 @@ main{position:relative}
 .sec details.card summary::after{content:"+";font:500 22px/1 var(--mono)}.sec details.card[open] summary::after{content:"\2212"}
 .sec details.card p{max-width:42em;margin-top:12px!important}
 .sec>.pn.last{padding-top:40px;padding-bottom:270px}
-.egg{top:auto;bottom:0}
 .sec footer{font:500 12px/1.4 var(--mono)!important;letter-spacing:.08em;text-transform:uppercase;border-top:1px solid var(--rule)!important;margin-top:60px;column-gap:28px}
 .sec footer .langs{text-transform:none;letter-spacing:0}
-.egg-say{font:600 16px var(--mono);letter-spacing:.04em;border-radius:0}
 
 @media (max-width:760px){
  :root{--m:20px;--g:12px}
@@ -388,7 +385,6 @@ main{position:relative}
 .sec .tier.best{padding-top:22px}
 .sec .tier .buy,.sec .tier .buy:hover{border-radius:999px}
 .sec footer{border-top:0!important;margin-top:36px}
-.egg-say{border-radius:14px}
 .chart .ln{stroke:#EF8746}
 .sec>.pn.last{padding-bottom:240px}
 @media (max-width:760px){
@@ -406,6 +402,33 @@ main{position:relative}
 
 .sec .leanm .meter.card,.sec .leanm .meter{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
 .s2 .ticks li:first-child{color:#0d5a43;font-weight:600}
+/* v3 */
+.sec .tile{overflow:visible}.sec .tile span{padding-left:2px}
+.s2 .chart.card{background:rgba(255,255,255,.34)}
+.s2 .chart .cb{fill:rgba(255,255,255,.55)}.s2 .chart .cb.hot{fill:#0d5a43}
+.s2 .chart .ln{stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.s2 .chart .dot{fill:#fff;stroke:#0d5a43;stroke-width:2.5}
+.s2 .chart .tagv rect{fill:#0d5a43}.s2 .chart .tagv text{fill:#fff}
+.s2 .chart .gl{stroke:rgba(26,15,8,.22)}
+.s4 .lab::before{background:var(--or)}
+.s4 .six .card:nth-child(odd) .n{color:#0d5a43;opacity:1;font-weight:700}
+.s4 .six .card:nth-child(even) .n{color:#d9601e;opacity:1;font-weight:700}
+.s4 .sec .term .ok,.s4 .term .ok{color:#14E2A1}
+.s4 .term .dim{color:var(--or);opacity:.9}
+.sec .tier,.sec .tier.card{opacity:1!important;translate:none!important;filter:none!important}
+.sec .tier:not(.best){background:#fff;color:#140a05}
+.sec .tier:not(.best) p,.sec .tier:not(.best) h3{opacity:1;color:#140a05}
+.sec .tier:not(.best) .amt{color:#140a05}.sec .tier:not(.best) .amt s{opacity:.55}
+.sec .tier:not(.best) .buy,.sec .tier:not(.best) .buy:hover{background:#140a05;color:#fff;opacity:1}
+/* star */
+.sec>.pn.last{overflow:hidden}
+.star{position:absolute;right:max(var(--m),20px);bottom:34px;width:clamp(72px,7vw,104px);aspect-ratio:1;pointer-events:none;opacity:0;transform:scale(.55);transition:opacity .9s ease,transform 1.1s cubic-bezier(.2,.8,.2,1)}
+.star.in{opacity:1;transform:none}
+.star svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 10px rgba(20,226,161,.35))}
+.star.in svg{animation:twinkle 3.6s ease-in-out infinite}
+@keyframes twinkle{0%,100%{transform:scale(.92) rotate(-3deg);filter:drop-shadow(0 0 6px rgba(20,226,161,.25))}50%{transform:scale(1.05) rotate(3deg);filter:drop-shadow(0 0 18px rgba(20,226,161,.65))}}
+@media (max-width:760px){.star{width:56px;bottom:26px;right:20px}}
+@media (prefers-reduced-motion:reduce){.star{transition:none}.star.in svg{animation:none}}
 </style>
 </head>
 <body>
@@ -667,14 +690,14 @@ main{position:relative}
   </div>
   <div class="pn lb b-cr" data-sec="5" id="checkout">
    <p class="lab">FAQ</p><h2 class="h3x">Questions</h2><details class="card"><summary>Ai-je besoin d'un VPS pour Neesmo ?</summary><p style="margin-top:8px">Non. Un PC de gamme sous Linux fonctionne, tout comme Windows via WSL. Les agents ne fonctionnent que quand la machine est allumée, donc un petit VPS est idéal si tu veux qu’ils tournent toute la journée.</p></details><details class="card"><summary>L’utilisation de Claude est-elle incluse dans Neesmo ?</summary><p style="margin-top:8px">Non. Neesmo fonctionne sur ton Claude Code, connecté avec ton propre abonnement Claude ou ta clé API. Neesmo le configure pour utiliser un minimum de tokens.</p></details><details class="card"><summary>Ai-je besoin d’un compte pour acheter ?</summary><p style="margin-top:8px">Non. Le paiement se fait en invité : e-mail et carte, sans mot de passe. Votre clé de licence apparaît juste après le paiement.</p></details><details class="card"><summary>Va-t-il publier sans me demander ?</summary><p style="margin-top:8px">Non pendant la première semaine : chaque vidéo attend ton feu vert. Ensuite, elle demande si elle peut planifier seule, et tu peux dire non.</p></details><details class="card"><summary>Comment fonctionne la vérification de la licence ?</summary><p style="margin-top:8px">Votre propre ordinateur vérifie la clé, hors ligne. Neesmo ne contacte jamais de serveur pour la vérifier.</p></details><details class="card"><summary>Dois-je payer à nouveau pour les mises à jour ?</summary><p style="margin-top:8px">Non. Achète une fois et toutes les mises à jour sont gratuites.</p></details><details class="card"><summary>Et les remboursements ?</summary><p style="margin-top:8px">Remboursement intégral sur demande dans les 14 jours suivant l’achat, pas de justificatif nécessaire.</p></details></div>
-  <div class="pn b-cr last" data-sec="5"><div class="egg" aria-hidden="true"><div class="egg-in"><span class="egg-say">C'est dans la boîte !</span><svg viewBox="0 0 120 160" width="120" height="160"><path d="M30 4V62M90 4V62" stroke="#1a0f08" stroke-width="12" stroke-linecap="round"/><path d="M30 4V62M90 4V62" stroke="#EF8A45" stroke-width="6" stroke-linecap="round"/><circle cx="30" cy="4" r="9" fill="#EF8A45" stroke="#1a0f08" stroke-width="3"/><circle cx="90" cy="4" r="9" fill="#EF8A45" stroke="#1a0f08" stroke-width="3"/><path d="M46 140l-4 14M74 140l4 14" stroke="#1a0f08" stroke-width="6" stroke-linecap="round"/><rect x="14" y="58" width="92" height="84" rx="16" fill="#EF8A45"/><g transform="rotate(-8 14 58)"><rect x="12" y="42" width="96" height="18" rx="4" fill="#EDE2D6"/><path d="M26 42l-10 18M46 42l-10 18M66 42l-10 18M86 42l-10 18M106 42l-10 18" stroke="#1a0f08" stroke-width="6"/></g><g class="egg-eyes"><circle cx="44" cy="90" r="11" fill="#fff"/><circle cx="76" cy="90" r="11" fill="#fff"/><circle cx="45" cy="88" r="5" fill="#1a0f08"/><circle cx="77" cy="88" r="5" fill="#1a0f08"/></g><path d="M44 112q16 16 32 0" stroke="#1a0f08" stroke-width="4" fill="#7a2d12" stroke-linecap="round"/></svg></div></div><footer style="display:flex;gap:22px;flex-wrap:wrap;font-size:14px;padding:20px 0;border-top:1px solid rgba(0,0,0,.15)"><a href="/privacy.html">Confidentialité</a><a href="/terms.html">Conditions</a><a href="/refund.html">Remboursements</a><nav class="langs" aria-label="Language" data-langs><a href="/" hreflang="en" lang="en">English</a><a href="/it/" hreflang="it" lang="it">Italiano</a><a href="/fr/" hreflang="fr" lang="fr" aria-current="page">Français</a><a href="/de/" hreflang="de" lang="de">Deutsch</a><a href="/es/" hreflang="es" lang="es">Español</a><a href="/pt/" hreflang="pt" lang="pt">Português</a><a href="/nl/" hreflang="nl" lang="nl">Nederlands</a><a href="/pl/" hreflang="pl" lang="pl">Polski</a><a href="/sv/" hreflang="sv" lang="sv">Svenska</a></nav><a href="mailto:assistance@neesmo.eu">assistance@neesmo.eu</a><span style="opacity:.6">© 2026 Neesmo</span></footer></div>
+  <div class="pn b-cr last" data-sec="5"><div class="star" aria-hidden="true"><svg viewBox="-50 -50 100 100" width="100" height="100" focusable="false"><path fill="#14E2A1" fill-rule="evenodd" d="M0-48Q4-10 30 0Q4 10 0 48Q-4 10-30 0Q-4-10 0-48ZM0-11Q1.6-2.6 8 0Q1.6 2.6 0 11Q-1.6 2.6-8 0Q-1.6-2.6 0-11Z"/></svg></div><footer style="display:flex;gap:22px;flex-wrap:wrap;font-size:14px;padding:20px 0;border-top:1px solid rgba(0,0,0,.15)"><a href="/privacy.html">Confidentialité</a><a href="/terms.html">Conditions</a><a href="/refund.html">Remboursements</a><nav class="langs" aria-label="Language" data-langs><a href="/" hreflang="en" lang="en">English</a><a href="/it/" hreflang="it" lang="it">Italiano</a><a href="/fr/" hreflang="fr" lang="fr" aria-current="page">Français</a><a href="/de/" hreflang="de" lang="de">Deutsch</a><a href="/es/" hreflang="es" lang="es">Español</a><a href="/pt/" hreflang="pt" lang="pt">Português</a><a href="/nl/" hreflang="nl" lang="nl">Nederlands</a><a href="/pl/" hreflang="pl" lang="pl">Polski</a><a href="/sv/" hreflang="sv" lang="sv">Svenska</a></nav><a href="mailto:assistance@neesmo.eu">assistance@neesmo.eu</a><span style="opacity:.6">© 2026 Neesmo</span></footer></div>
   </section>
 </main>
 <p class="hint" id="hint">faites défiler pour voler ↓</p>
 
 
 <script>
-const egg=document.querySelector('.egg'),world=document.getElementById('world'),idxNav=document.querySelector('.idx'),idx=[...idxNav.querySelectorAll('a')],hint=document.getElementById('hint');
+const star=document.querySelector('.star'),world=document.getElementById('world'),idxNav=document.querySelector('.idx'),idx=[...idxNav.querySelectorAll('a')],hint=document.getElementById('hint');
 const INTRO=()=>VH*0.9;
 let VH=document.documentElement.clientHeight||innerHeight,VW=document.documentElement.clientWidth||innerWidth;
 const secs=[world.querySelector('.hero'),...world.querySelectorAll('.sec')];
@@ -761,7 +784,7 @@ function draw(){
   flyMark();motion();
   let on=0;secs.forEach((s,i)=>{if((s._y||0)<=cur+VH*.4)on=i});
   idx.forEach((b,i)=>b.classList.toggle('on',i===on));
-  egg.classList.toggle('up',scrollY+innerHeight>=document.documentElement.scrollHeight-8);
+  star.classList.toggle('in',scrollY+innerHeight>=document.documentElement.scrollHeight-Math.max(160,innerHeight*.35));
   window.tipPos&&tipPos();hint.style.opacity=cur>40?0:1;idxNav.classList.toggle('show',cur>40);
 }
 function goTo(sec){if(!sec){scrollTo({top:0,behavior:'smooth'});return}const s=secs[sec];if(s)scrollTo({top:Math.max(0,s._y),behavior:'smooth'})}
