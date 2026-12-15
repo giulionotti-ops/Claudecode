@@ -594,6 +594,7 @@ async function ytSeo(aid) {
   };
 }
 window.studioYtSeo = ytSeo;
+window.studioKickoff = id => openChd(id);   // dashboard "Pick your style" card
 
 // ---- connect an agent's accounts after it was made (from Settings › Channel), e.g. to switch from posting by hand to automatic
 async function connectLater(aid) {

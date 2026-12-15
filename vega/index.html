@@ -817,6 +817,10 @@
   #dash .t-play.on .stg { display: none; }
   #dash .t-play.empty { background: var(--gl); color: var(--mut); align-items: center; justify-content: center; text-align: center; }
   #dash .t-play.empty::after { display: none; }
+  #dash .t-play.pick button { all: unset; box-sizing: border-box; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; cursor: pointer; border-radius: inherit; }
+  #dash .t-play.pick button:hover i, #dash .t-play.pick button:focus-visible i { transform: scale(1.08); }
+  #dash .t-play.pick i { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: #14E2A1; color: #05261b; font: 300 46px/1 var(--sans); font-style: normal; margin-bottom: 8px; transition: transform .15s; box-shadow: 0 8px 26px color-mix(in srgb, #14E2A1 40%, transparent); }
+  #dash .t-play.pick h3 { color: var(--ink); }
   #dash .t-stat { grid-row: span 2; background: color-mix(in srgb, var(--a) 78%, #fff 0%); color: #fff; border-color: transparent; display: flex; flex-direction: column; justify-content: space-between; }
   #dash .t-stat h3, #dash .t-stat small { color: #fff; } #dash .t-stat small { opacity: .85; }
   #dash .ring { position: relative; width: 104px; height: 104px; margin: 4px auto; }
@@ -2328,7 +2332,9 @@ function dashRender() {
         <div class="meta"><div class="txt"><b>${esc(sel.title)}</b><small>${esc(sel.slug)}${sel.size_mb ? ' · ' + sel.size_mb + ' MB' : ''} · ${dAgo(sel.updated)}</small></div></div></section>`
       : `<section class="t t-play empty" id="d-t-top"><div><h3>No render yet</h3><small>It shows here once the agent makes one.</small></div></section>`;
     h += `<section class="t t-stat"><h3>Status</h3><div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct / 100)}" stroke-linecap="round"/></svg><b>${pct}%</b></div><small><b style="font-size:15px">${esc(label)}</b><br>updated ${dAgo(sel.updated)}</small></section>`;
-  } else h += `<section class="t t-play empty" id="d-t-top"><div><h3>No videos yet</h3><small>Scripts and renders in this agent's folder show up here.</small></div></section>`;
+  } else h += dashChan?.kickoff && !dashChan.warmup_left
+    ? `<section class="t t-play empty pick" id="d-t-top"><button type="button" id="d-pickstyle"><i aria-hidden="true">+</i><h3>Pick your style</h3><small>Choose how this channel's videos look.</small></button></section>`
+    : `<section class="t t-play empty" id="d-t-top"><div><h3>No videos yet</h3><small>Scripts and renders in this agent's folder show up here.</small></div></section>`;
   const st = dashChan?.stats;
   h += st ? `<section class="t t-num"><h3>Channel</h3><div class="nums"><div><b>${kfmt(st.views)}</b><small>views</small></div><div><b>${kfmt(st.likes)}</b><small>likes</small></div><div><b>${kfmt(st.subs)}</b><small>subs</small></div><div><b>${fmt(st.videos)}</b><small>videos</small></div></div></section>`
     : `<section class="t t-num"><h3>Today</h3><div class="nums"><div><b>${fmt(t.requests || 0)}</b><small>requests</small></div><div><b>${ctx}%</b><small>context</small></div><div><b>${fmt(t.tool_calls || 0)}</b><small>tool calls</small></div><div><b>${fmt(g.uncommitted || 0)}</b><small>unsaved</small></div></div></section>`;
@@ -2400,7 +2406,10 @@ $('#d-chan').onclick = async () => {   // this channel agent's settings: Channel
   openAgentEditor(i); showAgTab('channel');
 };
 $('#d-chatbtn').onclick = () => dOpenChat('');
-addEventListener('neesmo:warmdone', e => { if (dashChan && e.detail === dashFor) { dashChan.warmup_left = 0; dashRender(); } });
+addEventListener('neesmo:warmdone', async e => { if (!dashChan || e.detail !== dashFor) return; dashChan.warmup_left = 0; dashRender();   // unblur at once
+  const c = await api('/api/studio/channels/' + encodeURIComponent(e.detail)).then(x => x.json()).catch(() => null);
+  if (c && e.detail === dashFor) { dashChan = c; dashKey = ''; dashRender(); } });
+$('#d-grid').addEventListener('click', e => { if (!e.target.closest('#d-pickstyle')) return; const id = dashFor; $('#dash').close(); window.studioKickoff?.(id); });
 $('#d-gear').onclick = async () => {
   if (!agCfg.agents.length) await loadAgentCfg();
   const i = (agCfg?.agents || []).findIndex(a => a.id === dashFor); if (i >= 0) openAgentEditor(i);
