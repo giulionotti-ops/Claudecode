@@ -11,7 +11,7 @@ animation prompt (Seedance 2.0) and model route.
 
 ## How to use a look
 
-1. Open `styles/<id>.md` for the chosen style.
+1. Open `styles/<id>.md` for the chosen style. If `style.json` has `prompts: neesmo/style-prompt.md` (an `hf-own-` id: the owner's own style), open that file in the agent folder instead; it has the same four sections.
 2. Still image: copy the style paragraph as is. Rewrite ONLY the `SUBJECT BLOCK` for each shot
    (who/what, action, place). Keep the `CAMERA BLOCK` wording as the house framing and change it only
    when the shot plan needs a different angle, in the same voice. Never touch the `FINISH BLOCK`.

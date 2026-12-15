@@ -743,6 +743,44 @@ async function openChd(id, soft) {
   if (!dlg.open) dlg.showModal();
 }
 
+// the owner's own cinematic styles: saved only on this computer, picked straight from the kickoff panel
+function ownBlock(k) {
+  const W = 'width:100%;box-sizing:border-box;margin:0';
+  return `<div class="kown" style="margin-top:16px;border-top:1px solid var(--line,#444);padding-top:10px">
+    <h3 style="margin:0 0 6px">Your own styles</h3>
+    ${(k.own || []).map(o => `
+      <div style="display:flex;gap:10px;align-items:center;border:1px solid var(--line,#444);border-radius:10px;padding:8px;margin-bottom:8px">
+        ${o.preview ? `<img src="${esc(o.preview)}" alt="" style="width:56px;height:72px;object-fit:cover;border-radius:6px;flex:none">` : ''}
+        <b style="flex:1;min-width:0">${esc(o.name)}</b>
+        <button type="button" class="main" data-own="${esc(o.id)}" style="margin:0">Use</button>
+        <button type="button" data-del="${esc(o.id)}" aria-label="Delete ${esc(o.name)}" title="Delete" style="padding:8px 10px">×</button></div>`).join('')
+      || '<small>Cinematic styles you make yourself show up here. Only you can see them.</small>'}
+    <div class="btns"><button type="button" id="kk-mk">+ Make your own style</button></div>
+    <div id="kk-own" hidden>
+      <input id="kk-on" placeholder="Style name, e.g. Low-Poly 3D" maxlength="60" style="${W};margin-top:8px;display:block">
+      <textarea id="kk-op" rows="6" placeholder="Paste your style prompt: how every picture should look (art style, light, colours, camera)." style="${W};margin-top:8px"></textarea>
+      <small style="display:block;margin-top:6px">Example picture (optional)</small>
+      <input id="kk-oi" type="file" accept="image/*" style="${W};display:block">
+      <small style="display:block;margin-top:6px;opacity:.7">It works like the cinematic studios: Neesmo films each shot in this look.</small>
+      <div class="btns"><button type="button" class="main" id="kk-os">Save style</button></div></div></div>`;
+}
+function ownWire(id, el, d0) {
+  const f = el.querySelector('#kk-own'), q = s => el.querySelector(s);
+  q('#kk-mk').onclick = () => { f.hidden = !f.hidden; if (!f.hidden) q('#kk-on').focus(); };
+  q('#kk-os').onclick = async () => { const b = q('#kk-os'), fd = new FormData();
+    fd.append('name', q('#kk-on').value.trim()); fd.append('prompt', q('#kk-op').value.trim());
+    if (!fd.get('name') || !fd.get('prompt')) return say('Give it a name and paste the style prompt.', 'vega');
+    if (q('#kk-oi').files[0]) fd.append('image', q('#kk-oi').files[0]);
+    b.disabled = true;
+    try { await J('/styles/own', fd); say('Style saved.', 'vega'); } catch (x) { say(x.message, 'vega'); b.disabled = false; return; }
+    kickoff(id, el, d0); };
+  el.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { if (!confirm('Delete this style?')) return;
+    try { await api('/api/studio/styles/own/' + encodeURIComponent(b.dataset.del), { method: 'DELETE' }); } catch (x) { say(x.message, 'vega'); } kickoff(id, el, d0); });
+  el.querySelectorAll('[data-own]').forEach(b => b.onclick = async () => { b.disabled = true;
+    try { await J(chp(id) + '/kickoff/own', { style_id: b.dataset.own }); } catch (x) { say(x.message, 'vega'); return kickoff(id, el, d0); }
+    renderPick(id, el, () => charSheets(id, el, () => kickoff(id, el, d0))); });
+}
+
 // kickoff: after the warm-up the owner confirms what the channel is about, then picks one of 3 styles
 async function kickoff(id, el, d0) {
   clearTimeout(S.kickT);
@@ -765,7 +803,8 @@ async function kickoff(id, el, d0) {
         <small>Voice: ${esc(o.tone)}</small><br><button type="button" class="main" data-i="${i}">Use this style</button></div>`).join('')}</div>
     <small style="display:block;margin-top:8px;opacity:.7">Style pictures: <a href="/static/styles/CREDITS.md" target="_blank" rel="noopener">Lemo-Opuscar by Lemomo (CC BY 4.0)</a></small>
       ${yt ? `<p><b>Long videos:</b> ${esc(k.long || '')}<br><b>Shorts:</b> ${esc(k.short || '')}</p>` : '<p><small>Shorts only on this account.</small></p>'}
-      <div class="btns"><button type="button" id="kk-more">Suggest 3 others</button></div>`;
+      <div class="btns"><button type="button" id="kk-more">Suggest 3 others</button></div>${ownBlock(k)}`;
+    ownWire(id, el, d0);
     el.querySelectorAll('.kcard .main').forEach(b => b.onclick = async () => { b.disabled = true;
       const o = k.options[+b.dataset.i];
       if (o.id.startsWith('hf-')) {   // cinematic studio: ask how to film it before the first video
@@ -787,7 +826,8 @@ async function kickoff(id, el, d0) {
     <small>The warm-up is over. Just to be sure: what is it about and who is it for? Change it if it is not right any more.</small>
     <textarea id="kk-topic" rows="3" style="width:100%">${esc(k.topic === 'not set yet' ? '' : k.topic)}</textarea>
     ${k.error ? `<p class="err">${esc(k.error)}</p>` : ''}
-    <div class="btns"><button type="button" class="main" id="kk-go">Suggest styles</button></div>`;
+    <div class="btns"><button type="button" class="main" id="kk-go">Suggest styles</button></div>${ownBlock(k)}`;
+  ownWire(id, el, d0);
   el.querySelector('#kk-go').onclick = () => { const topic = el.querySelector('#kk-topic').value.trim(); if (!topic) return say('Write a few words first.', 'vega'); localStorage.setItem('neesmo-own-style', '1'); again('/kickoff/topic', { topic }); };
 }
 
