@@ -961,7 +961,7 @@ $('#ag-form .agtab[data-agtab="plugins"]').insertAdjacentHTML('afterend', `<div 
   <label for="c-tz">Time zone</label><input id="c-tz" placeholder="">
   <div class="row"><div><label id="l-mw">Add 'Made with Neesmo' to video descriptions</label><small class="sub">Adds one line to each upload.</small></div><button type="button" class="tog" role="switch" id="c-mw" aria-labelledby="l-mw"></button></div>
   <div class="row"><div><label id="l-man">Post the videos myself</label><small class="sub">You download and post by hand.</small></div><button type="button" class="tog" role="switch" id="c-man" aria-labelledby="l-man"></button></div>
-  <div class="row" id="c-warm-row" hidden><div><label>Skip the warm-up</label><small class="sub" id="c-warm-st"></small></div><button type="button" id="c-warm">Skip</button></div>
+  <div class="row" id="c-warm-row" hidden><div><label>Skip the warm-up</label><small class="sub" id="c-warm-st"></small></div><button type="button" id="c-warm">Skip</button><style>#c-warm.done{background:#14E2A1;border-color:#14E2A1;color:#05261b;opacity:1;cursor:default}</style></div>
   <div id="c-cine" hidden><h3 class="c-h">Cinematic studio</h3>
     <div class="row"><div><label>How it is filmed</label><small class="sub" id="c-rnd-s"></small></div><button type="button" id="c-rnd">Change</button></div>
     <div class="row"><div><label id="l-drf">Approve drafts first</label><small class="sub">You see a free draft before the full-quality version.</small></div><button type="button" class="tog" role="switch" id="c-drf" aria-labelledby="l-drf"></button></div></div>
@@ -996,8 +996,10 @@ openAgentEditor = i => {
     $('#c-warm-st').textContent = `${d.warmup_left} day${d.warmup_left === 1 ? '' : 's'} of warm-up left.`;
     $('#c-warm').onclick = async () => {
       if (!confirm(`There are still ${d.warmup_left} days to go. Skipping them can hurt your reach. Start anyway?`)) return;
-      try { await J(chp(a.id) + '/warmup/done'); delete S.ch[a.id]; $('#c-warm-row').hidden = true; $('#c-err').textContent = 'Warm-up skipped. You can make videos now.'; }
-      catch (x) { $('#c-err').textContent = x.message; }
+      const b = $('#c-warm'), st = $('#c-warm-st'), was = st.textContent;
+      b.textContent = 'Done'; b.classList.add('done'); b.disabled = true; st.textContent = '';   // change right away
+      try { await J(chp(a.id) + '/warmup/done'); delete S.ch[a.id]; dispatchEvent(new CustomEvent('neesmo:warmdone', { detail: a.id })); }
+      catch (x) { b.textContent = 'Skip'; b.classList.remove('done'); b.disabled = false; st.textContent = was; $('#c-err').textContent = x.message; }
     };
     $('#c-auto').disabled = d.in_trial || !!d.warmup_left;
     $('#cas-note').textContent = d.in_trial || d.warmup_left ? `Unlocks after ${S.st.trial_days} days.` : 'Posts without asking.';
