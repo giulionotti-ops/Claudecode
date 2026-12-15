@@ -63,6 +63,23 @@ a.buy{display:inline-block;text-decoration:none}
 /* hero: big fading wordmark behind a full-height robot, small copy underneath */
 .mark,.fly{font-family:Archivo;font-style:italic;font-weight:900;line-height:.82;letter-spacing:-.02em;white-space:nowrap;color:transparent;-webkit-background-clip:text;background-clip:text;background-image:linear-gradient(90deg,rgba(243,233,223,.95) 10%,rgba(243,233,223,0) 92%);padding:0 .06em;user-select:none;pointer-events:none}
 .mark{position:relative;width:max-content;font-size:15vw;margin-left:-.06em;animation:markIn 1.6s cubic-bezier(.2,.7,.2,1) both}
+@supports (animation-timeline:scroll()){
+.wm{position:absolute;top:0;left:0;z-index:31;transform-origin:0 0;pointer-events:none;user-select:none;-webkit-user-select:none;visibility:hidden;font-family:Archivo;font-style:italic;font-weight:900;line-height:.82;letter-spacing:-.02em;white-space:nowrap;will-change:transform,opacity}
+.wm i{display:block;font-style:italic;padding:0 .06em;color:transparent;-webkit-background-clip:text;background-clip:text;background-image:linear-gradient(90deg,rgba(243,233,223,.95) 10%,rgba(243,233,223,0) 92%)}
+.wm i.o{position:absolute;left:0;top:0;opacity:0;background-image:linear-gradient(90deg,rgba(239,135,70,.98) 10%,#EF8746 92%)}
+.wm.rdy{visibility:visible;animation:wmMove linear both,wmShow linear both,wmOut linear forwards;animation-timeline:scroll(root),scroll(root),scroll(root);animation-range:0px var(--s0),0px 2px,calc(var(--s0) - 6px) var(--s0);animation-timing-function:cubic-bezier(.37,0,.63,1),linear,linear}
+.wm.rdy i{animation:wmA linear both;animation-timeline:scroll(root);animation-range:0px var(--s0);animation-timing-function:cubic-bezier(.37,0,.63,1)}
+.wm.rdy i.o{animation-name:wmB}
+.sd .mark.done{animation:wmHide linear both;animation-timeline:scroll(root);animation-range:0px 2px}
+.sd .nav .logo{animation:lgIn linear both;animation-timeline:scroll(root);animation-range:calc(var(--s0,9999px) - 6px) var(--s0,9999px)}
+@keyframes wmMove{to{transform:translate3d(var(--dx),0,0) scale(var(--rt))}}
+@keyframes wmShow{from{opacity:0}to{opacity:1}}
+@keyframes wmOut{from{opacity:1}to{opacity:0}}
+@keyframes wmA{to{opacity:0}}
+@keyframes wmB{to{opacity:1}}
+@keyframes wmHide{to{opacity:0}}
+@keyframes lgIn{from{opacity:0}to{opacity:1}}
+}
 @keyframes markIn{from{opacity:0;transform:translateY(24px)}}
 .fly{position:fixed;left:0;top:0;z-index:31;transform-origin:0 0;opacity:0;will-change:transform,opacity}
 .hero-bot{position:absolute;right:3vw;bottom:0;z-index:1;-webkit-mask-image:linear-gradient(#000 76%,transparent 99%);mask-image:linear-gradient(#000 76%,transparent 99%);height:94vh;width:auto;max-width:none;animation:botIn 1.4s .15s cubic-bezier(.2,.7,.2,1) both}
@@ -195,7 +212,7 @@ main{position:relative}
 .hero .kicker{font:500 12px var(--mono);letter-spacing:.14em;color:var(--or);margin:18px 0 20px}
 .ctas .buy{padding:15px 24px;font-size:13px}
 .hero-info{position:absolute;left:var(--m);right:var(--m);bottom:26px;z-index:3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:var(--g);font:500 12px/1.3 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--cc)}
-.hero-info div{border-top:1px solid var(--ccr);padding-top:9px}.hero-info div:nth-child(3){grid-column:3}.hero-info span{display:block;opacity:.6;margin-bottom:3px}
+.hero-info div{border-top:1px solid var(--ccr);padding-top:9px}.hero-info span{display:block;opacity:.6;margin-bottom:3px}
 
 /* sections = poster pages */
 .sec{position:relative;z-index:1;--c:var(--cc);--cf:var(--ccf);--rule:var(--ccr);--tt:var(--cc);color:var(--c);background-color:var(--bk);background-blend-mode:overlay,normal,normal,normal}
@@ -300,7 +317,7 @@ main{position:relative}
  .hero-bot{right:-30vw;height:min(58vh,118vw);margin:0}
  .hero::before{background:linear-gradient(90deg,rgba(0,0,0,0) 48%,rgba(0,0,0,.6) 76%,#000 96%)}
  .hero-txt{right:var(--gx);justify-content:flex-start;padding-top:14vh}.hero-txt h1{font-size:clamp(40px,12.5vw,60px)}
- .hero-info{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:10px}.hero-info div:nth-child(3){grid-column:auto}.hero-info div:nth-child(4){display:none}
+ .hero-info{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:10px}.hero-info div:nth-child(3){display:none}
  .sec>.pn{padding-top:44px;padding-bottom:44px}
  .sec>.pn.lb>*:not(.lab){grid-column:1/-1}
  .sec>.pn>.lab{grid-column:1/-1;grid-row:auto;margin-bottom:22px}
@@ -461,7 +478,7 @@ main{position:relative}
 
 <nav class="idx" aria-label="Sezioni"><a href="#top" data-go="0" class="on">Cosa ottieni</a><a href="#lean" data-go="1">Token leggeri</a><a href="#director" data-go="2">Regista</a><a href="#studios" data-go="3">Studi</a><a href="#setup" data-go="4">Configurazione</a><a href="#price" data-go="5">Acquista</a></nav>
 
-<div class="fly" aria-hidden="true">NEESMO</div>
+<div class="fly" aria-hidden="true">NEESMO</div><div class="wm" aria-hidden="true"><i>NEESMO</i><i class="o">NEESMO</i></div>
 <main id="world">
   <div class="hero" data-sec="0">
    <img class="hero-bot" src="/img/robot-hero.webp" fetchpriority="high" alt="Il robot regista Neesmo, un regista video AI per Claude Code" width="771" height="900">
@@ -475,7 +492,7 @@ main{position:relative}
      </div>
     </div>
    </div>
-   <div class="hero-info"><div><span>Studio</span>Neesmo per Claude Code</div><div><span>Prezzo</span>€59 once</div><div><span>Includes</span>100+ video studios</div><div><span>Updates</span>Free, always</div></div>
+   <div class="hero-info"><div><span>Prezzo</span>€59 once</div><div><span>Includes</span>100+ video studios</div><div><span>Updates</span>Free, always</div></div>
   </div>
   <section class="sec s1" data-sec="1" id="lean">
   <div class="pn b-lean cov" data-sec="1">
@@ -728,6 +745,16 @@ const RM0=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;const mark=
 function fitMark(){mark.style.fontSize='';const W=document.documentElement.clientWidth||innerWidth,w=mark.offsetWidth,f=parseFloat(getComputedStyle(mark).fontSize);
   mark.style.fontSize=f*W*(W<760?.86:.6)/w+'px';fly.style.fontSize=mark.style.fontSize;R0=null;needM=true}
 const PUSH=document.documentElement.hasAttribute('data-intro')||/[?&](intro|push)=1/.test(location.search);
+// native path: wordmark is an absolute layer that scrolls with the page (Y is free); CSS scroll-timeline drives X, scale and colour
+const NATIVE=PUSH&&!/[?&]rafpush=1/.test(location.search)&&window.CSS&&CSS.supports('animation-timeline:scroll()');const wm=document.querySelector('.wm');
+if(NATIVE)document.documentElement.classList.add('sd');
+function nativeSetup(){
+  if(!markDone||!needM)return;
+  const r=mark.getBoundingClientRect();if(!r.width)return;
+  const L=logo.getBoundingClientRect(),fs=parseFloat(mark.style.fontSize||getComputedStyle(mark).fontSize),rt=parseFloat(getComputedStyle(logo).fontSize)/fs,s0=Math.max(1,r.top-L.top);
+  const d=document.documentElement.style;d.setProperty('--s0',s0.toFixed(2)+'px');d.setProperty('--dx',(L.left-r.left).toFixed(2)+'px');d.setProperty('--rt',rt.toFixed(5));
+  wm.style.cssText='top:'+r.top.toFixed(2)+'px;left:'+r.left.toFixed(2)+'px;font-size:'+fs+'px';wm.classList.add('rdy');needM=false;
+}
 let needM=true,PM=null,lastK=-1;
 function pushMeasure(){
   const r=mark.getBoundingClientRect();if(!r.width)return false;
@@ -737,6 +764,7 @@ function pushMeasure(){
 }
 function pushMark(){
   if(!markDone)return;
+  if(NATIVE){nativeSetup();return}
   const y0=scrollY;
   if(needM&&y0<=0.5&&!pushMeasure())return;
   if(!PM){if(!pushMeasure())return}
@@ -764,7 +792,7 @@ function flyMark(){
   fly.style.backgroundImage=`linear-gradient(90deg,rgba(${c},.95) 10%,rgba(${c},${k.toFixed(2)}) 92%)`;
   fly.style.opacity=1;
 }
-let markDone=false,lastW=0;const mkDone=()=>{if(markDone)return;markDone=true;mark.style.animation='none';mark.style.opacity='1';R0=null;needM=true;dirty=true};mark.addEventListener('animationend',mkDone);setTimeout(mkDone,4200);if(RM0())mkDone();fitMark();lastW=document.documentElement.clientWidth;document.fonts&&document.fonts.ready.then(()=>{fitMark();dirty=true});addEventListener('resize',()=>{const w=document.documentElement.clientWidth;if(w!==lastW){lastW=w;fitMark();dirty=true}else needM=true});
+let markDone=false,lastW=0;const mkDone=()=>{if(markDone)return;markDone=true;if(NATIVE)mark.classList.add('done');else mark.style.animation='none';mark.style.opacity='1';R0=null;needM=true;dirty=true};mark.addEventListener('animationend',mkDone);setTimeout(mkDone,4200);if(RM0())mkDone();fitMark();lastW=document.documentElement.clientWidth;document.fonts&&document.fonts.ready.then(()=>{fitMark();dirty=true});addEventListener('resize',()=>{const w=document.documentElement.clientWidth;if(w!==lastW){lastW=w;fitMark();dirty=true}else needM=true});
 
 /* ---- flat poster layout: titles fit the grid width ---- */
 function fitTitles(){document.querySelectorAll('.ttl').forEach(t=>{t.style.fontSize='100px';const cs=getComputedStyle(t.parentElement),W=t.parentElement.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),w=t.getBoundingClientRect().width;
