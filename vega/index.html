@@ -758,6 +758,13 @@
     background: radial-gradient(60% 50% at 85% 0%, color-mix(in srgb, var(--a) 24%, transparent), transparent 70%), rgba(28,21,17,.9); }
   html.night dialog#dash::backdrop { background: rgba(0,0,0,.45); }
   #dash .dsh { display: flex; height: 100%; position: relative; font-family: var(--sans); }
+  /* warm-up: blur the dashboard until the channel's warm-up ends or is skipped */
+  #dash .dsh.warm #d-grid, #dash .dsh.warm #d-pick, #dash .dsh.warm .dtabs { filter: blur(12px); opacity: .55; pointer-events: none; user-select: none; }
+  #dash .dwarm { position: sticky; top: 34vh; height: 0; z-index: 6; display: flex; justify-content: center; overflow: visible; }
+  #dash .dwarm[hidden] { display: none; }
+  #dash .dwarm > div { text-align: center; padding: 22px 30px; border-radius: 22px; background: color-mix(in srgb, var(--gl, #111) 70%, transparent); box-shadow: 0 10px 40px rgba(0,0,0,.25); height: max-content; }
+  #dash .dwarm b { display: block; font-size: clamp(30px, 5vw, 46px); font-weight: 800; letter-spacing: -.02em; }
+  #dash .dwarm small { display: block; margin-top: 6px; font-size: 15px; opacity: .75; }
   #dash button { font: inherit; cursor: pointer; color: var(--ink); }
   #dash svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
   /* thin left rail */
@@ -902,6 +909,7 @@
       <div class="dbtns"><button type="button" id="d-chan" aria-label="Channel settings" title="Channel settings" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
       <button type="button" id="d-close" aria-label="Close">✕</button></div>
     </header>
+    <div class="dwarm" id="d-warm" hidden><div><b>Warming up :)</b><small id="d-warm-n"></small></div></div>
     <div class="dpick" id="d-pick" role="tablist" aria-label="Choose a video"></div>
     <div class="dgrid" id="d-grid"></div>
   </div>
@@ -2304,6 +2312,9 @@ function dashRender() {
   const key = JSON.stringify([id, sel && [sel.id, sel.updated, sel.stage], vids.map(x => x.id), reqs.map(n => n.id), dashAgent?.today?.requests, dashChan?.stats]);
   const nTxt = reqs.length ? String(reqs.length) : '';
   for (const e of [$('#d-tab-n'), $('#d-rail-n')]) { e.hidden = !nTxt; e.textContent = nTxt; }
+  const wl = dashChan?.warmup_left || 0;
+  $('#dash .dsh').classList.toggle('warm', !!wl); $('#d-warm').hidden = !wl;
+  $('#d-warm-n').textContent = `${wl} day${wl === 1 ? '' : 's'} left`;
   if (key === dashKey) return; dashKey = key;
   $('#d-pick').innerHTML = vids.length ? '<span>Overviewing</span>' + vids.map(x => `<button type="button" role="tab" data-v="${esc(x.id)}" aria-selected="${x === sel}" title="${esc(x.title)}">${esc(x.title || x.id)}</button>`).join('') : '';
   const t = dashAgent?.today || {}, g = dashAgent?.git || {};
@@ -2389,6 +2400,7 @@ $('#d-chan').onclick = async () => {   // this channel agent's settings: Channel
   openAgentEditor(i); showAgTab('channel');
 };
 $('#d-chatbtn').onclick = () => dOpenChat('');
+addEventListener('neesmo:warmdone', e => { if (dashChan && e.detail === dashFor) { dashChan.warmup_left = 0; dashRender(); } });
 $('#d-gear').onclick = async () => {
   if (!agCfg.agents.length) await loadAgentCfg();
   const i = (agCfg?.agents || []).findIndex(a => a.id === dashFor); if (i >= 0) openAgentEditor(i);

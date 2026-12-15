@@ -140,7 +140,11 @@ img{height:auto}
 .flow .card{padding:16px}.flow .card h3{font-size:16px}.flow .card p{font-size:13px}
 .flow .card .n{display:inline}.b-or .flow .you{background:#0d9b6f;border-color:rgba(0,0,0,.12);color:#F3EDE6}.flow small{display:inline-block;margin:0 0 6px 8px;font:11px "Geist Mono";opacity:.6;text-transform:uppercase;letter-spacing:.08em}
 .lessons{display:grid;gap:12px}
-.chart svg{width:100%;display:block}.chart .cb{fill:rgba(255,255,255,.18)}.chart .cb.hot{fill:#0d9b6f}
+.chart svg{width:100%;display:block;overflow:visible}.chart .cb{fill:rgba(26,15,8,.16)}.chart .cb.hot{fill:#0d9b6f}.chart .gl{stroke:rgba(26,15,8,.14);stroke-width:1;stroke-dasharray:3 4}.chart .gl.z{stroke-dasharray:none;stroke:rgba(26,15,8,.35)}.chart .ax{font:10.5px "Geist Mono";fill:rgba(26,15,8,.6)}.chart .dot{fill:#1a0f08}.chart .tagv rect{fill:#1a0f08}.chart .tagv text{font:600 10.5px "Geist Mono";fill:#F3E9DF}
+.leanm{display:grid;gap:10px}.leanm .meter{padding:28px 32px;gap:16px}.leanm .bar{height:24px;border-radius:12px}.leanm .bar i{border-radius:12px}.leanm .lbl{font-size:13px}.leanm .disc{font-size:12px;line-height:1.4;opacity:.75}
+.tiers{margin-left:auto;margin-right:auto}
+@media (min-width:761px){.boss{grid-template-columns:1fr minmax(300px,420px);gap:56px}.boss .lead{max-width:none;font-size:clamp(19px,1.7vw,24px)}.boss .ticks{list-style:none;padding:0;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:28px}.boss .ticks li{background:rgba(255,255,255,.2);border:1px solid rgba(26,15,8,.12);border-radius:16px;padding:16px 18px;font-size:16px;box-shadow:0 20px 34px -18px rgba(0,0,0,.4)}.boss img{width:min(420px,100%)}}
+
 .chart .ln{fill:none;stroke:#1a0f08;stroke-width:2}
 .badge{font:11px "Geist Mono";opacity:.6}
 .counts{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
@@ -160,7 +164,7 @@ img{height:auto}
 .b-cr .card{background:#fff;border-color:rgba(0,0,0,.08)}
 .b-cr .buy{padding:16px 26px;font-size:17px}
 .who{margin:18px 0 22px}
-.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:stretch;max-width:1100px}
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:stretch;max-width:none}
 .tier{display:flex;flex-direction:column;gap:10px;position:relative}.tier p{text-wrap:pretty}
 .tier .amt{font-family:Archivo;font-weight:900;font-style:italic;font-size:52px;line-height:1;font-variant-numeric:tabular-nums}
 .tier .amt s{font-size:22px;opacity:.45;font-style:normal;font-weight:600;margin-left:6px}
@@ -212,12 +216,12 @@ img{height:auto}
    <p class="lead mut">Neesmo configura Claude per usare il minor numero possibile di token, così il tuo piano dura tutto il mese.</p>
   </div>
   <div class="pn b-lean" data-sec="1">
-   <div class="row">
+   <div class="leanm">
     <div class="meter card lift" style="--z:70px">
      <div class="lbl"><span>Claude Code semplice</span><span>esempio</span></div><div class="bar old"><i style="width:100%"></i></div>
      <div class="lbl"><span>Con Neesmo</span><span>esempio</span></div><div class="bar"><i style="width:39%"></i></div>
     </div>
-    <p class="mut" style="font-size:15px;line-height:1.5">Solo illustrazione. Il risparmio reale dipende da come lavori.</p>
+    <p class="mut disc">Solo illustrazione. Il risparmio reale dipende da come lavori.</p>
    </div>
   </div>
   <div class="pn b-lean" data-sec="1">
@@ -238,7 +242,7 @@ img{height:auto}
      <p class="lead">Per la prima settimana, ogni video aspetta il tuo OK. Dopo, Neesmo ti chiede se può programmare da solo. Puoi riattivarlo in qualsiasi momento.</p>
      <ul class="ticks"><li>Notifiche solo per quello che conta: nuovi video e cose importanti.</li><li>Aggiungilo alla schermata Home dell'iPhone o installalo su Android, con notifiche push.</li><li>Accedi tramite Cloudflare Tunnel o la tua rete privata. Ogni dispositivo effettua l'accesso una volta, per un anno.</li></ul>
     </div>
-    <img class="lift" style="--z:0" src="/img/app-phone.webp" alt="Neesmo su iPhone: l&#x27;anello e le schede degli agenti" width="780" height="1328" decoding="async" fetchpriority="low">
+    <img class="lift" style="--z:0" src="/img/app-phone-v3.webp" alt="Neesmo su iPhone: l&#x27;anello e le schede degli agenti" width="780" height="1328" decoding="async" fetchpriority="low">
    </div>
   </div>
   <div class="pn b-or" data-sec="2">
@@ -258,7 +262,7 @@ img{height:auto}
      <div class="card lift" style="--z:30px"><p>Le didascalie grandi sono più facili da leggere su un telefono.</p><span class="badge">Lezione di esempio</span></div>
     </div>
     <div class="card chart lift" style="--z:60px"><div class="lbl" style="color:inherit;margin-bottom:10px"><b>Visualizzazioni per video</b><span class="badge">Esempio, non dati reali</span></div>
-     <svg viewBox="0 0 320 170" role="img" aria-label="Example chart: views rising from video to video"><rect class="cb" x="10" y="120" width="26" height="30" rx="6"/><rect class="cb" x="50" y="108" width="26" height="42" rx="6"/><rect class="cb" x="90" y="112" width="26" height="38" rx="6"/><rect class="cb" x="130" y="90" width="26" height="60" rx="6"/><rect class="cb" x="170" y="76" width="26" height="74" rx="6"/><rect class="cb" x="210" y="62" width="26" height="88" rx="6"/><rect class="cb" x="250" y="48" width="26" height="102" rx="6"/><rect class="cb hot" x="290" y="26" width="26" height="124" rx="6"/><path class="ln" d="M23 112L63 98L103 104L143 78L183 62L223 48L263 36L303 14"/></svg></div>
+     <svg viewBox="0 0 560 246" role="img" aria-label="Example chart: views per video rising over 24 videos"><line class="gl z" x1="44" x2="552" y1="214.0" y2="214.0"/><text class="ax" x="36" y="218.0" text-anchor="end">0</text><line class="gl" x1="44" x2="552" y1="164.0" y2="164.0"/><text class="ax" x="36" y="168.0" text-anchor="end">10k</text><line class="gl" x1="44" x2="552" y1="114.0" y2="114.0"/><text class="ax" x="36" y="118.0" text-anchor="end">20k</text><line class="gl" x1="44" x2="552" y1="64.0" y2="64.0"/><text class="ax" x="36" y="68.0" text-anchor="end">30k</text><line class="gl" x1="44" x2="552" y1="14.0" y2="14.0"/><text class="ax" x="36" y="18.0" text-anchor="end">40k</text><rect class="cb" x="48.0" y="205.1" width="13.1" height="8.9" rx="2.5"/><rect class="cb" x="69.2" y="202.5" width="13.1" height="11.5" rx="2.5"/><rect class="cb" x="90.4" y="196.1" width="13.1" height="17.9" rx="2.5"/><rect class="cb" x="111.5" y="198.5" width="13.1" height="15.5" rx="2.5"/><rect class="cb" x="132.7" y="194.8" width="13.1" height="19.2" rx="2.5"/><rect class="cb" x="153.9" y="189.7" width="13.1" height="24.3" rx="2.5"/><rect class="cb" x="175.0" y="194.2" width="13.1" height="19.8" rx="2.5"/><rect class="cb" x="196.2" y="182.4" width="13.1" height="31.6" rx="2.5"/><rect class="cb" x="217.4" y="173.8" width="13.1" height="40.2" rx="2.5"/><rect class="cb" x="238.5" y="125.8" width="13.1" height="88.2" rx="2.5"/><rect class="cb" x="259.7" y="182.4" width="13.1" height="31.6" rx="2.5"/><rect class="cb" x="280.9" y="168.8" width="13.1" height="45.2" rx="2.5"/><rect class="cb" x="302.0" y="173.8" width="13.1" height="40.2" rx="2.5"/><rect class="cb" x="323.2" y="128.3" width="13.1" height="85.7" rx="2.5"/><rect class="cb" x="344.4" y="125.9" width="13.1" height="88.1" rx="2.5"/><rect class="cb" x="365.5" y="125.3" width="13.1" height="88.7" rx="2.5"/><rect class="cb" x="386.7" y="84.0" width="13.1" height="130.0" rx="2.5"/><rect class="cb" x="407.9" y="72.7" width="13.1" height="141.3" rx="2.5"/><rect class="cb" x="429.0" y="88.1" width="13.1" height="125.9" rx="2.5"/><rect class="cb" x="450.2" y="80.6" width="13.1" height="133.4" rx="2.5"/><rect class="cb" x="471.4" y="53.1" width="13.1" height="160.9" rx="2.5"/><rect class="cb" x="492.5" y="128.4" width="13.1" height="85.6" rx="2.5"/><rect class="cb" x="513.7" y="55.7" width="13.1" height="158.3" rx="2.5"/><rect class="cb hot" x="534.9" y="45.0" width="13.1" height="169.0" rx="2.5"/><path class="ln" d="M54.6 205.1 L75.8 203.8 L96.9 201.2 L118.1 200.6 L139.3 198.0 L160.4 194.8 L181.6 194.3 L202.8 190.3 L223.9 185.0 L245.1 169.1 L266.2 166.1 L287.4 162.7 L308.6 162.7 L329.8 163.3 L350.9 149.2 L372.1 138.3 L393.2 115.9 L414.4 102.0 L435.6 92.5 L456.8 81.4 L477.9 73.6 L499.1 87.6 L520.2 79.4 L541.4 70.5"/><circle class="dot" cx="541.4" cy="70.5" r="3.5"/><g class="tagv"><rect x="497.4" y="19.0" width="46" height="19" rx="9.5"/><text x="520.4" y="32.5" text-anchor="middle">33.8k</text></g><text class="ax" x="54.6" y="236" text-anchor="middle">#1</text><text class="ax" x="160.4" y="236" text-anchor="middle">#6</text><text class="ax" x="287.4" y="236" text-anchor="middle">#12</text><text class="ax" x="414.4" y="236" text-anchor="middle">#18</text><text class="ax" x="541.4" y="236" text-anchor="middle">#24</text></svg></div>
    </div>
   </div>
   <div class="pn b-or" data-sec="2">
@@ -275,22 +279,9 @@ img{height:auto}
     <div class="card lift" style="--z:40px"><span class="n">8</span><small>Analista</small><h3>Impara</h3><p>Legge le visualizzazioni. I numeri diventano una lezione per il prossimo video.</p></div>
    </div>
   </div>
-  <div class="pn b-or" data-sec="2">
-   <div class="row">
-    <img class="shot lift" style="--z:0" src="/img/app-desktop.webp" alt="Screenshot dell&#x27;app desktop Neesmo per Claude Code" width="1600" height="1000" decoding="async" fetchpriority="low">
-    <div><h3 class="h3x" style="margin-bottom:10px;font-size:clamp(28px,3vw,40px)">L'ultima parola è tua.</h3><p style="font-size:20px;line-height:1.4">Niente viene pubblicato senza il tuo OK.</p></div>
-   </div>
-  </div>
   <div class="pn b-gr" data-sec="3" id="studios">
    <h2 class="ttl">Studi<span class="vh">: decine di stili video pronti</span></h2>
    <p class="lead mut">Oltre 100 studi pronti. Scegli uno stile, la troupe gira così.</p>
-  </div>
-  <div class="pn b-gr" data-sec="3">
-   <h3 class="h3x">YouTube e Social.</h3>
-   <div class="two">
-    <div class="card lift" style="--z:30px"><h3>YouTube Studio</h3><p>Un agente del canale con un marketer, un produttore, un supervisore e un analista.</p><ul><li>Scrive, crea, controlla e programma i tuoi video</li><li>Avatar e banner disegnati nello stile che scegli</li><li>Impara dai numeri di ogni video</li></ul></div>
-    <div class="card lift" style="--z:50px"><h3>Socials Studio</h3><p>La stessa squadra per un solo account: ogni video va su Instagram Reels e Facebook Reels insieme. Snapchat Spotlight: pronto da pubblicare a mano.</p><ul><li>Scrive, crea, controlla e programma i tuoi post</li><li>Avatar disegnato nello stile che scegli</li><li>Impara dai numeri di ogni post</li></ul></div>
-   </div>
   </div>
   <div class="pn b-gr tp t0 gbp" data-sec="3">
    <h3 class="h3x ih"><span class="it">Studio Blender.<button type="button" class="gb-i" aria-label="Info sugli studio Blender" aria-describedby="tip-bl">i</button><em class="gb-tip" id="tip-bl" role="tooltip">Serve un computer con scheda grafica (GPU). Senza, uno short richiede molte ore.</em></span></h3>
@@ -317,11 +308,11 @@ img{height:auto}
   </div>
   <div class="pn b-gr tp t0" data-sec="3">
    <h3 class="h3x ih"><span class="it">Studi cinematografici.<button type="button" class="gb-i" aria-label="Info sugli studio cinematografici" aria-describedby="tip-ci">i</button><em class="gb-tip" id="tip-ci" role="tooltip">Non vuoi pagare un piano AI? Puoi:<br><b>•</b> Con una scheda grafica (GPU) abbastanza potente, Neesmo li gira sul tuo computer con modelli video AI locali.<br><b>•</b> Senza, Neesmo configura RunPod e li gira per te senza fatica, a una frazione del costo di un piano AI, da 0,50 € l'ora.</em></span></h3>
-   <p class="mut">Creati in Neesmo, girati con l'AI. Usa il tuo piano video AI. 20 stili.</p>
+   <p class="mut">Creati in Neesmo, girati con l'AI. Usa il tuo piano video AI. 22 stili.</p>
   </div>
   <div class="pn b-gr tp" data-sec="3">
    <div class="tiles">
-    <div class="tile lift" style="--z:40px"><img src="/img/styles/hf/cinematic-painterly.webp" alt="Stile video anime pittorico cinematografico" width="760" height="400" decoding="async" fetchpriority="low"><span>Cinematic Painterly</span></div>
+    <div class="tile lift" style="--z:40px"><img src="/img/styles/hf/photoreal-ant.webp" alt="Photorealism video studio style: a tiny person faces a giant ant" width="760" height="428" decoding="async" fetchpriority="low"><span>Photorealism</span></div>
     <div class="tile lift" style="--z:40px"><img src="/img/styles/hf/paper-cutout.webp" alt="Stile video carta ritagliata" width="760" height="400" decoding="async" fetchpriority="low"><span>Paper Cutout</span></div>
     <div class="tile lift" style="--z:40px"><img src="/img/styles/hf/chibi-pixel.webp" alt="Stile video animazione chibi in pixel art" width="760" height="400" decoding="async" fetchpriority="low"><span>Chibi animation</span></div>
     <div class="tile lift" style="--z:40px"><img src="/img/styles/hf/vinyl-toy.webp" alt="Stile video giocattolo in vinile" width="760" height="400" decoding="async" fetchpriority="low"><span>Vinyl Toy</span></div>
@@ -329,9 +320,9 @@ img{height:auto}
   </div>
   <div class="pn b-gr tp" data-sec="3">
    <div class="tiles">
-    <div class="tile lift" style="--z:40px"><img src="/img/styles/hf/ukiyo-e-print.webp" alt="Stile video stampa giapponese ukiyo-e" width="760" height="400" decoding="async" fetchpriority="low"><span>Ukiyo-e Woodblock</span></div>
-    <div class="tile lift" style="--z:40px"><img src="/img/styles/hf/rubber-hose.webp" alt="Stile video cartone anni Venti" width="760" height="400" decoding="async" fetchpriority="low"><span>Rubber Hose</span></div>
     <div class="tile lift" style="--z:40px"><img src="/img/styles/hf/clay-stop-motion.webp" alt="Stile video plastilina in stop-motion" width="760" height="400" decoding="async" fetchpriority="low"><span>Stop-Motion Clay</span></div>
+    <div class="tile lift" style="--z:40px"><img src="/img/styles/hf/rubber-hose.webp" alt="Stile video cartone anni Venti" width="760" height="400" decoding="async" fetchpriority="low"><span>Rubber Hose</span></div>
+    <div class="tile lift" style="--z:40px"><img src="/img/styles/hf/anime-wolf.webp" alt="Anime video studio style: a wolf lunges through a snowy forest" width="760" height="428" decoding="async" fetchpriority="low"><span>Anime</span></div>
     <div class="tile lift" style="--z:40px"><img src="/img/styles/hf/ps2-cinematic-v2.webp" alt="Stile video filmato di videogioco anni 2000" width="760" height="570" decoding="async" fetchpriority="low"><span>PS2 Game Cinematic</span></div>
    </div>
   </div>
@@ -411,7 +402,7 @@ img{height:auto}
    <div class="tiers">
     <div class="tier card lift" style="--z:20px"><h3>YouTube Studio</h3><p class="amt">€59</p><p>Video lunghi e Shorts per il tuo canale YouTube.</p><a class="buy" data-buy href="https://buy.stripe.com/fZu8wPgDbfiU6Xv9iY0Fi09">Compra ora</a></div>
     <div class="tier card best lift" style="--z:50px"><span class="tag">Più conveniente</span><h3>Entrambi gli studi</h3><p class="amt">€89<s>€118</s></p><p>YouTube e Socials insieme. Risparmi 29 €.</p><a class="buy" data-buy-both href="https://buy.stripe.com/7sYeVddqZ1s44Pnbr60Fi07">Compra ora</a></div>
-    <div class="tier card lift" style="--z:20px"><h3>Socials Studio</h3><p class="amt">€59</p><p>Ogni video va su Instagram e Facebook insieme. Snapchat Spotlight: pronto da pubblicare a mano.</p><a class="buy ghost" data-buy-ig href="https://buy.stripe.com/bJe4gz5Yx9YAepXdze0Fi08">Compra ora</a></div>
+    <div class="tier card lift" style="--z:20px"><h3>Socials Studio</h3><p class="amt">€59</p><p>Ogni video va su Instagram e Facebook insieme. Snapchat Spotlight: pronto da pubblicare a mano.</p><a class="buy" data-buy-ig href="https://buy.stripe.com/bJe4gz5Yx9YAepXdze0Fi08">Compra ora</a></div>
    </div>
    <p class="fine">Pagamento come ospite: email e carta, nessun account. Ogni aggiornamento gratis.</p>
    <!-- Social proof: when real videos made with Neesmo exist, add a "Made with Neesmo" panel here with 3 thumbnails linking to them. -->

@@ -1588,6 +1588,36 @@
    "source": "neesmo",
    "needs": "paid-video",
    "prompts": "neesmo-higgsfield/styles/charcoal.md"
+  },
+  {
+   "id": "hf-anime-wolf",
+   "name": "Anime",
+   "skill": "neesmo-higgsfield",
+   "look": "Cinematic hand-drawn anime: crisp ink lines, cel shading, painterly backgrounds, dynamic camera. Rendered with a paid AI video model (Higgsfield, Kling, Veo, Runway or any the owner has).",
+   "best_for": "animal tales, action, adventure, fantasy",
+   "preview": "styles/hf-anime-wolf.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo",
+   "needs": "paid-video",
+   "prompts": "neesmo-higgsfield/styles/anime-wolf.md"
+  },
+  {
+   "id": "hf-photoreal-ant",
+   "name": "Photorealism",
+   "skill": "neesmo-higgsfield",
+   "look": "Live-action photoreal footage: real lenses, real light, lifelike textures, handheld feel. Rendered with a paid AI video model (Higgsfield, Kling, Veo, Runway or any the owner has).",
+   "best_for": "nature, science, POV, survival, true stories",
+   "preview": "styles/hf-photoreal-ant.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo",
+   "needs": "paid-video",
+   "prompts": "neesmo-higgsfield/styles/photoreal-ant.md"
   }
  ]
 }
