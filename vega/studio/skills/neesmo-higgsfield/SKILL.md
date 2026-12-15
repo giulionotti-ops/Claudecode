@@ -5,7 +5,7 @@ description: Neesmo's cinematic paid-model studio looks (a still, then image-to-
 
 # Neesmo paid-model studios
 
-20 Neesmo studio looks for paid AI video models. They were tuned on Higgsfield, but any paid image + image-to-video model works. Each look has its own file in `styles/<id>.md`
+22 Neesmo studio looks for paid AI video models. They were tuned on Higgsfield, but any paid image + image-to-video model works. Each look has its own file in `styles/<id>.md`
 (the style id without the `hf-` prefix) holding four parts: still image prompt, negative prompt,
 animation prompt (Seedance 2.0) and model route.
 
