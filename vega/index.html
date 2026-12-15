@@ -821,6 +821,8 @@
   #dash .t-play.pick button:hover i, #dash .t-play.pick button:focus-visible i { transform: scale(1.08); }
   #dash .t-play.pick i { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: #14E2A1; color: #05261b; font: 300 46px/1 var(--sans); font-style: normal; margin-bottom: 8px; transition: transform .15s; box-shadow: 0 8px 26px color-mix(in srgb, #14E2A1 40%, transparent); }
   #dash .t-play.pick h3 { color: var(--ink); }
+  #dash #d-sheet-b button.main { background: #14E2A1; color: #05261b; border: 0; padding: 10px 22px; border-radius: 999px; font-weight: 600; margin-top: 10px; }
+  #dash #d-sheet-b textarea { margin-top: 8px; }
   #dash .t-stat { grid-row: span 2; background: color-mix(in srgb, var(--a) 78%, #fff 0%); color: #fff; border-color: transparent; display: flex; flex-direction: column; justify-content: space-between; }
   #dash .t-stat h3, #dash .t-stat small { color: #fff; } #dash .t-stat small { opacity: .85; }
   #dash .ring { position: relative; width: 104px; height: 104px; margin: 4px auto; }
@@ -2409,7 +2411,7 @@ $('#d-chatbtn').onclick = () => dOpenChat('');
 addEventListener('neesmo:warmdone', async e => { if (!dashChan || e.detail !== dashFor) return; dashChan.warmup_left = 0; dashRender();   // unblur at once
   const c = await api('/api/studio/channels/' + encodeURIComponent(e.detail)).then(x => x.json()).catch(() => null);
   if (c && e.detail === dashFor) { dashChan = c; dashKey = ''; dashRender(); } });
-$('#d-grid').addEventListener('click', e => { if (!e.target.closest('#d-pickstyle')) return; const id = dashFor; $('#dash').close(); window.studioKickoff?.(id); });
+$('#d-grid').addEventListener('click', e => { if (!e.target.closest('#d-pickstyle')) return; window.studioKickoff?.(dashFor); });
 $('#d-gear').onclick = async () => {
   if (!agCfg.agents.length) await loadAgentCfg();
   const i = (agCfg?.agents || []).findIndex(a => a.id === dashFor); if (i >= 0) openAgentEditor(i);
