@@ -42,7 +42,7 @@ body{height:var(--scrollH,900vh)}
 a{color:inherit;text-decoration:none}
 /* nav */
 .nav{position:fixed;inset:0 0 auto 0;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:14px 22px;font-size:14px;background:linear-gradient(#0B0806 40%,transparent)}
-.logo{font-family:Archivo;font-style:italic;font-weight:900;letter-spacing:.02em;font-size:20px;color:var(--or)}
+.logo{font-family:Archivo;font-style:italic;font-weight:900;letter-spacing:.02em;font-size:20px;color:var(--or);opacity:0;transition:opacity .25s}.logo.on{opacity:1}
 .buy{background:var(--or);color:#1a0f08;font-weight:600;border-radius:999px;padding:9px 16px;border:0;font:inherit;cursor:pointer}
 .buy:hover{filter:brightness(1.08)}
 a.buy{display:inline-block;text-decoration:none}
@@ -67,19 +67,27 @@ a.buy{display:inline-block;text-decoration:none}
 .stand{transform-origin:50% 100%;transform:rotateX(calc(-1*var(--tilt)));transform-style:preserve-3d}
 .lift{transform:translateZ(var(--z,40px))}
 .pn{background-image:linear-gradient(var(--top,#0000),#0000 50px),linear-gradient(#0000 calc(100% - 50px),var(--bot,#0000))}
-.hero{height:100vh;background:linear-gradient(transparent 55%,#3B2418),radial-gradient(120% 90% at 70% 40%,#3a2418,#17110E 70%);display:flex;align-items:flex-end;padding-bottom:max(40px,7vh)}
+.hero{height:100vh;background:linear-gradient(transparent 55%,#3B2418),radial-gradient(90% 80% at 50% 45%,#3a2418,#17110E 72%);--gx:5vw}
 .b-dk{background-color:#1d1511}
 .b-lean{background-color:#3B2418}.b-or{background-color:var(--or);color:#1a0f08}.b-or .mut{color:#1a0f08}
 .b-gr{background-color:#0d5a43}.b-cr{background-color:#EDE2D6;color:#1a0f08}.egg{position:absolute;left:0;right:0;top:100%;height:230px;overflow:hidden;pointer-events:none}.egg-in{position:absolute;left:50%;top:-6px;display:flex;flex-direction:column-reverse;align-items:center;transform:translate(-50%,-105%);transition:transform .7s cubic-bezier(.3,1.6,.5,1)}.egg.up .egg-in{transform:translate(-50%,0);transition-delay:.25s}.egg-say{font:900 italic 20px Archivo,sans-serif;color:#1a0f08;background:#EDE2D6;padding:6px 14px;border-radius:14px;margin-top:8px;opacity:0;transition:opacity .3s .9s}.egg.up .egg-say{opacity:1}.egg-eyes{animation:blink 4s infinite;transform-origin:60px 90px}.egg svg{transform-origin:50% 0}.egg.up svg{animation:swing 2.6s ease-in-out 1s infinite}@keyframes swing{50%{transform:rotate(5deg)}0%,100%{transform:rotate(-5deg)}}@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}@media (prefers-reduced-motion:reduce){.egg-in,.egg-say{transition:none}.egg-eyes,.egg.up svg{animation:none}}
-/* hero */
-.hero-in{display:grid;grid-template-columns:1.1fr .9fr;gap:4vw;align-items:center;width:100%}
+/* hero: big fading wordmark behind a full-height robot, small copy underneath */
+.mark,.fly{font-family:Archivo;font-style:italic;font-weight:900;line-height:.82;letter-spacing:-.02em;white-space:nowrap;color:transparent;-webkit-background-clip:text;background-clip:text;background-image:linear-gradient(rgba(243,233,223,.92) 8%,rgba(243,233,223,0) 96%);padding:0 .06em;user-select:none;pointer-events:none}
+.mark{position:absolute;left:0;right:0;top:12vh;text-align:center;width:max-content;margin:0 auto;font-size:20vw;animation:markIn 1.6s cubic-bezier(.2,.7,.2,1) both}
+@keyframes markIn{from{opacity:0;transform:translateY(24px)}}
+.fly{position:fixed;left:0;top:0;z-index:31;transform-origin:0 0;opacity:0;will-change:transform,opacity}
+.hero-bot{position:absolute;left:50%;bottom:0;-webkit-mask-image:linear-gradient(#000 76%,transparent 99%);mask-image:linear-gradient(#000 76%,transparent 99%);height:94vh;width:auto;max-width:none;transform:translateX(-50%);filter:drop-shadow(0 30px 50px rgba(0,0,0,.55));animation:botIn 1.4s .15s cubic-bezier(.2,.7,.2,1) both}
+@keyframes botIn{from{opacity:0;transform:translate(-50%,30px)}}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:32%;background:linear-gradient(rgba(59,36,24,0),#3B2418 88%);pointer-events:none}
+.hero-txt{position:absolute;left:var(--gx);bottom:max(36px,6vh);z-index:2;max-width:20em}
+.hero-txt h1{font-size:clamp(24px,2.3vw,34px);line-height:1.05}.hero-txt h1 em{color:var(--ink)}
+.hero-txt .kicker{margin:14px 0 18px}
+@media (prefers-reduced-motion:reduce){.mark,.hero-bot{animation:none}}
 .kicker{font:13px "Geist Mono";color:var(--green);letter-spacing:.08em;text-transform:uppercase;margin-bottom:18px}
 h1{font-family:Archivo;font-style:italic;font-weight:900;font-size:clamp(44px,6.6vw,92px);line-height:.95;letter-spacing:-.01em}h1 .nw{white-space:nowrap}.hero-in>div{min-width:0}
 h1 em{color:var(--or);font-style:inherit}
 .ctas{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .ctas .buy{padding:14px 22px;font-size:16px}
-.hero-img{position:relative;justify-self:center}
-.hero-img img{width:min(420px,34vw);display:block;filter:drop-shadow(0 30px 40px rgba(0,0,0,.6))}
 /* section titles */
 img{height:auto}
 .langs{display:flex;gap:12px;flex-wrap:wrap;flex-basis:100%;opacity:.75}.langs a[aria-current]{font-weight:700;opacity:1}
@@ -180,7 +188,7 @@ img{height:auto}
   .pn.gbp{padding-left:4vw;padding-right:4vw}.gbp .tile .gb-name{font-size:17px}.gbp .tile.gb .gb-foot{padding:12px 14px}
   .idx{display:none}
   .world{width:128vw}.pn{padding:28px 4vw}.pn.hero{padding-left:18vw;padding-right:18vw}.pn.last{padding-left:10vw;padding-right:10vw}
-  .hero-in,.row{grid-template-columns:1fr}.hero-img img{width:52vw}
+  .row{grid-template-columns:1fr}.pn.hero{padding:0;--gx:calc(14vw + 18px)}.hero .mark{top:22vh}.hero-bot{bottom:17vh;height:min(60vh,116vw)}.hero::after{height:48%}.hero-txt{right:var(--gx);bottom:56px}
   .grid,.steps,.boss,.two,.six{grid-template-columns:1fr}.boss>div:first-child{padding:0 3vw}.boss .ticks{padding:0 4vw 0 calc(18px + 4vw)}.boss img{width:min(86vw,520px)}.flow,.counts{grid-template-columns:repeat(2,1fr)}.counts b{font-size:40px}.tiles{grid-template-columns:repeat(2,1fr);gap:10px}.pn.tp{padding-top:5px;padding-bottom:5px}.pn.tp.t0{padding-top:28px}.pn.tp.tl{padding-bottom:28px}.tiles>.tile:only-child{grid-column:1/-1;width:auto;justify-self:stretch}.tiles>.tile:first-child:nth-last-child(2){grid-column:auto}.tile span{padding:7px 9px;font-size:12px}
 }
 </style>
@@ -194,21 +202,19 @@ img{height:auto}
 
 <nav class="idx" aria-label="Avsnitt"><a href="#top" data-go="0" class="on">Vad du får</a><a href="#lean" data-go="1">Få tokens</a><a href="#director" data-go="2">Regissör</a><a href="#studios" data-go="3">Studior</a><a href="#setup" data-go="4">Installation</a><a href="#price" data-go="5">Kassa</a></nav>
 
+<div class="fly" aria-hidden="true">NEESMO</div>
 <canvas class="bgc" id="bgc" aria-hidden="true"></canvas>
 <div class="stage">
  <div class="world" id="world">
   <div class="pn hero" data-sec="0">
-   <div class="hero-in">
-    <div>
+   <div class="mark" aria-hidden="true">NEESMO</div>
+   <img class="hero-bot" src="/img/robot-hero.webp" fetchpriority="high" alt="Neesmos regissörsrobot, en AI-regissör för Claude Code" width="771" height="900">
+   <div class="hero-txt">
      <h1>En regissör.<br><span class="nw">Färdiga studior.</span> <em class="nw">Färre tokens.</em></h1><script>(()=>{const h=document.currentScript.previousElementSibling,fit=()=>{h.style.fontSize="";const W=h.parentElement.clientWidth;let m=0;h.querySelectorAll(".nw").forEach(s=>m=Math.max(m,s.getBoundingClientRect().width));if(m>W)h.style.fontSize=parseFloat(getComputedStyle(h).fontSize)*W/m*.97+"px"};fit();document.fonts&&document.fonts.ready.then(fit);addEventListener("resize",fit)})()</script>
      <p class="kicker who">Neesmo för Claude Code</p>
      <div class="ctas">
       <a class="buy" data-buy href="https://buy.stripe.com/fZu8wPgDbfiU6Xv9iY0Fi09">Skaffa</a>
      </div>
-    </div>
-    <div class="hero-img">
-     <img src="/img/robot-hero.webp" fetchpriority="high" alt="Neesmos regissörsrobot, en AI-regissör för Claude Code" width="771" height="900">
-    </div>
    </div>
   </div>
   <div class="pn b-lean" data-sec="1" id="lean">
@@ -308,7 +314,7 @@ img{height:auto}
   </div>
   <div class="pn b-gr tp t0" data-sec="3">
    <h3 class="h3x ih"><span class="it">Filmstudior.<button type="button" class="gb-i" aria-label="Om filmstudiorna" aria-describedby="tip-ci">i</button><em class="gb-tip" id="tip-ci" role="tooltip">Vill du inte betala för en AI-plan? Du kan:<br><b>•</b> Med ett tillräckligt starkt grafikkort (GPU) filmar Neesmo dem på din dator med lokala AI-videomodeller.<br><b>•</b> Utan ett sätter Neesmo upp RunPod och filmar dem åt dig helt utan arbete, för en bråkdel av en AI-plans kostnad, från 0,50 € i timmen.</em></span></h3>
-   <p class="mut">Gjorda i Neesmo, filmade med AI. Använder din AI-videoplan. 22 looks.</p>
+   <p class="mut">Made in Neesmo, filmed with AI. Uses your AI video plan. 22 looks.</p>
   </div>
   <div class="pn b-gr tp" data-sec="3">
    <div class="tiles">
@@ -457,7 +463,23 @@ function measure(){
   floor.appendChild(frag);old.slice(n).forEach(x=>x.remove());return true;
 }
 const ang=(s,e)=>e*(FLOOR-(FLOOR-WALL)*(1-Math.exp(-Math.max(0,s)/BEND)));
-let cur=0,drawn=-1,dirty=true;const heroIn=document.querySelector('.hero-in');
+let cur=0,drawn=-1,dirty=true;
+// wordmark: fit the hero NEESMO to the screen width, then fly it up into the top-left logo while you scroll
+const mark=document.querySelector('.mark'),fly=document.querySelector('.fly'),logo=document.querySelector('.nav .logo');let R0=null;
+function fitMark(){mark.style.fontSize='';const W=document.documentElement.clientWidth||innerWidth,w=mark.offsetWidth,f=parseFloat(getComputedStyle(mark).fontSize);
+  mark.style.fontSize=f*W*(W<760?.92:.9)/w+'px';fly.style.fontSize=mark.style.fontSize;R0=null}
+function flyMark(){
+  if(!R0&&cur<.5){const r=mark.getBoundingClientRect();if(r.width)R0=r}
+  const p=Math.min(1,Math.max(0,cur/(INTRO()*.6)));
+  mark.style.opacity=(1-Math.min(1,p/.2)).toFixed(3);logo.classList.toggle('on',p>=1||!R0);
+  if(!R0||p<=0||p>=1){fly.style.opacity=0;return}
+  const R1=logo.getBoundingClientRect(),k=1-Math.pow(1-p,3),s=1+(parseFloat(getComputedStyle(logo).fontSize)/parseFloat(getComputedStyle(fly).fontSize)-1)*k;
+  fly.style.transform=`translate(${(R0.left+(R1.left-R0.left)*k).toFixed(1)}px,${(R0.top+(R1.top-R0.top)*k).toFixed(1)}px) scale(${s.toFixed(4)})`;
+  const c=[243+(239-243)*k,233+(135-233)*k,223+(70-223)*k].map(Math.round).join(',');
+  fly.style.backgroundImage=`linear-gradient(rgba(${c},.92) 8%,rgba(${c},${k.toFixed(2)}) 96%)`;
+  fly.style.opacity=Math.min(1,p/.15).toFixed(3);
+}
+mark.addEventListener('animationend',()=>{R0=null;dirty=true});fitMark();document.fonts&&document.fonts.ready.then(()=>{fitMark();dirty=true});addEventListener('resize',()=>{fitMark();dirty=true});
 
 // background: wire 3D shapes of different sizes; nearer ones are bigger, brighter and move faster (depth)
 const bgc=document.getElementById('bgc'),g=bgc.getContext('2d'),RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -497,7 +519,7 @@ function frame(){
 }
 function draw(){
   drawn=cur;dirty=false;
-  shapes();
+  shapes();flyMark();
   const it=INTRO(),t=Math.min(1,cur/it),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
   const cam=Math.max(0,cur-it*0.5)*SPEED;
     // table of curve points every 8px of arc, from behind the camera to far ahead
