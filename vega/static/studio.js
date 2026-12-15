@@ -594,7 +594,9 @@ async function ytSeo(aid) {
   };
 }
 window.studioYtSeo = ytSeo;
-window.studioKickoff = id => openChd(id);   // dashboard "Pick your style" card
+window.studioKickoff = id => {   // dashboard "Pick your style" card: the style pick runs in the dashboard's own panel
+  const sh = $('#d-sheet'), el = $('#d-sheet-b'); sh.classList.remove('img'); el.hidden = false; el.innerHTML = '<small>Loading…</small>'; sh.hidden = false; kickoff(id, el, null);
+};
 
 // ---- connect an agent's accounts after it was made (from Settings › Channel), e.g. to switch from posting by hand to automatic
 async function connectLater(aid) {
@@ -655,7 +657,7 @@ loadAgents = async (...a) => { await _loadAgents(...a); await enhance(); };
 document.addEventListener('click', e => {
   const b = e.target.closest('.agent.chan'); if (!b || dragOn) return;
   e.stopImmediatePropagation(); e.preventDefault();
-  if (S.ch[b.dataset.id]?.kickoff) openChd(b.dataset.id); else openDash(b.dataset.id);   // kickoff first: the panel lives in the channel window
+  openDash(b.dataset.id);   // the dashboard is the one place for an agent; the style pick opens from its "Pick your style" card
 }, true);
 
 // "Get set up" card on the home screen: 5 steps, the first is already done. Hides at 5/5 or when dismissed.
@@ -672,8 +674,8 @@ async function setupCard() {
     { t: 'Install Neesmo', ok: true },
     { t: 'Add your license key', ok: ['licensed', 'owner'].includes(l.state), go: () => { if ($('#pop-s').hidden) $('#gear').click(); showTab('license'); } },
     { t: 'Connect your channel', ok: linked, go: () => window.studioNewAgent() },
-    { t: 'Make your own style or character', ok: localStorage.getItem('neesmo-own-style') === '1', go: () => first ? openChd(first) : window.studioNewAgent() },
-    { t: 'Make your first video', ok: made, go: () => first ? openChd(first) : window.studioNewAgent() }];
+    { t: 'Make your own style or character', ok: localStorage.getItem('neesmo-own-style') === '1', go: () => first ? openDash(first) : window.studioNewAgent() },
+    { t: 'Make your first video', ok: made, go: () => first ? openDash(first) : window.studioNewAgent() }];
   const n = steps.filter(x => x.ok).length;
   if (n === 5) { if (el) el.hidden = true; return; }
   if (!el) { document.body.insertAdjacentHTML('beforeend', '<aside id="setup-card" aria-label="Get set up"></aside>'); el = $('#setup-card'); }
@@ -746,7 +748,9 @@ async function kickoff(id, el, d0) {
   clearTimeout(S.kickT);
   let k; try { k = await G(chp(id) + '/kickoff'); } catch { return; }
   if (!el.isConnected) return;
-  if (k.done) { el.hidden = true; if (S.ch[id]) S.ch[id].kickoff = false; return openChd(id, true); }
+  if (k.done) { if (S.ch[id]) S.ch[id].kickoff = false;
+    if (el.id === 'd-sheet-b') { $('#d-sheet').hidden = true; return dispatchEvent(new CustomEvent('neesmo:warmdone', { detail: id })); }   // dashboard: close the panel, refresh
+    el.hidden = true; return openChd(id, true); }
   const yt = k.youtube, again = async (path, body) => { try { await J(chp(id) + path, body); } catch (x) { say(x.message, 'vega'); } kickoff(id, el, d0); };
   if (k.status === 'working') {
     el.innerHTML = `<h3>Neesmo is thinking about styles for you…</h3><small>This takes about a minute.</small>`;
