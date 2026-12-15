@@ -1156,7 +1156,14 @@ def _kickoff_view(aid: str) -> dict:
              "video": bool(styles.preview_path(o["id"]) and styles.preview_path(o["id"]).suffix == ".mp4"),
              "look": next((s["look"] for s in styles.catalog() if s["id"] == o["id"]), "")} for o in k.get("options") or []]
     return {"done": state.kickoff_done(aid), "warmup_done": state.warmup_done(aid), "topic": styles.topic_of(aid), "status": status,
-            "error": k.get("error"), "options": opts, "youtube": styles.is_youtube(aid), "long": k.get("long"), "short": k.get("short")}
+            "error": k.get("error"), "options": opts, "youtube": styles.is_youtube(aid), "long": k.get("long"), "short": k.get("short"),
+            "own": _own_view()}
+
+
+def _own_view() -> list[dict]:
+    from . import styles
+    return [{"id": s["id"], "name": s["name"], "look": s.get("look", ""),
+             "preview": f"/api/studio/styles/preview/{s['id']}" if styles.preview_path(s["id"]) else None} for s in styles.own_styles()]
 
 
 _suggest_lock = threading.Lock()
@@ -1226,6 +1233,53 @@ def kickoff_pick(aid: str, b: PickIn):
     except ValueError as e:
         raise HTTPException(400, str(e))
     return _kickoff_view(aid)
+
+
+class OwnPickIn(BaseModel):
+    style_id: str
+
+
+@router.post("/channels/{aid}/kickoff/own")
+def kickoff_own(aid: str, b: OwnPickIn):
+    """Use one of the owner's own cinematic styles for this channel (skips the 3 suggestions)."""
+    from . import styles
+    _kickoff_open(aid)
+    try:
+        styles.pick_own(aid, b.style_id)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return _kickoff_view(aid)
+
+
+@router.get("/styles/own")
+def own_list():
+    return {"styles": _own_view()}
+
+
+@router.post("/styles/own")
+async def own_add(name: str = Form(...), prompt: str = Form(...), image: UploadFile | None = None):
+    """Save a style of the owner's own: a name, the style prompt, and an optional example picture."""
+    from . import styles
+    data, ext = None, ".png"
+    if image is not None and image.filename:
+        data = await image.read()
+        if len(data) > 15_000_000:
+            raise HTTPException(400, "That picture is too big (15 MB at most).")
+        ext = Path(image.filename).suffix or ".png"
+    try:
+        s = styles.add_own(name, prompt, data, ext)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return {"style": s, "styles": _own_view()}
+
+
+@router.delete("/styles/own/{style_id}")
+def own_delete(style_id: str):
+    from . import styles
+    if not any(x["id"] == style_id for x in styles.own_styles()):
+        raise HTTPException(404, "no such style")
+    styles.delete_own(style_id)
+    return {"styles": _own_view()}
 
 
 @router.get("/styles/preview/{style_id}")

@@ -28,17 +28,79 @@ SHORT_RULE = "60 seconds or less, vertical 9:16 (1080x1920)"
 LONG_RULE = "8 to 15 minutes, horizontal 16:9 (1920x1080)"
 
 
-def catalog() -> list[dict]:
+OWN = state.DIR / "own-styles"   # the owner's own cinematic styles: live only on this computer, never shipped
+OWN_INDEX = OWN / "index.json"
+OWN_NEGATIVE = "NEGATIVE: text, watermark, logo, extra limbs, warped anatomy, extra fingers, blurry, low detail"
+
+
+def builtin() -> list[dict]:
     try:
         return [s for s in json.loads(CATALOG.read_text()).get("styles", []) if s.get("id")]
     except (OSError, ValueError):
         return []
 
 
+def own_styles() -> list[dict]:
+    try:
+        return [s for s in json.loads(OWN_INDEX.read_text()) if isinstance(s, dict) and s.get("id")]
+    except (OSError, ValueError):
+        return []
+
+
+def catalog() -> list[dict]:
+    return builtin() + own_styles()
+
+
 def preview_path(style_id: str) -> Path | None:
     s = next((x for x in catalog() if x["id"] == style_id), None)
-    p = (STATIC / s["preview"]).resolve() if s and s.get("preview") else None
-    return p if p and p.is_file() and STATIC.resolve() in p.parents else None
+    if not s or not s.get("preview"):
+        return None
+    root = OWN if s.get("source") == "own" else STATIC
+    p = (root / s["preview"]).resolve()
+    return p if p.is_file() and root.resolve() in p.parents else None
+
+
+def own_prompt_path(style_id: str) -> Path | None:
+    s = next((x for x in own_styles() if x["id"] == style_id), None)
+    p = (OWN / f"{style_id}.md") if s else None
+    return p if p and p.is_file() else None
+
+
+def add_own(name: str, prompt: str, image: bytes | None = None, ext: str = ".png") -> dict:
+    """Save one of the owner's own cinematic styles: the prompt becomes a neesmo-higgsfield look file."""
+    name, prompt = (name or "").strip()[:60], (prompt or "").strip()[:12000]
+    if not name or len(prompt) < 20:
+        raise ValueError("Give the style a name and paste a style prompt (a few sentences at least).")
+    slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:30] or "style"
+    have = {x["id"] for x in catalog()}
+    sid, n = f"hf-own-{slug}", 2
+    while sid in have:
+        sid, n = f"hf-own-{slug}-{n}", n + 1
+    OWN.mkdir(parents=True, exist_ok=True)
+    (OWN / f"{sid}.md").write_text(
+        f"# {name} (the owner's own style)\n\n### Still image prompt\n\n{prompt}\n\n"
+        "(Keep every style sentence above word for word. For each shot, add one SUBJECT line: who or what, the action, the place, the camera angle.)\n\n"
+        f"### Negative prompt\n\n{OWN_NEGATIVE}\n\n"
+        "### Animation prompt (Seedance 2.0)\n\nStart from the still as the first frame. Describe the motion and camera move for the shot in plain sentences, "
+        "then repeat the key style words from the still prompt so the look stays the same throughout.\n\n"
+        "### Model route\n\nSeedream 5 or GPT Image 2 for the still -> Seedance 2.0 (or Kling / Veo) for motion\n")
+    preview = None
+    if image:
+        ext = ext.lower() if ext.lower() in (".png", ".jpg", ".jpeg", ".webp") else ".png"
+        preview = f"{sid}{ext}"
+        (OWN / preview).write_bytes(image)
+    first = re.split(r"(?<=[.!?])\s", prompt.replace("\n", " "), maxsplit=1)[0][:220]
+    entry = {"id": sid, "name": name, "skill": "neesmo-higgsfield", "look": f"Your own style: {first}", "best_for": "whatever you made it for",
+             "preview": preview, "formats": ["short", "long"], "source": "own", "needs": "paid-video", "created": time.strftime("%Y-%m-%d")}
+    channel.write_json(OWN_INDEX, own_styles() + [entry])
+    return entry
+
+
+def delete_own(style_id: str) -> None:
+    left = [x for x in own_styles() if x["id"] != style_id]
+    for f in OWN.glob(f"{style_id}.*"):
+        f.unlink(missing_ok=True)
+    channel.write_json(OWN_INDEX, left)
 
 
 def is_youtube(aid: str) -> bool:
@@ -140,7 +202,7 @@ def format_line(aid: str, fmt: str) -> str:
 
 def _prompt(aid: str, k: dict) -> str:
     yt = is_youtube(aid)
-    cat = [{x: s[x] for x in ("id", "name", "look", "best_for") if s.get(x)} for s in catalog()
+    cat = [{x: s[x] for x in ("id", "name", "look", "best_for") if s.get(x)} for s in builtin()
            if ({"short", "long"} if yt else {"short"}) <= set(s.get("formats") or ["short"])]
     tail = ('"long": "what the long-form videos (8-15 min) on this channel are", '
             '"short": "what the shorts are and how they feed the long videos"' if yt else "")
@@ -164,7 +226,7 @@ def _parse(text: str, yt: bool) -> dict | None:
         d = json.loads(m.group(0))
     except ValueError:
         return None
-    ids = {s["id"] for s in catalog()}
+    ids = {s["id"] for s in builtin()}
     picks = []
     for p in d.get("picks") or []:
         if not isinstance(p, dict) or not isinstance(p.get("id"), str) or p["id"] not in ids or any(p["id"] == q["id"] for q in picks):
@@ -231,6 +293,18 @@ def _suggest(aid: str, others: bool) -> dict:
 
 # ---------------------------------------------------------------- pick (plain Python)
 
+def pick_own(aid: str, style_id: str) -> dict:
+    s = next((x for x in own_styles() if x["id"] == style_id), None)
+    if not s:
+        raise ValueError("that style is not one of yours")
+    yt = is_youtube(aid)
+    write(aid, status="ready", options=[{"id": s["id"], "name": s["name"], "why": "Your own style.", "hook": "",
+                                         "tone": "natural and restrained"}], youtube=yt,
+          long="Long videos that go deep on what the shorts proved popular." if yt else None,
+          short="Shorts that tease and point to the long videos." if yt else None)
+    return pick(aid, 0)
+
+
 def pick(aid: str, index: int) -> dict:
     k = read(aid)
     opts = k.get("options") or []
@@ -247,6 +321,10 @@ def pick(aid: str, index: int) -> dict:
     st = channel.read_json(p["style"], {})
     st.update(engine=s.get("skill") or DEFAULT_ENGINE, skill=s.get("skill") or DEFAULT_ENGINE, style_id=s["id"], style_name=o["name"], look=s["look"], voice_tone=o["tone"],
               art_style=s["id"])
+    own = own_prompt_path(s["id"]) if s.get("source") == "own" else None
+    if own:   # the owner's own look: the crew reads it from the agent folder, not from the skill's styles/
+        shutil.copy(own, p["n"] / "style-prompt.md")
+        st.update(prompts="neesmo/style-prompt.md")
     channel.write_json(p["style"], st)
     # strategy.json
     strat = {"formats": ["short", "long"] if yt else ["short"], "long_every": LONG_EVERY,
@@ -258,6 +336,9 @@ def pick(aid: str, index: int) -> dict:
     text = p["brief"].read_text() if p["brief"].exists() else "# Channel\n"
     text = _set_section(text, "What the owner asked", topic)
     text = _set_section(text, "Style", f"{o['name']} ({s['name']}, skill `{s.get('skill') or DEFAULT_ENGINE}`). {s['look']}\nWhy: {o['why']}\nVoice tone: {o['tone']}\nExample hook: {o['hook']}")
+    if own:
+        text = _set_section(text, "Style", f"{o['name']} (the owner's own cinematic style, skill `neesmo-higgsfield`). Use `neesmo/style-prompt.md` as the look file "
+                            "instead of the skill's styles/<id>.md, and keep its style sentences word for word.\nVoice tone: {o['tone']}")
     body = strategy_text(yt)
     if yt:
         body += f"\nLong videos: {strat.get('long')}\nShorts: {strat.get('short')}"
