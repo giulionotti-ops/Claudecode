@@ -17,7 +17,7 @@
 <link rel="alternate" hreflang="sv" href="https://neesmo.eu/sv/">
 <link rel="alternate" hreflang="x-default" href="https://neesmo.eu/">
 <meta property="og:locale" content="de_DE">
-<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="robots" content="noindex">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Neesmo">
 <meta property="og:url" content="https://neesmo.eu/de/">
@@ -34,52 +34,51 @@
 <link rel="preload" href="/fonts/geist-v5-gyByhwUxId8gMEwcGFU.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/archivo-v25-k3k8o8UDI-1M0wlSfdzyIEkpwTM29hr-8mTYIRyOSVz60_PG_HAotCdrD08.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>
 :root{--ink:#F3E9DF;--mut:rgba(243,233,223,.66);--or:#EF8746;--green:#14E2A1;--dark:#17110E;--esp:#2A1A12;--line:rgba(255,255,255,.14);--tilt:0deg}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:#0B0806;color:var(--ink);font-family:Geist,system-ui,sans-serif}
-body{height:var(--scrollH,900vh)}
+
 a{color:inherit;text-decoration:none}
 /* nav */
 .nav{position:fixed;inset:0 0 auto 0;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:14px 22px;font-size:14px;background:linear-gradient(#0B0806 40%,transparent)}
-.logo{font-family:Archivo;font-style:italic;font-weight:900;letter-spacing:.02em;font-size:20px;color:var(--or)}
+.logo{font-family:Archivo;font-style:italic;font-weight:900;letter-spacing:.02em;font-size:20px;color:var(--or);opacity:0;transition:opacity .25s}.logo.on{opacity:1}
 .buy{background:var(--or);color:#1a0f08;font-weight:600;border-radius:999px;padding:9px 16px;border:0;font:inherit;cursor:pointer}
 .buy:hover{filter:brightness(1.08)}
 a.buy{display:inline-block;text-decoration:none}
 /* side index like a chapter list */
-.idx{position:fixed;left:22px;top:50%;transform:translate(-14px,-50%);z-index:20;font:12px "Geist Mono";color:rgba(243,233,223,.45);display:grid;gap:4px;opacity:0;pointer-events:none;transition:opacity .4s,transform .4s}
+.idx{position:fixed;left:22px;top:50%;transform:translate(-14px,-50%);z-index:20;font:12px var(--mono);color:rgba(243,233,223,.45);display:grid;gap:4px;opacity:0;pointer-events:none;transition:opacity .4s,transform .4s}
 .idx.show{opacity:1;transform:translate(0,-50%);pointer-events:auto}
 .idx a{padding:4px 0;text-decoration:none;color:inherit;transition:color .3s}.idx a:hover{color:var(--ink)}.idx a.on{color:var(--ink)}
 .idx a.on::before{content:"\2192  "}
 /* wire shapes in the dark background, drawn on a canvas, parallax by depth */
 .bgc{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 /* language picker in the top bar */
-.lp{position:relative;margin-left:auto;margin-right:14px;font:13px "Geist Mono";color:var(--mut)}
+.lp{position:relative;margin-left:auto;margin-right:14px;font:13px var(--mono);color:var(--mut)}
 .lp summary{list-style:none;cursor:pointer;padding:8px 10px;border:1px solid rgba(243,233,223,.18);border-radius:999px}
 .lp summary::-webkit-details-marker{display:none}
 .lp .langs{position:absolute;right:0;top:calc(100% + 8px);display:grid;gap:2px;background:#16100c;border:1px solid rgba(243,233,223,.14);border-radius:12px;padding:8px;min-width:150px;flex-basis:auto;opacity:1}
 .lp .langs a{padding:6px 10px;border-radius:8px;color:var(--ink);text-decoration:none}.lp .langs a:hover{background:rgba(243,233,223,.08)}
-/* 3D stage */
-.stage{position:fixed;inset:0;perspective:1000px;perspective-origin:50% 8%;overflow:hidden}
-.world{position:absolute;left:50%;bottom:0;width:100vw;height:0;transform:translateX(-50%);transform-style:preserve-3d}
-.pn{position:absolute;left:0;right:0;bottom:0;padding:34px 5vw;transform-origin:50% 100%;transform-style:preserve-3d;will-change:transform}
-.floor{position:absolute;inset:0;transform-style:preserve-3d}.floor i{position:absolute;left:0;right:0;bottom:0;transform-origin:50% 100%}
-.stand{transform-origin:50% 100%;transform:rotateX(calc(-1*var(--tilt)));transform-style:preserve-3d}
-.lift{transform:translateZ(var(--z,40px))}
-.pn{background-image:linear-gradient(var(--top,#0000),#0000 50px),linear-gradient(#0000 calc(100% - 50px),var(--bot,#0000))}
-.hero{height:100vh;background:linear-gradient(transparent 55%,#3B2418),radial-gradient(120% 90% at 70% 40%,#3a2418,#17110E 70%);display:flex;align-items:flex-end;padding-bottom:max(40px,7vh)}
-.b-dk{background-color:#1d1511}
-.b-lean{background-color:#3B2418}.b-or{background-color:var(--or);color:#1a0f08}.b-or .mut{color:#1a0f08}
-.b-gr{background-color:#0d5a43}.b-cr{background-color:#EDE2D6;color:#1a0f08}.egg{position:absolute;left:0;right:0;top:100%;height:230px;overflow:hidden;pointer-events:none}.egg-in{position:absolute;left:50%;top:-6px;display:flex;flex-direction:column-reverse;align-items:center;transform:translate(-50%,-105%);transition:transform .7s cubic-bezier(.3,1.6,.5,1)}.egg.up .egg-in{transform:translate(-50%,0);transition-delay:.25s}.egg-say{font:900 italic 20px Archivo,sans-serif;color:#1a0f08;background:#EDE2D6;padding:6px 14px;border-radius:14px;margin-top:8px;opacity:0;transition:opacity .3s .9s}.egg.up .egg-say{opacity:1}.egg-eyes{animation:blink 4s infinite;transform-origin:60px 90px}.egg svg{transform-origin:50% 0}.egg.up svg{animation:swing 2.6s ease-in-out 1s infinite}@keyframes swing{50%{transform:rotate(5deg)}0%,100%{transform:rotate(-5deg)}}@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}@media (prefers-reduced-motion:reduce){.egg-in,.egg-say{transition:none}.egg-eyes,.egg.up svg{animation:none}}
-/* hero */
-.hero-in{display:grid;grid-template-columns:1.1fr .9fr;gap:4vw;align-items:center;width:100%}
-.kicker{font:13px "Geist Mono";color:var(--green);letter-spacing:.08em;text-transform:uppercase;margin-bottom:18px}
+.egg{position:absolute;left:0;right:0;top:100%;height:230px;overflow:hidden;pointer-events:none}.egg-in{position:absolute;left:50%;top:-6px;display:flex;flex-direction:column-reverse;align-items:center;transform:translate(-50%,-105%);transition:transform .7s cubic-bezier(.3,1.6,.5,1)}.egg.up .egg-in{transform:translate(-50%,0);transition-delay:.25s}.egg-say{font:900 italic 20px Archivo,sans-serif;color:#1a0f08;background:#EDE2D6;padding:6px 14px;border-radius:14px;margin-top:8px;opacity:0;transition:opacity .3s .9s}.egg.up .egg-say{opacity:1}.egg-eyes{animation:blink 4s infinite;transform-origin:60px 90px}.egg svg{transform-origin:50% 0}.egg.up svg{animation:swing 2.6s ease-in-out 1s infinite}@keyframes swing{50%{transform:rotate(5deg)}0%,100%{transform:rotate(-5deg)}}@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}@media (prefers-reduced-motion:reduce){.egg-in,.egg-say{transition:none}.egg-eyes,.egg.up svg{animation:none}}
+/* hero: big fading wordmark behind a full-height robot, small copy underneath */
+.mark,.fly{font-family:Archivo;font-style:italic;font-weight:900;line-height:.82;letter-spacing:-.02em;white-space:nowrap;color:transparent;-webkit-background-clip:text;background-clip:text;background-image:linear-gradient(90deg,rgba(243,233,223,.95) 10%,rgba(243,233,223,0) 92%);padding:0 .06em;user-select:none;pointer-events:none}
+.mark{position:relative;width:max-content;font-size:15vw;margin-left:-.06em;animation:markIn 1.6s cubic-bezier(.2,.7,.2,1) both}
+@keyframes markIn{from{opacity:0;transform:translateY(24px)}}
+.fly{position:fixed;left:0;top:0;z-index:31;transform-origin:0 0;opacity:0;will-change:transform,opacity}
+.hero-bot{position:absolute;right:3vw;bottom:0;z-index:1;-webkit-mask-image:linear-gradient(#000 76%,transparent 99%);mask-image:linear-gradient(#000 76%,transparent 99%);height:94vh;width:auto;max-width:none;animation:botIn 1.4s .15s cubic-bezier(.2,.7,.2,1) both}
+@keyframes botIn{from{opacity:0;transform:translateY(30px)}}
+.hero::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;opacity:var(--fo,1);background:linear-gradient(90deg,rgba(0,0,0,0) 58%,rgba(0,0,0,.55) 80%,#000 99%)}.hero::after{content:"";z-index:1;position:absolute;left:0;right:0;bottom:0;height:32%;background:linear-gradient(rgba(59,36,24,0),#3B2418 88%);pointer-events:none}
+.hero-txt{position:absolute;top:0;bottom:0;left:var(--gx);display:flex;flex-direction:column;justify-content:center;padding-top:40px}.hero-copy{position:relative;z-index:2;max-width:22em;margin-top:2.4vh}
+.hero-txt h1{font-size:clamp(28px,3vw,44px);line-height:1.04}.hero-txt h1 em{color:var(--ink)}
+.hero-txt .kicker{margin:14px 0 18px}
+@media (prefers-reduced-motion:reduce){.mark,.hero-bot{animation:none}}
+.kicker{font:13px var(--mono);color:var(--green);letter-spacing:.08em;text-transform:uppercase;margin-bottom:18px}
 h1{font-family:Archivo;font-style:italic;font-weight:900;font-size:clamp(44px,6.6vw,92px);line-height:.95;letter-spacing:-.01em}h1 .nw{white-space:nowrap}.hero-in>div{min-width:0}
 h1 em{color:var(--or);font-style:inherit}
 .ctas{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .ctas .buy{padding:14px 22px;font-size:16px}
-.hero-img{position:relative;justify-self:center}
-.hero-img img{width:min(420px,34vw);display:block;filter:drop-shadow(0 30px 40px rgba(0,0,0,.6))}
 /* section titles */
 img{height:auto}
 .langs{display:flex;gap:12px;flex-wrap:wrap;flex-basis:100%;opacity:.75}.langs a[aria-current]{font-weight:700;opacity:1}
@@ -91,7 +90,7 @@ img{height:auto}
 .card{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 30px 50px -20px rgba(0,0,0,.55)}
 .card h3{font-size:19px;margin-bottom:8px}
 .card p{font-size:14.5px;line-height:1.45;opacity:.8}
-.card .n{font:12px "Geist Mono";opacity:.6;display:block;margin-bottom:12px}
+.card .n{font:12px var(--mono);opacity:.6;display:block;margin-bottom:12px}
 .b-or .card{background:rgba(255,255,255,.28);border-color:rgba(0,0,0,.12)}
 .shot{border-radius:16px;width:100%;display:block;box-shadow:0 40px 60px -20px rgba(0,0,0,.6)}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
@@ -99,7 +98,7 @@ img{height:auto}
 .bar{height:16px;border-radius:9px;background:rgba(255,255,255,.1);position:relative;overflow:hidden}
 .bar i{position:absolute;inset:0 auto 0 0;background:var(--green);border-radius:9px}
 .bar.old i{background:#9b6a4c}
-.lbl{display:flex;justify-content:space-between;font:12px "Geist Mono";color:var(--mut)}
+.lbl{display:flex;justify-content:space-between;font:12px var(--mono);color:var(--mut)}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.pn.tp{padding-top:8px;padding-bottom:8px}.pn.tp.t0{padding-top:34px}.pn.tp.tl{padding-bottom:34px}.tiles>.tile:only-child{grid-column:2/span 2;width:calc(50% - 8px);justify-self:center}.tiles>.tile:first-child:nth-last-child(2){grid-column:2}
 .tile{border-radius:14px;overflow:hidden;background:#0a3a2c;box-shadow:0 26px 40px -18px rgba(0,0,0,.6)}
 .tile img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
@@ -133,20 +132,19 @@ img{height:auto}
 /* restored sections */
 .gbp .h3x{margin-bottom:14px}.h3x.ih .it{display:inline-flex;align-items:center;gap:12px;position:relative}.h3x.ih .gb-i{width:28px;height:28px;font-size:16px;flex:none;vertical-align:middle}.h3x.ih .gb-tip{top:calc(100% + 10px);bottom:auto;font-family:Geist,system-ui,sans-serif;font-style:normal;font-weight:400;font-size:14px;line-height:1.45;width:min(360px,80vw);letter-spacing:0}.it:hover .gb-tip,.it.show .gb-tip{opacity:1;transform:none}.it.show .gb-i{opacity:1;background:#f3b562;border-color:#f3b562;color:#1a0f08}
 #tipbox{position:fixed;left:0;top:0;z-index:1000;width:max-content;max-width:min(360px,86vw);padding:10px 13px;border-radius:10px;background:#1a0f08;color:#f6ecdf;font:400 14px/1.45 Geist,system-ui,sans-serif;box-shadow:0 14px 30px -10px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .2s}#tipbox.on{opacity:1}#tipbox::after{content:"";position:absolute;bottom:100%;left:var(--ax,20px);border:8px solid transparent;border-bottom-color:#1a0f08}.h3x.ih .gb-tip{visibility:hidden!important}
-.h3x.ih,.h3x.ih .it{transform-style:preserve-3d}.h3x.ih .gb-tip{top:calc(100% + 16px);bottom:auto;left:var(--tx,0px);transform:translate3d(0,-6px,48px);z-index:50}.h3x.ih .it:hover .gb-tip,.h3x.ih .it.show .gb-tip{transform:translate3d(0,0,48px)}.h3x.ih .gb-tip::after{content:"";position:absolute;bottom:100%;left:var(--ax,20px);border:8px solid transparent;border-bottom-color:#1a0f08}
 .gbp .tile.gb .gb-foot{padding:14px 20px}.gbp .tile .gb-name{font-size:20px}.gbp .gb-dots{gap:10px}.gbp .gb-dots button{width:13px;height:13px;border-radius:8px}.gbp .gb-dots button.on{width:42px}
 .h3x{font-family:Archivo;font-style:italic;font-weight:900;font-size:clamp(34px,4.4vw,60px);line-height:.95;margin-bottom:22px}
 .flow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;counter-reset:f}
 .flow .card{padding:16px}.flow .card h3{font-size:16px}.flow .card p{font-size:13px}
-.flow .card .n{display:inline}.b-or .flow .you{background:#0d9b6f;border-color:rgba(0,0,0,.12);color:#F3EDE6}.flow small{display:inline-block;margin:0 0 6px 8px;font:11px "Geist Mono";opacity:.6;text-transform:uppercase;letter-spacing:.08em}
+.flow .card .n{display:inline}.b-or .flow .you{background:#0d9b6f;border-color:rgba(0,0,0,.12);color:#F3EDE6}.flow small{display:inline-block;margin:0 0 6px 8px;font:11px var(--mono);opacity:.6;text-transform:uppercase;letter-spacing:.08em}
 .lessons{display:grid;gap:12px}
-.chart svg{width:100%;display:block;overflow:visible}.chart .cb{fill:rgba(26,15,8,.16)}.chart .cb.hot{fill:#0d9b6f}.chart .gl{stroke:rgba(26,15,8,.14);stroke-width:1;stroke-dasharray:3 4}.chart .gl.z{stroke-dasharray:none;stroke:rgba(26,15,8,.35)}.chart .ax{font:10.5px "Geist Mono";fill:rgba(26,15,8,.6)}.chart .dot{fill:#1a0f08}.chart .tagv rect{fill:#1a0f08}.chart .tagv text{font:600 10.5px "Geist Mono";fill:#F3E9DF}
+.chart svg{width:100%;display:block;overflow:visible}.chart .cb{fill:rgba(26,15,8,.07)}.chart .cb.hot{fill:#0d9b6f}.chart .gl{stroke:rgba(26,15,8,.14);stroke-width:1;stroke-dasharray:3 4}.chart .gl.z{stroke-dasharray:none;stroke:rgba(26,15,8,.35)}.chart .ax{font:10.5px var(--mono);fill:rgba(26,15,8,.6)}.chart .dot{fill:#1a0f08}.chart .tagv rect{fill:#1a0f08}.chart .tagv text{font:600 10.5px var(--mono);fill:#F3E9DF}
 .leanm{display:grid;gap:10px}.leanm .meter{padding:28px 32px;gap:16px}.leanm .bar{height:24px;border-radius:12px}.leanm .bar i{border-radius:12px}.leanm .lbl{font-size:13px}.leanm .disc{font-size:12px;line-height:1.4;opacity:.75}
 .tiers{margin-left:auto;margin-right:auto}
 @media (min-width:761px){.boss{grid-template-columns:1fr minmax(300px,420px);gap:56px}.boss .lead{max-width:none;font-size:clamp(19px,1.7vw,24px)}.boss .ticks{list-style:none;padding:0;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:28px}.boss .ticks li{background:rgba(255,255,255,.2);border:1px solid rgba(26,15,8,.12);border-radius:16px;padding:16px 18px;font-size:16px;box-shadow:0 20px 34px -18px rgba(0,0,0,.4)}.boss img{width:min(420px,100%)}}
 
 .chart .ln{fill:none;stroke:#1a0f08;stroke-width:2}
-.badge{font:11px "Geist Mono";opacity:.6}
+.badge{font:11px var(--mono);opacity:.6}
 .counts{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 .counts b{display:block;font-family:Archivo;font-style:italic;font-weight:900;font-size:56px;line-height:1}
 .counts span{font-size:14px;opacity:.8}
@@ -157,7 +155,7 @@ img{height:auto}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
 .two ul{margin-top:12px;padding-left:18px;font-size:14.5px;line-height:1.6;opacity:.85}
 .six{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.term{background:#0b0807;border:1px solid var(--line);border-radius:16px;padding:20px;font:13px/1.8 "Geist Mono"}
+.term{background:#0b0807;border:1px solid var(--line);border-radius:16px;padding:20px;font:13px/1.8 var(--mono)}
 .term .ok{color:#3ad19a;margin-right:10px}.term .dim{opacity:.55}.term small{display:block;margin-top:10px;font:12px/1.5 Inter,sans-serif;opacity:.7}
 /* checkout block */
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;}
@@ -170,19 +168,242 @@ img{height:auto}
 .tier .amt s{font-size:22px;opacity:.45;font-style:normal;font-weight:600;margin-left:6px}
 .tier .buy{margin-top:auto;text-align:center;min-height:48px}
 .tier.best{border:2px solid var(--or);box-shadow:0 18px 40px rgba(239,135,70,.25)}
-.tier .tag{position:absolute;top:-13px;left:20px;background:var(--or);color:#1a0f08;font:600 12px "Geist Mono";padding:4px 10px;border-radius:999px;letter-spacing:.04em}
+.tier .tag{position:absolute;top:-13px;left:20px;background:var(--or);color:#1a0f08;font:600 12px var(--mono);padding:4px 10px;border-radius:999px;letter-spacing:.04em}
 .b-cr .buy.ghost{background:transparent;border:2px solid #1a0f08;color:#1a0f08}
 .fine{font-size:14px;opacity:.7;margin-top:16px}
 @media (max-width:820px){.tiers{grid-template-columns:1fr;gap:16px}.tier{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 12px;padding:14px 16px}.tier h3{font-size:15px;margin:0}.tier .amt{grid-column:2;grid-row:1/3;font-size:34px}.tier .amt s{font-size:15px}.tier p:not(.amt){font-size:12.5px;line-height:1.35}.tier .buy{grid-column:1/-1;margin-top:8px;min-height:0;padding:10px;font-size:15px}}
 .ok{font-size:44px;color:#0d9b6f}
-.hint{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);font:12px "Geist Mono";color:var(--mut);z-index:20;transition:opacity .4s}
+.hint{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);font:12px var(--mono);color:var(--mut);z-index:20;transition:opacity .4s}
+/* ===== neo-swiss ===== */
+@font-face{font-family:ArchivoXC;font-weight:900;font-style:normal;font-display:swap;src:url(/fonts/archivo-extra-condensed-900.ttf) format('truetype')}
+@font-face{font-family:ArchivoC;font-weight:900;font-style:normal;font-display:swap;src:url(/fonts/archivo-condensed-900.ttf) format('truetype')}
+@font-face{font-family:ArchivoC;font-weight:800;font-style:normal;font-display:swap;src:url(/fonts/archivo-condensed-800.ttf) format('truetype')}
+:root{--mono:"IBM Plex Mono","Geist Mono",ui-monospace,Menlo,monospace;--m:6vw;--g:20px;--bk:#0B0806;--cc:#F3E9DF;--ccf:rgba(243,233,223,.64);--ccr:rgba(243,233,223,.38);
+--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1.5 0 0 0 -.25 1.5 0 0 0 -.25 1.5 0 0 0 -.25 0 0 0 0 .22'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+html{background:var(--bk)}
+main{position:relative}
+/* nav: flat black bar */
+.nav{background:var(--bk);border-bottom:1px solid rgba(243,233,223,.16);padding:12px var(--m)}
+.buy,a.buy{border-radius:0;font:600 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:11px 16px;color:#140a05}
+.lp{font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.08em}.lp summary{border-radius:0;border-color:rgba(243,233,223,.3)}.lp .langs{border-radius:0;text-transform:none}.lp .langs a{border-radius:0}
+.idx{left:auto;right:calc(var(--m) / 2 - 10px);transform:translate(14px,-50%);mix-blend-mode:difference;color:#fff;text-align:right;font-size:0}
+.idx.show{transform:translate(0,-50%)}
+.idx a{color:#fff;opacity:.8;font-size:0}.idx a::after{content:"0" attr(data-go);font:500 12px var(--mono);letter-spacing:.08em}.idx a.on{opacity:1}.idx a.on::before{content:none}.idx a.on::after{content:"0" attr(data-go) " \2190"}
+.hint{font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;left:var(--m);transform:none;bottom:22px;display:none}
+
+/* hero: pinned poster page, the sections slide over it */
+.hero{position:sticky;top:0;z-index:0;height:100vh;height:100svh;overflow:hidden;--gx:var(--m);background-color:var(--bk);
+ background-image:var(--grain),radial-gradient(62vw 72vh at 2% 112%,rgba(239,135,70,.62),rgba(194,58,30,.34) 46%,transparent 74%),radial-gradient(42vw 46vh at 100% -4%,rgba(194,58,30,.3),transparent 70%);background-blend-mode:overlay,normal,normal}
+.hero::after{height:30%;background:linear-gradient(rgba(11,8,6,0),var(--bk) 92%)}
+.hero-copy{max-width:none}
+.hero-txt h1{font-family:ArchivoC;font-weight:900;font-style:normal;text-transform:uppercase;font-size:clamp(40px,4.7vw,84px);line-height:.86;letter-spacing:0}
+.hero-txt h1 em{color:var(--or);text-shadow:0 2px 14px rgba(10,6,4,.75),0 0 34px rgba(10,6,4,.55)}
+.hero .kicker{font:500 12px var(--mono);letter-spacing:.14em;color:var(--or);margin:18px 0 20px}
+.ctas .buy{padding:15px 24px;font-size:13px}
+.hero-info{position:absolute;left:var(--m);right:var(--m);bottom:26px;z-index:3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:var(--g);font:500 12px/1.3 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--cc)}
+.hero-info div{border-top:1px solid var(--ccr);padding-top:9px}.hero-info div:nth-child(3){grid-column:3}.hero-info span{display:block;opacity:.6;margin-bottom:3px}
+
+/* sections = poster pages */
+.sec{position:relative;z-index:1;--c:var(--cc);--cf:var(--ccf);--rule:var(--ccr);--tt:var(--cc);color:var(--c);background-color:var(--bk);background-blend-mode:overlay,normal,normal,normal}
+.sec>.pn{position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--g);padding:clamp(44px,9vh,104px) var(--m);background:none}
+.sec>.pn>*{grid-column:1/-1;min-width:0}
+.sec>.pn.lb>*:not(.lab){grid-column:4/-1}
+.sec>.pn>.lab{grid-column:1/4;grid-row:1}
+.lab{font:500 12px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--c);padding-right:12px}
+.lab::before{content:"";display:block;height:2px;background:var(--c);margin-bottom:12px;transform:scaleX(var(--k2,1));transform-origin:0 50%}
+.mut{color:var(--cf)}
+.sec .lead{font-family:Geist,system-ui,sans-serif;font-size:clamp(17px,1.45vw,21px);line-height:1.4;max-width:30em;margin:0 0 14px}
+.sec p.mut:not(.lead){font-size:15px;margin-top:8px}
+
+.s1{--tt:var(--cc);background-image:var(--grain),radial-gradient(70vw 60vh at 100% 160vh,rgba(239,135,70,.28),transparent 70%),linear-gradient(180deg,var(--bk) 0,var(--bk) 26vh,#5e150c 46vh,#B3261A 68vh,#962016 130vh,#6b140c 75%,#3d0b06 100%)}
+.s2{--c:#1a0f08;--cf:rgba(26,15,8,.7);--rule:rgba(26,15,8,.5);--tt:#140a05;background-image:var(--grain),linear-gradient(180deg,var(--bk) 0,var(--bk) 33vh,#5c1a0e 49vh,#D9532A 63vh,#EF8746 76vh,#EF8746 calc(100% - 120vh),#F6C79C calc(100% - 40vh),#F4D8B6 100%)}
+.s3{--tt:var(--cc);background-image:var(--grain),radial-gradient(70vw 55vh at 100% 118vh,rgba(194,58,30,.5),transparent 70%),radial-gradient(60vw 50vh at 0 70%,rgba(94,21,12,.55),transparent 70%),linear-gradient(180deg,var(--bk) 0,#14090a 100%)}
+.s4{--c:#1a0f08;--cf:rgba(26,15,8,.7);--rule:rgba(26,15,8,.5);--tt:#140a05;background-image:var(--grain),linear-gradient(180deg,var(--bk) 0,var(--bk) 33vh,#4a1d12 49vh,#C9A98C 64vh,#EFE3D0 78vh,#EFE3D0 70%,#E8B79A 100%)}
+.s5{--tt:var(--cc);background-image:var(--grain),radial-gradient(60vw 60vh at 0 60%,rgba(239,135,70,.3),transparent 70%),linear-gradient(180deg,var(--bk) 0,var(--bk) 26vh,#6b160d 46vh,#C23A1E 68vh,#A62917 130vh,#7d1b0e 70%,#2a0805 100%)}
+
+/* cover page of each section */
+.cov{min-height:100vh;min-height:100svh;grid-template-rows:auto auto 1fr auto;padding-top:104px;padding-bottom:30px;color:var(--cc);--c:var(--cc);--cf:var(--ccf);--rule:var(--ccr)}
+.cov>.sk{grid-column:1/9;grid-row:1;align-self:start}
+.cov>.sn{grid-column:9/-1;grid-row:1;justify-self:end;font:500 clamp(84px,14vw,236px)/.78 var(--mono);letter-spacing:-.07em;margin-right:-.04em;color:var(--cc)}
+.cov>.lead{grid-column:1/7;grid-row:2;margin-top:34px}
+.cov>.lead+.lead{grid-row:3;margin-top:0}
+.cov>.info{grid-column:9/-1;grid-row:2 / span 2;align-self:start;margin-top:34px}
+.cov>.ttl{grid-column:1/-1;grid-row:4;align-self:end;justify-self:start}
+.sk{font:500 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--cc);margin:6px 0 0;gap:12px}
+.sk::before{width:34px}
+.ttl{font-family:ArchivoXC;font-weight:900;font-style:normal;text-transform:uppercase;font-size:22vw;line-height:.8;letter-spacing:-.005em;white-space:nowrap;color:var(--tt);text-shadow:none;margin:0;padding:0 0 .035em;position:relative;z-index:1}
+.info{font:500 12px/1.3 var(--mono);letter-spacing:.09em;text-transform:uppercase;margin:0}
+.info>div{display:grid;grid-template-columns:minmax(0,8.5em) 1fr;gap:12px;padding:9px 0;border-top:1px solid var(--rule)}
+.info>div:last-child{border-bottom:1px solid var(--rule)}.info dt{opacity:.62}.info dd{margin:0}
+
+/* headings */
+.sec .h3x{font-family:ArchivoC;font-weight:900;font-style:normal;text-transform:uppercase;font-size:clamp(40px,5.4vw,88px);line-height:.88;letter-spacing:0;margin-bottom:28px;padding-bottom:.04em;position:relative;z-index:1}
+.sec .h3x.ih .it{gap:16px}
+.sec .h3x:not(.ih){width:auto;max-width:none;-webkit-mask-image:none;mask-image:none}
+
+/* flat cards = ruled entries */
+.sec .card{background:none;border:0;border-top:2px solid var(--c);border-radius:0;box-shadow:none;padding:12px 0 0}
+.sec .card h3{font:800 clamp(24px,2.1vw,32px)/.92 ArchivoC;text-transform:uppercase;letter-spacing:0;margin-bottom:10px}
+.sec .card p{font-size:15px;line-height:1.45;opacity:.88}
+.sec .card .n{font:500 12px var(--mono);letter-spacing:.12em;opacity:.7;display:block;margin-bottom:16px}
+.sec .grid,.sec .steps,.sec .six,.sec .flow,.sec .counts,.sec .lessons{gap:34px var(--g)}
+.sec .lessons{gap:26px}
+.sec .flow{grid-template-columns:repeat(4,minmax(0,1fr))}
+.sec .flow .card .n{display:block}.sec .flow small{display:block;margin:0 0 10px;font:500 11px var(--mono);letter-spacing:.1em;opacity:.7}
+.sec .flow .you{background:#140a05;color:var(--cc);border-top-color:#140a05;padding:12px 14px 16px}
+.sec .counts b{font:900 clamp(72px,8.4vw,144px)/.8 ArchivoXC;font-style:normal;margin-bottom:16px;display:block}
+.sec .counts span{font:500 12px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;opacity:.85;display:block}
+.sec .lbl{font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--cf)}
+.sec .leanm .meter{padding:12px 0 0}.sec .leanm .meter.card{gap:14px}
+.sec .bar,.sec .leanm .bar{height:34px;border-radius:0;background:rgba(243,233,223,.16)}
+.sec .bar i,.sec .leanm .bar i{border-radius:0;background:var(--cc)}
+.sec .bar.old i{background:rgba(11,8,6,.55)}
+.sec .leanm .disc{font:500 11px/1.5 var(--mono);letter-spacing:.06em;text-transform:uppercase;opacity:.75}
+.badge{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;opacity:.65;display:block;margin-top:10px}
+.chart .cb.hot{fill:#140a05}.chart .cb{fill:rgba(26,15,8,.1)}.chart .ln{stroke:#B3261A;stroke-width:2.4}
+.chart .tagv rect{fill:#140a05}
+.sec .boss{grid-template-columns:minmax(0,1fr) minmax(240px,340px);gap:var(--g) 56px;align-items:start}
+.sec .boss .lead{max-width:none;font-size:clamp(18px,1.5vw,22px)}
+.sec .boss .ticks{list-style:none;padding:0;grid-template-columns:1fr;gap:0;margin-top:26px}
+.sec .boss .ticks li{background:none;border:0;border-top:1px solid var(--rule);border-radius:0;box-shadow:none;padding:13px 0;font-size:15px}
+.sec .boss img{border-radius:0;box-shadow:none;width:100%;margin:0}
+.sec .term{background:var(--bk);color:var(--cc);border:0;border-radius:0;padding:22px;font:500 13px/1.9 var(--mono)}
+.sec .term .ok{color:var(--or);font-size:inherit;margin-right:14px}.term small{font:400 12px/1.5 Geist,sans-serif}
+.sec .row{gap:var(--g) 28px;align-items:start}
+.sec .shot{border-radius:0;box-shadow:none}
+.sec .tiles{gap:var(--g)}
+.sec .tile{border-radius:0;background:none;box-shadow:none}
+.sec .tile img{aspect-ratio:4/3}
+.sec .tile span{font:500 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:10px 0 0}
+.sec .gb-car{border-radius:0}.sec .tiles>.tile.gb.gb{overflow:visible}
+.sec .tile .gb-name{font:900 clamp(24px,2.2vw,34px)/1 ArchivoC;text-transform:uppercase;letter-spacing:0;padding:0}.gbp .tile .gb-name{font-size:clamp(24px,2.2vw,34px)}
+.sec>.pn.tp{padding-top:calc(var(--g) / 2);padding-bottom:calc(var(--g) / 2)}.sec>.pn.tp.t0{padding-top:clamp(56px,9vh,104px)}.sec>.pn.tp.tl{padding-bottom:clamp(56px,10vh,120px)}
+.sec>.pn.tp.t0 .h3x{margin-bottom:22px}.sec>.pn.tp>p.mut{margin:-8px 0 0}
+/* checkout */
+.sec .tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--g);max-width:none;margin:0}
+.sec .tier{background:#F1E4D3;color:#140a05;border:0;padding:20px 20px 22px;min-height:300px;gap:12px}
+.sec .tier h3{font:800 clamp(24px,2vw,30px)/.92 ArchivoC;text-transform:uppercase}
+.sec .tier p{opacity:.85}
+.sec .tier .amt{font:900 clamp(72px,7.4vw,124px)/.82 ArchivoXC;font-style:normal;margin:20px 0 6px;opacity:1}
+.sec .tier .amt s{font:500 18px var(--mono);opacity:.5;margin-left:10px}
+.sec .tier.best{background:var(--or);border:0;box-shadow:none;padding-top:46px}
+.sec .tier .tag{top:0;left:0;border-radius:0;background:#140a05;color:var(--cc);font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:6px 10px}
+.sec .tier .buy,.sec .tier .buy:hover{background:#140a05;color:var(--cc);min-height:0;padding:15px}
+.fine{font:500 12px/1.5 var(--mono);letter-spacing:.06em;text-transform:uppercase;opacity:.85;margin-top:18px}
+.sec details.card{padding:16px 0 18px;margin:0!important}
+.sec details.card+details.card{border-top-width:1px}
+.sec details.card summary{list-style:none;cursor:pointer;font:600 clamp(17px,1.5vw,21px)/1.3 Geist,sans-serif!important;display:flex;justify-content:space-between;gap:20px}
+.sec details.card summary::-webkit-details-marker{display:none}
+.sec details.card summary::after{content:"+";font:500 22px/1 var(--mono)}.sec details.card[open] summary::after{content:"\2212"}
+.sec details.card p{max-width:42em;margin-top:12px!important}
+.sec>.pn.last{padding-top:40px;padding-bottom:270px}
+.egg{top:auto;bottom:0}
+.sec footer{font:500 12px/1.4 var(--mono)!important;letter-spacing:.08em;text-transform:uppercase;border-top:1px solid var(--rule)!important;margin-top:60px;column-gap:28px}
+.sec footer .langs{text-transform:none;letter-spacing:0}
+.egg-say{font:600 16px var(--mono);letter-spacing:.04em;border-radius:0}
+
 @media (max-width:760px){
-  .pn.gbp{padding-left:4vw;padding-right:4vw}.gbp .tile .gb-name{font-size:17px}.gbp .tile.gb .gb-foot{padding:12px 14px}
-  .idx{display:none}
-  .world{width:128vw}.pn{padding:28px 4vw}.pn.hero{padding-left:18vw;padding-right:18vw}.pn.last{padding-left:10vw;padding-right:10vw}
-  .hero-in,.row{grid-template-columns:1fr}.hero-img img{width:52vw}
-  .grid,.steps,.boss,.two,.six{grid-template-columns:1fr}.boss>div:first-child{padding:0 3vw}.boss .ticks{padding:0 4vw 0 calc(18px + 4vw)}.boss img{width:min(86vw,520px)}.flow,.counts{grid-template-columns:repeat(2,1fr)}.counts b{font-size:40px}.tiles{grid-template-columns:repeat(2,1fr);gap:10px}.pn.tp{padding-top:5px;padding-bottom:5px}.pn.tp.t0{padding-top:28px}.pn.tp.tl{padding-bottom:28px}.tiles>.tile:only-child{grid-column:1/-1;width:auto;justify-self:stretch}.tiles>.tile:first-child:nth-last-child(2){grid-column:auto}.tile span{padding:7px 9px;font-size:12px}
+ :root{--m:20px;--g:12px}
+ .idx{display:none}
+ .hero-bot{right:-30vw;height:min(58vh,118vw);margin:0}
+ .hero::before{background:linear-gradient(90deg,rgba(0,0,0,0) 48%,rgba(0,0,0,.6) 76%,#000 96%)}
+ .hero-txt{right:var(--gx);justify-content:flex-start;padding-top:14vh}.hero-txt h1{font-size:clamp(40px,12.5vw,60px)}
+ .hero-info{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:10px}.hero-info div:nth-child(3){grid-column:auto}.hero-info div:nth-child(4){display:none}
+ .sec>.pn{padding-top:44px;padding-bottom:44px}
+ .sec>.pn.lb>*:not(.lab){grid-column:1/-1}
+ .sec>.pn>.lab{grid-column:1/-1;grid-row:auto;margin-bottom:22px}
+ .cov{grid-template-rows:auto auto auto 1fr auto;padding-top:92px}
+ .cov>.sk{grid-column:1/8}
+ .cov>.sn{grid-column:7/-1;font-size:clamp(70px,26vw,120px)}
+ .cov>.lead,.cov>.lead+.lead{grid-column:1/-1;grid-row:auto;margin-top:26px}
+ .cov>.lead+.lead{margin-top:0}
+ .cov>.info{grid-column:1/-1;grid-row:auto;margin-top:24px}
+ .cov>.ttl{grid-row:5}
+ .sec .h3x{font-size:clamp(38px,12vw,54px)}
+ .sec .grid,.sec .steps,.sec .six,.sec .two,.sec .row,.sec .boss{grid-template-columns:minmax(0,1fr)}
+ .sec .flow,.sec .counts,.sec .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sec .flow,.sec .counts{gap:26px 12px}
+ .sec .tiles{gap:12px}.tiles>.tile:only-child{grid-column:1/-1;width:auto;justify-self:stretch}.tiles>.tile:first-child:nth-last-child(2){grid-column:auto}
+ .sec .counts b{font-size:clamp(64px,22vw,96px)}
+ .sec .boss img{max-width:300px}
+ .sec .tiers{grid-template-columns:1fr;gap:12px}
+ .sec .tier{display:grid;grid-template-columns:1fr auto;align-items:start;gap:4px 14px;padding:18px 16px;min-height:0}.sec .tier h3{font-size:24px;margin:0}.sec .tier .amt{grid-column:2;grid-row:1/3;font-size:64px;margin:0;text-align:right}.sec .tier .amt s{display:block;margin:4px 0 0;font-size:13px}.sec .tier p:not(.amt){font-size:13.5px;line-height:1.35}.sec .tier .buy{grid-column:1/-1;margin-top:10px;min-height:0;padding:14px;text-align:center}
+ .sec .term{padding:18px}.term small{padding:0}
+ .sec>.pn.last{padding-bottom:260px}
+ .sec footer{gap:12px 20px}
 }
+@media (prefers-reduced-motion:reduce){.ttl{clip-path:none!important}}
+.sec .gb-foot{padding:12px 0}.ttl{margin-left:-.035em}
+@media (max-width:760px){.sec .gb-foot{flex-wrap:wrap}.gb-dots{gap:6px}.gb-dots button.on{width:24px}.cov>.sn{margin-right:0}.sec .tile .gb-name,.gbp .tile .gb-name{font-size:24px}}
+/* kicker, wipe, bits from the old motion layer */
+.sk{position:relative;z-index:1;display:flex;align-items:center;min-height:1.2em}
+.sk::before{content:"";height:2px;background:currentColor;opacity:.7;transform-origin:0 50%;transform:scaleX(var(--k,1))}.sk i{font-style:normal;opacity:.8}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ttl,.sec .h3x:not(.ih){--w:1;clip-path:inset(-.1em calc((1 - var(--w))*100%) -.1em -.05em)}
+.bar i{will-change:transform}
+.sec .lead{position:relative;z-index:1}
+
+/* ===== v2: soft, rounded, original palette, faint grain ===== */
+:root{--or:#EF8746;--green:#14E2A1;--bk:#0B0806;--dk:#17110E;--br:#3B2418;--br2:#3a2418;--gr:#0d5a43;--cr:#EDE2D6}
+.nav{border-bottom:0;background:linear-gradient(#0B0806 55%,transparent)}
+.buy,a.buy{border-radius:999px;background:var(--or)}
+.lp summary,.lp .langs,.lp .langs a{border-radius:999px}.lp .langs{border-radius:16px}.lp .langs a{border-radius:10px}
+.hero{background-image:var(--grain),radial-gradient(62vw 72vh at 2% 112%,rgba(239,135,70,.34),rgba(120,70,30,.18) 48%,transparent 74%),radial-gradient(70vw 70vh at 50% 40%,#2a1a12,transparent 80%)}
+.hero-info div{border-top:0;padding-top:0}
+.hero .kicker,.sk{color:var(--green)}
+.sk::before{height:2px;border-radius:2px;width:26px}
+.s1{background-image:var(--grain),radial-gradient(60vw 50vh at 100% 150vh,rgba(239,135,70,.16),transparent 70%),linear-gradient(180deg,var(--bk) 0,#17110E 22vh,#3B2418 60vh,#3B2418 78%,#4a2d1b 100%)}
+.s2{background-image:var(--grain),linear-gradient(180deg,#4a2d1b 0,#3B2418 24vh,#8a4a24 46vh,#EF8746 72vh,#EF8746 calc(100% - 90vh),#e07c3c 100%)}
+.s3{background-image:var(--grain),radial-gradient(60vw 50vh at 100% 110vh,rgba(20,226,161,.12),transparent 70%),linear-gradient(180deg,#e07c3c 0,#6b3a1c 22vh,#1b3a2c 46vh,#0d5a43 74vh,#0d5a43 80%,#12382b 100%)}
+.s4{--c:#1a0f08;--cf:rgba(26,15,8,.7);--rule:rgba(26,15,8,.2);--tt:#1a0f08;background-image:var(--grain),linear-gradient(180deg,#12382b 0,#17110E 20vh,#6a5a4a 46vh,#EDE2D6 74vh,#EDE2D6 100%)}
+.s5{background-image:var(--grain),radial-gradient(60vw 50vh at 0 60%,rgba(239,135,70,.14),transparent 70%),linear-gradient(180deg,#EDE2D6 0,#a89684 16vh,#3B2418 44vh,#17110E 70vh,#17110E 100%)}
+.cov{min-height:84vh;min-height:84svh;padding-top:96px}
+.cov>.sn{font-size:clamp(64px,9vw,150px);opacity:.9}
+.cov>.lead{margin-top:26px}
+.info{font-size:11.5px}
+.info>div{border:0!important;padding:6px 0;background:none}
+.info>div:first-child{padding-top:0}
+.lab::before{width:26px;height:2px;border-radius:2px;opacity:.8}
+.sec .h3x{font-size:clamp(34px,4vw,64px);line-height:.92;margin-bottom:22px}
+.sec>.pn{padding-top:clamp(36px,7vh,80px);padding-bottom:clamp(36px,7vh,80px)}
+/* cards: soft rounded tints */
+.sec .card{border-top:0;border-radius:18px;background:rgba(243,233,223,.07);padding:18px 18px 20px}
+.s2 .card,.s4 .card{background:rgba(26,15,8,.07)}
+.sec .card h3{font-size:clamp(22px,1.8vw,28px)}
+.sec .flow .you{background:#17110E;border-radius:18px;padding:18px}
+.sec details.card{padding:6px 18px;margin:0 0 10px!important;border-radius:18px}
+.sec details.card+details.card{border-top-width:0}
+.sec details.card summary{padding:12px 0}
+.sec .counts{gap:28px var(--g)}
+.sec .counts b{font-size:clamp(56px,6.4vw,108px)}
+.sec .bar,.sec .leanm .bar{border-radius:12px}.sec .bar i,.sec .leanm .bar i{border-radius:12px}
+.sec .leanm .meter{padding:0}
+.sec .boss img,.sec .shot,.sec .tile img,.sec .tile{border-radius:18px}
+.sec .tile{overflow:hidden}
+.sec .boss .ticks li{border:0;padding:9px 0}
+.sec .term{border-radius:18px}
+.sec .tier{border-radius:22px;box-shadow:0 14px 36px rgba(0,0,0,.25)}
+.sec .tier.best{box-shadow:0 18px 40px rgba(239,135,70,.28)}
+.sec .tier .tag{top:-12px;left:20px;border-radius:999px;background:var(--or);color:#1a0f08;padding:5px 12px}
+.sec .tier.best{padding-top:22px}
+.sec .tier .buy,.sec .tier .buy:hover{border-radius:999px}
+.sec footer{border-top:0!important;margin-top:36px}
+.egg-say{border-radius:14px}
+.chart .ln{stroke:#EF8746}
+.sec>.pn.last{padding-bottom:240px}
+@media (max-width:760px){
+ .cov{min-height:0;padding-top:86px;padding-bottom:26px}
+ .cov>.sn{font-size:clamp(60px,20vw,92px)}
+ .sec .h3x{font-size:clamp(32px,10vw,44px)}
+ .sec .card{padding:16px}
+ .sec .counts b{font-size:clamp(52px,17vw,80px)}
+ .sec .tier.best{padding-top:20px}
+ .sec .tier .tag{top:-12px}
+}
+.s4{background-image:var(--grain),linear-gradient(180deg,#12382b 0,#17110E 20vh,#6a5a4a 46vh,#EDE2D6 74vh,#EDE2D6 calc(100% - 520px),#c9b29a calc(100% - 300px),#3B2418 100%)}
+.s5{background-image:var(--grain),radial-gradient(60vw 50vh at 0 60%,rgba(239,135,70,.14),transparent 70%),linear-gradient(180deg,#3B2418 0,#2a1a12 30vh,#17110E 60vh,#17110E 100%)}
+@media (max-width:760px){.sec>.pn{padding-top:30px;padding-bottom:30px}.sec>.pn.tp{padding-top:10px;padding-bottom:10px}}
+
 </style>
 </head>
 <body>
@@ -194,28 +415,31 @@ img{height:auto}
 
 <nav class="idx" aria-label="Abschnitte"><a href="#top" data-go="0" class="on">Was du bekommst</a><a href="#lean" data-go="1">Sparsame Tokens</a><a href="#director" data-go="2">Regisseur</a><a href="#studios" data-go="3">Studios</a><a href="#setup" data-go="4">Setup</a><a href="#price" data-go="5">Zur Kasse</a></nav>
 
-<canvas class="bgc" id="bgc" aria-hidden="true"></canvas>
-<div class="stage">
- <div class="world" id="world">
-  <div class="pn hero" data-sec="0">
-   <div class="hero-in">
-    <div>
+<div class="fly" aria-hidden="true">NEESMO</div>
+<main id="world">
+  <div class="hero" data-sec="0">
+   <img class="hero-bot" src="/img/robot-hero.webp" fetchpriority="high" alt="Der Neesmo-Regie-Roboter, ein KI-Video-Regisseur für Claude Code" width="771" height="900">
+   <div class="hero-txt">
+    <div class="mark" aria-hidden="true">NEESMO</div>
+    <div class="hero-copy">
      <h1>Ein Regisseur.<br><span class="nw">Fertige Studios.</span> <em class="nw">Weniger Tokens.</em></h1><script>(()=>{const h=document.currentScript.previousElementSibling,fit=()=>{h.style.fontSize="";const W=h.parentElement.clientWidth;let m=0;h.querySelectorAll(".nw").forEach(s=>m=Math.max(m,s.getBoundingClientRect().width));if(m>W)h.style.fontSize=parseFloat(getComputedStyle(h).fontSize)*W/m*.97+"px"};fit();document.fonts&&document.fonts.ready.then(fit);addEventListener("resize",fit)})()</script>
      <p class="kicker who">Neesmo für Claude Code</p>
      <div class="ctas">
       <a class="buy" data-buy href="https://buy.stripe.com/fZu8wPgDbfiU6Xv9iY0Fi09">Holen</a>
      </div>
     </div>
-    <div class="hero-img">
-     <img src="/img/robot-hero.webp" fetchpriority="high" alt="Der Neesmo-Regie-Roboter, ein KI-Video-Regisseur für Claude Code" width="771" height="900">
-    </div>
    </div>
+   <div class="hero-info"><div><span>Studio</span>Neesmo für Claude Code</div><div><span>Preis</span>€59 once</div><div><span>Includes</span>100+ video studios</div><div><span>Updates</span>Free, always</div></div>
   </div>
-  <div class="pn b-lean" data-sec="1" id="lean">
+  <section class="sec s1" data-sec="1" id="lean">
+  <div class="pn b-lean cov" data-sec="1">
+   <p class="sk">Sparsame Tokens</p><div class="sn" aria-hidden="true">01</div>
+   <dl class="info"><div><dt>Model</dt><dd>Right one per job</dd></div><div><dt>Replies</dt><dd>Short, no reports</dd></div><div><dt>Plain text</dt><dd>Free models</dd></div></dl>
    <h2 class="ttl">Schlank<span class="vh">: Claude Code, das weniger Tokens verwendet</span></h2>
    <p class="lead mut">Neesmo richtet Claude so ein, dass er möglichst wenige Tokens nutzt, damit dein Plan den ganzen Monat hält.</p>
   </div>
-  <div class="pn b-lean" data-sec="1">
+  <div class="pn lb b-lean" data-sec="1">
+   <p class="lab">Tokens, example</p>
    <div class="leanm">
     <div class="meter card lift" style="--z:70px">
      <div class="lbl"><span>Einfacher Claude Code</span><span>Beispiel</span></div><div class="bar old"><i style="width:100%"></i></div>
@@ -224,18 +448,24 @@ img{height:auto}
     <p class="mut disc">Nur zur Veranschaulichung. Echt Einsparungen hängen davon ab, wie du arbeitest.</p>
    </div>
   </div>
-  <div class="pn b-lean" data-sec="1">
+  <div class="pn lb b-lean" data-sec="1">
+   <p class="lab">Three rules</p>
    <div class="grid">
     <div class="card lift" style="--z:20px"><span class="n">01</span><h3>Passendes Modell pro Auftrag</h3><p>Opus plant und schreibt. Günstige Helfer suchen, rendern und erstellen Untertitel.</p></div>
     <div class="card lift" style="--z:50px"><span class="n">02</span><h3>Kurze Antworten</h3><p>Knackige Antworten und knapper Kontext. Keine langen Berichte, die du nie liest.</p></div>
     <div class="card lift" style="--z:30px"><span class="n">03</span><h3>Kostenlose Modelle für reinen Text</h3><p>Titel, Zusammenfassungen und Übersetzungen gehen zu kostenlosen Modellen, wenn es sicher ist.</p></div>
    </div>
   </div>
-  <div class="pn b-or" data-sec="2" id="director">
+  </section>
+  <section class="sec s2" data-sec="2" id="director">
+  <div class="pn b-or cov" data-sec="2">
+   <p class="sk">Regisseur</p><div class="sn" aria-hidden="true">02</div>
+   <dl class="info"><div><dt>Crew</dt><dd>5 agents</dd></div><div><dt>Video</dt><dd>7 steps</dd></div><div><dt>Watching</dt><dd>10 days</dd></div><div><dt>Approval</dt><dd>1 week</dd></div></dl>
    <h2 class="ttl">Regisseur<span class="vh">: ein KI-Video-Regisseur für YouTube und Instagram</span></h2>
    <p class="lead mut">Ein Regisseur für deine Videos. Er plant, übergibt Aufgaben an das Team und fragt dich, bevor etwas live geht.</p>
   </div>
-  <div class="pn b-or" data-sec="2">
+  <div class="pn lb b-or" data-sec="2">
+   <p class="lab">Approval</p>
    <div class="boss">
     <div>
      <h3 class="h3x">Bestätige einfach von deinem Handy.</h3>
@@ -245,7 +475,8 @@ img{height:auto}
     <img class="lift" style="--z:0" src="/img/app-phone-v3.webp" alt="Neesmo auf einem iPhone: der Ring und die Agentenkarten" width="780" height="1328" decoding="async" fetchpriority="low">
    </div>
   </div>
-  <div class="pn b-or" data-sec="2">
+  <div class="pn lb b-or" data-sec="2">
+   <p class="lab">In numbers</p>
    <div class="counts">
     <div class="card lift" style="--z:20px"><b>5</b><span>Agenten in der Crew jedes Kanals</span></div>
     <div class="card lift" style="--z:40px"><b>7</b><span>Schritte für jedes Video</span></div>
@@ -253,7 +484,8 @@ img{height:auto}
     <div class="card lift" style="--z:40px"><b>1</b><span>Woche, in der jedes Video auf dein OK wartet</span></div>
    </div>
   </div>
-  <div class="pn b-or" data-sec="2">
+  <div class="pn lb b-or" data-sec="2">
+   <p class="lab">Learning</p>
    <h3 class="h3x">Die Crew lernt, was funktioniert.</h3>
    <div class="row">
     <div class="lessons">
@@ -265,9 +497,10 @@ img{height:auto}
      <svg viewBox="0 0 560 246" role="img" aria-label="Example chart: views per video rising over 24 videos"><line class="gl z" x1="44" x2="552" y1="214.0" y2="214.0"/><text class="ax" x="36" y="218.0" text-anchor="end">0</text><line class="gl" x1="44" x2="552" y1="164.0" y2="164.0"/><text class="ax" x="36" y="168.0" text-anchor="end">10k</text><line class="gl" x1="44" x2="552" y1="114.0" y2="114.0"/><text class="ax" x="36" y="118.0" text-anchor="end">20k</text><line class="gl" x1="44" x2="552" y1="64.0" y2="64.0"/><text class="ax" x="36" y="68.0" text-anchor="end">30k</text><line class="gl" x1="44" x2="552" y1="14.0" y2="14.0"/><text class="ax" x="36" y="18.0" text-anchor="end">40k</text><rect class="cb" x="48.0" y="205.1" width="13.1" height="8.9" rx="2.5"/><rect class="cb" x="69.2" y="202.5" width="13.1" height="11.5" rx="2.5"/><rect class="cb" x="90.4" y="196.1" width="13.1" height="17.9" rx="2.5"/><rect class="cb" x="111.5" y="198.5" width="13.1" height="15.5" rx="2.5"/><rect class="cb" x="132.7" y="194.8" width="13.1" height="19.2" rx="2.5"/><rect class="cb" x="153.9" y="189.7" width="13.1" height="24.3" rx="2.5"/><rect class="cb" x="175.0" y="194.2" width="13.1" height="19.8" rx="2.5"/><rect class="cb" x="196.2" y="182.4" width="13.1" height="31.6" rx="2.5"/><rect class="cb" x="217.4" y="173.8" width="13.1" height="40.2" rx="2.5"/><rect class="cb" x="238.5" y="125.8" width="13.1" height="88.2" rx="2.5"/><rect class="cb" x="259.7" y="182.4" width="13.1" height="31.6" rx="2.5"/><rect class="cb" x="280.9" y="168.8" width="13.1" height="45.2" rx="2.5"/><rect class="cb" x="302.0" y="173.8" width="13.1" height="40.2" rx="2.5"/><rect class="cb" x="323.2" y="128.3" width="13.1" height="85.7" rx="2.5"/><rect class="cb" x="344.4" y="125.9" width="13.1" height="88.1" rx="2.5"/><rect class="cb" x="365.5" y="125.3" width="13.1" height="88.7" rx="2.5"/><rect class="cb" x="386.7" y="84.0" width="13.1" height="130.0" rx="2.5"/><rect class="cb" x="407.9" y="72.7" width="13.1" height="141.3" rx="2.5"/><rect class="cb" x="429.0" y="88.1" width="13.1" height="125.9" rx="2.5"/><rect class="cb" x="450.2" y="80.6" width="13.1" height="133.4" rx="2.5"/><rect class="cb" x="471.4" y="53.1" width="13.1" height="160.9" rx="2.5"/><rect class="cb" x="492.5" y="128.4" width="13.1" height="85.6" rx="2.5"/><rect class="cb" x="513.7" y="55.7" width="13.1" height="158.3" rx="2.5"/><rect class="cb hot" x="534.9" y="45.0" width="13.1" height="169.0" rx="2.5"/><path class="ln" d="M54.6 205.1 L75.8 203.8 L96.9 201.2 L118.1 200.6 L139.3 198.0 L160.4 194.8 L181.6 194.3 L202.8 190.3 L223.9 185.0 L245.1 169.1 L266.2 166.1 L287.4 162.7 L308.6 162.7 L329.8 163.3 L350.9 149.2 L372.1 138.3 L393.2 115.9 L414.4 102.0 L435.6 92.5 L456.8 81.4 L477.9 73.6 L499.1 87.6 L520.2 79.4 L541.4 70.5"/><circle class="dot" cx="541.4" cy="70.5" r="3.5"/><g class="tagv"><rect x="497.4" y="19.0" width="46" height="19" rx="9.5"/><text x="520.4" y="32.5" text-anchor="middle">33.8k</text></g><text class="ax" x="54.6" y="236" text-anchor="middle">#1</text><text class="ax" x="160.4" y="236" text-anchor="middle">#6</text><text class="ax" x="287.4" y="236" text-anchor="middle">#12</text><text class="ax" x="414.4" y="236" text-anchor="middle">#18</text><text class="ax" x="541.4" y="236" text-anchor="middle">#24</text></svg></div>
    </div>
   </div>
-  <div class="pn b-or" data-sec="2">
+  <div class="pn lb b-or" data-sec="2">
+   <p class="lab">The crew</p>
    <h3 class="h3x">Ein komplettes Kreativteam.</h3>
-   <p class="lead" style="margin:-6px 0 22px">Ein Video, gemacht wie ein Film. Jeder Schritt hat seinen Verantwortlichen.</p>
+   <p class="lead">Ein Video, gemacht wie ein Film. Jeder Schritt hat seinen Verantwortlichen.</p>
    <div class="flow">
     <div class="card lift" style="--z:20px"><span class="n">1</span><small>Vermarkter</small><h3>Idee</h3><p>Der Writers Room findet die nächste Idee für deinen Kanal.</p></div>
     <div class="card lift" style="--z:40px"><span class="n">2</span><small>Vermarkter</small><h3>Hook</h3><p>Mehrere Hooks und ein Titel. Der stärkste eröffnet das Video.</p></div>
@@ -279,7 +512,11 @@ img{height:auto}
     <div class="card lift" style="--z:40px"><span class="n">8</span><small>Analyst</small><h3>Lernen</h3><p>Liest die Aufrufe. Die Zahlen werden zur Lektion für das nächste Video.</p></div>
    </div>
   </div>
-  <div class="pn b-gr" data-sec="3" id="studios">
+  </section>
+  <section class="sec s3" data-sec="3" id="studios">
+  <div class="pn b-gr cov" data-sec="3">
+   <p class="sk">Studios</p><div class="sn" aria-hidden="true">03</div>
+   <dl class="info"><div><dt>Studios</dt><dd>100+</dd></div><div><dt>Blender</dt><dd>Needs a GPU</dd></div><div><dt>Cinematic</dt><dd>22 looks</dd></div><div><dt>Free</dt><dd>Built in</dd></div></dl>
    <h2 class="ttl">Studios<span class="vh">: Dutzende fertige Video-Styles</span></h2>
    <p class="lead mut">Über 100 fertige Studios. Wähle einen Look, die Crew dreht darin.</p>
   </div>
@@ -308,7 +545,7 @@ img{height:auto}
   </div>
   <div class="pn b-gr tp t0" data-sec="3">
    <h3 class="h3x ih"><span class="it">Kino-Studios.<button type="button" class="gb-i" aria-label="Über die Kino-Studios" aria-describedby="tip-ci">i</button><em class="gb-tip" id="tip-ci" role="tooltip">Du willst kein KI-Abo bezahlen? Du kannst:<br><b>•</b> Mit einer starken Grafikkarte (GPU) filmt Neesmo sie auf deinem Computer mit lokalen KI-Videomodellen.<br><b>•</b> Ohne richtet Neesmo RunPod ein und filmt sie für dich ganz ohne Aufwand, zu einem Bruchteil eines KI-Abos, ab 0,50 € pro Stunde.</em></span></h3>
-   <p class="mut">In Neesmo gemacht, mit KI gefilmt. Nutzt dein KI-Video-Abo. 22 Looks.</p>
+   <p class="mut">Made in Neesmo, filmed with AI. Uses your AI video plan. 22 looks.</p>
   </div>
   <div class="pn b-gr tp" data-sec="3">
    <div class="tiles">
@@ -370,11 +607,16 @@ img{height:auto}
     <div class="tile lift" style="--z:40px"><img src="/img/styles/lib/engraving.webp" alt="Gravur‑Illustrations‑Video‑Studio‑Stil" width="420" height="242" decoding="async" fetchpriority="low"><span>Kupferstich</span></div>
    </div>
   </div>
-  <div class="pn b-dk" data-sec="4" id="setup">
+  </section>
+  <section class="sec s4" data-sec="4" id="setup">
+  <div class="pn b-dk cov" data-sec="4">
+   <p class="sk">Setup</p><div class="sn" aria-hidden="true">04</div>
+   <dl class="info"><div><dt>01</dt><dd>Setup</dd></div><div><dt>02</dt><dd>Name und Aussehen</dd></div><div><dt>03</dt><dd>Ten days watching</dd></div><div><dt>04</dt><dd>Channel agent</dd></div><div><dt>05</dt><dd>Fresh session</dd></div><div><dt>06</dt><dd>Lernen und wiederholen</dd></div></dl>
    <h2 class="ttl">Setup<span class="vh">: von der Installation bis zum ersten Video</span></h2>
    <p class="lead mut">Von der Einrichtung bis zum ersten Video. Neesmo sagt dir in jedem Schritt, was zu tun ist.</p>
   </div>
-  <div class="pn b-dk" data-sec="4">
+  <div class="pn lb b-dk" data-sec="4">
+   <p class="lab">Install</p>
    <div class="row">
     <div class="term lift" style="--z:40px" role="img" aria-label="Der Installer gibt für jeden Teil &#x27;ok&#x27; aus">
      <div class="dim">$ ./install.sh</div><div><span class="ok">ok</span>tmux</div><div><span class="ok">ok</span>OmniRoute</div><div><span class="ok">ok</span>graphify</div><div><span class="ok">ok</span>claude-mem</div><div><span class="ok">ok</span>Höhlenmensch</div><div><span class="ok">ok</span>Marketing‑Fähigkeiten</div><div><span class="ok">ok</span>Video‑Fähigkeiten</div><div class="dim">Neesmo läuft</div>
@@ -383,7 +625,8 @@ img{height:auto}
     <img class="shot lift" style="--z:0" src="/img/app-styles2.webp" alt="Neesmo bietet drei Video‑Stile mit Poster‑Bildern, Hooks und Stimmen. Du wählst einen." width="1600" height="1349" decoding="async" fetchpriority="low">
    </div>
   </div>
-  <div class="pn b-dk" data-sec="4">
+  <div class="pn lb b-dk" data-sec="4">
+   <p class="lab">Six steps</p>
    <div class="six">
     <div class="card lift" style="--z:20px"><span class="n">01</span><h3>Setup</h3><p>Installiert alle kostenlosen Tools und Skills und hilft dir danach, GitHub und dein Konto zu verbinden.</p></div>
     <div class="card lift" style="--z:40px"><span class="n">02</span><h3>Name und Aussehen</h3><p>Wähle einen Namen. Neesmo zeichnet einen Avatar und ein Banner in mehreren Stilen; du wählst einen aus.</p></div>
@@ -393,12 +636,17 @@ img{height:auto}
     <div class="card lift" style="--z:60px"><span class="n">06</span><h3>Lernen und wiederholen</h3><p>Nach jedem Video notiert das Team, was besser laufen kann.</p></div>
    </div>
   </div>
-  <div class="pn b-cr" data-sec="5" id="price">
-   <h2 class="ttl" style="text-shadow:none">€59<span class="vh">, einmal kaufen, jedes Update kostenlos</span></h2>
+  </section>
+  <section class="sec s5" data-sec="5" id="price">
+  <div class="pn b-cr cov" data-sec="5">
+   <p class="sk">Zur Kasse</p><div class="sn" aria-hidden="true">05</div>
+   <dl class="info"><div><dt>Preis</dt><dd>€59 once</dd></div><div><dt>Beide Studios</dt><dd>€89</dd></div><div><dt>Updates</dt><dd>Free</dd></div><div><dt>Refund</dt><dd>14 days</dd></div></dl>
+   <h2 class="ttl">€59<span class="vh">, einmal kaufen, jedes Update kostenlos</span></h2>
    <p class="lead">Zwei Studios: YouTube und Socials. Je 59 €, oder beide für 89 €.</p>
    <p class="lead">Einmal zahlen, jedes Update gratis. Ein Video-Tool für 25 € im Monat kostet 300 € im Jahr; Neesmo kostet 59 €, einmalig.</p>
   </div>
-  <div class="pn b-cr" data-sec="5">
+  <div class="pn lb b-cr" data-sec="5">
+   <p class="lab">Preis</p>
    <div class="tiers">
     <div class="tier card lift" style="--z:20px"><h3>YouTube Studio</h3><p class="amt">€59</p><p>Lange Videos und Shorts für deinen YouTube-Kanal.</p><a class="buy" data-buy href="https://buy.stripe.com/fZu8wPgDbfiU6Xv9iY0Fi09">Jetzt kaufen</a></div>
     <div class="tier card best lift" style="--z:50px"><span class="tag">Bestes Angebot</span><h3>Beide Studios</h3><p class="amt">€89<s>€118</s></p><p>YouTube und Socials zusammen. Spare 29 €.</p><a class="buy" data-buy-both href="https://buy.stripe.com/7sYeVddqZ1s44Pnbr60Fi07">Jetzt kaufen</a></div>
@@ -407,144 +655,121 @@ img{height:auto}
    <p class="fine">Gast-Checkout: E-Mail und Karte, kein Konto. Jedes Update gratis.</p>
    <!-- Social proof: when real videos made with Neesmo exist, add a "Made with Neesmo" panel here with 3 thumbnails linking to them. -->
   </div>
-  <div class="pn b-cr" data-sec="5">
+  <div class="pn lb b-cr" data-sec="5">
+   <p class="lab">How it works</p>
    <div class="steps">
     <div class="card lift" style="--z:30px"><span class="n">1</span><h3>Als Gast bezahlen</h3><p>E‑Mail und Karte. Kein Passwort, kein Anmeldeformular.</p></div>
     <div class="card lift" style="--z:50px"><span class="n">2</span><h3>Hol dir deinen Schlüssel</h3><p>Download‑Link und Lizenzschlüssel kommen per E‑Mail.</p></div>
     <div class="card lift" style="--z:30px"><span class="n">3</span><h3>Konto danach</h3><p>Setze später ein Passwort, wenn du Updates an einem Ort möchtest.</p></div>
    </div>
   </div>
-  <div class="pn b-cr" data-sec="5" id="checkout"><h2 style="font-family:Archivo;font-style:italic;font-weight:900;font-size:44px;margin-bottom:18px">Fragen</h2><details class="card lift" style="--z:10px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">Brauche ich einen VPS für Neesmo?</summary><p style="margin-top:8px">Nein. Ein Heim-PC mit Linux funktioniert, genauso wie Windows über WSL. Agenten laufen nur, während das Gerät eingeschaltet ist. Wenn sie den ganzen Tag laufen sollen, passt ein kleiner VPS.</p></details><details class="card lift" style="--z:10px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">Ist die Claude-Nutzung bei Neesmo enthalten?</summary><p style="margin-top:8px">Nein. Neesmo läuft mit deinem Claude Code, angemeldet mit deinem eigenen Claude-Plan oder dein API-Key. Neesmo richtet es ein, damit so wenige Tokens wie möglich verbraucht werden.</p></details><details class="card lift" style="--z:10px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">Brauche ich ein Konto zum Kaufen?</summary><p style="margin-top:8px">Nein. Der Checkout läuft als Gast: E-Mail und Karte, kein Passwort. Dein Lizenzschlüssel erscheint direkt nach der Zahlung.</p></details><details class="card lift" style="--z:10px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">Wird es ohne meine Zustimmung posten?</summary><p style="margin-top:8px">Im ersten Werk nicht: Jedes Video wartet auf dein Okay. Danach fragt es, ob es von selbst planen darf, und du kannst Nein sagen.</p></details><details class="card lift" style="--z:10px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">Wie funktioniert der Lizenzcheck?</summary><p style="margin-top:8px">Dein eigener Computer prüft den Schlüssel, offline. Neesmo ruft nie nach Hause, um ihn zu prüfen.</p></details><details class="card lift" style="--z:10px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">Zahle ich für Updates erneut?</summary><p style="margin-top:8px">Nein. Einmal kaufen und jedes Update ist gratis.</p></details><details class="card lift" style="--z:10px;margin-bottom:12px"><summary style="cursor:pointer;font-weight:600">Was ist mit Rückgaben?</summary><p style="margin-top:8px">Volle Erstattung auf Anfrage innerhalb von 14 Tagen nach dem Kauf, ohne Grundangabe.</p></details></div>
+  <div class="pn lb b-cr" data-sec="5" id="checkout">
+   <p class="lab">FAQ</p><h2 class="h3x">Fragen</h2><details class="card"><summary>Brauche ich einen VPS für Neesmo?</summary><p style="margin-top:8px">Nein. Ein Heim-PC mit Linux funktioniert, genauso wie Windows über WSL. Agenten laufen nur, während das Gerät eingeschaltet ist. Wenn sie den ganzen Tag laufen sollen, passt ein kleiner VPS.</p></details><details class="card"><summary>Ist die Claude-Nutzung bei Neesmo enthalten?</summary><p style="margin-top:8px">Nein. Neesmo läuft mit deinem Claude Code, angemeldet mit deinem eigenen Claude-Plan oder dein API-Key. Neesmo richtet es ein, damit so wenige Tokens wie möglich verbraucht werden.</p></details><details class="card"><summary>Brauche ich ein Konto zum Kaufen?</summary><p style="margin-top:8px">Nein. Der Checkout läuft als Gast: E-Mail und Karte, kein Passwort. Dein Lizenzschlüssel erscheint direkt nach der Zahlung.</p></details><details class="card"><summary>Wird es ohne meine Zustimmung posten?</summary><p style="margin-top:8px">Im ersten Werk nicht: Jedes Video wartet auf dein Okay. Danach fragt es, ob es von selbst planen darf, und du kannst Nein sagen.</p></details><details class="card"><summary>Wie funktioniert der Lizenzcheck?</summary><p style="margin-top:8px">Dein eigener Computer prüft den Schlüssel, offline. Neesmo ruft nie nach Hause, um ihn zu prüfen.</p></details><details class="card"><summary>Zahle ich für Updates erneut?</summary><p style="margin-top:8px">Nein. Einmal kaufen und jedes Update ist gratis.</p></details><details class="card"><summary>Was ist mit Rückgaben?</summary><p style="margin-top:8px">Volle Erstattung auf Anfrage innerhalb von 14 Tagen nach dem Kauf, ohne Grundangabe.</p></details></div>
   <div class="pn b-cr last" data-sec="5"><div class="egg" aria-hidden="true"><div class="egg-in"><span class="egg-say">Das war's!</span><svg viewBox="0 0 120 160" width="120" height="160"><path d="M30 4V62M90 4V62" stroke="#1a0f08" stroke-width="12" stroke-linecap="round"/><path d="M30 4V62M90 4V62" stroke="#EF8A45" stroke-width="6" stroke-linecap="round"/><circle cx="30" cy="4" r="9" fill="#EF8A45" stroke="#1a0f08" stroke-width="3"/><circle cx="90" cy="4" r="9" fill="#EF8A45" stroke="#1a0f08" stroke-width="3"/><path d="M46 140l-4 14M74 140l4 14" stroke="#1a0f08" stroke-width="6" stroke-linecap="round"/><rect x="14" y="58" width="92" height="84" rx="16" fill="#EF8A45"/><g transform="rotate(-8 14 58)"><rect x="12" y="42" width="96" height="18" rx="4" fill="#EDE2D6"/><path d="M26 42l-10 18M46 42l-10 18M66 42l-10 18M86 42l-10 18M106 42l-10 18" stroke="#1a0f08" stroke-width="6"/></g><g class="egg-eyes"><circle cx="44" cy="90" r="11" fill="#fff"/><circle cx="76" cy="90" r="11" fill="#fff"/><circle cx="45" cy="88" r="5" fill="#1a0f08"/><circle cx="77" cy="88" r="5" fill="#1a0f08"/></g><path d="M44 112q16 16 32 0" stroke="#1a0f08" stroke-width="4" fill="#7a2d12" stroke-linecap="round"/></svg></div></div><footer style="display:flex;gap:22px;flex-wrap:wrap;font-size:14px;padding:20px 0;border-top:1px solid rgba(0,0,0,.15)"><a href="/privacy.html">Datenschutz</a><a href="/terms.html">AGB</a><a href="/refund.html">Rückerstattungen</a><nav class="langs" aria-label="Language" data-langs><a href="/" hreflang="en" lang="en">English</a><a href="/it/" hreflang="it" lang="it">Italiano</a><a href="/fr/" hreflang="fr" lang="fr">Français</a><a href="/de/" hreflang="de" lang="de" aria-current="page">Deutsch</a><a href="/es/" hreflang="es" lang="es">Español</a><a href="/pt/" hreflang="pt" lang="pt">Português</a><a href="/nl/" hreflang="nl" lang="nl">Nederlands</a><a href="/pl/" hreflang="pl" lang="pl">Polski</a><a href="/sv/" hreflang="sv" lang="sv">Svenska</a></nav><a href="mailto:assistance@neesmo.eu">assistance@neesmo.eu</a><span style="opacity:.6">© 2026 Neesmo</span></footer></div>
- </div>
-</div>
+  </section>
+</main>
 <p class="hint" id="hint">scrollen, um reinzufliegen ↓</p>
 
 
 <script>
-const egg=document.querySelector('.egg'),world=document.getElementById('world'),pns=[...world.children],idxNav=document.querySelector('.idx'),idx=[...idxNav.querySelectorAll('a')],hint=document.getElementById('hint');
-// floor under you (FLOOR deg), bending up into a wall on the horizon (WALL deg), like a quarter-pipe
-const END=()=>VH*0.4,FLOOR=74,WALL=6,BEND=innerWidth<760?520:1100,STRIP=innerWidth<760?24:16,INTRO=()=>VH*0.9,SPEED=1.2,D=Math.PI/180;
-// where the colour changes, both panels fade to the colour halfway between them
-for(let i=2;i<pns.length;i++){const c=[pns[i-1],pns[i]].map(p=>getComputedStyle(p).backgroundColor.match(/\d+/g).map(Number));
-  if(c[0]+''!==c[1]+''){const m=`rgb(${c[0].map((v,k)=>(v+c[1][k])>>1)})`;pns[i-1].style.setProperty('--bot',m);pns[i].style.setProperty('--top',m)}}
-let hs=[],cum=[],total=0,strips=[],VH=document.documentElement.clientHeight||innerHeight,VW=document.documentElement.clientWidth||innerWidth,key='';
-// floor lives in its own 3D layer, painted first: panels never depth-fight the curved floor (Safari flicker)
-const floor=document.createElement('div');floor.className='floor';{const fw=document.createElement('div');fw.className='world';fw.setAttribute('aria-hidden','true');fw.appendChild(floor);world.before(fw)}
-function measure(){
-  hs=pns.map(p=>p.offsetHeight);cum=[];let c=0;hs.forEach(h=>{cum.push(c);c+=h});total=c;
-  document.body.style.setProperty('--scrollH',(INTRO()*0.5+(total-hs[0]+END())/SPEED+VH)+'px');
-  // only rebuild the sheet when the layout really changed (rebuilding is what flickered)
-  const k=VW+':'+hs.join(',');if(k===key)return false;key=k;
-  // the sheet: thin strips that copy each panel's background, so the bend is smooth
-  const old=[...floor.children],frag=document.createDocumentFragment();let n=0;strips=[];
-  pns.forEach((p,i)=>{
-    p.style.background='';const cs=getComputedStyle(p),img=cs.backgroundImage,col=cs.backgroundColor;
-    p.style.background='none';
-    for(let off=0;off<hs[i];off+=STRIP){
-      const last=off+STRIP>=hs[i],ext=last&&i<pns.length-1?4:0;
-      const h=Math.min(STRIP+3,hs[i]-off)+ext,d=old[n++]||frag.appendChild(document.createElement('i'));
-      const y=hs[0]-cum[i]-off-h; // strip bottom sits at cam+y on the sheet: later panels start lower and rise as you scroll (last strip dips 4px into the panel below)
-      // the 4px that dips into the next panel is painted the fade colour, so the overlap matches both sides (it flashed as a line)
-      const L=img==='none'?[]:img.split(/,(?![^(]*\))(?=\s*(?:linear|radial|url|conic))/),B=p.style.getPropertyValue('--bot')||(/, 0\)$|transparent/.test(col)?'#3B2418':col);
-      if(ext)L.unshift(`linear-gradient(${B},${B})`);
-      d.style.cssText=`height:${h}px;background-image:${L.length?L.join(','):'none'};background-color:${col};`+
-        `background-size:${L.map((x,k)=>ext&&!k?`100% ${ext+1}px`:`100% ${hs[i]}px`).join(',')||'auto'};`+
-        `background-position:${L.map((x,k)=>ext&&!k?'0 100%':`0 ${-off}px`).join(',')||'0 0'};background-repeat:no-repeat`;d._v=undefined;d._tf=undefined;
-      strips.push({el:d,s0:y,h});
-    }
-  });
-  floor.appendChild(frag);old.slice(n).forEach(x=>x.remove());return true;
+const egg=document.querySelector('.egg'),world=document.getElementById('world'),idxNav=document.querySelector('.idx'),idx=[...idxNav.querySelectorAll('a')],hint=document.getElementById('hint');
+const INTRO=()=>VH*0.9;
+let VH=document.documentElement.clientHeight||innerHeight,VW=document.documentElement.clientWidth||innerWidth;
+const secs=[world.querySelector('.hero'),...world.querySelectorAll('.sec')];
+let cur=0,drawn=-1,dirty=true;
+// wordmark: fit the hero NEESMO to the screen width, then fly it up into the top-left logo while you scroll
+const mark=document.querySelector('.mark'),fly=document.querySelector('.fly'),logo=document.querySelector('.nav .logo'),heroP=document.querySelector('.hero');let R0=null;
+function fitMark(){mark.style.fontSize='';const W=document.documentElement.clientWidth||innerWidth,w=mark.offsetWidth,f=parseFloat(getComputedStyle(mark).fontSize);
+  mark.style.fontSize=f*W*(W<760?.86:.6)/w+'px';fly.style.fontSize=mark.style.fontSize;R0=null}
+function flyMark(){
+  if(!R0&&cur<.5){const r=mark.getBoundingClientRect();if(r.width)R0=r}
+  const p=Math.min(1,Math.max(0,cur/(INTRO()*.6)));
+  mark.style.opacity=(1-Math.min(1,p/.2)).toFixed(3);
+  {const q=Math.min(1,Math.max(0,cur/(INTRO()*.8)));heroP.style.setProperty('--fo',(1-q*q*(3-2*q)).toFixed(3))}logo.classList.toggle('on',p>=1||!R0);
+  if(!R0||p<=0||p>=1){fly.style.opacity=0;return}
+  const R1=logo.getBoundingClientRect(),k=1-Math.pow(1-p,3),s=1+(parseFloat(getComputedStyle(logo).fontSize)/parseFloat(getComputedStyle(fly).fontSize)-1)*k;
+  fly.style.transform=`translate(${(R0.left+(R1.left-R0.left)*k).toFixed(1)}px,${(R0.top+(R1.top-R0.top)*k).toFixed(1)}px) scale(${s.toFixed(4)})`;
+  const c=[243+(239-243)*k,233+(135-233)*k,223+(70-223)*k].map(Math.round).join(',');
+  fly.style.backgroundImage=`linear-gradient(90deg,rgba(${c},.95) 10%,rgba(${c},${k.toFixed(2)}) 92%)`;
+  fly.style.opacity=Math.min(1,p/.15).toFixed(3);
 }
-const ang=(s,e)=>e*(FLOOR-(FLOOR-WALL)*(1-Math.exp(-Math.max(0,s)/BEND)));
-let cur=0,drawn=-1,dirty=true;const heroIn=document.querySelector('.hero-in');
+mark.addEventListener('animationend',()=>{R0=null;dirty=true});fitMark();document.fonts&&document.fonts.ready.then(()=>{fitMark();dirty=true});addEventListener('resize',()=>{fitMark();dirty=true});
 
-// background: wire 3D shapes of different sizes; nearer ones are bigger, brighter and move faster (depth)
-const bgc=document.getElementById('bgc'),g=bgc.getContext('2d'),RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const P=(()=>{const c=[],o=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],t=[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]],ph=1.618;
-  for(const x of[-1,1])for(const y of[-1,1])for(const z of[-1,1])c.push([x,y,z]);
-  const ico=[];for(const a of[-1,1])for(const b of[-ph,ph])ico.push([0,a,b],[a,b,0],[b,0,a]);
-  const edges=(v,len)=>{const e=[];for(let i=0;i<v.length;i++)for(let j=i+1;j<v.length;j++){const d=Math.hypot(v[i][0]-v[j][0],v[i][1]-v[j][1],v[i][2]-v[j][2]);if(Math.abs(d-len)<.01)e.push([i,j])}return e};
-  const pr=[];for(let k=0;k<6;k++){const a=k*Math.PI/3;pr.push([Math.cos(a),-.9,Math.sin(a)],[Math.cos(a),.9,Math.sin(a)])}
-  const pe=[];for(let k=0;k<6;k++){const n=(k+1)%6;pe.push([2*k,2*n],[2*k+1,2*n+1],[2*k,2*k+1])}
-  return[{v:c,e:edges(c,2)},{v:o,e:edges(o,Math.SQRT2)},{v:t,e:edges(t,2*Math.SQRT2)},{v:ico,e:edges(ico,2)},{v:pr,e:pe},{v:c,e:edges(c,2)}]})();
-let SH=[],seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-for(let i=0;i<22;i++){const z=.15+rnd()*.85,side=rnd()*.3;SH.push({p:P[i%P.length],x:i%6===5?rnd():(i%2?side:1-side),y:rnd(),z,r:(14+z*70)*(i%5===0?1.6:1),
-  ax:rnd()*6,ay:rnd()*6,sp:(rnd()-.5)*.004,hot:i%4===1})}
-SH.sort((a,b)=>a.z-b.z);
-let BW=0,BH=0,DPR=1;
-function sizeBg(){DPR=Math.min(2,devicePixelRatio||1);BW=VW;BH=VH;bgc.width=BW*DPR;bgc.height=BH*DPR}
-function shapes(){
-  if(bgc.width!==Math.round(VW*Math.min(2,devicePixelRatio||1))||BH!==VH)sizeBg();
-  g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,BW,BH);g.lineJoin='round';
-  const span=BH+400,sc=Math.min(1.4,Math.max(.7,BW/1300));
-  for(const o of SH){
-    const y=((o.y*span-cur*o.z*.45)%span+span)%span-200,x=o.x*BW,R=o.r*sc;
-    if(y<-R*2||y>BH+R*2)continue;
-    const a=o.ax+(RM?0:cur*o.sp),b=o.ay+(RM?0:cur*o.sp*.7),ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
-    const q=o.p.v.map(([vx,vy,vz])=>{const y1=vy*ca-vz*sa,z1=vy*sa+vz*ca,x2=vx*cb+z1*sb,z2=-vx*sb+z1*cb,f=4/(4+z2*.5);return[x+x2*R*f,y+y1*R*f]});
-    g.strokeStyle=o.hot?`rgba(239,135,70,${(.18+o.z*.4).toFixed(2)})`:`rgba(243,233,223,${(.07+o.z*.25).toFixed(2)})`;
-    g.lineWidth=.6+o.z*.9;g.beginPath();
-    for(const[i,j]of o.p.e){g.moveTo(q[i][0],q[i][1]);g.lineTo(q[j][0],q[j][1])}
-    g.stroke();
+/* ---- flat poster layout: titles fit the grid width ---- */
+function fitTitles(){document.querySelectorAll('.ttl').forEach(t=>{t.style.fontSize='100px';const cs=getComputedStyle(t.parentElement),W=t.parentElement.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),w=t.getBoundingClientRect().width;
+  t.style.fontSize=Math.min(100*W/w,VH*(VW<760?.22:.42)).toFixed(1)+'px'})}
+
+/* ---- scroll motion, flat ---- */
+const clamp01=x=>Math.max(0,Math.min(1,x)),eo=x=>1-Math.pow(1-x,3),eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,MBL=innerWidth<=760,RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const items=[];
+const add=(el,kind,o)=>{if(el)items.push(Object.assign({el,kind,d:0,y:0,h:0,tmin:0},o))};
+const kids=(p,sel,kind,step,o)=>[...p.querySelectorAll(sel)].forEach((e,i)=>add(e,kind,Object.assign({d:Math.min(.42,i*(step||.08))},o)));
+secs.slice(1).forEach(sec=>{
+  sec.querySelectorAll('.sk').forEach(e=>add(e,'kick',{txt:e.textContent}));
+  sec.querySelectorAll('.sn').forEach(e=>add(e,'sn',{n:parseInt(e.textContent,10),t0:e.textContent}));
+  sec.querySelectorAll('.ttl').forEach(e=>add(e,'ttl'));
+  sec.querySelectorAll('.h3x').forEach(e=>add(e,e.classList.contains('ih')?'fade':'h3'));
+  sec.querySelectorAll('.lab').forEach(e=>add(e,'lab'));
+  sec.querySelectorAll('.lead,.mut.disc,.pn>p.mut,.fine').forEach(e=>add(e,'fade'));
+  sec.querySelectorAll('.info').forEach(info=>kids(info,':scope>div','row',.1));
+  sec.querySelectorAll('.grid,.flow,.six,.steps,.lessons,.tiers,.counts,.tiles').forEach(g=>kids(g,':scope>.card,:scope>.tile,:scope>.tier',MBL?'card':'card',.1,{}));
+  sec.querySelectorAll('.meter,.chart,.term,.shot,.pn>details.card').forEach(e=>add(e,'card'));
+  sec.querySelectorAll('.bar i').forEach(e=>add(e,'bar'));
+  sec.querySelectorAll('.counts b').forEach(e=>add(e,'num',{n:parseInt(e.textContent,10),t0:e.textContent}));
+  sec.querySelectorAll('.term>div').forEach((e,i)=>add(e,'tline',{d:i*.06}));
+  sec.querySelectorAll('.ticks li').forEach((e,i)=>add(e,'tline',{d:i*.12}));
+  sec.querySelectorAll('.boss>img').forEach(e=>add(e,'phone'));
+});
+// duplicates (a card inside both a grid and the list above) must animate once
+{const seen=new Set();for(let i=items.length-1;i>=0;i--){const k=items[i].el+items[i].kind;if(seen.has(items[i].el)&&items[i].kind==='card'){items.splice(i,1)}else seen.add(items[i].el)}}
+let docH=0;
+const yOf=e=>{let y=0;for(;e;e=e.offsetParent)y+=e.offsetTop;return y};
+function mOff(){docH=document.documentElement.scrollHeight;items.forEach(it=>{it.y=yOf(it.el);it.h=it.el.offsetHeight;it.tmin=it.y-(docH-VH)});secs.forEach(s=>s._y=yOf(s))}
+function motion(){
+  if(RM)return;
+  const F=VH*.96,N=VH*.58,rise=MBL?20:34;
+  for(const it of items){
+    const t=it.y-cur;
+    if(t>F+80&&!it.armed){} // far below: still computed (cheap)
+    const Ni=Math.min(F-VH*.12,Math.max(N,it.tmin+8)),raw=(F-t)/(F-Ni),r=clamp01((raw-it.d)/.5),k=eo(r),el=it.el;let v;
+    switch(it.kind){
+      case'ttl':{const w=-.3+1.3*eio(clamp01(raw/.85));v=w.toFixed(3);if(it.sv!==v){it.sv=v;el.style.setProperty('--w',w>=1?1:v)}break}
+      case'h3':{const w=-.2+1.2*eio(clamp01((raw-it.d)/.8));v=w.toFixed(3);if(it.sv!==v){it.sv=v;el.style.setProperty('--w',w>=1?1:v);el.style.translate=w>=1?'':`0 ${((1-clamp01(w))*18).toFixed(1)}px`}break}
+      case'fade':{v=k.toFixed(3);if(it.sv!==v){it.sv=v;el.style.opacity=r>=1?'':v;el.style.translate=r>=1?'':`0 ${((1-k)*rise).toFixed(1)}px`}break}
+      case'lab':{v=k.toFixed(3);if(it.sv!==v){it.sv=v;el.style.setProperty('--k2',r>=1?1:v);el.style.opacity=r>=1?'':clamp01(r*2).toFixed(2)}break}
+      case'row':{v=k.toFixed(3);if(it.sv!==v){it.sv=v;el.style.opacity=r>=1?'':v;el.style.translate=r>=1?'':`0 ${((1-k)*14).toFixed(1)}px`}break}
+      case'card':{v=k.toFixed(3);if(it.sv!==v){it.sv=v;el.style.opacity=r>=1?'':v;el.style.translate=r>=1?'':`0 ${((1-k)*rise*1.3).toFixed(1)}px`}break}
+      case'kick':{const n=Math.ceil(clamp01((raw-.05)/.5)*it.txt.length);v=n+'';if(it.sv!==v){it.sv=v;el.style.setProperty('--k',clamp01(raw*2.2).toFixed(2));el.textContent=it.txt.slice(0,n);if(n<it.txt.length){const c=document.createElement('i');c.textContent='_';el.appendChild(c)}}break}
+      case'sn':{const n=Math.round(it.n*clamp01(raw/.8));v=n+':'+(r>=1);if(it.sv!==v){it.sv=v;el.textContent=r>=1||raw>=.8?it.t0:String(n).padStart(2,'0');el.style.opacity=clamp01(raw*3).toFixed(2)}break}
+      case'bar':{v=r.toFixed(3);if(it.sv!==v){it.sv=v;el.style.translate=r>=1?'':`${(-(1-k)*101).toFixed(2)}% 0`}break}
+      case'num':{v=Math.round(it.n*k)+'';if(it.sv!==v){it.sv=v;el.textContent=r>=1?it.t0:v}break}
+      case'tline':{v=r.toFixed(3);if(it.sv!==v){it.sv=v;el.style.opacity=r>=1?'':v;el.style.translate=r>=1?'':`0 ${((1-k)*14).toFixed(1)}px`}break}
+      case'phone':{const y=Math.sin((it.y-cur)*.004)*8;v=r.toFixed(3)+y.toFixed(1);if(it.sv!==v){it.sv=v;el.style.opacity=clamp01(r*1.5).toFixed(3);el.style.translate=`0 ${((1-k)*30+y).toFixed(1)}px`}break}
+    }
   }
 }
 function frame(){
   requestAnimationFrame(frame);
-  cur+=(scrollY-cur)*0.12;if(Math.abs(scrollY-cur)<.1)cur=scrollY;
-  if(cur===drawn&&!dirty)return; // nothing moved: skip the work
+  cur+=(scrollY-cur)*0.14;if(Math.abs(scrollY-cur)<.1)cur=scrollY;
+  if(cur===drawn&&!dirty)return;
   draw();
 }
 function draw(){
   drawn=cur;dirty=false;
-  shapes();
-  const it=INTRO(),t=Math.min(1,cur/it),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
-  const cam=Math.max(0,cur-it*0.5)*SPEED;
-    // table of curve points every 8px of arc, from behind the camera to far ahead
-  const S0=-VH*1.4,S1=7000,STEP=8,N=Math.ceil((S1-S0)/STEP);
-  if(!draw.ty||draw.ty.length!==N+1){draw.ty=new Float32Array(N+1);draw.tz=new Float32Array(N+1)}const ty=draw.ty,tz=draw.tz;
-  {const a0=ang(0,e)*D;ty[0]=Math.cos(a0)*S0;tz[0]=-Math.sin(a0)*S0;
-   for(let j=0;j<N;j++){const sm=S0+STEP*(j+.5),a=ang(sm,e)*D;ty[j+1]=ty[j]+Math.cos(a)*STEP;tz[j+1]=tz[j]-Math.sin(a)*STEP;}}
-  const pt=s=>{const f=Math.min(N,Math.max(0,(s-S0)/STEP)),j=Math.min(N-1,Math.floor(f)),u=f-j;
-    return[ty[j]+(ty[j+1]-ty[j])*u,tz[j]+(tz[j+1]-tz[j])*u]};
-  const place=(el,s0,h,lift)=>{
-    if(s0+h<S0||s0>S1){if(el._v!==0){el.style.visibility='hidden';el._v=0}return null}
-    if(el._v!==1){el.style.visibility='visible';el._v=1}
-    const [y0,z0]=pt(s0),[y1,z1]=pt(s0+h),a=Math.atan2(-(z1-z0),y1-y0)/D,sc=Math.hypot(y1-y0,z1-z0)/h;
-    const tf=`translate3d(0,${(-y0).toFixed(1)}px,${z0.toFixed(1)}px) rotateX(${a.toFixed(2)}deg) scaleY(${sc.toFixed(4)}) translateZ(${lift}px)`;
-    if(el._tf!==tf){el._tf=tf;el.style.transform=tf}
-    return a;
-  };
-  // strips: skip any that land fully off screen (most of the sheet), so the GPU only composites what you see
-  // (writes first: every transform; the on-screen check reads rects after, so the browser lays out once)
-  const live=[];
-  strips.forEach(st=>{const s0=st.s0+cam,el=st.el;
-    if(s0+st.h<S0||s0>S1){if(el._v!==0){el.style.visibility='hidden';el._v=0}return}
-    const [y0,z0]=pt(s0),[y1,z1]=pt(s0+st.h),a=Math.atan2(-(z1-z0),y1-y0)/D,sc=Math.hypot(y1-y0,z1-z0)/st.h;
-    const tf=`translate3d(0,${(-y0).toFixed(1)}px,${z0.toFixed(1)}px) rotateX(${a.toFixed(2)}deg) scaleY(${sc.toFixed(4)})`;
-    if(el._tf!==tf){el._tf=tf;el.style.transform=tf}live.push(el)});
-  let on=-1;
-  pns.forEach((p,i)=>{const s0=cam+hs[0]-cum[i]-hs[i];if(s0+hs[i]<-VH*0.2){if(p._v!==0){p.style.visibility='hidden';p._v=0}return}const a=place(p,s0,hs[i],6);
-    if(a!==null){const t=a.toFixed(1);if(p._t!==t){p._t=t;p.style.setProperty('--tilt',t+'deg')}}
-    if(on<0&&s0<=VH*0.35)on=+p.dataset.sec;});if(on<0)on=0;
-  // strips the browser itself places off screen are hidden, so phones keep few 3D layers (exact in every browser)
-  const M=VH*.35,vis=live.map(el=>{const r=el.getBoundingClientRect();return r.bottom>-M&&r.top<VH+M&&r.right>0&&r.left<VW});
-  live.forEach((el,i)=>{const v=vis[i]?1:0;if(el._v!==v){el.style.visibility=v?'visible':'hidden';el._v=v}});
+  flyMark();motion();
+  let on=0;secs.forEach((s,i)=>{if((s._y||0)<=cur+VH*.4)on=i});
   idx.forEach((b,i)=>b.classList.toggle('on',i===on));
   egg.classList.toggle('up',scrollY+innerHeight>=document.documentElement.scrollHeight-8);
   window.tipPos&&tipPos();hint.style.opacity=cur>40?0:1;idxNav.classList.toggle('show',cur>40);
 }
-function goTo(sec){if(!sec){scrollTo({top:0,behavior:'smooth'});return}const i=pns.findIndex(p=>+p.dataset.sec===sec);
-  scrollTo({top:Math.max(0,(cum[i]+hs[i]-hs[0]+VH*0.45)/SPEED+INTRO()*0.5),behavior:'smooth'})}
+function goTo(sec){if(!sec){scrollTo({top:0,behavior:'smooth'});return}const s=secs[sec];if(s)scrollTo({top:Math.max(0,s._y),behavior:'smooth'})}
 document.querySelectorAll('[data-go]').forEach(a=>a.onclick=ev=>{ev.preventDefault();goTo(+a.dataset.go)});
-
-// phones fire resize when the address bar slides: ignore small height-only changes
-// pinch-zoom (iOS reports the zoomed size as innerWidth): leave the layout alone while zoomed
-const remeasure=()=>{if(window.visualViewport&&visualViewport.scale>1.02)return;const de=document.documentElement,w=de.clientWidth||innerWidth,h=de.clientHeight||innerHeight;if(w===VW&&Math.abs(h-VH)<160&&strips.length)return;VW=w;VH=h;if(measure())draw();else dirty=true};
-addEventListener('resize',remeasure);addEventListener('load',()=>{if(measure())draw()});
-new ResizeObserver(()=>{if(measure())draw()}).observe(world.querySelector('.hero'));
-document.fonts&&document.fonts.ready.then(()=>{if(measure())draw()});
-measure();frame();
+const remeasure=()=>{if(window.visualViewport&&visualViewport.scale>1.02)return;const de=document.documentElement,w=de.clientWidth||innerWidth,h=de.clientHeight||innerHeight;if(w===VW&&Math.abs(h-VH)<160&&docH)return;VW=w;VH=h;fitTitles();mOff();dirty=true};
+const relayout=()=>{fitTitles();mOff();dirty=true};
+addEventListener('resize',remeasure);addEventListener('load',relayout);
+new ResizeObserver(()=>{const h=document.documentElement.scrollHeight;if(h!==docH){mOff();dirty=true}}).observe(world);
+document.fonts&&document.fonts.ready.then(relayout);
+relayout();frame();
 </script>
 <script>
 (()=>{const g=document.querySelector('.gb');if(!g)return;
