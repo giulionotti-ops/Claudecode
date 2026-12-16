@@ -1007,6 +1007,9 @@ def script_verdict(aid: str, vid: str, body: ScriptVerdict):
 @app.delete("/api/agents/{aid}/scripts/{vid}")
 def script_delete(aid: str, vid: str):
     a, v, f = _script_file(aid, vid)
+    if studio_channel.is_channel(a):
+        from studio import pipeline as studio_pipeline
+        studio_pipeline.stop(aid, vid)  # else the agent rewrites script.json after the delete
     dash_scripts.remove(f)
     dash._cache.pop(aid, None)
     if studio_channel.is_channel(a):

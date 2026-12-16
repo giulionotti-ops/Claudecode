@@ -22,6 +22,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import uuid
 from pathlib import Path
 
@@ -621,6 +622,32 @@ def fix(aid: str, vid: str, note: str) -> dict:
 def analyse(aid: str) -> dict:
     r = run_role(aid, "analyst", None)
     return {"ok": r["ok"], "text": r["text"][-300:]}
+
+
+def stop(aid: str, vid: str) -> bool:
+    """Stop the running pipeline and agent session if they work on video `vid` (kills the whole process group)."""
+    import signal
+    n = channel.paths(aid)["n"]
+    run = channel.read_json(n / "running.json", {})
+    if run.get("video") != vid:
+        return False
+    try:
+        pid = int((n / "pipeline.lock").read_text().strip() or 0)
+    except (OSError, ValueError):
+        pid = 0
+    for sig in (signal.SIGTERM, signal.SIGKILL):
+        if pid > 1:
+            try:
+                if os.getpgid(pid) != os.getpgrp():
+                    os.killpg(os.getpgid(pid), sig)
+            except (ProcessLookupError, PermissionError, OSError):
+                pass
+            if sig == signal.SIGTERM:
+                time.sleep(1)
+    (n / "pipeline.lock").unlink(missing_ok=True)
+    (n / "running.json").unlink(missing_ok=True)
+    channel.event(aid, "role_failed", f"Stopped: video {vid} was deleted", video=vid)
+    return True
 
 
 def busy(aid: str) -> bool:
