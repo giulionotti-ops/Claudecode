@@ -774,6 +774,22 @@
   #dash .drail .bot { margin-top: auto; }
   #dash .drail i { position: absolute; top: 4px; right: 4px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--a); color: #fff; font: 700 10px/16px var(--sans); text-align: center; font-style: normal; }
   #dash .dmain:focus { outline: none; }
+  /* agent card: chat lives in the bottom Chat button only; chat header matches the card header */
+  html #dash .dpill { display: none !important; }
+  html #dash .dhead { grid-template-columns: minmax(0, 1fr) auto !important; }
+  html #dash #d-chatbtn { width: auto !important; height: 46px !important; padding: 0 18px 0 15px; border-radius: 23px; display: flex; align-items: center; gap: 8px; font: 800 15px var(--sans); flex: none; }
+  html #dash #d-chatbtn svg { width: 20px; height: 20px; }
+  html dialog#report { --ink: #2B1D14; --mut: rgba(43,29,20,.62); --gl2: rgba(255,250,243,.82); --edge: rgba(255,255,255,.7); --sh: 0 14px 30px -14px rgba(43,29,20,.35); }
+  html.night dialog#report { --ink: #F3E9DF; --mut: rgba(243,233,223,.62); --gl2: rgba(255,255,255,.11); --edge: rgba(255,255,255,.12); --sh: 0 14px 30px -14px rgba(0,0,0,.7); }
+  html #report .rp > header { background: none !important; border: 0 !important; padding: 0 !important; border-radius: 0; gap: 10px; align-items: center; }
+  html #report .rp > header h2 { font: 900 italic 22px/1.05 "Archivo", var(--sans) !important; text-transform: none !important; letter-spacing: -.01em !important; color: var(--ink) !important; }
+  html #report .rp > header h2::before { content: none !important; }
+  html #report #r-sub { color: var(--mut) !important; font-size: 13px !important; }
+  html #report #r-sub .st { font-weight: 700; }
+  html #report .dav { flex: none; width: 46px; height: 46px; border-radius: 16px; display: grid; place-items: center; background: var(--a); font: 900 italic 22px "Archivo", var(--sans); font-style: italic; box-shadow: var(--sh); }
+  html #report :is(#r-back, #r-gear, #r-close) { flex: none; width: 44px !important; height: 44px !important; min-width: 0 !important; min-height: 0 !important; padding: 0 !important; border-radius: 50% !important; border: 1px solid var(--edge) !important; background: var(--gl2) !important; color: var(--ink) !important; box-shadow: var(--sh) !important; display: grid; place-items: center; font-size: 16px; }
+  html #report #r-back { font-size: 22px; }
+  html #report #r-mini { display: none !important; }
   #dash .dmain { flex: 1; min-width: 0; overflow-y: auto; overscroll-behavior: contain; padding: 18px 22px 110px; scroll-behavior: smooth; }
   /* header */
   #dash .dhead { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: 14px; margin-bottom: 14px; }
@@ -924,11 +940,11 @@
   </div>
   <div class="dtabs" id="d-tabs"><div class="seg" role="tablist">
     <button type="button" role="tab" data-go="top" aria-selected="true">Overview</button><button type="button" role="tab" data-go="script">Script</button><button type="button" role="tab" data-go="frames">Frames</button><button type="button" role="tab" data-go="reqs">Requests<b id="d-tab-n" hidden></b></button></div>
-    <button type="button" id="d-chatbtn" aria-label="Open chat" title="Open chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></button></div>
+    <button type="button" id="d-chatbtn" aria-label="Open chat" title="Open chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Chat</span></button></div>
   <div class="dsheet" id="d-sheet" hidden><div class="dsheet-in"><button type="button" id="d-sheet-x" aria-label="Close">✕</button><div id="d-sheet-b"></div></div></div>
 </div></dialog>
 <dialog id="report" aria-labelledby="r-name"><div class="rp">
-  <header><button type="button" id="r-back" aria-label="Back to dashboard" title="Back to dashboard">‹</button><div><h2 id="r-name">Agent</h2><small id="r-sub"></small></div><button type="button" id="r-gear" aria-label="Agent settings" title="Agent settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button type="button" id="r-close" aria-label="Close">✕</button></header>
+  <header><button type="button" id="r-back" aria-label="Back to dashboard" title="Back to dashboard">‹</button><i class="dav" id="r-av" aria-hidden="true">?</i><div><h2 id="r-name">Agent</h2><small id="r-sub"></small></div><button type="button" id="r-gear" aria-label="Agent settings" title="Agent settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button type="button" id="r-close" aria-label="Close">✕</button></header>
   <details id="r-more"><summary>Details</summary>
     <div class="strip" id="r-strip"></div>
     <div class="kpis" id="r-kpis"></div>
@@ -1353,6 +1369,7 @@ async function openReport(id) {
     const t = r.today || {}, g = r.git || {}, ctxPct = Math.min(100, Math.round((r.context_tokens || 0) / 1e6 * 100));
     $('#report').style.setProperty('--a', AGENT_COLORS[r.id] || '#3dff8f');
     setMini(r.id, AGENT_COLORS[r.id] || '#3dff8f', r.status === 'working');
+    $('#r-av').textContent = (AGENT_SHORT[r.id] || r.name || '?').trim()[0]; $('#r-av').style.color = inkFor(AGENT_COLORS[r.id]);
     $('#r-name').textContent = AGENT_DEV.has(r.id) ? `${AGENT_SHORT[r.id]} (in development)` : r.name;
     $('#r-sub').innerHTML = `<span class="st ${esc(r.status)}">${esc(r.status)}</span> · ${esc(r.role)} · last active ${esc(r.last_active_ago || '—')}${r.model ? ' · ' + esc(r.model) : ''}`;
     const last = (g.commits || [])[0], now = (r.requests || [])[0];
