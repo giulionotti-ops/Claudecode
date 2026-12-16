@@ -2,6 +2,7 @@
 
 Run:  uv run --with-requirements requirements.txt uvicorn server:app --port 8080
 """
+from urllib.parse import quote
 import asyncio
 import os
 from pathlib import Path
@@ -823,8 +824,25 @@ def _video_extra(aid: str, a: dict, vids: list[dict]) -> list[dict]:
         sp = v.get("script_path")
         v["verdict"] = dash_scripts.verdict((root / sp).parent) if sp else {}
         v["pipeline"] = _pipeline_view(aid, root, qi) if qi else None
+        v["thumb"] = _video_thumb(aid, root, v, qi)
         out.append(v)
     return out
+
+
+def _video_thumb(aid: str, root: Path, v: dict, qi: dict) -> str:
+    """A picture for the video card: its first frame, else the draft or blockout sheet, else a shot still. Empty if none."""
+    rel = v.get("poster") or (v.get("frames") or [None])[0]
+    if not rel and qi.get("dir"):
+        d = Path(qi["dir"])
+        for pat in ("draft/draft_sheet.*", "draft/blockout_sheet.*", "draft/*sheet*.*", "shots/*.*", "refs/*.*"):
+            hit = next((f for f in sorted(d.glob(pat)) if f.is_file() and f.suffix.lower() in dash.IMG), None)
+            if hit:
+                try:
+                    rel = str(hit.resolve().relative_to(Path(root).resolve()))
+                except ValueError:
+                    rel = None
+                break
+    return f"/api/agents/{aid}/file?p={quote(rel)}" if rel else ""
 
 
 def _pipeline_view(aid: str, root: Path, qi: dict) -> dict | None:
@@ -848,6 +866,28 @@ def _pipeline_view(aid: str, root: Path, qi: dict) -> dict | None:
 class StepIn(BaseModel):
     decision: str   # approve | reject
     note: str = ""
+
+
+@app.post("/api/agents/{aid}/videos/{vid}/delete")
+async def video_delete(aid: str, vid: str):
+    """Remove a rejected video from the lists. Its folder is moved to videos/.trash, never hard-deleted."""
+    import shutil, time as _t
+    a = _agent_or_404(aid)
+    if not studio_channel.is_channel(a):
+        raise HTTPException(400, "bad request")
+    q = studio_channel.queue(aid)
+    v = next((x for x in q if x["id"] == vid), None)
+    if not v or v.get("status") != "rejected":
+        raise HTTPException(409, "Only rejected videos can be deleted.")
+    vdir = Path(v.get("dir") or "")
+    if vdir.is_dir():
+        trash = vdir.parent / ".trash"
+        trash.mkdir(exist_ok=True)
+        shutil.move(str(vdir), str(trash / f"{vdir.name}-{int(_t.time())}"))
+    studio_channel.save_queue(aid, [x for x in q if x["id"] != vid])
+    studio_channel.event(aid, "deleted", f"You deleted rejected video {vid}", video=vid)
+    dash._cache.pop(aid, None)
+    return {"ok": True}
 
 
 @app.post("/api/agents/{aid}/videos/{vid}/reactivate")
