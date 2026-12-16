@@ -195,7 +195,7 @@ def runpod_connected() -> bool:
 def save_runpod_key(key: str) -> None:
     key = key.strip()
     if not re.fullmatch(r"[A-Za-z0-9_\-]{20,}", key):
-        raise ValueError("That does not look like a RunPod API key (Settings > API Keys on runpod.io).")
+        raise ValueError("That does not look like a RunPod API key (runpod.io: Account > Credentials > API Keys).")
     f = Path.home() / ".env"
     lines = [l for l in (f.read_text().splitlines() if f.exists() else []) if not l.strip().startswith("RUNPOD_API_KEY=")]
     lines.append(f"RUNPOD_API_KEY={key}")
