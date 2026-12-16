@@ -773,6 +773,7 @@
   #dash .drail button:hover { background: color-mix(in srgb, var(--a) 22%, transparent); }
   #dash .drail .bot { margin-top: auto; }
   #dash .drail i { position: absolute; top: 4px; right: 4px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--a); color: #fff; font: 700 10px/16px var(--sans); text-align: center; font-style: normal; }
+  #dash .dmain:focus { outline: none; }
   #dash .dmain { flex: 1; min-width: 0; overflow-y: auto; overscroll-behavior: contain; padding: 18px 22px 110px; scroll-behavior: smooth; }
   /* header */
   #dash .dhead { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: 14px; margin-bottom: 14px; }
@@ -879,6 +880,8 @@
   @media (max-width: 760px) {
     dialog#dash { width: 100vw; max-width: 100vw; height: 100dvh; border-radius: 0; border: 0 !important; margin: 0 !important; }
     #dash .drail { display: none; }
+    dialog#dash { -webkit-backdrop-filter: none; backdrop-filter: none; background: radial-gradient(60% 50% at 85% 0%, color-mix(in srgb, var(--a) 22%, transparent), transparent 70%), rgb(235,225,214); }
+    html.night dialog#dash { background: radial-gradient(60% 50% at 85% 0%, color-mix(in srgb, var(--a) 24%, transparent), transparent 70%), rgb(28,21,17); }
     #dash .dmain { padding: calc(env(safe-area-inset-top, 0px) + 12px) 14px 170px; }
     #dash .dhead { grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
     #dash .dpill { grid-column: 1 / -1; grid-row: 2; height: 48px; }
@@ -906,7 +909,7 @@
     <button type="button" data-go="reqs" aria-label="Requests" title="Requests"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6zM10 19a2 2 0 0 0 4 0"/></svg><i id="d-rail-n" hidden></i></button>
     <button type="button" id="d-gear" aria-label="Agent settings" title="Agent settings" class="bot"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
   </nav>
-  <div class="dmain" id="d-main">
+  <div class="dmain" id="d-main" tabindex="-1" autofocus>
     <header class="dhead">
       <div class="dwho"><i class="dav" id="d-av">?</i><div><h2 id="d-name">Agent</h2><small id="d-sub"></small></div></div>
       <form class="dpill" id="d-form" autocomplete="off"><input id="d-q" type="text" enterkeyhint="send" placeholder="Ask…" aria-label="Ask this agent">
