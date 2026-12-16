@@ -73,6 +73,10 @@ open Neesmo, enter the code and choose the owner password. Each phone or compute
 remembered for a year (`NEESMO_DEVICE_DAYS`). Settings → Devices lists them; tap ✕ to sign one out.
 Wrong passwords are limited to 5 per 10 minutes. Local hooks keep using the hook token, not the password.
 
+The installer turns the login on. Keep it on: with `NEESMO_AUTH` off, anyone who can reach the page gets in
+with no password, and agents could answer their own approval requests. Turn it off only on a machine that
+nothing but your own devices can reach (for example, behind Tailscale).
+
 No Tailscale needed. To open Neesmo from your phone anywhere, put it behind HTTPS, either:
 
 - **Cloudflare Tunnel** (free, no open ports): `cloudflared tunnel --url http://localhost:8080` for a quick

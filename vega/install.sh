@@ -180,8 +180,9 @@ WantedBy=$target"
   run "${ctl[@]}" daemon-reload
   run "${ctl[@]}" enable --now neesmo
   [ "$(id -u)" = 0 ] || run loginctl enable-linger "$(id -un)" || true
-elif [ "$SERVICE" = 1 ]; then
-  warn "systemd not found. Start Neesmo with:"
+else
+  [ "$SERVICE" = 1 ] && warn "systemd not found, so Neesmo won't start by itself."
+  say "Start Neesmo with:"
   echo "   set -a; . $CONF/neesmo.env; set +a; cd $HERE && .venv/bin/uvicorn server:app --host 127.0.0.1 --port $PORT"
 fi
 
@@ -199,7 +200,8 @@ say "Done."
 cat <<EOF
    1. Sign in to Claude once:   claude
    2. Open http://127.0.0.1:$PORT (or your tunnel link)
-   3. First visit asks for the setup code. Find it with:
-        journalctl $( [ "$(id -u)" = 0 ] || echo --user ) -u neesmo | grep -i "setup code"
+   3. First visit asks for the setup code. $( if [ "$SERVICE" = 1 ] && have systemctl; then
+        printf 'Find it with:\n        journalctl %s-u neesmo | grep -i "setup code"' "$( [ "$(id -u)" = 0 ] || echo '--user ' )"
+      else echo 'It is printed where you started Neesmo.'; fi )
    Each device signs in once and is remembered. Manage devices in Settings.
 EOF
