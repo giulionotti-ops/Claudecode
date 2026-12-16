@@ -5,6 +5,7 @@ Keys and subscriptions live in ~/.config/neesmo (mode 600), never in the repo.
 import base64
 import json
 import os
+import threading
 from pathlib import Path
 
 from cryptography.hazmat.primitives import serialization
@@ -15,6 +16,7 @@ DIR = Path(os.environ.get("NEESMO_DIR", Path.home() / ".config" / "neesmo"))
 KEY = DIR / "vapid_private.pem"
 SUBS = DIR / "push_subscriptions.json"
 # Apple requires a mailto: or https: contact in the token; use the app's own address, no personal email.
+_lock = threading.Lock()   # one change to the subscriptions file at a time
 CONTACT = os.environ.get("NEESMO_PUSH_CONTACT", "mailto:owner@localhost")  # set to your HTTPS address
 
 
@@ -42,7 +44,7 @@ def _load() -> list[dict]:
 
 def _save(subs: list[dict]) -> None:
     DIR.mkdir(parents=True, exist_ok=True, mode=0o700)
-    tmp = SUBS.with_suffix(".tmp")
+    tmp = SUBS.with_name(f"{SUBS.name}.{os.getpid()}.{threading.get_ident()}.tmp")
     fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(fd, "w") as f:
         json.dump(subs, f)
@@ -52,28 +54,31 @@ def _save(subs: list[dict]) -> None:
 def subscribe(sub: dict) -> None:
     if not isinstance(sub, dict) or not str(sub.get("endpoint", "")).startswith("https://") or "keys" not in sub:
         raise ValueError("not a push subscription")
-    subs = [s for s in _load() if s.get("endpoint") != sub["endpoint"]]
-    subs.append({"endpoint": sub["endpoint"], "keys": sub["keys"]})
-    _save(subs[-10:])  # a few devices at most
+    with _lock:
+        subs = [s for s in _load() if s.get("endpoint") != sub["endpoint"]]
+        subs.append({"endpoint": sub["endpoint"], "keys": sub["keys"]})
+        _save(subs[-10:])  # a few devices at most
 
 
 def unsubscribe(endpoint: str) -> None:
-    _save([s for s in _load() if s.get("endpoint") != endpoint])
+    with _lock:
+        _save([s for s in _load() if s.get("endpoint") != endpoint])
 
 
 def send(title: str, body: str, tag: str | None = None, url: str = "/") -> int:
     """Send to every subscribed device; drops ones the push service says are gone. Returns how many got it."""
-    subs, keep, sent = _load(), [], 0
+    subs, gone, sent = _load(), set(), 0
     data = json.dumps({"title": title, "body": body[:300], "tag": tag, "url": url})
     for s in subs:
         try:
             webpush(s, data, vapid_private_key=str(KEY), vapid_claims={"sub": CONTACT}, ttl=3600)
-            keep.append(s); sent += 1
+            sent += 1
         except WebPushException as e:
             code = getattr(e.response, "status_code", None)
-            if code not in (404, 410):  # 404/410: the device unsubscribed or the app was removed
-                keep.append(s)
+            if code in (404, 410):  # 404/410: the device unsubscribed or the app was removed
+                gone.add(s.get("endpoint"))
             print(f"push failed ({code}): {str(e)[:200]}", flush=True)
-    if len(keep) != len(subs):
-        _save(keep)
+    if gone:   # re-read: a device may have subscribed while we were sending
+        with _lock:
+            _save([s for s in _load() if s.get("endpoint") not in gone])
     return sent

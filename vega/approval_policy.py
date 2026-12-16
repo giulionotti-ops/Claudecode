@@ -24,6 +24,10 @@ SYSTEM_RE = re.compile(r"\b(systemctl|service\s+\w+\s+(start|stop|restart)|cront
 SECRET_CMD_RE = re.compile(r"(\.env\b|\.ssh/|\.aws/|id_rsa|api\.key|hook_token|owner\.key|vapid_private|\.netrc|printenv|\benv\b\s*(\||$)|secret|credentials)", re.I)
 MUTATORS = {"rm", "mv", "cp", "tee", "chmod", "ln", "mkdir", "touch", "truncate", "dd", "rsync", "install", "rmdir", "unlink", "shred", "sed", "scp"}
 TMP = ("/tmp", "/var/tmp")
+WRAPPERS = {"command", "builtin", "exec", "nohup", "time", "nice", "ionice", "env", "xargs", "timeout", "stdbuf", "doas"}
+SHELLS = {"sh", "bash", "zsh", "dash", "ksh"}
+# Split on everything that starts a new command: && || ; | & newlines, $( ), backticks, ( ) and { }.
+SPLIT_RE = re.compile(r"&&|\|\||;|\n|\||&|\$\(|`|\(|\)|\{|\}")
 
 
 def _inside(path: str, roots: list[str]) -> bool:
@@ -104,32 +108,70 @@ def _bash(inp: dict, cwd: str, roots: list[str], in_scope: bool, name: str, medi
     if re.search(r"\bcurl\b|\bwget\b", low) and re.search(r"(\s-X\s*(POST|PUT|DELETE|PATCH)|\s(-d|--data\S*|-F|--form\S*|-T|--upload-file)\b)", cmd, re.I) \
             and not re.search(r"(localhost|127\.0\.0\.1)", cmd):
         return _res("ask", "risky", "message", _short(cmd), _desc_sentence(name, desc, f"{name} wants to send data to an outside service"))
-    try:
-        parts = [p for seg in re.split(r"&&|\|\||;|\n|\|", cmd) for p in [seg.strip()] if p]
-    except Exception:
-        parts = [cmd]
-    for seg in parts:
+    hit, cwd = _scan(cmd, cwd, roots, name, desc, media, 0)
+    if hit:
+        return hit
+    in_scope = in_scope and _inside(cwd, roots)   # a "cd" elsewhere takes the rest of the command with it
+    if in_scope:
+        return _res("allow")
+    return _res("ask", "risky", "run", _short(cmd), _desc_sentence(name, desc, f"{name} wants to run a command outside its own folder"))
+
+
+def _scan(cmd: str, cwd: str, roots: list[str], name: str, desc: str, media: list[str], depth: int):
+    """Checks each command in a line, including ones nested in $( ), backticks, sh -c, eval and find -exec.
+    Returns (verdict or None, the working folder after any cd)."""
+    if depth > 3:
+        return _res("ask", "risky", "run", _short(cmd), _desc_sentence(name, desc, f"{name} wants to run a deeply nested command")), cwd
+    for seg in (p.strip() for p in SPLIT_RE.split(cmd)):
+        if not seg:
+            continue
         try:
             toks = shlex.split(seg)
         except ValueError:
             toks = seg.split()
-        while toks and re.match(r"^\w+=", toks[0]):
-            toks.pop(0)
+        piped = False   # xargs: the files come from input we can't see
+        while toks:   # drop VAR=x and wrappers like nohup, env, xargs -0, timeout 5
+            if re.match(r"^\w+=", toks[0]):
+                toks.pop(0)
+            elif os.path.basename(toks[0]) in WRAPPERS:
+                piped = piped or os.path.basename(toks[0]) == "xargs"
+                toks.pop(0)
+                while toks and (toks[0].startswith("-") or re.fullmatch(r"\d+(\.\d+)?[smhd]?", toks[0])):
+                    toks.pop(0)
+            else:
+                break
         if not toks:
             continue
         prog = os.path.basename(toks[0])
-        paths = [_abs(t, cwd) for t in toks[1:] if t and not t.startswith("-") and ("/" in t or t.startswith("~"))]
+        inner = None
+        if prog == "eval":
+            inner = " ".join(toks[1:])
+        elif prog in SHELLS and "-c" in toks[1:-1]:
+            inner = toks[toks.index("-c") + 1]
+        elif prog == "find" and any(t in ("-exec", "-execdir", "-ok", "-okdir") for t in toks):
+            i = next(i for i, t in enumerate(toks) if t in ("-exec", "-execdir", "-ok", "-okdir"))
+            inner = " ".join(shlex.quote(t) for t in toks[i + 1:] if t not in ("{}", ";", "+", "\\;"))
+        if inner:
+            hit, _ = _scan(inner, cwd, roots, name, desc, media, depth + 1)
+            if hit:
+                return hit, cwd
+        if prog in ("cd", "pushd"):
+            cwd = _abs(toks[1] if len(toks) > 1 and toks[1] != "-" else "~", cwd)
+            continue
+        paths = [_abs(t, cwd) for t in toks[1:] if t and not t.startswith("-") and ("/" in t or t.startswith(("~", "..")))]
         redir = [_abs(m, cwd) for m in re.findall(r">>?\s*([^\s&|;<>]+)", seg) if not m.startswith("&")]
         outs = [p for p in paths if not _inside(p, roots)] if prog in MUTATORS else []
         outs += [p for p in redir if p != "/dev/null" and not _inside(p, roots)]
-        if prog == "rm" or prog == "rmdir":
-            targets = [_abs(t, cwd) for t in toks[1:] if not t.startswith("-")]
-            bad = [p for p in targets if not _inside(p, roots) or p in roots or p in ("/", os.path.expanduser("~"))]
-            if bad or not targets:
+        if prog in ("rm", "rmdir") or (prog == "find" and "-delete" in toks):
+            if prog == "find":   # the folders find searches come before its first option
+                targets = [_abs(t, cwd) for t in toks[1:next((i for i, t in enumerate(toks[1:], 1) if t.startswith(("-", "(", "!"))), len(toks))]] or [cwd]
+            else:
+                targets = [_abs(t, cwd) for t in toks[1:] if not t.startswith("-")]
+            bad = [p for p in targets if not _inside(p, roots) or (prog != "find" and p in roots)
+                   or p in ("/", os.path.expanduser("~"))]
+            if bad or not targets or piped:
                 tgt = _short(bad[0] if bad else seg)
-                return _res("ask", "risky", "delete", tgt, _desc_sentence(name, desc, f"{name} wants to delete files outside its own folder: {tgt}"))
+                return _res("ask", "risky", "delete", tgt, _desc_sentence(name, desc, f"{name} wants to delete files outside its own folder: {tgt}")), cwd
         elif outs:
-            return _res("ask", "risky", "outside", _short(outs[0]), f"{name} wants to change files outside its own folder: {_short(outs[0])}")
-    if in_scope:
-        return _res("allow")
-    return _res("ask", "risky", "run", _short(cmd), _desc_sentence(name, desc, f"{name} wants to run a command outside its own folder"))
+            return _res("ask", "risky", "outside", _short(outs[0]), f"{name} wants to change files outside its own folder: {_short(outs[0])}"), cwd
+    return None, cwd

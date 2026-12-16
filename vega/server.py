@@ -355,14 +355,19 @@ async def require_license(request: Request, call_next):
     return await call_next(request)
 
 
+_HOOK_PATH = re.compile(r"^/api/(approvals|reviews)(/\d+(/expire)?)?$")
+_DECIDE_PATH = re.compile(r"^/api/approvals/\d+$")
+
+
 @app.middleware("http")
 async def require_login(request: Request, call_next):
     if not auth.ENABLED or request.method == "OPTIONS" or request.url.path in PUBLIC \
             or request.url.path.startswith("/static/"):
         return await call_next(request)
     hook = request.headers.get("x-neesmo-hook")
-    if hook and secrets.compare_digest(hook.encode(), notes.hook_token().encode()):
-        return await call_next(request)  # local hooks and jobs
+    if hook and secrets.compare_digest(hook.encode(), notes.hook_token().encode()) and _HOOK_PATH.match(request.url.path) \
+            and not (request.method == "POST" and _DECIDE_PATH.match(request.url.path)):
+        return await call_next(request)  # local hooks: only ask, check and expire; never answer their own request
     dev = auth.device_for(request.cookies.get(auth.COOKIE))
     if dev is None:
         if request.url.path.startswith("/api/"):
