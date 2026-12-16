@@ -50,10 +50,10 @@ AUDIO_VRAM = max(a["vram"] for a in AUDIO)   # they run one after another, so th
 # unless the RunPod API (key set) gives live ones. Tiers: budget, recommended (preselected), high-performance.
 _B, _R, _H = "budget", "recommended", "high"
 RUNPOD_GPUS = {
-    "ltx-2.5": [(_B, "A40", 48, 0.59), (_R, "RTX 5090", 32, 1.39), (_H, "RTX PRO 6000 Blackwell", 96, 2.69)],
-    "wan-2.2-vace": [(_B, "A40", 48, 0.59), (_R, "L40S", 48, 1.09), (_H, "RTX PRO 6000 Blackwell", 96, 2.69)],
-    "hunyuan-1.5": [(_B, "A40", 48, 0.59), (_R, "RTX 4090", 24, 0.89), (_H, "RTX 5090", 32, 1.39)],
-    "wan-2.2-ti2v": [(_B, "RTX A5000", 24, 0.27), (_R, "RTX 4090", 24, 0.89), (_H, "RTX 5090", 32, 1.39)],
+    "ltx-2.5": [(_B, "RTX A6000", 48, 0.69), (_R, "RTX 5090", 32, 1.39), (_H, "RTX PRO 6000 Blackwell", 96, 2.69)],
+    "wan-2.2-vace": [(_B, "RTX A6000", 48, 0.69), (_R, "L40S", 48, 1.09), (_H, "RTX PRO 6000 Blackwell", 96, 2.69)],
+    "hunyuan-1.5": [(_B, "RTX 3090", 24, 0.50), (_R, "RTX 4090", 24, 0.89), (_H, "RTX 5090", 32, 1.39)],
+    "wan-2.2-ti2v": [(_B, "RTX 3090", 24, 0.50), (_R, "RTX 4090", 24, 0.89), (_H, "RTX 5090", 32, 1.39)],
 }
 TIER_LABEL = {_B: "Budget", _R: "Recommended", _H: "High-performance"}
 _live = {"t": 0.0, "data": {}}
