@@ -69,7 +69,7 @@ CURRENT stage and only while `state` is `working`; when it is `review` the owner
 studios and Golden Blender: script, blockout (three.js), draft, final. Other studios: script, draft, final. The draft is the SAME video at LOWER
 quality only (small, few frames or samples, fast) saved as one playable mp4 `draft/draft.mp4`; no new creative changes. The final is the same video at HD
 (1080p, full quality). Never write a script, render or upload before kickoff is complete (story prompt given, style picked and, for cinematic studios, a render method chosen).
-Neesmo moves the stage forward itself after the owner approves in the app; a rejection comes back as a note to redo that stage.
+Draft files stay until the HD final has rendered and plays; Neesmo then deletes them (never delete them yourself). Neesmo moves the stage forward itself after the owner approves in the app; a rejection comes back as a note to redo that stage.
 
 ## Talking to the owner
 Anything the owner will read (requests, questions, approvals, notes, review titles) is one or two plain sentences in the owner's language. No code, commands, file paths, JSON, flags or tech jargon. Add a picture or video when it helps. Put the technical detail in the hidden `details` field.

@@ -302,7 +302,7 @@ def _write_claude_md(p: dict) -> None:
         "Nothing is made until kickoff is complete (story prompt, style, and for cinematic studios a render method). Each video follows\n"
         "`videos/<id>/stage.json`: cinematic and Blender = script, blockout (three.js), draft, final; other studios = script, draft, final.\n"
         "Only do the current stage while its `state` is `working`; the owner approves every stage in the app. The draft is the same video at\n"
-        "lower quality (one playable mp4), the final is the same video at HD.\n\n"
+        "lower quality (one playable mp4), the final is the same video at HD. Draft files stay until the final has rendered and plays; Neesmo deletes them then.\n\n"
         "## Rules for every session\n"
         "- Open requests in `neesmo/requests.md` come first, then `neesmo/lessons.md`, then `neesmo/style.json`.\n"
         "- Talk to the other roles only through `neesmo/board.md` (one line, `@role NNN: ...`).\n"

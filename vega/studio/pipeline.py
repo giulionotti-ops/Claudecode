@@ -577,10 +577,12 @@ def run_stage(aid: str, vid: str, st: str, note: str = "") -> dict:
         return _stage_review(aid, vid, vdir, "script", bad=_script_ok(vdir) or "")
     _pick_skills(aid, vdir)
     if st == "final":
-        stage.clean_draft(vdir)
+        (vdir / "draft.json").unlink(missing_ok=True)   # the producer must not render in draft mode; the draft FILES stay until the final works
         _role(aid, vid, vdir, "producer", FINAL_STAGE.format(v=rel) + "\n" + _render_note(aid) + n)
         verdict = _fix_rounds(aid, vid, vdir, _check(aid, vid, vdir))
         out = _finish(aid, vid, vdir, verdict)
+        if out.get("status") in ("ready_for_review", "approved") and stage.playable(vdir / "video.mp4"):
+            stage.clean_draft(vdir)   # final rendered and plays: now the draft files can go
         if out.get("status") in ("ready_for_review", "needs_owner"):
             stage.waiting(vdir, "final")
         elif out.get("status") == "approved":

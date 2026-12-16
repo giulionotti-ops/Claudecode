@@ -97,7 +97,7 @@ def allowed(vdir: Path, stage: str) -> bool:
 
 
 def clean_draft(vdir: Path) -> None:
-    """The draft was approved: delete the draft video and draft-only renders. Script, shotlist, references,
+    """The HD final rendered and plays: delete the draft video and draft-only renders. Script, shotlist, references,
     the blockout and stage.json (the approval record) stay."""
     d = Path(vdir) / "draft"
     for name in ("draft.mp4", "draft_sheet.jpg", "draft_frames", "draft_shots", "draft_render"):
