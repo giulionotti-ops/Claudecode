@@ -62,4 +62,5 @@ Every cinematic video goes in this order. Never skip step 1.
 
 Models without native audio (all but LTX-2.5): after the video, add voice (Qwen3-TTS), music (ACE-Step 1.5) and
 SFX (MMAudio). When `audio_after` is true, unload the video model first; the card cannot hold both.
+Load the video model as the saved `render.plan` says: `precision`/`checkpoint` (LTX-2.5 on Blackwell: the NVFP4 distilled checkpoint), `quantization` (fp8) and `cpu_offload` when true.
 If `render` is missing, ask the owner once (agent settings › Cinematic studio) and draft on the free route meanwhile.

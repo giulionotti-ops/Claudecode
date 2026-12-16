@@ -46,13 +46,93 @@ AUDIO = [
 ]
 AUDIO_VRAM = max(a["vram"] for a in AUDIO)   # they run one after another, so the biggest one counts
 
-# RunPod cards for each model (prices change: approximate community-cloud prices per hour, Dec 2026)
+# RunPod cards for each model: the owner's table (Dec 16 2026). Prices are the table's advertised rates, shown as approximate
+# unless the RunPod API (key set) gives live ones. Tiers: budget, recommended (preselected), high-performance.
+_B, _R, _H = "budget", "recommended", "high"
 RUNPOD_GPUS = {
-    "ltx-2.5": [("A40 48 GB", 48, "about $0.40/h"), ("L40S 48 GB", 48, "about $0.86/h"), ("A100 80 GB", 80, "about $1.20/h")],
-    "wan-2.2-vace": [("A40 48 GB", 48, "about $0.40/h"), ("RTX 6000 Ada 48 GB", 48, "about $0.77/h"), ("L40S 48 GB", 48, "about $0.86/h")],
-    "hunyuan-1.5": [("RTX 4090 24 GB", 24, "about $0.50/h"), ("L4 24 GB", 24, "about $0.45/h"), ("A40 48 GB", 48, "about $0.40/h")],
-    "wan-2.2-ti2v": [("RTX A5000 24 GB", 24, "about $0.30/h"), ("RTX 4090 24 GB", 24, "about $0.50/h"), ("L4 24 GB", 24, "about $0.45/h")],
+    "ltx-2.5": [(_B, "A40", 48, 0.59), (_R, "RTX 5090", 32, 1.39), (_H, "RTX PRO 6000 Blackwell", 96, 2.69)],
+    "wan-2.2-vace": [(_B, "A40", 48, 0.59), (_R, "L40S", 48, 1.09), (_H, "RTX PRO 6000 Blackwell", 96, 2.69)],
+    "hunyuan-1.5": [(_B, "A40", 48, 0.59), (_R, "RTX 4090", 24, 0.89), (_H, "RTX 5090", 32, 1.39)],
+    "wan-2.2-ti2v": [(_B, "RTX A5000", 24, 0.27), (_R, "RTX 4090", 24, 0.89), (_H, "RTX 5090", 32, 1.39)],
 }
+TIER_LABEL = {_B: "Budget", _R: "Recommended", _H: "High-performance"}
+_live = {"t": 0.0, "data": {}}
+
+
+def _runpod_key() -> str:
+    k = os.environ.get("RUNPOD_API_KEY")
+    if k:
+        return k
+    f = Path.home() / ".env"
+    if f.exists():
+        for l in f.read_text().splitlines():
+            if l.strip().startswith("RUNPOD_API_KEY="):
+                return l.split("=", 1)[1].strip().strip("\"'")
+    return ""
+
+
+def live_prices() -> dict:
+    """{GPU display name: {price, stock}} from the RunPod API (cached 10 min); {} with no key or when RunPod is unreachable."""
+    import time
+    import urllib.request
+    key = _runpod_key()
+    if not key:
+        return {}
+    if time.time() - _live["t"] < 600:
+        return _live["data"]
+    q = '{ gpuTypes { id displayName memoryInGb communityPrice securePrice lowestPrice(input:{gpuCount:1}) { uninterruptablePrice stockStatus } } }'
+    try:
+        req = urllib.request.Request("https://api.runpod.io/graphql", json.dumps({"query": q}).encode(),
+                                     {"Content-Type": "application/json", "Authorization": f"Bearer {key}", "User-Agent": "neesmo"})
+        rows = json.load(urllib.request.urlopen(req, timeout=8))["data"]["gpuTypes"]
+    except Exception:
+        _live["t"] = time.time() - 540   # retry in a minute
+        return _live["data"]
+    out = {}
+    for r in rows:
+        low = r.get("lowestPrice") or {}
+        pr = r.get("communityPrice") or low.get("uninterruptablePrice") or r.get("securePrice")
+        if pr:
+            out[r["displayName"]] = {"price": float(pr), "stock": (low.get("stockStatus") or "").lower()}
+    _live.update(t=time.time(), data=out)
+    return out
+
+
+def _find_live(live: dict, name: str):
+    n = re.sub(r"[^a-z0-9]", "", name.lower())
+    for k, v in live.items():
+        kk = re.sub(r"[^a-z0-9]", "", k.lower())
+        if kk == n or (n in ("a40", "l40s") and kk.startswith(n) and "l40s" in kk) or kk.replace("nvidia", "") == n.replace("nvidia", ""):
+            return v
+    return None
+
+
+def runpod_options() -> dict:
+    live, out = live_prices(), {}
+    for mid, L in RUNPOD_GPUS.items():
+        row = []
+        for tier, name, vram, price in L:
+            lv = _find_live(live, name) if live else None
+            row.append({"tier": tier, "tier_label": TIER_LABEL[tier], "name": name, "vram_gb": vram, "recommended": tier == _R,
+                        "price": lv["price"] if lv else price, "live": bool(lv), "stock": lv["stock"] if lv else "",
+                        "price_text": f"${(lv['price'] if lv else price):.2f}/h" + ("" if lv else " (approx.)")})
+        out[mid] = row
+    return out
+
+
+def render_plan(model: str, gpu_name: str, vram: int) -> dict:
+    """How the model should be loaded on this card: checkpoint precision, quantisation, CPU offload."""
+    mod = next(x for x in MODELS if x["id"] == model)
+    blackwell = any(w in (gpu_name or "") for w in ("5090", "5080", "Blackwell", "B200"))
+    plan = {"precision": "bf16", "checkpoint": "default", "quantization": None, "cpu_offload": False}
+    if model == "ltx-2.5" and blackwell:
+        plan.update(precision="nvfp4", checkpoint="nvfp4-distilled")   # Blackwell runs NVFP4 natively: fits 32 GB
+    elif vram < mod["rec_vram"]:
+        plan.update(precision="fp8", quantization="fp8")
+        if vram < mod["rec_vram"] * 0.75:
+            plan["cpu_offload"] = True
+    return plan
+
 
 PROVIDERS = ["Higgsfield", "Kling", "Veo", "Runway", "Sora", "fal", "Other"]
 
@@ -98,7 +178,7 @@ def suggest(vram: int | None) -> dict:
 def options() -> dict:
     g = gpu()
     return {"gpu": g, "suggest": suggest(g["vram_gb"] if g else None), "models": MODELS, "audio": AUDIO,
-            "runpod_gpus": {k: [{"name": n, "vram_gb": v, "price": p} for n, v, p in L] for k, L in RUNPOD_GPUS.items()},
+            "runpod_gpus": runpod_options(),
             "providers": PROVIDERS, "runpod_connected": runpod_connected()}
 
 
@@ -136,16 +216,17 @@ def choose(aid: str, mode: str, model: str | None = None, gpu_name: str | None =
     mod = next((x for x in MODELS if x["id"] == model), None)
     if mode in ("local", "runpod") and not mod:
         raise ValueError("Pick a video model.")
-    if mode == "runpod" and gpu_name not in [n for n, _, _ in RUNPOD_GPUS[model]]:
+    if mode == "runpod" and gpu_name not in [n for _, n, _, _ in RUNPOD_GPUS[model]]:
         raise ValueError("Pick one of the suggested graphics cards.")
     g = gpu()
     r = {"mode": mode}
     if mode == "provider":
         r["provider"] = provider if provider in PROVIDERS else "Other"
     else:
-        vram = g["vram_gb"] if mode == "local" and g else next(v for n, v, _ in RUNPOD_GPUS[model] if n == gpu_name)
+        vram = g["vram_gb"] if mode == "local" and g else next(v for _, n, v, _ in RUNPOD_GPUS[model] if n == gpu_name)
         r.update(model=model, model_name=mod["name"], native_audio=mod["audio"],
                  audio_after=not mod["audio"] and vram < mod["rec_vram"] + AUDIO_VRAM, vram_gb=vram)
+        r["plan"] = render_plan(model, gpu_name or (g or {}).get("name", ""), vram)
         if mode == "runpod":
             r["gpu"] = gpu_name
     p = channel.paths(aid)
@@ -170,7 +251,10 @@ def describe(r: dict) -> str:
     where = f"RunPod on {r.get('gpu')}" if r["mode"] == "runpod" else f"this computer ({r.get('vram_gb')} GB card)"
     audio = "native audio" if r.get("native_audio") else (
         "then voice/music/SFX with Qwen3-TTS, ACE-Step 1.5 and MMAudio" + (" AFTER the video (not enough VRAM for both)" if r.get("audio_after") else ""))
-    return f"{r.get('model_name')} on {where}; {audio}."
+    pl = r.get("plan") or {}
+    how = (f" Load it as {pl['precision']}" + (f" ({pl['checkpoint']} checkpoint)" if pl.get("checkpoint", "default") != "default" else "")
+           + (", with CPU offload" if pl.get("cpu_offload") else "") + ".") if pl else ""
+    return f"{r.get('model_name')} on {where}; {audio}.{how}"
 
 
 def main(argv: list[str]) -> int:
