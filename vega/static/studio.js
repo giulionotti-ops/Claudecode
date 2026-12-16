@@ -745,7 +745,7 @@ async function openChd(id, soft) {
   q('#chd-insp').onchange = async e => { for (const f of e.target.files) { const fd = new FormData(); fd.append('file', f);
     try { await J(chp(id) + `/inspiration`, fd); } catch (x) { say(x.message, 'vega'); } } say('Thanks, the team will use it.', 'vega'); openChd(id, true); };
   G(chp(id) + '/render').then(r => { if (!r.cinematic) return; q('#chd-chars').hidden = false;
-    q('#chd-cprompt').onclick = () => copyText(CHAR_PROMPT, 'Prompt copied. Change the [brackets] to your character and video, then send it to ChatGPT.');
+    q('#chd-cprompt').onclick = () => copyText(CHAR_PROMPT, 'Copied. Fill the [brackets] in ChatGPT.');
     q('#chd-char').onchange = e => upChars(id, e.target.files); }).catch(() => {});
   box.querySelector('.vids').onclick = e => { const b = e.target.closest('.vid'); if (b) openVideo(id, b.dataset.v); };
   if (!dlg.open) dlg.showModal();
@@ -1255,16 +1255,15 @@ async function upChars(aid, files) {
 }
 // after picking a cinematic studio: suggest character sheets for consistent characters (optional)
 function charSheets(aid, el, done) {
-  el.innerHTML = `<h3>Suggestion: upload character sheets</h3>
-    <p>For the best consistency, we suggest uploading a character sheet for each main character. Cinematic studios film every shot from pictures, and a sheet keeps each character's face, body and outfit the same from the first shot to the last. It's optional: Neesmo works without them.</p>
-    <ol><li>Press <b>Copy ChatGPT prompt</b>.</li>
-      <li>Paste it in ChatGPT and <b>change the [brackets] to your own character and video idea</b> before you send it. One character per sheet.</li>
-      <li>Save the picture, name it after the character (captain.png) and upload it here.</li></ol>
-    <p><small>The free ChatGPT plan makes a few images a day (about 2-3), enough for a couple of characters. You can add more later in the agent's dashboard › Character sheets.</small></p>
+  el.innerHTML = `<h3>Character sheets (optional)</h3>
+    <p>Keeps each character looking the same in every shot.</p>
+    <ol><li>Copy the prompt.</li>
+      <li>In ChatGPT, fill the [brackets]. One character per sheet.</li>
+      <li>Upload the picture, named after the character (captain.png).</li></ol>
     <div class="btns"><button type="button" id="cs-copy">Copy ChatGPT prompt</button></div>
     <div class="lform"><label>Character sheets<input type="file" id="cs-files" accept="image/png,image/jpeg,image/webp" multiple></label></div>
     <div class="btns"><button type="button" id="cs-skip">Skip</button><button type="button" class="main" id="cs-done" hidden>Done</button></div>`;
-  el.querySelector('#cs-copy').onclick = () => copyText(CHAR_PROMPT, 'Prompt copied. Change the [brackets] to your character and video, then send it to ChatGPT.');
+  el.querySelector('#cs-copy').onclick = () => copyText(CHAR_PROMPT, 'Copied. Fill the [brackets] in ChatGPT.');
   el.querySelector('#cs-files').onchange = async e => { if (await upChars(aid, e.target.files)) { el.querySelector('#cs-done').hidden = false; el.querySelector('#cs-skip').textContent = 'Skip the rest'; } };
   el.querySelector('#cs-skip').onclick = done; el.querySelector('#cs-done').onclick = done;
 }
