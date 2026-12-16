@@ -610,7 +610,7 @@
   #nl.gone { display: none; }
   @media (prefers-reduced-motion: reduce) { #nl { display: none; } }
 </style>
-<link rel="stylesheet" href="/static/studio.css">
+<link rel="stylesheet" href="/static/studio.css?v=1216k">
 </head>
 <body class="boot">
 <div id="nl" aria-hidden="true"><div class="curtain"><svg viewBox="-50 -50 100 100" focusable="false"><path class="isb" d="M0-48Q4-10 30 0Q4 10 0 48Q-4 10-30 0Q-4-10 0-48ZM0-11Q1.6-2.6 8 0Q1.6 2.6 0 11Q-1.6 2.6-8 0Q-1.6-2.6 0-11Z" fill-rule="evenodd" pathLength="1"/></svg></div></div>
@@ -977,7 +977,7 @@ window.NeesmoLoader = (function () {
   #dash .stats { display: flex; flex-direction: column; gap: 16px; } #dash .stats > .bc { flex: 1; }
   #dash .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; flex: 1; }
   #dash .vids { display: flex; gap: 16px; margin-top: 10px; overflow-x: auto; }
-  #dash .vc { width: 150px; flex: none; text-align: left; background: none; border: 0; padding: 0; color: inherit; } #dash .vc b { display: block; margin-top: 8px; font-size: 14px; } #dash .vc small { display: block; }
+  #dash .vc { width: 150px; flex: none; text-align: left; cursor: pointer; color: inherit; } #dash .react { margin-top: 8px; padding: 8px 16px; border-radius: 18px; border: 0; background: var(--a); color: #fff; font-weight: 700; font-size: 13px; } #dash .vc b { display: block; margin-top: 8px; font-size: 14px; } #dash .vc small { display: block; }
   #dash .nxt { border: 2px dashed rgba(43,29,20,.18); border-radius: 16px; aspect-ratio: 9/16; display: grid; place-items: center; text-align: center; color: var(--mut); font-weight: 700; }
   /* requests bar: first thing in the Overview, only while something waits */
   #dash .dreq { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; padding: 10px 14px; border-radius: 16px; border: 1px solid var(--a); background: color-mix(in srgb, var(--a) 14%, var(--gl2)); font-size: 14px; font-weight: 600; }
@@ -2458,7 +2458,7 @@ const D_STAGE = { scripting: [25, 'Scripting'], 'test render': [55, 'Test render
 const dUrl = (id, p) => `/api/agents/${encodeURIComponent(id)}/file?p=${encodeURIComponent(p)}`;
 const dAgo = ts => { const m = Math.round((Date.now() / 1000 - ts) / 60); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
 const dSel = id => { try { return localStorage.getItem('neesmo-dash-' + id) || ''; } catch { return ''; } };
-const dFocus = vs => { const sel = dSel(dashFor); return vs.find(v => v.id === sel) || [...vs].filter(v => !dLive(v)).sort((a, b) => b.updated - a.updated)[0] || [...vs].sort((a, b) => b.updated - a.updated)[0] || null; };
+const dFocus = vs => { const ok = vs.filter(v => v.status !== 'rejected'), sel = dSel(dashFor); return ok.find(v => v.id === sel) || [...ok].filter(v => !dLive(v)).sort((a, b) => b.updated - a.updated)[0] || [...ok].sort((a, b) => b.updated - a.updated)[0] || null; };
 const dReqs = () => notes.filter(n => asks(n) && n.agent === dashFor && n.status === 'pending');
 function dOpenChat(text) {
   const id = dashFor; if (!id) return;
@@ -2522,12 +2522,12 @@ function dashRender() {
       <div class="nowb">${bars}<div class="nacts"><button type="button" class="btn" data-open="${esc(foc.id)}">${fp?.waiting ? 'Review ' + esc(String(cur).toLowerCase()) : 'Open video'}</button><button type="button" class="btn l tg" id="d-askn">Ask Neesmo</button></div></div></div></div>`;
   } else h += dashChan?.kickoff && !dashChan.warmup_left
     ? `<section class="bc bnow pick" id="d-t-top"><button type="button" id="d-pickstyle"><i aria-hidden="true">+</i><h3>Pick your style</h3><small>How your videos look.</small></button></section>`
-    : `<section class="bc bnow empty" id="d-t-top"><div><h3>No videos yet</h3><small>Scripts and renders in this agent's folder show up here.</small></div></section>`;
+    : `<section class="bc bnow empty" id="d-t-top"><div><h3>${vids.length ? 'Nothing in progress' : 'No videos yet'}</h3><small>${vids.length ? 'The next video starts here once your set-up is done. Bring a rejected one back from the list below.' : "Scripts and renders in this agent's folder show up here."}</small></div></section>`;
   const nxt = vids.map(v => v.publish_at && new Date(v.publish_at) > new Date() ? v.publish_at : '').filter(Boolean).sort()[0];
   const sc = (t, b, sm) => `<div class="bc"><h3>${t}</h3><div class="num">${b}</div>${sm ? `<small class="mut">${sm}</small>` : ''}</div>`;
   h += `<div class="stats">${sc('Videos made', fmt(vids.length), `${live} published`)}<div class="bc"><h3>Next upload</h3><div class="num sm">${nxt ? esc(dWhen(nxt)) : 'Not set'}</div></div>
     <div class="two">${st ? sc('Views', kfmt(st.views)) + sc('Subs', kfmt(st.subs)) : sc('Requests today', fmt(dashAgent?.today?.requests || 0)) + sc('Tool calls', fmt(dashAgent?.today?.tool_calls || 0))}</div></div></div>`;
-  h += `<section class="bc vcard"><h3>Videos</h3><div class="vids">${vids.map(v => { const [l] = dLabel(v); return `<button type="button" class="vc" data-open="${esc(v.id)}">${th(v, v === foc ? fimg : '')}<b>${esc(dTitle(v.title) || 'Video ' + v.id)}</b><small class="mut">${esc(l)}${v.publish_at ? ' · ' + esc(dWhen(v.publish_at)) : ''}</small></button>`; }).join('')}<div class="vc"><div class="nxt">Next video<br>appears here</div></div></div></section>`;
+  h += `<section class="bc vcard"><h3>Videos</h3><div class="vids">${vids.map(v => { const [l] = dLabel(v); return `<div class="vc" role="button" tabindex="0" data-open="${esc(v.id)}">${th(v, v === foc ? fimg : '')}<b>${esc(dTitle(v.title) || 'Video ' + v.id)}</b><small class="mut">${esc(l)}${v.publish_at ? ' · ' + esc(dWhen(v.publish_at)) : ''}</small>${v.status === 'rejected' ? `<button type="button" class="react" data-react="${esc(v.id)}">Reactivate</button>` : ''}</div>`; }).join('')}<div class="vc"><div class="nxt">Next video<br>appears here</div></div></div></section>`;
   const play = $('#d-grid .t-play.on video'), keep = play && !play.paused;
   if (!keep) $('#d-grid').innerHTML = h;
   else dashKey = '';
@@ -2540,7 +2540,7 @@ const dAsk = n => {   // one plain question for the owner; the long prompt stays
 const dTitle = t => String(t || '').replace(/\s*#\w+/g, '').trim();
 const dWhen = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); };
 const dDate = ts => new Date(ts * 1000).toLocaleDateString([], { day: 'numeric', month: 'short' });
-const D_LABEL = { posted: ['Live', 'ok'], scheduled: ['Scheduled', ''], to_post: ['Ready to post', ''], approved: ['Approved', 'ok'], ready_for_review: ['Waiting for you', ''], stills_review: ['Check the stills', ''], stage_review: ['Waiting for you', ''], making: ['Being made', ''], rejected: ['Rejected', 'bad'] };
+const D_LABEL = { posted: ['Live', 'ok'], scheduled: ['Scheduled', ''], to_post: ['Ready to post', ''], approved: ['Approved', 'ok'], ready_for_review: ['Waiting for you', ''], stills_review: ['Check the stills', ''], stage_review: ['Waiting for you', ''], making: ['Being made', ''], rejected: ['Rejected', 'bad'], needs_owner: ['Waiting for set-up', ''] };
 const dLabel = v => D_LABEL[v.status] || (v.stage === 'posted' ? ['Live', 'ok'] : v.stage === 'scripting' ? ['Script', ''] : [v.stage, '']);
 const dLive = v => v.status === 'posted' || (!v.status && v.stage === 'posted');
 const vRow = v => { const [l, c] = dLabel(v); return `<button type="button" class="vrow" data-open="${esc(v.id)}"><b>${esc(dTitle(v.title) || v.id)}</b>${v.publish_at ? `<small>${esc(dWhen(v.publish_at))}</small>` : `<small>${esc(dDate(v.updated))}</small>`}<span class="chip2 ${c}">${esc(l)}</span></button>`; };
@@ -2615,7 +2615,7 @@ async function dVideo(id, back) {
   const [l, c] = dLabel(v), live = dLive(v), sc = v.script, up = v.upload || {}, S = v.stats;
   const img = (arr) => `<div class="gal">${arr.map(f => `<img loading="lazy" alt="" src="${esc(dUrl(dashFor, f))}" data-big="${esc(dUrl(dashFor, f))}">`).join('')}</div>`;
   const nums = S ? `<div class="kv">${[['views', 'Views'], ['likes', 'Likes'], ['comments', 'Comments'], ['shares', 'Shares'], ['subs', 'Subs gained']].map(([k, n]) => S[k] == null ? '' : `<div><b>${kfmt(S[k])}</b><small>${n}</small></div>`).join('')}</div>` : '<p class="sec">No numbers yet. They show up a day after it goes live.</p>';
-  dSheet(`${dBackBtn()}<h3>${esc(dTitle(v.title))}</h3><span class="chip2 ${c}">${esc(l)}</span>${v.publish_at ? ` <span class="chip2">${live ? 'Went live' : 'Uploads'} ${esc(dWhen(v.publish_at))}</span>` : ''}${v.platforms?.length ? ` <span class="chip2">${esc(v.platforms.join(', '))}</span>` : ''}
+  dSheet(`${dBackBtn()}<h3>${esc(dTitle(v.title))}</h3><span class="chip2 ${c}">${esc(l)}</span>${v.status === 'rejected' ? ` <button type="button" class="react" data-react="${esc(v.id)}">Reactivate</button>` : ''}${v.publish_at ? ` <span class="chip2">${live ? 'Went live' : 'Uploads'} ${esc(dWhen(v.publish_at))}</span>` : ''}${v.platforms?.length ? ` <span class="chip2">${esc(v.platforms.join(', '))}</span>` : ''}
     ${dPipeline(v)}
     ${v.video ? `<h4>Video</h4><video controls playsinline preload="metadata" src="${esc(dUrl(dashFor, v.video))}"></video>` : ''}
     ${live ? dSec('Numbers', nums) : ''}
@@ -2649,6 +2649,12 @@ function dGo(where) {
 $('#dash').addEventListener('click', async e => {
   const t = e.target;
   if (t === $('#dash')) return $('#dash').close();
+  const re = t.closest('[data-react]');
+  if (re) {
+    const vid = re.dataset.react, inSheet = !!t.closest('.dsheet'); re.disabled = true; re.textContent = 'Reactivating…';
+    try { await api(`/api/agents/${encodeURIComponent(dashFor)}/videos/${encodeURIComponent(vid)}/reactivate`, { method: 'POST' }); } catch (x) { re.disabled = false; re.textContent = 'Reactivate'; return; }
+    await dashLoad(dashFor); dashKey = ''; dashRender(); return inSheet ? dVideo(vid, dBack) : undefined;
+  }
   const go = t.closest('[data-go]'); if (go) return dGo(go.dataset.go);
   if (t.closest('[data-back]')) return dBack && dBack();
   const sb = t.closest('[data-sback]'); if (sb) return dScriptOpen(sb.dataset.sback, '', dBackAfterEdit);

@@ -850,6 +850,40 @@ class StepIn(BaseModel):
     note: str = ""
 
 
+@app.post("/api/agents/{aid}/videos/{vid}/reactivate")
+async def video_reactivate(aid: str, vid: str):
+    """Bring a rejected video back at the stage it was rejected at (the script stage when it was made before kickoff).
+    The pipeline gates still decide when work starts: without a finished kickoff it just waits."""
+    a = _agent_or_404(aid)
+    if not studio_channel.is_channel(a):
+        raise HTTPException(400, "bad request")
+    v = next((x for x in studio_channel.queue(aid) if x["id"] == vid), None)
+    if not v or v.get("status") != "rejected":
+        raise HTTPException(409, "This video is not rejected.")
+    vdir = Path(v["dir"])
+    sj = studio_stage.read(vdir) or studio_stage.init(aid, vdir)
+    last = (sj.get("history") or [{}])[-1]
+    st = last.get("stage") if last.get("stage") in sj["order"] and "before kickoff" not in (last.get("note") or "") else "script"
+    done = [k for k in sj["order"][:sj["order"].index(st)]]
+    studio_stage.save(vdir, current=st, state="working", done=done, note="")
+    for f in (vdir / "NOT_APPROVED.txt", vdir / "draft" / "NOT_APPROVED.txt"):
+        f.unlink(missing_ok=True)
+    sp = v.get("script_path")
+    if sp and (Path(agents.folders()[aid]) / sp).parent.is_dir():
+        vf = dash_scripts.verdict((Path(agents.folders()[aid]) / sp).parent)
+        if vf.get("decision") == "reject":
+            (Path(agents.folders()[aid]) / sp).parent.joinpath(dash_scripts.VERDICT).unlink(missing_ok=True)
+    block = studio_stage.start_block(aid)
+    studio_channel.event(aid, "reactivated", f"You brought video {vid} back at the {studio_stage.LABEL[st]} step", video=vid)
+    if block:
+        studio_channel.update_video(aid, vid, status="needs_owner", review_sent=None, summary=block)
+    else:
+        studio_channel.update_video(aid, vid, status="making", review_sent=None, summary="")
+        tick.spawn("stage", aid, vid, st, "")
+    dash._cache.pop(aid, None)
+    return {"ok": True, "stage": st, "blocked": block or ""}
+
+
 @app.post("/api/agents/{aid}/videos/{vid}/step")
 async def video_step(aid: str, vid: str, body: StepIn):
     """Answer the stage a video waits on (same as the request in the inbox): approve = next step, reject = redo with the note."""
