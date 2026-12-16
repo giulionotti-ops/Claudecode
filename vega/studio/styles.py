@@ -345,7 +345,7 @@ def pick(aid: str, index: int) -> dict:
     p["brief"].write_text(_set_section(text, "Strategy", body))
     channel.board_post(aid, "owner", f"@all Kickoff done. Topic: {topic[:200]}. Style: {o['name']} ({s.get('skill') or DEFAULT_ENGINE}), voice tone: {o['tone']}. "
                        + ("Strategy: long videos and shorts that complement each other (neesmo/strategy.json)." if yt else "Shorts only."))
-    state.save_channel(aid, kickoff_done=True, first_video_started=False)
+    state.save_channel(aid, kickoff_done=True, first_video_started=False, owner_starts=0)
     write(aid, status="done", picked=index)
     channel.event(aid, "kickoff", f"Kickoff done: {o['name']}. Waiting for the owner to start the first video.", important=True)
     return {"ok": True, "style": st, "strategy": strat}

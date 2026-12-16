@@ -1382,7 +1382,7 @@ def first_video_get(aid: str):
     _channel_or_404(aid)
     from . import styles
     t = styles.topic_of(aid)
-    return {"pending": state.first_video_pending(aid), "story": "" if t == "not set yet" else t, **_refs_view(aid)}
+    return {"pending": state.first_video_pending(aid), "next": bool(channel.queue(aid)), "story": "" if t == "not set yet" else t, **_refs_view(aid)}
 
 
 @router.post("/channels/{aid}/first-video")
@@ -1391,18 +1391,21 @@ def first_video_start(aid: str, b: FirstIn):
     from . import styles
     _channel_or_404(aid)
     if not state.first_video_pending(aid):
-        raise HTTPException(409, "The first video already started.")
+        raise HTTPException(409, "A video is already waiting or started.")
+    if any(v.get("status") in channel.IN_FLIGHT for v in channel.queue(aid)):
+        raise HTTPException(409, "A video is still in progress.")
     story = b.story.strip()
     if not story:
         raise HTTPException(400, "Write a few words about the story first.")
     styles.set_topic(aid, story)
-    state.save_channel(aid, first_video_started=True)
+    n = int(state.channel(aid).get("owner_starts") or 0)
+    state.save_channel(aid, owner_starts=len(channel.queue(aid)) + 1)
     block = stage.start_block(aid)
     if block:
-        state.save_channel(aid, first_video_started=False)
+        state.save_channel(aid, owner_starts=n)
         raise HTTPException(409, block)
-    channel.event(aid, "start", "You started the first video", important=True)
-    channel.board_post(aid, "owner", f"@all First video go. Story idea: {styles.topic_of(aid)[:300]}. References are in inspiration/.")
+    channel.event(aid, "start", "You started a new video", important=True)
+    channel.board_post(aid, "owner", f"@all New video go. Story idea: {styles.topic_of(aid)[:300]}. References are in inspiration/.")
     tick.spawn("make", aid)
     return {"ok": True}
 

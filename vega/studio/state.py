@@ -156,7 +156,7 @@ def with_tag(aid: str, v: dict) -> dict:
 
 
 # set per agent by the wizard (absent on older agents, which then use the global values)
-CHANNEL_EXTRA = ("platforms", "job", "look", "voice", "warmup_start", "warmup_done", "kickoff_done", "yt_seo", "first_video_started")
+CHANNEL_EXTRA = ("platforms", "job", "look", "voice", "warmup_start", "warmup_done", "kickoff_done", "yt_seo", "first_video_started", "owner_starts")
 
 
 def channel(aid: str) -> dict:
@@ -189,12 +189,13 @@ def kickoff_done(aid: str) -> bool:
 
 
 def first_video_pending(aid: str) -> bool:
-    """The style is picked but the owner has not pressed "Make video" yet: nothing is made. Only agents whose
-    style pick set `first_video_started: false` wait; older agents and agents that already have videos do not."""
+    """During the approval week every new video waits for the owner's "Make video" (story idea + references).
+    True while the videos made so far (rejected ones too) are not fewer than the owner's starts. Only agents whose style
+    pick set `first_video_started` wait; older agents and agents past the trial week start videos on their own."""
     raw = _read(channel_settings_path(aid), {})
-    if raw.get("first_video_started") is not False:
+    if "first_video_started" not in raw or not in_trial(aid):
         return False
-    return not _read(channel_dir(aid) / "neesmo" / "queue.json", [])
+    return len(_read(channel_dir(aid) / "neesmo" / "queue.json", [])) >= int(raw.get("owner_starts") or 0)
 
 
 def channel_look(aid: str) -> dict:

@@ -861,7 +861,7 @@ window.studioRefs = refsBox;
 window.studioFirstVideo = async id => {
   const sh = $('#d-sheet'), el = $('#d-sheet-b'); sh.classList.remove('img'); el.hidden = false; el.innerHTML = '<small>Loading…</small>'; sh.hidden = false;
   let d; try { d = await G(chp(id) + '/first-video'); } catch (x) { el.innerHTML = `<p class="err">${esc(x.message)}</p>`; return; }
-  el.innerHTML = `<h3>Create first video</h3>
+  el.innerHTML = `<h3>${d.next ? 'Create next video' : 'Create first video'}</h3>
     <label class="flab" for="fv-story">Story idea</label>
     <textarea id="fv-story" rows="4" style="width:100%" placeholder="What is the story about?">${esc(d.story)}</textarea>
     <label class="flab">References</label><div id="fv-refs"></div>
@@ -873,7 +873,7 @@ window.studioFirstVideo = async id => {
     if (!story) { err.textContent = 'Write a few words first.'; return; }
     e.target.disabled = true; err.textContent = '';
     try { await J(chp(id) + '/first-video', { story }); } catch (x) { err.textContent = x.message; e.target.disabled = false; return; }
-    sh.hidden = true; say('Neesmo is starting your first video.', 'vega'); window.dashRefresh?.();
+    sh.hidden = true; say('Neesmo is starting your video.', 'vega'); window.dashRefresh?.();
   };
 };
 
