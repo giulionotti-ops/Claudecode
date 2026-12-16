@@ -610,7 +610,7 @@
   #nl.gone { display: none; }
   @media (prefers-reduced-motion: reduce) { #nl { display: none; } }
 </style>
-<link rel="stylesheet" href="/static/studio.css?v=1216n">
+<link rel="stylesheet" href="/static/studio.css?v=1216o">
 </head>
 <body class="boot">
 <div id="nl" aria-hidden="true"><div class="curtain"><svg viewBox="-50 -50 100 100" focusable="false"><path class="isb" d="M0-48Q4-10 30 0Q4 10 0 48Q-4 10-30 0Q-4-10 0-48ZM0-11Q1.6-2.6 8 0Q1.6 2.6 0 11Q-1.6 2.6-8 0Q-1.6-2.6 0-11Z" fill-rule="evenodd" pathLength="1"/></svg></div></div>
@@ -965,12 +965,12 @@ window.NeesmoLoader = (function () {
   #dash .th .tag { position: absolute; left: 8px; top: 8px; padding: 4px 9px; border-radius: 12px; font-size: 11px; font-weight: 700; background: #fff; color: #2B1D14; }
   #dash .bnow { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 26px; padding: 22px; }
   #dash .bnow.nxs { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 8px; min-height: 280px; }
-  #dash .bnow.nxs i { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: color-mix(in srgb, var(--a) 16%, transparent); color: var(--a); margin-bottom: 6px; }
+  #dash .bnow.nxs i { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 7%, transparent); color: color-mix(in srgb, var(--ink) 55%, transparent); margin-bottom: 6px; }
   #dash .bnow.nxs h3 { margin: 0; font: 800 26px/1.15 var(--sans); letter-spacing: -.02em; color: var(--ink); text-transform: none; }
   #dash .bnow.nxs small { max-width: 380px; font-size: 14px; color: var(--mut); }
-  #dash .bnow.nxs .go { margin-top: 14px; border: 0; border-radius: 16px; padding: 13px 32px; height: auto; background: #14E2A1; color: #05261b; font-weight: 800; font-size: 15px; box-shadow: 0 8px 20px -8px rgba(20,226,161,.7); }
+  #dash .bnow.nxs .go { margin-top: 14px; border: 0; border-radius: 16px; padding: 13px 32px; height: auto; background: #14E2A1; color: #000; font-weight: 800; font-size: 15px; box-shadow: none; }
   #dash .th.ph { display: grid; place-items: center; background: linear-gradient(160deg, #3a2a1e, #1d140f); } #dash .th.ph em { font: 700 14px/1.25 var(--sans); font-style: normal; color: rgba(255,255,255,.82); text-align: center; padding: 0 12px; }
-  #dash .vc { position: relative; } #dash .vdel { position: absolute; top: 8px; right: 8px; width: 36px; height: 36px; padding: 0; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.72); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(43,29,20,.14); box-shadow: 0 2px 10px rgba(43,29,20,.16); color: #2B1D14; cursor: pointer; }
+  #dash .th.rej { background: #000; display: grid; place-items: center; } #dash .vdel { width: 56px; height: 56px; padding: 0; border: 0; background: none; box-shadow: none; display: grid; place-items: center; color: rgba(255,255,255,.55); cursor: pointer; transition: color .15s, transform .15s; } #dash .vdel:hover { color: #fff; transform: scale(1.08); }
   #dash .react { background: #14E2A1 !important; color: #05261b !important; } #dash .react.big { display: block; width: calc(100% - 56px); margin: 0 0 14px; padding: 14px; border-radius: 16px; font-size: 16px; }
   #dash .bnowc { display: flex; flex-direction: column; min-width: 0; }
   #dash .bnowh { color: var(--a) !important; }
@@ -2519,7 +2519,7 @@ function dashRender() {
   const st = dashChan?.stats, live = vids.filter(dLive).length;
   const foc = dFocus(vids), fp = foc?.pipeline;
   const fimg = foc && dashDet && dashDet.id === foc.id ? (fp?.waiting && fp.media?.find(m => !m.video)?.url) || (dashDet.frames?.[0] && dUrl(id, dashDet.frames[0])) || '' : '';
-  const th = (v, img) => { img = img || v.thumb || ''; return `<div class="th${img ? '' : ' ph'}"${img ? ` style="background-image:url('${esc(img)}')"` : ''}><span class="tag">${esc(v.id)}</span>${img ? '' : `<em>${esc(dTitle(v.title) || 'Video ' + v.id)}</em>`}</div>`; };
+  const th = (v, img) => { if (v.status === 'rejected') return `<div class="th rej"><span class="tag">${esc(v.id)}</span><button type="button" class="vdel" data-del="${esc(v.id)}" aria-label="Delete video" title="Delete"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg></button></div>`; img = img || v.thumb || ''; return `<div class="th${img ? '' : ' ph'}"${img ? ` style="background-image:url('${esc(img)}')"` : ''}><span class="tag">${esc(v.id)}</span>${img ? '' : `<em>${esc(dTitle(v.title) || 'Video ' + v.id)}</em>`}</div>`; };
   let h = '<div class="bgrid">';
   if (foc) {
     const [fl] = dLabel(foc), cur = fp ? fp.labels[fp.order.indexOf(fp.current)] || fl : fl;
@@ -2534,7 +2534,7 @@ function dashRender() {
   const sc = (t, b, sm) => `<div class="bc"><h3>${t}</h3><div class="num">${b}</div>${sm ? `<small class="mut">${sm}</small>` : ''}</div>`;
   h += `<div class="stats">${sc('Videos made', fmt(vids.length), `${live} published`)}<div class="bc"><h3>Next upload</h3><div class="num sm">${nxt ? esc(dWhen(nxt)) : 'Not set'}</div></div>
     <div class="two">${st ? sc('Views', kfmt(st.views)) + sc('Subs', kfmt(st.subs)) : sc('Requests today', fmt(dashAgent?.today?.requests || 0)) + sc('Tool calls', fmt(dashAgent?.today?.tool_calls || 0))}</div></div></div>`;
-  h += `<section class="bc vcard"><h3>Videos</h3><div class="vids">${vids.map(v => { const [l] = dLabel(v); return `<div class="vc" role="button" tabindex="0" data-open="${esc(v.id)}">${th(v, v === foc ? fimg : '')}${v.status === 'rejected' ? `<button type="button" class="vdel" data-del="${esc(v.id)}" aria-label="Delete video"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg></button>` : ''}<b>${esc(dTitle(v.title) || 'Video ' + v.id)}</b><small class="mut">${esc(l)}${v.publish_at ? ' · ' + esc(dWhen(v.publish_at)) : ''}</small>${v.status === 'rejected' ? `<button type="button" class="react" data-react="${esc(v.id)}">Reactivate</button>` : ''}</div>`; }).join('')}<div class="vc"><div class="nxt">Next video<br>appears here</div></div></div></section>`;
+  h += `<section class="bc vcard"><h3>Videos</h3><div class="vids">${vids.map(v => { const [l] = dLabel(v); return `<div class="vc" role="button" tabindex="0" data-open="${esc(v.id)}">${th(v, v === foc ? fimg : '')}<b>${esc(dTitle(v.title) || 'Video ' + v.id)}</b><small class="mut">${esc(l)}${v.publish_at ? ' · ' + esc(dWhen(v.publish_at)) : ''}</small></div>`; }).join('')}<div class="vc"><div class="nxt">Next video<br>appears here</div></div></div></section>`;
   const play = $('#d-grid .t-play.on video'), keep = play && !play.paused;
   if (!keep) $('#d-grid').innerHTML = h;
   else dashKey = '';
@@ -2738,6 +2738,6 @@ setInterval(() => { if (dashFor && !document.hidden) { dashRender(); } }, 4000);
 setInterval(() => { if (dashFor && !document.hidden && !$('#dash .t-play.on')) dashLoad(dashFor); }, 30000);
 document.querySelectorAll('#d-tabs [role=tab]').forEach(b => b.type = 'button');
 </script>
-<script src="/static/studio.js?v=1216n"></script>
+<script src="/static/studio.js?v=1216o"></script>
 </body>
 </html>
