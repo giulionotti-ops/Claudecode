@@ -82,3 +82,6 @@ End your reply with one line: what you made.
 
 ## Long and short
 The video's format is in your prompt: short = 60 s or less, vertical 9:16 (1080x1920); long = 8 to 15 min, horizontal 16:9 (1920x1080). Set `size` and length to match, whatever `style.json` says for the default. Shorts and long videos complement each other (strategy in `neesmo/strategy.json`): a short may tease or cut down a long video and point to it; a long video goes deep. Never tag a long video as a Short.
+
+## Talking to the owner
+Anything the owner will read (requests, questions, approvals, notes, review titles) is one or two plain sentences in the owner's language. No code, commands, file paths, JSON, flags or tech jargon. Add a picture or video when it helps. Put the technical detail in the hidden `details` field.

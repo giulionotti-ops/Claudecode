@@ -303,7 +303,9 @@ def _write_claude_md(p: dict) -> None:
         "- Talk to the other roles only through `neesmo/board.md` (one line, `@role NNN: ...`).\n"
         "- Use the skills named in your brief for real (Skill tool); the supervisor checks.\n"
         "- Never upload, publish or delete anything yourself; Neesmo's scripts post after approval.\n"
-        "- Keep runs lean: read only the files you need; no polling loops.\n")
+        "- Keep runs lean: read only the files you need; no polling loops.\n"
+        "- Anything the owner will read (requests, questions, approvals, notes) is one or two plain sentences in the owner's language: "
+        "no code, commands, file paths, JSON, flags or tech jargon. Add a picture or video when it helps; keep technical detail in the hidden `details` field.\n")
 
 
 def refresh(aid: str) -> None:

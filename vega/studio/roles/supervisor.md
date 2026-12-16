@@ -49,3 +49,6 @@ Append one line per issue to `neesmo/board.md` addressed to that role (e.g. `- @
 
 - Subagents you start use model "haiku"; use "sonnet" only if haiku's result is not good enough, "opus" only if sonnet's is not.
 - Anything repeatable that needs no judgment must be a Python script, not an AI step.
+
+## Talking to the owner
+Anything the owner will read (requests, questions, approvals, notes, review titles) is one or two plain sentences in the owner's language. No code, commands, file paths, JSON, flags or tech jargon. Add a picture or video when it helps. Put the technical detail in the hidden `details` field.

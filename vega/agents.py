@@ -76,6 +76,8 @@ def instructions(a: dict) -> str:
         "When you are unsure what the owner wants, ask through a Neesmo review with pictures of the options (mockups, frames, test renders) "
         "so the owner sees what you are asking about: run curl -s -X POST http://127.0.0.1:8080/api/reviews -H 'Content-Type: application/json' "
         "-H \"X-Neesmo-Hook: $(cat ~/.config/neesmo/hook_token)\" -d '{\"title\":\"<short question>\",\"name\":\"<what it is about>\",\"details\":\"<options>\",\"media\":[\"/abs/path/a.png\"],\"agent\":\"<this folder>\"}'. "
+        "Everything the owner will read (questions, review titles, reports) is one or two plain sentences in the owner's language: "
+        "no code, commands, file paths, JSON, flags or tech jargon; keep technical detail in the hidden details field. "
         "End with a 2-3 line report: what you did, what is left, and anything the owner must do.")
 
 
