@@ -161,7 +161,7 @@ def build():
     for u in ['/'] + [f'/{l}/' for l in LANGS]:
         sm.append(f'  <url><loc>{BASE}{u}</loc><lastmod>{today}</lastmod>{alts}</url>')
     for p in ['privacy', 'terms', 'refund']:
-        sm.append(f'  <url><loc>{BASE}/{p}.html</loc><lastmod>{today}</lastmod></url>')
+        sm.append(f'  <url><loc>{BASE}/{p}</loc><lastmod>{today}</lastmod></url>')
     sm.append('</urlset>')
     open(os.path.join(SITE, 'sitemap.xml'), 'w').write('\n'.join(sm) + '\n')
     print('sitemap ok')
