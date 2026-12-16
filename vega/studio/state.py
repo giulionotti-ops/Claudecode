@@ -131,6 +131,7 @@ def channel_settings_path(aid: str) -> Path:
 
 CHANNEL_DEFAULTS = {
     "videos_per_day": 1,
+    "cadence": None,                    # {"per": "day"|"week", "n": int, "days": [0..6 Mon..Sun]}; None = videos_per_day every day
     "post_times": ["13:30", "19:30"],   # local time slots
     "timezone": "",                     # empty: the server's zone
     "format": "short",                  # short (vertical, <60 s) | long
@@ -196,6 +197,29 @@ def first_video_pending(aid: str) -> bool:
     if "first_video_started" not in raw or not in_trial(aid):
         return False
     return len(_read(channel_dir(aid) / "neesmo" / "queue.json", [])) >= int(raw.get("owner_starts") or 0)
+
+
+def cadence(c: dict) -> dict:
+    """How often videos are made and posted (from channel settings `c`). Unset: `videos_per_day`, every day."""
+    cd = c.get("cadence")
+    if isinstance(cd, dict) and cd.get("per") in ("day", "week"):
+        n = int(cd.get("n") or 1)
+        if cd["per"] == "day":
+            return {"per": "day", "n": max(1, min(5, n)), "days": list(range(7))}
+        days = sorted({d for d in cd.get("days") or [] if isinstance(d, int) and 0 <= d <= 6}) or [2]
+        return {"per": "week", "n": len(days), "days": days}
+    return {"per": "day", "n": max(1, int(c.get("videos_per_day") or 1)), "days": list(range(7))}
+
+
+def cadence_slots(c: dict) -> tuple[list[str], list[int]]:
+    """(times of day, weekdays) to post on: weekly = the first post time on each chosen day; daily = n times a day."""
+    cd, times = cadence(c), sorted(c.get("post_times") or ["13:30", "19:30"])
+    if cd["per"] == "week":
+        return times[:1], cd["days"]
+    if cd["n"] > len(times):   # more videos a day than post times: spread them from 10:00 to 20:00
+        n = cd["n"]
+        times = [f"{10 + round(i * 10 / (n - 1)):02d}:00" for i in range(n)]
+    return times, cd["days"]
 
 
 def channel_look(aid: str) -> dict:

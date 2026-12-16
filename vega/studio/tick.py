@@ -52,7 +52,8 @@ def _post(aid: str, notify) -> None:
                 ids[plats[0]] = v["platform_id"]
             if v.get("status") == "approved":
                 from .youtube import next_slot
-                when = next_slot(c["post_times"], taken, c.get("timezone", ""))
+                times, days = state.cadence_slots(c)
+                when = next_slot(times, taken, c.get("timezone", ""), days)
                 taken.append(when)
                 if c.get("manual_post"):   # the owner posts by hand: get it ready and tell them when
                     channel.update_video(aid, v["id"], status="to_post", publish_at=when.isoformat())
@@ -138,7 +139,10 @@ def _buffer(aid: str) -> None:
     waiting = [v for v in q if v.get("status") in ("making", "stills_review", "stage_review", "ready_for_review", "needs_owner", "approved")
                or (v.get("status") in ("scheduled", "to_post") and (_when(v) or now) > now)]
     made_today = [v for v in q if (v.get("created") or "")[:10] == now.date().isoformat()]
-    per_day = max(1, int(c.get("videos_per_day", 1)))
+    cad = state.cadence(c)
+    per_day = cad["n"] if cad["per"] == "day" else 1
+    monday = (now.date() - dt.timedelta(days=now.weekday())).isoformat()
+    week_full = cad["per"] == "week" and len([v for v in q if (v.get("created") or "")[:10] >= monday]) >= cad["n"]
     # in the trial week keep at most one waiting for review, so the owner is never flooded
     cap = 1 if state.needs_approval(aid) else per_day * 2
     stuck = [v for v in waiting if v.get("status") == "making"]
@@ -146,7 +150,7 @@ def _buffer(aid: str) -> None:
         for v in stuck:
             channel.update_video(aid, v["id"], status="failed", summary="The run stopped before it finished.")
         return
-    if len(waiting) < cap and len(made_today) < per_day + 1:
+    if len(waiting) < cap and len(made_today) < per_day + 1 and not week_full:
         channel.event(aid, "start", "The Director started a new video")
         spawn("make", aid)
 

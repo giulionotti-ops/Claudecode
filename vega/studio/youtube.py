@@ -124,14 +124,14 @@ def me(aid: str | None = None) -> dict:
     return {"id": c["id"], "title": c["snippet"]["title"], "subscribers": c["statistics"].get("subscriberCount")}
 
 
-def next_slot(times: list[str], taken: list[dt.datetime], tz: str = "") -> dt.datetime:
+def next_slot(times: list[str], taken: list[dt.datetime], tz: str = "", days: list[int] | None = None) -> dt.datetime:
     """First free posting slot after now + LEAD and after every slot already used (keeps order)."""
     zone = ZoneInfo(tz) if tz else dt.datetime.now().astimezone().tzinfo
     after = max([dt.datetime.now(zone) + LEAD] + [t.astimezone(zone) for t in taken])
     day = after.date()
     times = sorted(times or ["13:30", "19:30"])
     while True:
-        for s in times:
+        for s in times if not days or day.weekday() in days else []:
             t = dt.datetime.combine(day, dt.time(*map(int, s.split(":"))), zone)
             if t > after:
                 return t

@@ -1086,6 +1086,7 @@ def video_posted(aid: str, vid: str, b: PostedIn):
 
 class ChannelSettingsIn(BaseModel):
     videos_per_day: int | None = None
+    cadence: dict | None = None
     post_times: list[str] | None = None
     timezone: str | None = None
     format: str | None = None
@@ -1104,6 +1105,19 @@ def channel_settings(aid: str, b: ChannelSettingsIn):
         ch["post_times"] = sorted({t for t in ch["post_times"] if re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", t)})[:6] or ["13:30"]
     if "videos_per_day" in ch:
         ch["videos_per_day"] = max(1, min(4, ch["videos_per_day"]))
+    if "cadence" in ch:
+        cd = ch["cadence"]
+        try:
+            per, n = cd["per"], int(cd["n"])
+            days = sorted({int(d) for d in cd.get("days") or []})
+        except (KeyError, TypeError, ValueError):
+            raise HTTPException(400, "Bad cadence.")
+        if per == "day" and 1 <= n <= 5:
+            ch["cadence"], ch["videos_per_day"] = {"per": "day", "n": n, "days": list(range(7))}, min(n, 4)
+        elif per == "week" and 1 <= n <= 6 and len(days) == n and all(0 <= d <= 6 for d in days):
+            ch["cadence"], ch["videos_per_day"] = {"per": "week", "n": n, "days": days}, 1
+        else:
+            raise HTTPException(400, "Pick 5 to 1 a day, or 6 to 1 a week with that many days.")
     if ch.get("timezone"):
         try:
             from zoneinfo import ZoneInfo

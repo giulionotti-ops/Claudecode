@@ -841,6 +841,34 @@ async function kickoff(id, el, d0) {
   el.querySelector('#kk-go').onclick = () => { const topic = el.querySelector('#kk-topic').value.trim(); if (!topic) return say('Write a few words first.', 'vega'); localStorage.setItem('neesmo-own-style', '1'); again('/kickoff/topic', { topic }); };
 }
 
+// ---- how often Neesmo makes videos by itself: one slider, 5/day ... 1/day, then 6/week ... 1/week (+ weekday pills)
+const CAD_DEF = { 1: [2], 2: [1, 4], 3: [0, 2, 4], 4: [0, 2, 4, 6], 5: [0, 1, 2, 3, 4], 6: [0, 1, 2, 3, 4, 5] };
+const CAD_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+window.studioCadence = (el, cad) => {
+  cad = cad && cad.per ? cad : { per: 'day', n: 1, days: [] };
+  let step = cad.per === 'day' ? 5 - cad.n : 11 - cad.n, days = cad.per === 'week' ? [...cad.days] : [];
+  const val = () => step <= 4 ? { per: 'day', n: 5 - step, days: [0, 1, 2, 3, 4, 5, 6] } : { per: 'week', n: 11 - step, days: [...days] };
+  const fit = () => {   // the picked days always match the weekly count: drop the oldest, or add spread days
+    const n = 11 - step; if (step <= 4) return;
+    while (days.length > n) days.shift();
+    for (const d of CAD_DEF[n]) if (days.length < n && !days.includes(d)) days.push(d);
+    for (let d = 0; days.length < n; d++) if (!days.includes(d)) days.push(d);
+  };
+  el.innerHTML = `<div class="cad"><div class="cad-l"></div>
+    <input type="range" class="cad-r" min="0" max="10" step="1" value="${step}" aria-label="Videos a day or a week">
+    <div class="cad-e"><span>5 a day</span><span>1 a day</span><span>1 a week</span></div><div class="cad-d" role="group" aria-label="Days to post"></div></div>`;
+  const r = el.querySelector('.cad-r'), lab = el.querySelector('.cad-l'), box = el.querySelector('.cad-d');
+  const draw = () => {
+    fit(); const v = val();
+    lab.textContent = `${v.n} video${v.n > 1 ? 's' : ''} a ${v.per}`; box.hidden = v.per !== 'week';
+    box.innerHTML = CAD_DAYS.map((n, i) => `<button type="button" class="${days.includes(i) ? 'on' : ''}" data-d="${i}" aria-pressed="${days.includes(i)}">${n}</button>`).join('');
+    box.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const d = +b.dataset.d; if (days.includes(d)) return; days.push(d); days.shift(); draw(); });
+  };
+  r.oninput = () => { step = +r.value; draw(); };
+  draw(); el._get = val;
+};
+window.studioCadenceSave = (id, el) => J(chp(id) + '/settings', { cadence: el._get() }, 'PUT');
+
 // ---- first video: the owner writes the story idea + adds references, then presses "Make video"
 // references: list + add + remove (inspiration/ in the agent folder); locked on the server after the draft is approved
 async function refsBox(el, id, vid, onChange) {
@@ -1047,7 +1075,7 @@ $('#ag-form .agtab[data-agtab="plugins"]').insertAdjacentHTML('afterend', `<div 
   <p id="b-err" role="alert"></p><div class="btns"><button type="button" id="b-save">Save name and pictures</button></div>
   <h3 class="c-h">Posting</h3>
   <div class="row"><div><label id="l-cas">Schedule by itself</label><small class="sub" id="cas-note">Posts without asking.</small></div><button type="button" class="tog" role="switch" id="c-auto" aria-labelledby="l-cas"></button></div>
-  <label for="c-per">Videos per day</label><select id="c-per"><option>1</option><option>2</option><option>3</option><option>4</option></select>
+  <div id="c-cadw" hidden><label>How often</label><div id="c-cad"></div></div>
   <label for="c-times">Post times (24h, comma separated)</label><input id="c-times" placeholder="13:30, 19:30">
   <label for="c-tz">Time zone</label><input id="c-tz" placeholder="">
   <div class="row"><div><label id="l-mw">Add 'Made with Neesmo' to video descriptions</label><small class="sub">Adds one line to each upload.</small></div><button type="button" class="tog" role="switch" id="c-mw" aria-labelledby="l-mw"></button></div>
@@ -1099,7 +1127,8 @@ openAgentEditor = i => {
     };
     $('#c-auto').disabled = d.in_trial || !!d.warmup_left;
     $('#cas-note').textContent = d.in_trial || d.warmup_left ? `Unlocks after ${S.st.trial_days} days.` : 'Posts without asking.';
-    $('#c-per').value = String(s.videos_per_day || 1); $('#c-times').value = (s.post_times || []).join(', ');
+    { const c = s.cadence || { per: 'day', n: s.videos_per_day || 1 }; window.studioCadence($('#c-cad'), c); const vis = () => { $('#c-cadw').hidden = $('#c-auto').getAttribute('aria-checked') !== 'true'; }; vis(); $('#c-auto').onclick = () => { if (!$('#c-auto').disabled) { tog($('#c-auto'), $('#c-auto').getAttribute('aria-checked') !== 'true'); vis(); } }; }
+    $('#c-times').value = (s.post_times || []).join(', ');
     $('#c-tz').value = s.timezone || ''; $('#c-tz').placeholder = Intl.DateTimeFormat().resolvedOptions().timeZone; $('#c-err').textContent = '';
   }).catch(() => {});
 };
@@ -1138,7 +1167,7 @@ $('#c-save').onclick = async () => {
   try {
     await J(chp(id) + `/settings`, {
       auto_schedule: $('#c-auto').getAttribute('aria-checked') === 'true', paused: $('#c-pause').getAttribute('aria-checked') === 'true', made_with: $('#c-mw').getAttribute('aria-checked') === 'true', draft_approval: $('#c-drf').getAttribute('aria-checked') === 'true', manual_post: $('#c-man').getAttribute('aria-checked') === 'true',
-      videos_per_day: +$('#c-per').value, post_times: $('#c-times').value.split(/[,\s]+/).filter(Boolean),
+      ...($('#c-cadw').hidden ? {} : { cadence: $('#c-cad')._get() }), post_times: $('#c-times').value.split(/[,\s]+/).filter(Boolean),
       timezone: $('#c-tz').value.trim() || Intl.DateTimeFormat().resolvedOptions().timeZone }, 'PUT');
     $('#c-err').textContent = 'Saved.'; delete S.ch[id];
   } catch (x) { $('#c-err').textContent = x.message; }

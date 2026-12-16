@@ -476,3 +476,13 @@ html.robot.night:not(#z) #onb button.busy { color: #0d1712; }
 }
 :is(#d-close,#d-sheet-x,#ag-close,#ap-close,#r-close,#agf-x,#map-x,#cxh-x,#w-close,#chd-x,#ph-x,.sc-x):not(#z)::after{transform:translate(-50%,-50%) rotate(-45deg)}
 html.night :is(#d-close,#d-sheet-x,#ag-close,#ap-close,#r-close,#agf-x,#map-x,#cxh-x,#w-close,#chd-x,#ph-x,.sc-x):not(#z){background:rgba(43,29,20,.55)!important;color:#fff!important;border-color:rgba(255,255,255,.2)!important}
+
+/* cadence slider: 5/day ... 1/day, 6/week ... 1/week */
+.cad { display: grid; gap: 8px; margin-top: 6px; }
+.cad-l { font: 800 20px/1.2 var(--sans); letter-spacing: -.01em; }
+.cad-r { width: 100%; accent-color: #14E2A1; height: 28px; margin: 0; }
+.cad-e { display: flex; justify-content: space-between; font-size: 11px; opacity: .6; }
+.cad-d { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.cad-d[hidden] { display: none; }
+.cad-d button { padding: 10px 0; border-radius: 999px; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); background: transparent; color: inherit; font: 700 13px var(--sans); cursor: pointer; min-width: 0; box-shadow: none; }
+.cad .cad-d button.on { background: #14E2A1 !important; border-color: #14E2A1 !important; color: #000 !important; -webkit-text-fill-color: #000; }
