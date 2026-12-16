@@ -155,6 +155,15 @@ def remember_feedback(aid: str, vid: str, decision: str, note: str = "") -> None
         f.write(line + "\n")
 
 
+def remember_script(aid: str, vid: str, what: str, note: str = "") -> None:
+    """The owner's verdict or edit on a SCRIPT, kept in feedback.md (the marketer reads it before writing the next one)."""
+    line = f"- [{dt.date.today().isoformat()}] script {vid} {what}" + (f": {note.strip()}" if note.strip() else "")
+    p = paths(aid)["feedback"]
+    p.parent.mkdir(parents=True, exist_ok=True)
+    with open(p, "a") as f:
+        f.write(line + "\n")
+
+
 def queue(aid: str) -> list[dict]:
     return read_json(paths(aid)["queue"], [])
 

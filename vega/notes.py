@@ -4,6 +4,7 @@ The approval_hook.py PermissionRequest hook posts each permission prompt of the 
 sessions here and waits for a decision made in the Neesmo app. Everything lives in
 ~/.config/neesmo (mode 600), never in the repo.
 """
+import re
 import datetime
 import json
 import os
@@ -86,7 +87,16 @@ def _next_id() -> int:
     return nid
 
 
+def short_ask(text: str, limit: int = 90) -> str:
+    """One plain sentence for the owner: no markdown, first sentence, trimmed. The long prompt stays in `details`."""
+    t = re.sub(r"[`*_#>\[\]{}]", "", str(text or "")).strip()
+    t = re.split(r"(?<=[.?!])\s|\n", t, maxsplit=1)[0].strip()
+    return t if len(t) <= limit else t[:limit - 1].rstrip() + "…"
+
+
 def add(kind: str, title: str, body: str, **extra) -> dict:
+    if kind in ("approval", "review") and not extra.get("ask"):
+        extra["ask"] = short_ask(body if kind == "approval" and body else title)
     with _locked(False):
         nid = _next_id()
         item = {"id": nid, "kind": kind, "title": title, "body": body[:4000], "ts": time.time(), "at": _now(), **extra}

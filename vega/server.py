@@ -25,6 +25,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 import agent_chat
+import dash_scripts
 import agents
 import extensions
 import auth
@@ -803,12 +804,123 @@ def agent_media(aid: str, p: str):
     return FileResponse(path)
 
 
+def _video_extra(aid: str, a: dict, vids: list[dict]) -> list[dict]:
+    """Add what the queue knows (planned upload time, platform, numbers) and the owner's script verdict."""
+    root = agents.folders()[aid]
+    q = {x["id"]: x for x in studio_channel.queue(aid)} if studio_channel.is_channel(a) else {}
+    rows = {}
+    if q:
+        rows = {str(r.get("id")): r for r in studio_channel.read_json(studio_channel.paths(aid)["stats"], {}).get("videos", [])}
+    out = []
+    for v in vids:
+        v = dict(v)
+        qi = q.get(v["id"], {})
+        v["publish_at"] = qi.get("publish_at") or ""
+        v["platforms"] = sorted((qi.get("platform_ids") or {}).keys())
+        v["stats"] = {k: (rows.get(v["id"]) or {}).get(k) for k in ("views", "likes", "comments", "shares", "subs")} if rows.get(v["id"]) else None
+        sp = v.get("script_path")
+        v["verdict"] = dash_scripts.verdict((root / sp).parent) if sp else {}
+        out.append(v)
+    return out
+
+
 @app.get("/api/agents/{aid}/videos")
 def agent_videos(aid: str):
     """The agent's video projects (script, frames, render, stage) for its dashboard."""
     a = _agent_or_404(aid)
     items = studio_channel.queue(aid) if studio_channel.is_channel(a) else None
-    return {"videos": dash.videos(aid, agents.folders()[aid], items)}
+    return {"videos": _video_extra(aid, a, dash.videos(aid, agents.folders()[aid], items))}
+
+
+def _script_file(aid: str, vid: str) -> tuple[dict, dict, Path]:
+    a = _agent_or_404(aid)
+    items = studio_channel.queue(aid) if studio_channel.is_channel(a) else None
+    v = next((x for x in dash.videos(aid, agents.folders()[aid], items) if x["id"] == vid), None)
+    if v is None or not v.get("script_path"):
+        raise HTTPException(404, "no such script")
+    f = (agents.folders()[aid] / v["script_path"]).resolve()
+    if not f.is_file():
+        raise HTTPException(404, "no such script")
+    return a, v, f
+
+
+@app.get("/api/agents/{aid}/scripts/{vid}")
+def script_get(aid: str, vid: str):
+    a, v, f = _script_file(aid, vid)
+    return {**dash_scripts.parse(f, v["title"]), "id": vid, "status": v["status"], "stage": v["stage"],
+            "updated": v["updated"], "verdict": dash_scripts.verdict(f.parent)}
+
+
+class ScriptIn(BaseModel):
+    setting: str = ""
+    characters: list[str] = []
+    story: str = ""
+    scenes: list[dict] = []
+
+
+@app.put("/api/agents/{aid}/scripts/{vid}")
+def script_put(aid: str, vid: str, body: ScriptIn):
+    a, v, f = _script_file(aid, vid)
+    changed = dash_scripts.save(f, body.model_dump())
+    dash._cache.pop(aid, None)
+    if changed and studio_channel.is_channel(a):
+        studio_channel.remember_script(aid, vid, "edited by the owner", "; ".join(changed))
+    return script_get(aid, vid)
+
+
+class ScriptVerdict(BaseModel):
+    decision: str
+    note: str = ""
+
+
+@app.post("/api/agents/{aid}/scripts/{vid}/verdict")
+def script_verdict(aid: str, vid: str, body: ScriptVerdict):
+    """Approve or reject a script in the approval period; the agent learns the channel's taste from it."""
+    a, v, f = _script_file(aid, vid)
+    if body.decision not in ("approve", "reject"):
+        raise HTTPException(400, "approve or reject")
+    r = dash_scripts.set_verdict(f.parent, body.decision, body.note)
+    dash._cache.pop(aid, None)
+    if studio_channel.is_channel(a):
+        studio_channel.remember_script(aid, vid, "approved" if body.decision == "approve" else "rejected", body.note)
+    return r
+
+
+@app.delete("/api/agents/{aid}/scripts/{vid}")
+def script_delete(aid: str, vid: str):
+    a, v, f = _script_file(aid, vid)
+    dash_scripts.remove(f)
+    dash._cache.pop(aid, None)
+    if studio_channel.is_channel(a):
+        studio_channel.remember_script(aid, vid, "deleted by the owner", v["title"][:80])
+        if v.get("status") in ("making", "ready_for_review", "stills_review"):
+            studio_channel.update_video(aid, vid, status="rejected")
+    return {"ok": True}
+
+
+@app.get("/api/agents/{aid}/videos/{vid}/detail")
+def video_detail(aid: str, vid: str):
+    """Everything useful about one video before it goes live (or after): script, references, frames, upload text, numbers."""
+    a = _agent_or_404(aid)
+    root = agents.folders()[aid]
+    items = studio_channel.queue(aid) if studio_channel.is_channel(a) else None
+    v = next((x for x in _video_extra(aid, a, dash.videos(aid, root, items)) if x["id"] == vid), None)
+    if v is None:
+        raise HTTPException(404, "no such video")
+    out = {**v, "script": None, "refs": [], "upload": {}}
+    if v.get("script_path") and (root / v["script_path"]).is_file():
+        f = root / v["script_path"]
+        out["script"] = dash_scripts.parse(f, v["title"])
+        if f.suffix == ".json":
+            try:
+                d = json.loads(f.read_text())
+            except ValueError:
+                d = {}
+            out["upload"] = {k: d.get(k) for k in ("title", "description", "tags", "pinned", "hook") if d.get(k)}
+        rd = f.parent / "refs"
+        if rd.is_dir():
+            out["refs"] = [str(p.relative_to(root)) for p in sorted(rd.rglob("*")) if p.is_file() and p.suffix.lower() in dash.IMG][:12]
+    return out
 
 
 @app.get("/api/agents/{aid}/file")
