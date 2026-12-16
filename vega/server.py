@@ -361,7 +361,7 @@ async def require_login(request: Request, call_next):
             or request.url.path.startswith("/static/"):
         return await call_next(request)
     hook = request.headers.get("x-neesmo-hook")
-    if hook and secrets.compare_digest(hook, notes.hook_token()):
+    if hook and secrets.compare_digest(hook.encode(), notes.hook_token().encode()):
         return await call_next(request)  # local hooks and jobs
     dev = auth.device_for(request.cookies.get(auth.COOKIE))
     if dev is None:
@@ -554,9 +554,10 @@ async def _pump(client: ClaudeSDKClient) -> None:
     except Exception as e:
         print(f"session reader stopped: {e}", flush=True)
     finally:
+        mine = _client is client or _client is None   # a newer client owns the current turn: leave it alone
         if _client is client:  # reconnect on the next chat
             _client = None
-        if _turn is not None:
+        if mine and _turn is not None:
             await _turn.put(None)
 
 
@@ -879,8 +880,8 @@ async def video_delete(aid: str, vid: str):
     v = next((x for x in q if x["id"] == vid), None)
     if not v or v.get("status") != "rejected":
         raise HTTPException(409, "Only rejected videos can be deleted.")
-    vdir = Path(v.get("dir") or "")
-    if vdir.is_dir():
+    vdir = Path(v["dir"]) if v.get("dir") else None
+    if vdir and vdir.is_dir():
         trash = vdir.parent / ".trash"
         trash.mkdir(exist_ok=True)
         shutil.move(str(vdir), str(trash / f"{vdir.name}-{int(_t.time())}"))
@@ -900,6 +901,8 @@ async def video_reactivate(aid: str, vid: str):
     v = next((x for x in studio_channel.queue(aid) if x["id"] == vid), None)
     if not v or v.get("status") != "rejected":
         raise HTTPException(409, "This video is not rejected.")
+    if not v.get("dir"):
+        raise HTTPException(409, "This video has no folder.")
     vdir = Path(v["dir"])
     sj = studio_stage.read(vdir) or studio_stage.init(aid, vdir)
     last = (sj.get("history") or [{}])[-1]
@@ -979,7 +982,10 @@ class ScriptIn(BaseModel):
 @app.put("/api/agents/{aid}/scripts/{vid}")
 def script_put(aid: str, vid: str, body: ScriptIn):
     a, v, f = _script_file(aid, vid)
-    changed = dash_scripts.save(f, body.model_dump())
+    try:
+        changed = dash_scripts.save(f, body.model_dump())
+    except ValueError as e:
+        raise HTTPException(409, f"Could not save the script: {e}")
     dash._cache.pop(aid, None)
     if changed and studio_channel.is_channel(a):
         studio_channel.remember_script(aid, vid, "edited by the owner", "; ".join(changed))
@@ -1272,7 +1278,7 @@ def _media(inp: dict, cwd: str) -> list[str]:
 
 
 def _hook_only(token: str | None) -> None:
-    if not token or not secrets.compare_digest(token, notes.hook_token()):
+    if not token or not secrets.compare_digest(token.encode(), notes.hook_token().encode()):
         raise HTTPException(403, "hook token required")
 
 

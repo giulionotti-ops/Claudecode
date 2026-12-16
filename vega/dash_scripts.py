@@ -148,7 +148,11 @@ def save(f: Path, data: dict) -> list[str]:
            "scenes": [{"voice": clean(s.get("voice")), "picture": clean(s.get("picture"))} for s in data.get("scenes") or [] if isinstance(s, dict)]}
     if f.suffix == ".json":
         d = json.loads(f.read_text() or "{}")
+        if not isinstance(d, dict):
+            raise ValueError("script.json is not an object")
         d["setting"], d["characters"], d["script"] = new["setting"], new["characters"], new["story"]
+        if "story" in d:   # parse() reads `story` first: keep both in step
+            d["story"] = new["story"]
         beats = d.get("beats") if isinstance(d.get("beats"), list) else []
         for i, s in enumerate(new["scenes"]):
             if i < len(beats) and isinstance(beats[i], dict):
@@ -157,7 +161,7 @@ def save(f: Path, data: dict) -> list[str]:
                     beats[i]["picture"] = s["picture"]
             elif i >= len(beats):
                 beats.append({"line": s["voice"], "picture": s["picture"]})
-        d["beats"] = beats
+        d["beats"] = beats[:len(new["scenes"])] if new["scenes"] else beats
         tmp = f.with_suffix(".json.tmp")
         tmp.write_text(json.dumps(d, indent=2, ensure_ascii=False))
         tmp.replace(f)

@@ -138,9 +138,7 @@ def _script_ok(vdir: Path) -> str | None:
 
 
 def _add_session(aid: str, vid: str, role: str, sid: str) -> dict:
-    v = next(x for x in channel.queue(aid) if x["id"] == vid)
-    v.setdefault("sessions", {}).setdefault(role, []).append(sid)
-    return channel.update_video(aid, vid, sessions=v["sessions"])
+    return channel.edit_video(aid, vid, lambda v: v.setdefault("sessions", {}).setdefault(role, []).append(sid))
 
 
 def _role(aid: str, vid: str, vdir: Path, role: str, extra: str = "", brief: str | None = None,
@@ -655,9 +653,13 @@ def busy(aid: str) -> bool:
     lock = channel.paths(aid)["n"] / "pipeline.lock"
     try:
         pid = int(lock.read_text().strip() or 0)
-    except (OSError, ValueError):
+    except FileNotFoundError:
         return False
+    except (OSError, ValueError):
+        pid = 0
     try:
+        if pid <= 0:   # empty or broken lock: stale (os.kill(0, 0) would always say "alive")
+            raise ProcessLookupError
         os.kill(pid, 0)
         return True
     except (ProcessLookupError, PermissionError, OverflowError, ValueError):

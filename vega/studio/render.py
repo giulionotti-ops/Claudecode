@@ -223,7 +223,9 @@ def choose(aid: str, mode: str, model: str | None = None, gpu_name: str | None =
     if mode == "provider":
         r["provider"] = provider if provider in PROVIDERS else "Other"
     else:
-        vram = g["vram_gb"] if mode == "local" and g else next(v for _, n, v, _ in RUNPOD_GPUS[model] if n == gpu_name)
+        vram = g["vram_gb"] if mode == "local" and g else next((v for _, n, v, _ in RUNPOD_GPUS[model] if n == gpu_name), None)
+        if vram is None:
+            raise ValueError("Pick one of the suggested graphics cards.")
         r.update(model=model, model_name=mod["name"], native_audio=mod["audio"],
                  audio_after=not mod["audio"] and vram < mod["rec_vram"] + AUDIO_VRAM, vram_gb=vram)
         r["plan"] = render_plan(model, gpu_name or (g or {}).get("name", ""), vram)

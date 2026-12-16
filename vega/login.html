@@ -60,7 +60,7 @@ fetch('/api/auth/state').then(r => r.json()).then(s => {
     $('#sub').textContent = 'First start: choose the owner password (8+ characters).';
     $('#pw').autocomplete = 'new-password'; $('#go').textContent = 'SET PASSWORD';
   }
-});
+}).catch(() => { $('#err').textContent = 'Neesmo is not reachable. Try again in a moment.'; });
 $('#f').onsubmit = async e => {
   e.preventDefault(); $('#go').disabled = true; $('#err').textContent = '';
   try {

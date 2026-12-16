@@ -150,6 +150,14 @@ def send(aid: str, vid: str, text: str) -> dict:
 
 
 def _turn(aid: str, vid: str, text: str) -> None:
+    try:
+        _turn_run(aid, vid, text)
+    finally:   # an error never leaves the chat stuck on "working"
+        if _busy.get(_key(aid, vid)) == "working":
+            _busy.pop(_key(aid, vid), None)
+
+
+def _turn_run(aid: str, vid: str, text: str) -> None:
     k = _key(aid, vid)
     lock = _locks.setdefault(k, threading.Lock())
     with lock:                      # waits for a running compaction, never overlaps another turn

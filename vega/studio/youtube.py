@@ -179,7 +179,7 @@ def set_banner(aid: str | None, path: str) -> bool:
     """Upload the chosen banner (2560x1440). The avatar has no API: the guide shows where to set it."""
     from googleapiclient.http import MediaFileUpload
     yt = _yt(aid)
-    url = yt.channelBanners().insert(media_body=MediaFileUpload(path, mimetype="image/jpeg")).execute()["url"]
+    url = yt.channelBanners().insert(media_body=MediaFileUpload(path, mimetype="image/png" if str(path).lower().endswith(".png") else "image/jpeg")).execute()["url"]
     cid = me(aid)["id"]
     yt.channels().update(part="brandingSettings", body={"id": cid, "brandingSettings": {"image": {"bannerExternalUrl": url}}}).execute()
     return True

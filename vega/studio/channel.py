@@ -23,11 +23,14 @@ Folder:
   .claude/skills/*          links to the shared kit
 """
 import datetime as dt
+import fcntl
 import json
 import os
 import re
 import shutil
 import subprocess
+import threading
+from contextlib import contextmanager
 from pathlib import Path
 
 from . import state
@@ -97,7 +100,7 @@ def read_json(p: Path, default):
 
 def write_json(p: Path, data) -> None:
     p.parent.mkdir(parents=True, exist_ok=True)
-    tmp = p.with_suffix(p.suffix + ".tmp")
+    tmp = p.with_name(f"{p.name}.{os.getpid()}.{threading.get_ident()}.tmp")   # own tmp: parallel writers never collide
     tmp.write_text(json.dumps(data, indent=1, ensure_ascii=False))
     os.replace(tmp, p)
 
@@ -172,14 +175,33 @@ def save_queue(aid: str, q: list[dict]) -> None:
     write_json(paths(aid)["queue"], q)
 
 
-def update_video(aid: str, vid: str, **changes) -> dict | None:
-    q = queue(aid)
-    for v in q:
-        if v["id"] == vid:
-            v.update(changes)
-            save_queue(aid, q)
-            return v
+@contextmanager
+def queue_lock(aid: str):
+    """One writer at a time on queue.json, across the server, the tick thread and pipeline processes."""
+    p = paths(aid)["queue"]
+    p.parent.mkdir(parents=True, exist_ok=True)
+    with open(p.with_name("queue.lock"), "a") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(f, fcntl.LOCK_UN)
+
+
+def edit_video(aid: str, vid: str, fn) -> dict | None:
+    """Read, change (fn(video) in place) and save one queue entry under the queue lock."""
+    with queue_lock(aid):
+        q = queue(aid)
+        for v in q:
+            if v["id"] == vid:
+                fn(v)
+                save_queue(aid, q)
+                return v
     return None
+
+
+def update_video(aid: str, vid: str, **changes) -> dict | None:
+    return edit_video(aid, vid, lambda v: v.update(changes))
 
 
 def _link(dest: Path, names: list[str]) -> list[str]:
@@ -415,8 +437,11 @@ def _git_init(d: Path, aid: str) -> None:
 def backup(aid: str, msg: str) -> None:
     d = state.channel_dir(aid)
     subprocess.run(["git", "add", "-A"], cwd=d, capture_output=True)
-    if subprocess.run(["git", "commit", "-q", "-m", msg], cwd=d, capture_output=True).returncode == 0:
-        subprocess.run(["git", "push", "-q", "-u", "origin", "HEAD"], cwd=d, capture_output=True, timeout=120)
+    try:
+        if subprocess.run(["git", "commit", "-q", "-m", msg], cwd=d, capture_output=True, timeout=60).returncode == 0:
+            subprocess.run(["git", "push", "-q", "-u", "origin", "HEAD"], cwd=d, capture_output=True, timeout=120)
+    except (OSError, subprocess.SubprocessError) as e:   # a backup never fails the video
+        event(aid, "error", f"Backup failed: {str(e)[:160]}")
 
 
 def is_channel(a: dict) -> bool:

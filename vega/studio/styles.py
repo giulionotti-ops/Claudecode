@@ -338,7 +338,7 @@ def pick(aid: str, index: int) -> dict:
     text = _set_section(text, "Style", f"{o['name']} ({s['name']}, skill `{s.get('skill') or DEFAULT_ENGINE}`). {s['look']}\nWhy: {o['why']}\nVoice tone: {o['tone']}\nExample hook: {o['hook']}")
     if own:
         text = _set_section(text, "Style", f"{o['name']} (the owner's own cinematic style, skill `neesmo-higgsfield`). Use `neesmo/style-prompt.md` as the look file "
-                            "instead of the skill's styles/<id>.md, and keep its style sentences word for word.\nVoice tone: {o['tone']}")
+                            f"instead of the skill's styles/<id>.md, and keep its style sentences word for word.\nVoice tone: {o['tone']}")
     body = strategy_text(yt)
     if yt:
         body += f"\nLong videos: {strat.get('long')}\nShorts: {strat.get('short')}"

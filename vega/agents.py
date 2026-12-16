@@ -122,13 +122,32 @@ TAIL_BYTES = 6 * 1024 * 1024   # enough for today's activity without reading who
 _cache: dict[str, tuple[float, dict]] = {}
 
 
+_sess: tuple[float, list[dict]] = (0.0, [])
+
+
+def _sessions() -> list[dict]:
+    """The Claude session files, read once a second at most (every agent card and chat poll asks)."""
+    global _sess
+    if time.monotonic() - _sess[0] < 1.0:
+        return _sess[1]
+    out = []
+    for f in (HOME / ".claude" / "sessions").glob("*.json"):
+        try:
+            d = json.loads(f.read_text())
+        except (OSError, ValueError):
+            continue
+        if isinstance(d, dict):
+            out.append(d)
+    _sess = (time.monotonic(), out)
+    return out
+
+
 def _live_session(folder: Path) -> str | None:
     """Id of the conversation a running interactive Claude session (terminal or Claude app) has open in this folder,
     so Neesmo shows the same conversation the app shows. The most recently active one wins."""
     best = None
-    for f in (HOME / ".claude" / "sessions").glob("*.json"):
+    for d in _sessions():
         try:
-            d = json.loads(f.read_text())
             if d.get("cwd") != str(folder) or d.get("kind") != "interactive" or not Path(f"/proc/{d['pid']}").exists():
                 continue
             key = int(d.get("updatedAt") or d.get("startedAt") or 0)
@@ -168,24 +187,37 @@ def _entries(path: Path) -> list[dict]:
     return out
 
 
-def scan(folder: Path) -> tuple[bool, list[str]]:
-    """(a Remote Control worker runs here, terminals of interactive claude sessions here: not -p runs, not Remote Control)."""
-    worker, ttys = False, []
+_procs: tuple[float, dict[str, tuple[bool, list[str]]]] = (0.0, {})
+
+
+def _proc_map() -> dict[str, tuple[bool, list[str]]]:
+    """One /proc walk for all folders, reused for a second: polls for many agents no longer rescan every process."""
+    global _procs
+    if time.monotonic() - _procs[0] < 1.0:
+        return _procs[1]
+    out: dict[str, tuple[bool, list[str]]] = {}
     for pid in filter(str.isdigit, os.listdir("/proc")):
         try:
-            if os.readlink(f"/proc/{pid}/cwd") != str(folder):
-                continue
+            cwd = os.readlink(f"/proc/{pid}/cwd")
             raw = Path(f"/proc/{pid}/cmdline").read_bytes()
             argv = raw.split(b"\0")
             if b"--sdk-url" in raw:
-                worker = True
+                out[cwd] = (True, out.get(cwd, (False, []))[1])
             elif b"claude" in b" ".join(argv[:2]) and not {b"-p", b"--print", b"remote-control"} & set(argv):
                 tty = os.readlink(f"/proc/{pid}/fd/0")
                 if tty.startswith("/dev/pts/"):
-                    ttys.append(tty)
+                    w, t = out.get(cwd, (False, []))
+                    out[cwd] = (w, t + [tty])
         except OSError:
             continue
-    return worker, ttys
+    _procs = (time.monotonic(), out)
+    return out
+
+
+def scan(folder: Path) -> tuple[bool, list[str]]:
+    """(a Remote Control worker runs here, terminals of interactive claude sessions here: not -p runs, not Remote Control)."""
+    w, t = _proc_map().get(str(folder), (False, []))
+    return w, list(t)
 
 
 def _online(folder: Path) -> bool:
@@ -361,8 +393,8 @@ def _ago(sec: float | None) -> str:
     return ""
 
 
-def report(aid: str) -> dict | None:
-    a = _get(aid)
+def report(aid: str, a: dict | None = None) -> dict | None:
+    a = a or _get(aid)
     if a is None:
         return None
     folder = Path(a["folder"])
@@ -385,7 +417,7 @@ def overview() -> list[dict]:
     for a in load():
         if a.get("hidden"):
             continue
-        r = report(a["id"]) or {}
+        r = report(a["id"], a) or {}
         card = {k: r.get(k) for k in keep}
         card["last_reply"] = (card.get("last_reply") or "")[:160]
         out.append(card)

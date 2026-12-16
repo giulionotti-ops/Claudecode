@@ -10,7 +10,6 @@ const lines = x => Array.isArray(x) ? x.join('\n') : x;
 const yt = () => S.st?.edition !== 'instagram';
 const platform = () => S.st?.edition === 'director' ? 'Director' : yt() ? 'YouTube' : 'Instagram';
 const PLAT = { youtube: 'YouTube', instagram: 'Instagram', facebook: 'Facebook', snapchat: 'Snapchat' };
-const lookUrl = p => '/api/studio/looks/' + encodeURIComponent(p.split('/').pop());
 const media = (aid, p) => `/api/studio/channels/${encodeURIComponent(aid)}/media?p=${encodeURIComponent(p)}`;
 const ago = ts => { if (!ts) return ''; const m = Math.round((Date.now() - new Date(ts)) / 6e4);
   return m < 1 ? 'now' : m < 60 ? m + 'm' : m < 1440 ? Math.round(m / 60) + 'h' : Math.round(m / 1440) + 'd'; };
@@ -397,7 +396,7 @@ async function renderWiz() {
 function wJob(box, d) {
   const jobs = d.allowed_jobs || [];
   box.innerHTML = `${wdots('job')}<h2>New channel agent</h2><p>What should this agent run? Each agent has its own accounts, voice and look.</p>
-    <div class="looks">${jobs.map(j => `<button type="button" class="look" data-job="${j}"><b>${esc(JOB_LABEL[j][0])}</b><small>${esc(JOB_LABEL[j][1])}</small></button>`).join('')}</div><p class="err" id="onb-err"></p><div class="btns"></div>`;
+    <div class="looks">${jobs.map(j => `<button type="button" class="look" data-job="${esc(j)}"><b>${esc((JOB_LABEL[j] || [j])[0])}</b><small>${esc((JOB_LABEL[j] || [, ''])[1])}</small></button>`).join('')}</div><p class="err" id="onb-err"></p><div class="btns"></div>`;
   box.querySelector('.looks').onclick = async e => { const b = e.target.closest('[data-job]'); if (!b) return;
     try { await J(`/drafts/${S.did}/job`, { job: b.dataset.job }); renderWiz(); } catch (x) { $('#onb-err').textContent = x.message; } };
 }
@@ -704,7 +703,8 @@ function ring(n, of) {
 }
 async function openChd(id, soft) {
   S.chd = id; const dlg = $('#chd'), box = $('#chd-b');
-  let d; try { d = S.ch[id] = { ...(await G(chp(id))), _t: Date.now() }; } catch (x) { return say(x.message, 'vega'); }
+  let d; try { d = S.ch[id] = { ...(await G(chp(id))), _t: Date.now() }; } catch (x) { return soft ? undefined : say(x.message, 'vega'); }
+  if (soft && (!dlg.open || S.vd || S.chd !== id)) return;
   const a = (lastAgents || []).find(x => x.id === id) || { name: id };
   dlg.style.setProperty('--a', AGENT_COLORS[id] || 'var(--c)');
   const c = d.counts || {}, s = d.settings || {}, r = d.running || {}, st = d.stats || {};
@@ -740,10 +740,10 @@ async function openChd(id, soft) {
   q('#chd-full').onclick = () => { dlg.classList.toggle('full'); openChd(id, true); };
   q('#chd-dash').onclick = () => openDash(id);
   q('#chd-set').onclick = async () => { dlg.close(); await loadAgentCfg(); const i = agCfg.agents.findIndex(x => x.id === id); if (i >= 0) { openAgentEditor(i); showAgTab('channel'); } };
-  q('#chd-skipw') && (q('#chd-skipw').onclick = async e => { e.preventDefault(); if (!confirm(`There are still ${d.warmup_left} days to go. Skipping them can hurt your reach. Start anyway?`)) return; await J(chp(id) + '/warmup/done'); openChd(id, true); });
+  q('#chd-skipw') && (q('#chd-skipw').onclick = async e => { e.preventDefault(); if (!confirm(`There are still ${d.warmup_left} days to go. Skipping them can hurt your reach. Start anyway?`)) return; try { await J(chp(id) + '/warmup/done'); } catch (x) { return say(x.message, 'vega'); } openChd(id, true); });
   q('#chd-make').onclick = async () => { try { const r = await J(chp(id) + `/make`); say(r.ok ? `${a.name} started a new video.` : r.msg, 'vega'); openChd(id, true); } catch (x) { say(x.message, 'vega'); } };
-  q('#chd-insp').onchange = async e => { for (const f of e.target.files) { const fd = new FormData(); fd.append('file', f);
-    try { await J(chp(id) + `/inspiration`, fd); } catch (x) { say(x.message, 'vega'); } } say('Thanks, the team will use it.', 'vega'); openChd(id, true); };
+  q('#chd-insp').onchange = async e => { let n = 0; for (const f of e.target.files) { const fd = new FormData(); fd.append('file', f);
+    try { await J(chp(id) + `/inspiration`, fd); n++; } catch (x) { say(x.message, 'vega'); } } if (n) say('Thanks, the team will use it.', 'vega'); openChd(id, true); };
   G(chp(id) + '/render').then(r => { if (!r.cinematic) return; q('#chd-chars').hidden = false;
     q('#chd-cprompt').onclick = () => copyText(CHAR_PROMPT, 'Copied. Fill the [brackets] in ChatGPT.');
     q('#chd-char').onchange = e => upChars(id, e.target.files); }).catch(() => {});
@@ -1118,6 +1118,7 @@ openAgentEditor = i => {
     platRows(a.id, d);
     $('#c-warm-row').hidden = d.warmup_left == null;
     $('#c-warm-st').textContent = d.warmup_left > 0 ? `${d.warmup_left} day${d.warmup_left === 1 ? '' : 's'} left.` : '';
+    $('#c-warm').disabled = false; $('#c-warm').classList.remove('done');
     $('#c-warm').onclick = async () => {
       if (d.warmup_left > 0 && !confirm(`There are still ${d.warmup_left} days to go. Skipping them can hurt your reach. Start anyway?`)) return;
       const b = $('#c-warm'), st = $('#c-warm-st'), was = st.textContent;
@@ -1176,7 +1177,7 @@ $('#c-save').onclick = async () => {
 // channel brand: name, avatar and banner, previewed before saving
 function showBrand(a, d) {
   for (const k of ['av', 'bn']) $(`#c-${k}f`).value = '';
-  const set = (img, p, v) => { img.hidden = !p; if (p) img.src = media(a.id, p) + '&v=' + v; };
+  const set = (img, p, v) => { img.hidden = !p; if (p) img.src = media(a.id, p) + '&v=' + encodeURIComponent(v ?? Date.now()); };
   set($('#c-av'), d.avatar, d.avatar_v); set($('#c-bn'), d.banner, d.banner_v);
   $('#c-avl').textContent = (a.short || a.name || '?').trim()[0] || '?'; $('#c-avl').hidden = !!d.avatar;
   $('#c-name').value = a.name || ''; $('#b-err').textContent = '';

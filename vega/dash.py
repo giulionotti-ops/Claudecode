@@ -9,7 +9,7 @@ import re
 import time
 from pathlib import Path
 
-SKIP = {".git", "node_modules", ".venv", "venv", "__pycache__", ".claude", ".roles"}
+SKIP = {".trash", ".deleted", ".git", "node_modules", ".venv", "venv", "__pycache__", ".claude", ".roles"}
 SCRIPTS = ("SCRIPT.md", "script.md", "script.json")
 IMG = (".png", ".jpg", ".jpeg", ".webp")
 FILE_EXT = IMG + (".mp4", ".md", ".json")
@@ -81,7 +81,7 @@ def _json_text(raw: str) -> tuple[str, str]:
 def _describe(sp: Path | None, fallback: str) -> tuple[str, str]:
     if sp is None:
         return fallback, ""
-    raw = _read(sp)
+    raw = _read(sp, 2_000_000 if sp.suffix == ".json" else 4000)
     if sp.suffix == ".json":
         title, text = _json_text(raw)
         return title or fallback, text[:600]
@@ -148,7 +148,10 @@ def videos(aid: str, root: Path, channel_items: list[dict] | None = None) -> lis
 def file_path(root: Path, p: str) -> Path | None:
     """A file inside the agent folder only, and only a picture, mp4, md or json."""
     root = root.resolve()
-    f = (root / p).resolve() if not os.path.isabs(p) else Path(p).resolve()
+    try:
+        f = (root / p).resolve() if not os.path.isabs(p) else Path(p).resolve()
+    except (OSError, ValueError, RuntimeError):
+        return None
     if root not in f.parents or not f.is_file() or f.suffix.lower() not in FILE_EXT:
         return None
     return f

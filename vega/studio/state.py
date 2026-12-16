@@ -6,6 +6,7 @@ pipeline, the server) can all read it without talking to each other.
 import datetime as dt
 import json
 import os
+import threading
 from pathlib import Path
 
 HOME = Path.home()
@@ -63,7 +64,7 @@ def _read(p: Path, default):
 
 def _write(p: Path, data) -> None:
     p.parent.mkdir(parents=True, exist_ok=True)
-    tmp = p.with_suffix(p.suffix + ".tmp")
+    tmp = p.with_name(f"{p.name}.{os.getpid()}.{threading.get_ident()}.tmp")   # own tmp: parallel writers never collide
     tmp.write_text(json.dumps(data, indent=1))
     os.replace(tmp, p)
 
