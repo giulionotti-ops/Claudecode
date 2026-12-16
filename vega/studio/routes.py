@@ -592,14 +592,36 @@ class SeoIn(BaseModel):
     keywords: list[str] = []
     description: str = ""
     tags: list[str] = []
+    done: bool = False
+
+
+class SeoIdea(BaseModel):
+    idea: str
 
 
 @router.get("/channels/{aid}/ytseo")
-async def ytseo_get(aid: str):
+async def ytseo_get(aid: str, peek: bool = False):
     _channel_or_404(aid)
-    from . import youtube, ytseo
+    from . import youtube, ytseo, styles
+    if peek:
+        return {**(ytseo.get(aid) or {}), "done": bool((ytseo.get(aid) or {}).get("saved"))}
     s = await asyncio.to_thread(ytseo.ensure, aid)
-    return {**s, "connected": youtube.connected(aid)}
+    return {**s, "idea": styles.topic_of(aid), "connected": youtube.connected(aid)}
+
+
+@router.post("/channels/{aid}/ytseo/idea")
+async def ytseo_idea(aid: str, b: SeoIdea):
+    """Change the channel idea (brief) and write fresh suggestions from it."""
+    _channel_or_404(aid)
+    from . import youtube, ytseo, styles, channel
+    idea = b.idea.strip()
+    if not idea:
+        raise HTTPException(400, "Write the channel idea first.")
+    await asyncio.to_thread(styles.set_topic, aid, idea)
+    name = channel.paths(aid)["brief"].read_text().splitlines()[0].lstrip("# ").strip() or aid
+    s = await asyncio.to_thread(ytseo.suggest, name, styles.topic_of(aid))
+    s = ytseo.save(aid, s, saved=None)
+    return {**s, "idea": styles.topic_of(aid), "connected": youtube.connected(aid)}
 
 
 @router.post("/channels/{aid}/ytseo")
@@ -607,7 +629,7 @@ async def ytseo_save(aid: str, b: SeoIn, apply: bool = False):
     """Save the owner's edits; with apply=1 also write the keywords onto the connected channel."""
     _channel_or_404(aid)
     from . import youtube, ytseo
-    s = ytseo.save(aid, b.model_dump())
+    s = ytseo.save(aid, b.model_dump(exclude={"done"}), saved=dt.datetime.now().isoformat(timespec="minutes"))
     if apply:
         if not youtube.connected(aid):
             raise HTTPException(409, "Connect this agent's YouTube channel first.")

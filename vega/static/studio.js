@@ -569,27 +569,35 @@ async function ytSeo(aid) {
   const studio = 'https://studio.youtube.com';
   box.innerHTML = `<h2>Help YouTube find you</h2>
     <p>A new channel has no views yet, so YouTube guesses who to show it to from its words. Three settings most creators leave empty. Neesmo wrote them from your brief: change anything you like.</p>
+    <div class="guide"><b>Channel idea</b><p>What your channel is about. Change it and Neesmo rewrites the suggestions below. The agent reads this idea too.</p>
+      <label for="seo-idea">Idea</label><textarea id="seo-idea" rows="3">${esc(d.idea || '')}</textarea>
+      <div class="btns"><button type="button" id="seo-idea-go">Save idea and rewrite</button></div></div>
     <div class="guide"><b>1. Channel keywords</b><p>Broad words plus phrases people really search. In <a href="${studio}" target="_blank" rel="noopener">YouTube Studio</a>: Settings › Channel › Keywords.</p>
-      <label for="seo-kw">Keywords (comma between each)</label><textarea id="seo-kw" rows="3">${esc(d.keywords.join(', '))}</textarea></div>
-    <div class="guide"><b>2. Upload defaults: description</b><p>Your channel's elevator pitch: what it's about, who it helps, the topics. Neesmo adds it under every video it uploads. For videos you upload yourself, paste it in Settings › Upload defaults › Description.</p>
-      <label for="seo-desc">Channel pitch</label><textarea id="seo-desc" rows="4">${esc(d.description)}</textarea></div>
-    <div class="guide"><b>3. Default tags</b><p>2-5 tags for the channel as a whole, broad and long-tail mixed. Neesmo adds them to every video it uploads. For your own uploads: Settings › Upload defaults › Tags.</p>
-      <label for="seo-tags">Tags (comma between each)</label><textarea id="seo-tags" rows="2">${esc(d.tags.join(', '))}</textarea></div>
+      <label for="seo-kw">Keywords (comma between each)</label><textarea id="seo-kw" rows="3">${esc(d.keywords.join(', '))}</textarea>
+      <div class="btns"><button type="button" class="seo-cp" data-for="seo-kw">Copy</button></div></div>
+    <div class="guide"><b>2. Default tags</b><p>2-5 tags for the channel as a whole, broad and long-tail mixed. Neesmo adds them to every video it uploads. For your own uploads: Settings › Upload defaults › Tags.</p>
+      <label for="seo-tags">Tags (comma between each)</label><textarea id="seo-tags" rows="2">${esc(d.tags.join(', '))}</textarea>
+      <div class="btns"><button type="button" class="seo-cp" data-for="seo-tags">Copy</button></div></div>
     <p><small>Tip: the TubeBuddy browser extension shows the keywords big channels in your niche use.</small></p>
     <p class="err" id="onb-err"></p>
-    <div class="btns"><button type="button" id="seo-later">Later</button><button type="button" id="seo-copy">Copy all</button>
+    <div class="btns"><button type="button" id="seo-later">Later</button>
       <button type="button" class="main" id="seo-save">${d.connected ? 'Save and add keywords to my channel' : 'Save'}</button></div>`;
-  const body = () => ({ keywords: csv($('#seo-kw').value), description: $('#seo-desc').value.trim(), tags: csv($('#seo-tags').value).slice(0, 5) });
+  const body = () => ({ keywords: csv($('#seo-kw').value), description: d.description || '', tags: csv($('#seo-tags').value).slice(0, 5) });
   const done = () => { S.seo = null; $('#onb').hidden = true; box.dataset.step = ''; };
-  $('#seo-later').onclick = done;
-  $('#seo-copy').onclick = async () => { const b = body();
-    try { await navigator.clipboard.writeText(`Keywords: ${b.keywords.join(', ')}\n\nDescription:\n${b.description}\n\nTags: ${b.tags.join(', ')}`); $('#seo-copy').textContent = 'Copied'; }
-    catch { $('#onb-err').textContent = 'Copy is blocked here: select the text and copy it by hand.'; } };
+  const back = async () => { done(); try { await loadAgentCfg(); const i = agCfg.agents.findIndex(x => x.id === aid); if (i >= 0) { openAgentEditor(i); showAgTab('channel'); } } catch (e) {} };
+  $('#seo-later').onclick = back;
+  box.querySelectorAll('.seo-cp').forEach(bt => bt.onclick = async () => {
+    try { await navigator.clipboard.writeText($('#' + bt.dataset.for).value); const t = bt.textContent; bt.textContent = 'Copied'; setTimeout(() => bt.textContent = t, 1500); }
+    catch { $('#onb-err').textContent = 'Copy is blocked here: select the text and copy it by hand.'; } });
+  $('#seo-idea-go').onclick = async () => {
+    const bt = $('#seo-idea-go'); bt.disabled = true; bt.textContent = 'Rewriting…'; $('#onb-err').textContent = '';
+    try { await J(chp(aid) + '/ytseo/idea', { idea: $('#seo-idea').value }); ytSeo(aid); }
+    catch (x) { $('#onb-err').textContent = x.message; bt.disabled = false; bt.textContent = 'Save idea and rewrite'; } };
   $('#seo-save').onclick = async () => {
     $('#seo-save').disabled = true; $('#onb-err').textContent = '';
     try {
       const r = await api(`/api/studio${chp(aid)}/ytseo${d.connected ? '?apply=true' : ''}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body()) });
-      done(); say(d.connected ? 'Keywords are on your channel. Every upload now gets your pitch and tags.' : 'Saved. Every upload now gets your pitch and tags. Add the keywords in YouTube Studio when you can.', 'vega');
+      back(); say(d.connected ? 'Keywords are on your channel. Every upload now gets your pitch and tags.' : 'Saved. Every upload now gets your pitch and tags. Add the keywords in YouTube Studio when you can.', 'vega');
     } catch (x) { $('#onb-err').textContent = x.message; $('#seo-save').disabled = false; }
   };
 }
@@ -1034,6 +1042,10 @@ openAgentEditor = i => {
     tog($('#c-auto'), s.auto_schedule); tog($('#c-pause'), s.paused); tog($('#c-mw'), s.made_with);
     $('#c-seo-row').hidden = !(s.platforms || ['youtube']).includes('youtube');
     $('#c-seo').onclick = () => { $('#ag').close(); ytSeo(a.id); };
+    G(chp(a.id) + '/ytseo?peek=true').then(y => { const b = $('#c-seo'); b.parentNode.querySelector('#c-seo-edit')?.remove();
+      if (y.done) { b.textContent = 'Done'; b.style.cssText = 'background:#14E2A1;color:#05261b;border-color:#14E2A1;font-weight:700;pointer-events:none';
+        b.insertAdjacentHTML('beforebegin', '<button type="button" id="c-seo-edit">Edit</button>'); $('#c-seo-edit').onclick = () => { $('#ag').close(); ytSeo(a.id); }; }
+      else { b.textContent = 'Open'; b.style.cssText = ''; } }).catch(() => {});
     tog($('#c-man'), s.manual_post);
     tog($('#c-drf'), s.draft_approval !== false);
     G(chp(a.id) + '/render').then(r => { $('#c-cine').hidden = !r.cinematic; $('#c-rnd-s').textContent = r.text;
