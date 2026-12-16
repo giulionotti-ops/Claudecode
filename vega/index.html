@@ -251,6 +251,7 @@
   .bar { display: grid; grid-template-columns: 90px 1fr 34px; gap: 8px; align-items: center; font-size: 12px; margin-bottom: 6px; }
   .bar i { height: 8px; background: rgba(var(--rgb),.15); border-radius: 4px; overflow: hidden; }
   .bar i::after { content: ""; display: block; height: 100%; width: var(--w); background: var(--a, var(--c2)); }
+.dtoggle { width: auto; height: auto; padding: 4px 12px; font-size: 12px; border-radius: 999px; background: transparent; border: 1px solid var(--line, rgba(255,255,255,.18)); color: inherit; opacity: .75; margin: 2px 0 8px; cursor: pointer; } .dtoggle:hover { opacity: 1; } .dtoggle[aria-expanded=true]::after { content: ' ▴'; } .dtoggle[aria-expanded=false]::after { content: ' ▾'; }
   .actions { display: flex; justify-content: flex-end; } .actions button { padding: 10px 16px; }
   @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } .rp { padding: 14px; } #ap .rp > header, #report .rp > header, #ag .rp > header { top: -14px; margin: -14px -14px 0; padding: 14px; } .kpis { grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .kpi { padding: 8px; } .kpi b { font-size: 16px; } .kpi span { font-size: 9px; } .agent .st .ago { display: none; } .agent .st { font-size: 10px; } }
@@ -712,6 +713,7 @@
   <header><div><h2 id="ap-title">Approval</h2><small id="ap-sub"></small></div><button type="button" id="ap-close" aria-label="Close">✕</button></header>
   <p class="what" id="ap-what"></p>
   <div id="ap-media"></div>
+  <button type="button" class="dtoggle" id="ap-dtoggle" aria-expanded="false" hidden>Details</button>
   <pre class="pre" id="ap-details"></pre>
   <textarea id="ap-note" rows="3" placeholder="What should change? e.g. lower the music, new title…" hidden></textarea>
   <p id="ap-state"></p>
@@ -953,7 +955,7 @@
   .rpk .rtab th { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; opacity: .65; padding: 6px 8px; }
   .rpk .rtab td { padding: 8px; border-top: 1px solid rgba(128,128,128,.25); vertical-align: top; }
   .rpk .rtab tr.no { opacity: .4; } .rpk .rtab em { font-size: 11px; opacity: .7; font-style: normal; }
-  .rpk .rtab .nm { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: inherit; text-decoration: underline; cursor: pointer; text-align: left; } .rpk .rtab .nm:disabled { cursor: not-allowed; text-decoration: none; }
+  .rpk .rtab .nm { background: rgba(128,128,128,.14); border: 1px solid rgba(128,128,128,.45); padding: 7px 16px; border-radius: 999px; font: inherit; font-weight: 600; color: inherit; cursor: pointer; text-align: left; white-space: nowrap; transition: background .15s, border-color .15s; } .rpk .rtab .nm:hover:not(:disabled), .rpk .rtab .nm.sel { background: #14E2A1; border-color: #14E2A1; color: #05261b; } .rpk .rtab .nm:disabled { cursor: not-allowed; opacity: .6; }
   .rpk .looks { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 14px 0; }
   .rpk .look { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; padding: 12px 14px; border-radius: 14px; height: auto; white-space: normal; }
   .rpk .btns { display: flex; gap: 10px; justify-content: space-between; margin-top: 10px; }
@@ -1990,6 +1992,7 @@ async function loadDevices() {
 }
 $('#devlist').addEventListener('click', async e => { const b = e.target.closest('[data-dev]'); if (b) { await api('/api/devices/' + b.dataset.dev, { method: 'DELETE' }).catch(() => {}); loadDevices(); } });
 $('#logout').onclick = async () => { await api('/api/logout', { method: 'POST' }).catch(() => {}); location.replace('/login'); };
+$('#ap-dtoggle').onclick = e => { const o = e.currentTarget.getAttribute('aria-expanded') !== 'true'; e.currentTarget.setAttribute('aria-expanded', o); $('#ap-details').hidden = !o; };
 $('#bell').onclick = () => togglePop($('#bell'), $('#pop-n'));
 document.addEventListener('click', e => { if (!e.target.closest('.pop, .ic, dialog, #wmenu')) { $('#pop-s').hidden = $('#pop-n').hidden = true; } });
 addEventListener('keydown', e => { if (e.key === 'Escape') { $('#pop-s').hidden = $('#pop-n').hidden = true; } });
@@ -1998,6 +2001,27 @@ addEventListener('keydown', e => { if (e.key === 'Escape') { $('#pop-s').hidden 
 let notes = [], seenId = +(localStorage.getItem('neesmo-seen') || 0);
 const chipText = { pending: 'needs approval', approved: 'approved', denied: 'denied', expired: 'expired', ignored: 'ignored', 'changes asked': 'changes asked' };
 const asks = n => n.kind === 'approval' || n.kind === 'review';
+// plain one-sentence asks, shown in the app language: {a} = agent, {t} = what it is about (no outside translator)
+const ASKP = {
+  en: { det: 'Details', tn: 'needs approval', tv: 'video approval', video: '{a} wants to publish a video{t}', sudo: '{a} wants to run a command as administrator (sudo)', delete: '{a} wants to delete files outside its own folder{t}', push: '{a} wants to push code to the internet (git push)', spend: '{a} wants to use a paid service (it may cost money)', message: '{a} wants to send a message or data to the outside{t}', config: '{a} wants to change system settings or secret files{t}', secret: '{a} wants to touch keys or secrets{t}', outside: '{a} wants to change files outside its own folder{t}', run: '{a} wants to run a command outside its own folder', other: '{a} wants to use {t}' },
+  it: { det: 'Dettagli', tn: 'richiede approvazione', tv: 'approvazione video', video: '{a} vuole pubblicare un video{t}', sudo: '{a} vuole eseguire un comando come amministratore (sudo)', delete: '{a} vuole eliminare file fuori dalla propria cartella{t}', push: '{a} vuole inviare codice online (git push)', spend: '{a} vuole usare un servizio a pagamento (potrebbe costare)', message: '{a} vuole inviare un messaggio o dati all’esterno{t}', config: '{a} vuole modificare impostazioni di sistema o file segreti{t}', secret: '{a} vuole toccare chiavi o segreti{t}', outside: '{a} vuole modificare file fuori dalla propria cartella{t}', run: '{a} vuole eseguire un comando fuori dalla propria cartella', other: '{a} vuole usare {t}' },
+  fr: { det: 'Détails', tn: 'demande une approbation', tv: 'approbation vidéo', video: '{a} veut publier une vidéo{t}', sudo: '{a} veut exécuter une commande en administrateur (sudo)', delete: '{a} veut supprimer des fichiers hors de son dossier{t}', push: '{a} veut envoyer du code en ligne (git push)', spend: '{a} veut utiliser un service payant (cela peut coûter de l’argent)', message: '{a} veut envoyer un message ou des données à l’extérieur{t}', config: '{a} veut modifier des réglages système ou des fichiers secrets{t}', secret: '{a} veut toucher à des clés ou des secrets{t}', outside: '{a} veut modifier des fichiers hors de son dossier{t}', run: '{a} veut exécuter une commande hors de son dossier', other: '{a} veut utiliser {t}' },
+  de: { det: 'Details', tn: 'braucht Freigabe', tv: 'Video-Freigabe', video: '{a} möchte ein Video veröffentlichen{t}', sudo: '{a} möchte einen Befehl als Administrator ausführen (sudo)', delete: '{a} möchte Dateien außerhalb des eigenen Ordners löschen{t}', push: '{a} möchte Code ins Internet senden (git push)', spend: '{a} möchte einen kostenpflichtigen Dienst nutzen (kann Geld kosten)', message: '{a} möchte eine Nachricht oder Daten nach außen senden{t}', config: '{a} möchte Systemeinstellungen oder geheime Dateien ändern{t}', secret: '{a} möchte Schlüssel oder Geheimnisse anfassen{t}', outside: '{a} möchte Dateien außerhalb des eigenen Ordners ändern{t}', run: '{a} möchte einen Befehl außerhalb des eigenen Ordners ausführen', other: '{a} möchte {t} nutzen' },
+  es: { det: 'Detalles', tn: 'pide aprobación', tv: 'aprobación de vídeo', video: '{a} quiere publicar un vídeo{t}', sudo: '{a} quiere ejecutar un comando como administrador (sudo)', delete: '{a} quiere borrar archivos fuera de su carpeta{t}', push: '{a} quiere subir código a internet (git push)', spend: '{a} quiere usar un servicio de pago (puede costar dinero)', message: '{a} quiere enviar un mensaje o datos al exterior{t}', config: '{a} quiere cambiar ajustes del sistema o archivos secretos{t}', secret: '{a} quiere tocar claves o secretos{t}', outside: '{a} quiere cambiar archivos fuera de su carpeta{t}', run: '{a} quiere ejecutar un comando fuera de su carpeta', other: '{a} quiere usar {t}' },
+  pt: { det: 'Detalhes', tn: 'pede aprovação', tv: 'aprovação de vídeo', video: '{a} quer publicar um vídeo{t}', sudo: '{a} quer executar um comando como administrador (sudo)', delete: '{a} quer apagar arquivos fora da sua pasta{t}', push: '{a} quer enviar código para a internet (git push)', spend: '{a} quer usar um serviço pago (pode custar dinheiro)', message: '{a} quer enviar uma mensagem ou dados para fora{t}', config: '{a} quer mudar configurações do sistema ou arquivos secretos{t}', secret: '{a} quer mexer em chaves ou segredos{t}', outside: '{a} quer alterar arquivos fora da sua pasta{t}', run: '{a} quer executar um comando fora da sua pasta', other: '{a} quer usar {t}' },
+  nl: { det: 'Details', tn: 'vraagt goedkeuring', tv: 'videogoedkeuring', video: '{a} wil een video publiceren{t}', sudo: '{a} wil een opdracht als beheerder uitvoeren (sudo)', delete: '{a} wil bestanden buiten de eigen map verwijderen{t}', push: '{a} wil code naar internet sturen (git push)', spend: '{a} wil een betaalde dienst gebruiken (kan geld kosten)', message: '{a} wil een bericht of gegevens naar buiten sturen{t}', config: '{a} wil systeeminstellingen of geheime bestanden wijzigen{t}', secret: '{a} wil sleutels of geheimen aanraken{t}', outside: '{a} wil bestanden buiten de eigen map wijzigen{t}', run: '{a} wil een opdracht buiten de eigen map uitvoeren', other: '{a} wil {t} gebruiken' },
+  pl: { det: 'Szczegóły', tn: 'prosi o zgodę', tv: 'zatwierdzenie wideo', video: '{a} chce opublikować wideo{t}', sudo: '{a} chce uruchomić polecenie jako administrator (sudo)', delete: '{a} chce usunąć pliki poza własnym folderem{t}', push: '{a} chce wysłać kod do internetu (git push)', spend: '{a} chce użyć płatnej usługi (może kosztować)', message: '{a} chce wysłać wiadomość lub dane na zewnątrz{t}', config: '{a} chce zmienić ustawienia systemu lub tajne pliki{t}', secret: '{a} chce dotknąć kluczy lub sekretów{t}', outside: '{a} chce zmienić pliki poza własnym folderem{t}', run: '{a} chce uruchomić polecenie poza własnym folderem', other: '{a} chce użyć {t}' },
+  sv: { det: 'Detaljer', tn: 'behöver godkännande', tv: 'videogodkännande', video: '{a} vill publicera en video{t}', sudo: '{a} vill köra ett kommando som administratör (sudo)', delete: '{a} vill ta bort filer utanför sin egen mapp{t}', push: '{a} vill skicka kod till internet (git push)', spend: '{a} vill använda en betaltjänst (kan kosta pengar)', message: '{a} vill skicka ett meddelande eller data utåt{t}', config: '{a} vill ändra systeminställningar eller hemliga filer{t}', secret: '{a} vill röra nycklar eller hemligheter{t}', outside: '{a} vill ändra filer utanför sin egen mapp{t}', run: '{a} vill köra ett kommando utanför sin egen mapp', other: '{a} vill använda {t}' },
+};
+const apP = () => ASKP[I18N.lang] || ASKP.en;
+const apAsk = n => {
+  if (n.kind !== 'approval') return n.ask || n.body || '';
+  const tpl = apP()[n.ask_key];
+  if (!tpl || (I18N.lang === 'en' && n.ask)) return n.ask || `${n.agent_name} wants to ${n.action}`;
+  const t = n.ask_t ? (n.ask_key === 'other' ? n.ask_t : ': ' + n.ask_t) : '';
+  return tpl.replace('{a}', n.agent_name).replace('{t}', t);
+};
+const apTitle = n => n.kind === 'approval' && n.ask_key ? `${n.agent_name} · ${n.video ? apP().tv : apP().tn}` : n.title;
 // approvals keep coming and auto permissions is off: offer to switch it on (Settings → General turns this tip off)
 function apHintCard(pending) {
   let snooze = 0; try { snooze = +(localStorage.getItem('neesmo-aphint') || 0); } catch {}
@@ -2014,7 +2038,7 @@ async function loadNotes() {
   const badge = $('#badge'); badge.hidden = !(pending || unread); badge.textContent = pending || unread;
   try { (pending || unread) ? navigator.setAppBadge?.(pending || unread) : navigator.clearAppBadge?.(); } catch {}  // home-screen icon badge
   $('#nlist').innerHTML = apHintCard(pending) + notes.map(n => `<li><button type="button" data-n="${n.id}" class="${n.id > seenId ? 'unread' : ''}" style="--a:${AGENT_COLORS[n.agent] || 'var(--dim)'}">
-    ${asks(n) ? `<em class="chip ${esc(n.status)}">${chipText[n.status] || esc(n.status)}</em>` : ''}<b>${esc(n.title)}</b><span>${esc(n.at)} · ${esc(n.body)}</span></button>${n.status === 'pending' ? `<button type="button" class="x ign" data-ign="${n.id}" aria-label="Ignore">Ignore</button>` : `<button type="button" class="x" data-del="${n.id}" aria-label="Delete">✕</button>`}</li>`).join('') || '<li><small>Nothing yet</small></li>';
+    ${asks(n) ? `<em class="chip ${esc(n.status)}">${chipText[n.status] || esc(n.status)}</em>` : ''}<b>${esc(apTitle(n))}</b><span>${esc(n.at)} · ${esc(n.kind === 'approval' ? apAsk(n) : n.body)}</span></button>${n.status === 'pending' ? `<button type="button" class="x ign" data-ign="${n.id}" aria-label="Ignore">Ignore</button>` : `<button type="button" class="x" data-del="${n.id}" aria-label="Delete">✕</button>`}</li>`).join('') || '<li><small>Nothing yet</small></li>';
   if (!$('#pop-n').hidden && notes.length) { seenId = Math.max(seenId, notes[0].id); try { localStorage.setItem('neesmo-seen', seenId); } catch {} }
 }
 $('#nlist').addEventListener('click', async e => {
@@ -2043,12 +2067,14 @@ async function openNote(id) {
   const n = notes.find(x => x.id === id); if (!n) return;
   apOpen = id; const dlg = $('#ap');
   dlg.style.setProperty('--a', AGENT_COLORS[n.agent] || 'var(--c)');
-  $('#ap-title').textContent = n.title;
+  $('#ap-title').textContent = apTitle(n);
   const rv = n.kind === 'review';
   $('#ap-sub').textContent = n.kind === 'approval' ? `${n.agent_name} · ${n.tool} · asked ${n.at}` : rv ? `${n.agent_name} · ${n.at}` : n.at;
-  $('#ap-what').textContent = n.kind === 'approval' ? `${n.agent_name} wants to ${n.action}:` : rv ? n.body : '';
+  $('#ap-what').textContent = n.kind === 'approval' ? apAsk(n) : rv ? n.body : '';
   $('#ap-details').textContent = asks(n) ? n.details : n.body;
-  $('#ap-details').hidden = !$('#ap-details').textContent;
+  const dtg = $('#ap-dtoggle'), raw = n.kind === 'approval' && !!n.details;   // raw technical text hides behind a small Details toggle
+  dtg.hidden = !raw; dtg.textContent = apP().det; dtg.setAttribute('aria-expanded', 'false');
+  $('#ap-details').hidden = raw || !$('#ap-details').textContent;
   $('#ap-no').textContent = rv ? 'Ask for changes' : 'Deny'; $('#ap-yes').textContent = 'Approve';
   $('#ap-note').hidden = true; $('#ap-note').value = '';
   const media = $('#ap-media'), was = media.dataset.for; media.dataset.for = id;
@@ -2413,7 +2439,7 @@ function dashRender() {
 const dSheet = (html, img) => { $('#d-sheet').classList.toggle('img', !!img); $('#d-sheet-b').innerHTML = html; $('#d-sheet').hidden = false; $('#d-sheet .dsheet-in').scrollTop = 0; };
 const dAsk = n => {   // one plain question for the owner; the long prompt stays inside
   const cut = x => { const t = String(x || '').replace(/[`*_#>\[\]{}]/g, '').trim().split(/(?<=[.?!])\s|\n/)[0]; return t.length > 90 ? t.slice(0, 89).trimEnd() + '…' : t; };
-  return n.kind === 'approval' ? cut(`${n.agent_name} wants to ${n.action}`) : (n.ask || cut(n.title));
+  return n.kind === 'approval' ? cut(apAsk(n)) : (n.ask || cut(n.title));
 };
 const dTitle = t => String(t || '').replace(/\s*#\w+/g, '').trim();
 const dWhen = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); };
@@ -2569,6 +2595,6 @@ setInterval(() => { if (dashFor && !document.hidden) { dashRender(); } }, 4000);
 setInterval(() => { if (dashFor && !document.hidden && !$('#dash .t-play.on')) dashLoad(dashFor); }, 30000);
 document.querySelectorAll('#d-tabs [role=tab]').forEach(b => b.type = 'button');
 </script>
-<script src="/static/studio.js?v=1216c"></script>
+<script src="/static/studio.js?v=1216d"></script>
 </body>
 </html>

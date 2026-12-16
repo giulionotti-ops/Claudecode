@@ -1289,7 +1289,7 @@ async function renderPick(aid, el, done, later) {
   const yn = v => v ? 'Yes' : 'No';
   const models = (pick, fit) => `<table class="rtab"><thead><tr><th>Model</th><th>VRAM min / best</th><th>Clip</th><th>Quality</th><th>Sound</th><th>Pros</th><th>Cons</th></tr></thead><tbody>${o.models.map(m => {
     const no = fit && fit < m.min_vram;
-    return `<tr class="${no ? 'no' : ''}"><td><button type="button" class="nm" data-mod="${m.id}"${no ? ' disabled' : ''}>${esc(m.name)}</button>${m.id === pick ? '<em> suggested</em>' : ''}</td><td>${m.min_vram} / ${m.rec_vram} GB</td><td>${esc(m.clip)}</td><td>${esc(m.quality)}</td><td>${yn(m.audio)}</td><td>${esc(m.pros || '')}</td><td>${esc(m.cons || '')}</td></tr>`; }).join('')}</tbody></table>`;
+    return `<tr class="${no ? 'no' : ''}"><td><button type="button" class="nm${m.id === pick ? ' sel' : ''}" data-mod="${m.id}"${no ? ' disabled' : ''}>${esc(m.name)}</button>${m.id === pick ? '<em> suggested</em>' : ''}</td><td>${m.min_vram} / ${m.rec_vram} GB</td><td>${esc(m.clip)}</td><td>${esc(m.quality)}</td><td>${yn(m.audio)}</td><td>${esc(m.pros || '')}</td><td>${esc(m.cons || '')}</td></tr>`; }).join('')}</tbody></table>`;
   function provider() {
     el.innerHTML = `<h3>Your video plan</h3>
       <div class="looks">${o.providers.map(p => `<button type="button" class="look" data-p="${p}"><b>${p}</b></button>`).join('')}</div>
@@ -1312,7 +1312,7 @@ async function renderPick(aid, el, done, later) {
     el.innerHTML = `<h3>RunPod: rent a GPU</h3><small>For ${esc(m.name)}. Click a name to pick.</small>
       <table class="rtab"><thead><tr><th>GPU</th><th>VRAM</th><th>Price</th><th>Pros</th><th>Cons</th></tr></thead><tbody>${o.runpod_gpus[mid].map((c, i, all) => {
         const pr = x => parseFloat((x.price.match(/[\d.]+/) || [0])[0]), cheap = pr(c) === Math.min(...all.map(pr)), fit = c.vram_gb >= m.rec_vram;
-        return `<tr><td><button type="button" class="nm" data-gpu="${esc(c.name)}">${esc(c.name)}</button>${i === 0 ? '<em> suggested</em>' : ''}</td><td>${c.vram_gb} GB</td><td>${esc(c.price.replace('about ', ''))}</td><td>${[cheap && 'Cheapest', fit && 'Room to spare'].filter(Boolean).join('. ') || 'Works'}</td><td>${[!cheap && 'Pricier', !fit && 'Tight fit, may be slower'].filter(Boolean).join('. ') || 'None'}</td></tr>`; }).join('')}</tbody></table>
+        return `<tr><td><button type="button" class="nm${i === 0 ? ' sel' : ''}" data-gpu="${esc(c.name)}">${esc(c.name)}</button>${i === 0 ? '<em> suggested</em>' : ''}</td><td>${c.vram_gb} GB</td><td>${esc(c.price.replace('about ', ''))}</td><td>${[cheap && 'Cheapest', fit && 'Room to spare'].filter(Boolean).join('. ') || 'Works'}</td><td>${[!cheap && 'Pricier', !fit && 'Tight fit, may be slower'].filter(Boolean).join('. ') || 'None'}</td></tr>`; }).join('')}</tbody></table>
       <div class="btns"><button type="button" data-back>Back</button></div>`;
     el.querySelector('[data-back]').onclick = runpod;
     el.querySelectorAll('[data-gpu]').forEach(b => b.onclick = () => runpodKey(mid, b.dataset.gpu));

@@ -27,9 +27,13 @@ def call(method: str, path: str, body: dict | None = None) -> dict:
 def main() -> None:
     event = json.load(sys.stdin)
     try:
-        nid = call("POST", "/api/approvals", event)["id"]
+        made = call("POST", "/api/approvals", event)
+        nid = made["id"]
     except Exception:
         return  # Neesmo not running: leave the prompt to the Claude app
+    if made.get("auto") == "allow":  # routine work: Neesmo allows it without bothering the owner
+        print(json.dumps({"hookSpecificOutput": {"hookEventName": "PermissionRequest", "decision": {"behavior": "allow"}}}))
+        return
     deadline = time.time() + WAIT_S
     while time.time() < deadline:
         time.sleep(2 if time.time() - deadline + WAIT_S < 600 else 15)  # poll slower after 10 min

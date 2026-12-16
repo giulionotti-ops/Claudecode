@@ -27,6 +27,7 @@ from pydantic import BaseModel, Field
 import agent_chat
 import dash_scripts
 import agents
+import approval_policy
 import extensions
 import auth
 import license
@@ -1164,8 +1165,14 @@ async def approval_create(event: dict, x_neesmo_hook: str | None = Header(None))
     inp = inp if isinstance(inp, dict) else {"input": inp}
     action, details = _describe(tool, inp)
     media = _media(inp, str(event.get("cwd", "")))
-    item = await _notify(f"{name} needs approval", f"Wants to {action}", tag=f"approval-{aid}", kind="approval",
-                         status="pending", agent=aid, agent_name=name, tool=tool, action=action,
+    folder = next((a["folder"] for a in agents.load() if a["id"] == aid), None)
+    verdict = approval_policy.classify(tool, inp, str(event.get("cwd", "")), folder, name, media)
+    if verdict["decision"] == "allow":   # routine work: answered silently, nothing shown
+        return {"id": 0, "auto": "allow"}
+    video = verdict["kind"] == "video"
+    item = await _notify(f"{name}: video approval" if video else f"{name} needs approval", verdict["ask"], tag=f"approval-{aid}", kind="approval",
+                         status="pending", agent=aid, agent_name=name, tool=tool, action=action, ask=verdict["ask"],
+                         ask_key=verdict["key"], ask_t=verdict["target"], video=video,
                          details=details[:4000], expires_in=notes.WAIT_S,
                          media=[{"name": Path(m).name, "video": not m.lower().endswith((".png", ".jpg", ".jpeg", ".gif", ".webp"))} for m in media],
                          media_paths=media)
