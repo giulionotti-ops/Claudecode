@@ -1336,7 +1336,7 @@ async function renderPick(aid, el, done, later) {
     if (have) return save({ mode: 'runpod', model: mid, gpu });
     el.innerHTML = `<h3>RunPod: connect</h3><ol>
       <li>Sign up at <a href="https://www.runpod.io" target="_blank" rel="noopener">runpod.io</a>. Add $10 credit.</li>
-      <li>Settings › API Keys › Create (read and write).</li>
+      <li>Account › Credentials › API Keys › Create API Key.</li>
       <li>Paste it here.</li></ol>
       <div class="lform"><label>RunPod API key<input type="password" id="rp-key" autocomplete="off" spellcheck="false"></label></div>
       <p class="err" hidden></p><div class="btns"><button type="button" data-back>Back</button><button type="button" class="main" id="rp-save">Save</button></div>`;
