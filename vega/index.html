@@ -913,6 +913,19 @@
     #dash .seg { flex: 1; min-width: 0; } #dash .seg button { flex: 1; min-width: 0; padding: 10px 0; font-size: 12px; } #dash .seg button { padding-right: 8px; } #dash .seg b { position: absolute; top: 2px; right: -2px; margin: 0; min-width: 16px; padding: 0 4px; font-size: 10px; line-height: 16px; } #dash .dtabs { padding: 0 10px; gap: 8px; } #dash .seg { background: var(--gl2); } #dash #d-chatbtn { width: 46px; height: 46px; flex: none; }
     #dash .rq-row { grid-template-columns: 1fr; }
   }
+  /* finish-setup bar, rail, picker tables */
+  #dash .dfin { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; padding: 10px 14px; border-radius: 16px; background: var(--gl2); border: 1px solid var(--edge); font-size: 14px; } #dash .dfin[hidden] { display: none; } #dash .dfin button.main { margin-left: auto; }
+  #dash .drail { padding-left: 0; padding-right: 0; } #dash .drail button { margin: 0 auto; padding: 0; }
+  #dash button.main, #rndlg button.main { background: #14E2A1; color: #05261b; border: 0; padding: 10px 22px; border-radius: 999px; font-weight: 600; }
+  .rpk .rtab { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13px; text-align: left; }
+  .rpk .rtab th { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; opacity: .65; padding: 6px 8px; }
+  .rpk .rtab td { padding: 8px; border-top: 1px solid rgba(128,128,128,.25); vertical-align: top; }
+  .rpk .rtab tr.no { opacity: .4; } .rpk .rtab em { font-size: 11px; opacity: .7; font-style: normal; }
+  .rpk .rtab .nm { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: inherit; text-decoration: underline; cursor: pointer; text-align: left; } .rpk .rtab .nm:disabled { cursor: not-allowed; text-decoration: none; }
+  .rpk .looks { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 14px 0; }
+  .rpk .look { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; padding: 12px 14px; border-radius: 14px; height: auto; white-space: normal; }
+  .rpk .btns { display: flex; gap: 10px; justify-content: space-between; margin-top: 10px; }
+  #rndlg { width: min(900px, calc(100vw - 24px)); } #rndlg .rp { padding: 18px 20px; }
   /* chat back button */
   #r-back { flex: none; min-width: 40px; min-height: 40px; padding: 4px 8px; font-size: 20px; line-height: 1; }
   @media (prefers-reduced-motion: reduce) { #dash .dmain { scroll-behavior: auto; } }
@@ -923,7 +936,6 @@
     <button type="button" data-go="script" aria-label="Script" title="Script"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg></button>
     <button type="button" data-go="frames" aria-label="Frames" title="Frames"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg></button>
     <button type="button" data-go="reqs" aria-label="Requests" title="Requests"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6zM10 19a2 2 0 0 0 4 0"/></svg><i id="d-rail-n" hidden></i></button>
-    <button type="button" id="d-gear" aria-label="Agent settings" title="Agent settings" class="bot"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
   </nav>
   <div class="dmain" id="d-main" tabindex="-1" autofocus>
     <header class="dhead">
@@ -931,10 +943,11 @@
       <form class="dpill" id="d-form" autocomplete="off"><input id="d-q" type="text" enterkeyhint="send" placeholder="Ask…" aria-label="Ask this agent">
         <button type="button" id="d-mic" aria-label="Dictate" title="Dictate"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
         <button type="submit" id="d-send" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
-      <div class="dbtns"><button type="button" id="d-chan" aria-label="Channel settings" title="Channel settings" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
+      <div class="dbtns"><button type="button" id="d-chan" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
       <button type="button" id="d-close" aria-label="Close">✕</button></div>
     </header>
     <div class="dwarm" id="d-warm" hidden><div><b>Warming up :)</b><small id="d-warm-n"></small></div></div>
+    <div class="dfin" id="d-fin" hidden><span>Video setup not finished.</span><button type="button" class="main" id="d-finb">Finish</button></div>
     <div class="dpick" id="d-pick" role="tablist" aria-label="Choose a video"></div>
     <div class="dgrid" id="d-grid"></div>
   </div>
@@ -2311,7 +2324,7 @@ function dOpenChat(text) {
   if (text) { rq.value = text; grow(); if (!rq.disabled) $('#r-form').requestSubmit(); }
 }
 async function openDash(id) {
-  dashFor = id; dashKey = ''; $('#d-chan').hidden = !document.querySelector(`.agent.chan[data-id="${id}"]`); dashVids = []; dashChan = null;
+  dashFor = id; dashKey = ''; $('#d-chan').hidden = false; dashVids = []; dashChan = null;
   const dlg = $('#dash'); dlg.style.setProperty('--a', AGENT_COLORS[id] || '#EF8746');
   const ink = inkFor(AGENT_COLORS[id]); $('#d-av').style.color = ink;
   $('#d-av').textContent = (AGENT_SHORT[id] || id).trim()[0] || '?';
@@ -2341,6 +2354,7 @@ function dashRender() {
   const wl = dashChan?.warmup_left || 0;
   $('#dash .dsh').classList.toggle('warm', !!wl); $('#d-warm').hidden = !wl;
   $('#d-warm-n').textContent = `${wl} day${wl === 1 ? '' : 's'} left`;
+  $('#d-fin').hidden = !(dashChan?.render_pending && !wl);
   if (key === dashKey) return; dashKey = key;
   $('#d-pick').innerHTML = vids.length ? '<span>Overviewing</span>' + vids.map(x => `<button type="button" role="tab" data-v="${esc(x.id)}" aria-selected="${x === sel}" title="${esc(x.title)}">${esc(x.title || x.id)}</button>`).join('') : '';
   const t = dashAgent?.today || {}, g = dashAgent?.git || {};
@@ -2355,7 +2369,7 @@ function dashRender() {
       : `<section class="t t-play empty" id="d-t-top"><div><h3>No render yet</h3><small>It shows here once the agent makes one.</small></div></section>`;
     h += `<section class="t t-stat"><h3>Status</h3><div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct / 100)}" stroke-linecap="round"/></svg><b>${pct}%</b></div><small><b style="font-size:15px">${esc(label)}</b><br>updated ${dAgo(sel.updated)}</small></section>`;
   } else h += dashChan?.kickoff && !dashChan.warmup_left
-    ? `<section class="t t-play empty pick" id="d-t-top"><button type="button" id="d-pickstyle"><i aria-hidden="true">+</i><h3>Pick your style</h3><small>Choose how this channel's videos look.</small></button></section>`
+    ? `<section class="t t-play empty pick" id="d-t-top"><button type="button" id="d-pickstyle"><i aria-hidden="true">+</i><h3>Pick your style</h3><small>How your videos look.</small></button></section>`
     : `<section class="t t-play empty" id="d-t-top"><div><h3>No videos yet</h3><small>Scripts and renders in this agent's folder show up here.</small></div></section>`;
   const st = dashChan?.stats;
   h += st ? `<section class="t t-num"><h3>Channel</h3><div class="nums"><div><b>${kfmt(st.views)}</b><small>views</small></div><div><b>${kfmt(st.likes)}</b><small>likes</small></div><div><b>${kfmt(st.subs)}</b><small>subs</small></div><div><b>${fmt(st.videos)}</b><small>videos</small></div></div></section>`
@@ -2425,17 +2439,14 @@ $('#d-chan').onclick = async () => {   // this channel agent's settings: Channel
   if (!dashFor) return;
   if (!agCfg.agents.length) await loadAgentCfg();
   const i = (agCfg?.agents || []).findIndex(a => a.id === dashFor); if (i < 0) return;
-  openAgentEditor(i); showAgTab('channel');
+  openAgentEditor(i); if (document.querySelector(`.agent.chan[data-id="${dashFor}"]`)) showAgTab('channel');
 };
 $('#d-chatbtn').onclick = () => dOpenChat('');
 addEventListener('neesmo:warmdone', async e => { if (!dashChan || e.detail !== dashFor) return; dashChan.warmup_left = 0; dashRender();   // unblur at once
   const c = await api('/api/studio/channels/' + encodeURIComponent(e.detail)).then(x => x.json()).catch(() => null);
   if (c && e.detail === dashFor) { dashChan = c; dashKey = ''; dashRender(); } });
+$('#d-finb').onclick = () => window.studioKickoff?.(dashFor);
 $('#d-grid').addEventListener('click', e => { if (!e.target.closest('#d-pickstyle')) return; window.studioKickoff?.(dashFor); });
-$('#d-gear').onclick = async () => {
-  if (!agCfg.agents.length) await loadAgentCfg();
-  const i = (agCfg?.agents || []).findIndex(a => a.id === dashFor); if (i >= 0) openAgentEditor(i);
-};
 $('#d-form').onsubmit = e => { e.preventDefault(); const q = $('#d-q'), text = q.value.trim(); if (!text) return q.focus(); q.value = ''; dOpenChat(text); };
 (() => {   // dictate into the pill (browsers without speech recognition: no mic button)
   const mic = $('#d-mic'); if (!SR) { mic.hidden = true; return; }

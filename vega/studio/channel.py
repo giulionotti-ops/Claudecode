@@ -407,6 +407,11 @@ def is_channel(a: dict) -> bool:
     return a.get("kind") == "channel"
 
 
+def _render_pending(aid: str) -> bool:
+    from . import render
+    return state.kickoff_done(aid) and render.pending(aid)
+
+
 def summary(aid: str) -> dict:
     """What the dashboard card shows."""
     q = queue(aid)
@@ -419,5 +424,6 @@ def summary(aid: str) -> dict:
     return {"id": aid, "settings": c, "counts": counts, "running": running, "videos": q[-12:],
             "last_poster": last and last.get("poster"), "in_trial": state.in_trial(aid),
             "needs_approval": state.needs_approval(aid), "warmup_left": state.warmup_left(aid),
-            "kickoff": not state.kickoff_done(aid) and not state.warmup_left(aid),
+            "kickoff": (not state.kickoff_done(aid) or _render_pending(aid)) and not state.warmup_left(aid),
+            "render_pending": _render_pending(aid),
             "events": events(aid, 30), "roles": [{"id": r, "label": ROLE_LABEL[r]} for r in ROLES]}

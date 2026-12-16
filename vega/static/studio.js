@@ -778,20 +778,26 @@ function ownWire(id, el, d0) {
     try { await api('/api/studio/styles/own/' + encodeURIComponent(b.dataset.del), { method: 'DELETE' }); } catch (x) { say(x.message, 'vega'); } kickoff(id, el, d0); });
   el.querySelectorAll('[data-own]').forEach(b => b.onclick = async () => { b.disabled = true;
     try { await J(chp(id) + '/kickoff/own', { style_id: b.dataset.own }); } catch (x) { say(x.message, 'vega'); return kickoff(id, el, d0); }
-    renderPick(id, el, () => charSheets(id, el, () => kickoff(id, el, d0))); });
+    renderPick(id, el, () => charSheets(id, el, () => kickoff(id, el, d0)), () => kickLeave(id, el)); });
 }
 
 // kickoff: after the warm-up the owner confirms what the channel is about, then picks one of 3 styles
+function kickLeave(id, el) {   // closed early: nothing saved, the picker stays reachable
+  if (el.id === 'd-sheet-b') { $('#d-sheet').hidden = true; return dispatchEvent(new CustomEvent('neesmo:warmdone', { detail: id })); }
+  el.hidden = true; delete S.ch[id]; openChd(id, true);
+}
 async function kickoff(id, el, d0) {
   clearTimeout(S.kickT);
   let k; try { k = await G(chp(id) + '/kickoff'); } catch { return; }
   if (!el.isConnected) return;
+  // style picked but the filming choice never saved: the picker comes back until it is
+  if (k.done && k.render_pending) return renderPick(id, el, () => charSheets(id, el, () => kickoff(id, el, d0)), () => kickLeave(id, el));
   if (k.done) { if (S.ch[id]) S.ch[id].kickoff = false;
     if (el.id === 'd-sheet-b') { $('#d-sheet').hidden = true; return dispatchEvent(new CustomEvent('neesmo:warmdone', { detail: id })); }   // dashboard: close the panel, refresh
     el.hidden = true; return openChd(id, true); }
   const yt = k.youtube, again = async (path, body) => { try { await J(chp(id) + path, body); } catch (x) { say(x.message, 'vega'); } kickoff(id, el, d0); };
   if (k.status === 'working') {
-    el.innerHTML = `<h3>Neesmo is thinking about styles for you…</h3><small>This takes about a minute.</small>`;
+    el.innerHTML = `<h3>Finding styles…</h3><small>About a minute.</small>`;
     S.kickT = setTimeout(() => kickoff(id, el, d0), 3000); return;
   }
   if (k.status === 'ready' && k.options.length) {
@@ -799,34 +805,30 @@ async function kickoff(id, el, d0) {
       <div class="kcard" style="border:1px solid var(--line,#444);border-radius:10px;padding:10px">
         ${o.preview ? (o.video ? `<video src="${esc(o.preview)}" muted loop playsinline autoplay style="width:100%;border-radius:8px"></video>` : `<img src="${esc(o.preview)}" alt="" style="width:100%;border-radius:8px">`) : ''}
         <b>${esc(o.name)}</b><br><small>${esc(o.look || '')}</small>
-        <p><small>${esc(o.why)}</small></p><p><i>"${esc(o.hook)}"</i></p>
-        <small>Voice: ${esc(o.tone)}</small><br><button type="button" class="main" data-i="${i}">Use this style</button></div>`).join('')}</div>
-    <small style="display:block;margin-top:8px;opacity:.7">Style pictures: <a href="/static/styles/CREDITS.md" target="_blank" rel="noopener">Lemo-Opuscar by Lemomo (CC BY 4.0)</a></small>
-      ${yt ? `<p><b>Long videos:</b> ${esc(k.long || '')}<br><b>Shorts:</b> ${esc(k.short || '')}</p>` : '<p><small>Shorts only on this account.</small></p>'}
-      <div class="btns"><button type="button" id="kk-more">Suggest 3 others</button></div>${ownBlock(k)}`;
+        <br><button type="button" class="main" data-i="${i}">Use</button></div>`).join('')}</div>
+    <small style="display:block;margin-top:8px;opacity:.7">Pictures: <a href="/static/styles/CREDITS.md" target="_blank" rel="noopener">Lemo-Opuscar by Lemomo (CC BY 4.0)</a></small>
+      <div class="btns"><button type="button" id="kk-more">3 others</button></div>${ownBlock(k)}`;
     ownWire(id, el, d0);
     el.querySelectorAll('.kcard .main').forEach(b => b.onclick = async () => { b.disabled = true;
       const o = k.options[+b.dataset.i];
       if (o.id.startsWith('hf-')) {   // cinematic studio: ask how to film it before the first video
         try { await J(chp(id) + '/kickoff/pick', { index: +b.dataset.i }); } catch (x) { say(x.message, 'vega'); return kickoff(id, el, d0); }
-        return renderPick(id, el, () => charSheets(id, el, () => kickoff(id, el, d0)));
+        return renderPick(id, el, () => charSheets(id, el, () => kickoff(id, el, d0)), () => kickLeave(id, el));
       }
       if (o.id !== 'pixel-zoom') return again('/kickoff/pick', { index: +b.dataset.i });
       try { await J(chp(id) + '/kickoff/pick', { index: +b.dataset.i }); } catch (x) { say(x.message, 'vega'); return kickoff(id, el, d0); }
       // Pixel Zoom: pictures come from the owner's own free Cloudflare account
       const cf = await G('/cloudflare').catch(() => ({ connected: true }));
       if (cf.connected) return kickoff(id, el, d0);
-      el.innerHTML = `<h3>Pixel Zoom needs a free Cloudflare login</h3>${cfForm()}
-        <small>You can change it later in Settings › System › Logins.</small>`;
+      el.innerHTML = `<h3>Pixel Zoom needs a free Cloudflare login</h3>${cfForm()}`;
       cfWire(el, () => { say('Cloudflare connected.', 'vega'); kickoff(id, el, d0); }); });
     el.querySelector('#kk-more').onclick = () => again('/kickoff/more', {});
     return;
   }
-  el.innerHTML = `<h3>Is this still what the ${yt ? 'channel' : 'account'} is about?</h3>
-    <small>The warm-up is over. Just to be sure: what is it about and who is it for? Change it if it is not right any more.</small>
+  el.innerHTML = `<h3>What is this ${yt ? 'channel' : 'account'} about?</h3>
     <textarea id="kk-topic" rows="3" style="width:100%">${esc(k.topic === 'not set yet' ? '' : k.topic)}</textarea>
     ${k.error ? `<p class="err">${esc(k.error)}</p>` : ''}
-    <div class="btns"><button type="button" class="main" id="kk-go">Suggest styles</button></div>${ownBlock(k)}`;
+    <div class="btns"><button type="button" class="main" id="kk-go">Next</button></div>${ownBlock(k)}`;
   ownWire(id, el, d0);
   el.querySelector('#kk-go').onclick = () => { const topic = el.querySelector('#kk-topic').value.trim(); if (!topic) return say('Write a few words first.', 'vega'); localStorage.setItem('neesmo-own-style', '1'); again('/kickoff/topic', { topic }); };
 }
@@ -1006,7 +1008,7 @@ $('#ag-form .agtab[data-agtab="plugins"]').insertAdjacentHTML('afterend', `<div 
   <label for="c-tz">Time zone</label><input id="c-tz" placeholder="">
   <div class="row"><div><label id="l-mw">Add 'Made with Neesmo' to video descriptions</label><small class="sub">Adds one line to each upload.</small></div><button type="button" class="tog" role="switch" id="c-mw" aria-labelledby="l-mw"></button></div>
   <div class="row"><div><label id="l-man">Post the videos myself</label><small class="sub">You download and post by hand.</small></div><button type="button" class="tog" role="switch" id="c-man" aria-labelledby="l-man"></button></div>
-  <div class="row" id="c-warm-row" hidden><div><label>Skip the warm-up</label><small class="sub" id="c-warm-st"></small></div><button type="button" id="c-warm">Skip</button><style>#c-warm.done{background:#14E2A1;border-color:#14E2A1;color:#05261b;opacity:1;cursor:default}</style></div>
+  <div class="row" id="c-warm-row" hidden><div><label>Warm-up</label><small class="sub" id="c-warm-st"></small></div><button type="button" id="c-warm">Done</button><style>#c-warm{background:#14E2A1;border-color:#14E2A1;color:#05261b;font-weight:600}#c-warm.done{opacity:1;cursor:default}</style></div>
   <div id="c-cine" hidden><h3 class="c-h">Cinematic studio</h3>
     <div class="row"><div><label>How it is filmed</label><small class="sub" id="c-rnd-s"></small></div><button type="button" id="c-rnd">Change</button></div>
     <div class="row"><div><label id="l-drf">Approve drafts first</label><small class="sub">You see a free draft before the full-quality version.</small></div><button type="button" class="tog" role="switch" id="c-drf" aria-labelledby="l-drf"></button></div></div>
@@ -1037,14 +1039,14 @@ openAgentEditor = i => {
     G(chp(a.id) + '/render').then(r => { $('#c-cine').hidden = !r.cinematic; $('#c-rnd-s').textContent = r.text;
       $('#c-rnd').onclick = () => { $('#ag').close(); renderDialog(a.id); }; }).catch(() => { $('#c-cine').hidden = true; });
     platRows(a.id, d);
-    $('#c-warm-row').hidden = !d.warmup_left;
-    $('#c-warm-st').textContent = `${d.warmup_left} day${d.warmup_left === 1 ? '' : 's'} of warm-up left.`;
+    $('#c-warm-row').hidden = d.warmup_left == null;
+    $('#c-warm-st').textContent = d.warmup_left > 0 ? `${d.warmup_left} day${d.warmup_left === 1 ? '' : 's'} left.` : '';
     $('#c-warm').onclick = async () => {
-      if (!confirm(`There are still ${d.warmup_left} days to go. Skipping them can hurt your reach. Start anyway?`)) return;
+      if (d.warmup_left > 0 && !confirm(`There are still ${d.warmup_left} days to go. Skipping them can hurt your reach. Start anyway?`)) return;
       const b = $('#c-warm'), st = $('#c-warm-st'), was = st.textContent;
       b.textContent = 'Done'; b.classList.add('done'); b.disabled = true; st.textContent = '';   // change right away
       try { await J(chp(a.id) + '/warmup/done'); delete S.ch[a.id]; dispatchEvent(new CustomEvent('neesmo:warmdone', { detail: a.id })); }
-      catch (x) { b.textContent = 'Skip'; b.classList.remove('done'); b.disabled = false; st.textContent = was; $('#c-err').textContent = x.message; }
+      catch (x) { b.textContent = 'Done'; b.classList.remove('done'); b.disabled = false; st.textContent = was; $('#c-err').textContent = x.message; }
     };
     $('#c-auto').disabled = d.in_trial || !!d.warmup_left;
     $('#cas-note').textContent = d.in_trial || d.warmup_left ? `Unlocks after ${S.st.trial_days} days.` : 'Posts without asking.';
@@ -1259,51 +1261,58 @@ function charSheets(aid, el, done) {
 // or RunPod (the owner's own account: they pick a model, then one of the suggested cards).
 function renderDialog(aid) {
   let d = $('#rndlg');
-  if (!d) { document.body.insertAdjacentHTML('beforeend', '<dialog class="chd" id="rndlg" aria-label="How to film"><div class="rp" id="rndlg-b"></div></dialog><style>#rndlg .looks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px 0}#rndlg .look{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:14px 16px;border-radius:14px;height:auto;white-space:normal}#rndlg .look b{font-size:15px}#rndlg .look small{line-height:1.4;opacity:.8}#rndlg .look.on{outline:2px solid currentColor}#rndlg .look:disabled{opacity:.4}</style>'); d = $('#rndlg'); }
+  if (!d) { document.body.insertAdjacentHTML('beforeend', '<dialog class="chd" id="rndlg" aria-label="How to film"><div class="rp" id="rndlg-b"></div></dialog>'); d = $('#rndlg'); }
   d.showModal(); renderPick(aid, $('#rndlg-b'), () => d.close());
 }
-async function renderPick(aid, el, done) {
-  el.innerHTML = '<h3>How should Neesmo film this studio?</h3><small>Checking your computer…</small>';
+// done = a final choice was saved. later = closed early: nothing is saved, so the picker stays open to reopen.
+async function renderPick(aid, el, done, later) {
+  later = later || done; el.classList.add('rpk');
+  el.innerHTML = '<h3>How should Neesmo film this?</h3><small>Checking your computer…</small>';
   const o = await G('/render/options').catch(() => null);
-  if (!o) { el.innerHTML = '<p class="err">Could not load the options. Try again from the agent settings.</p>'; return; }
+  if (!o) { el.innerHTML = '<p class="err">Could not load the options.</p><div class="btns"><button type="button" id="rp-later">Close</button></div>'; el.querySelector('#rp-later').onclick = later; return; }
   const M = id => o.models.find(m => m.id === id), save = async body => {
     try { const r = await J(chp(aid) + '/render', body, 'PUT'); say('Filming: ' + r.text, 'vega'); done(); }
     catch (x) { const e = el.querySelector('.err'); if (e) { e.textContent = x.message; e.hidden = false; } }
   };
   const g = o.gpu, sg = o.suggest, rec = sg.mode;
   const card = (m, t, sub) => `<button type="button" class="look" data-m="${m}"><b>${t}${m === rec || (m === 'provider' && !g) ? ' ✓' : ''}</b><small>${sub}</small></button>`;
-  el.innerHTML = `<h3>How should Neesmo film this studio?</h3>
-    <small>${g ? `Your graphics card: <b>${esc(g.name)}</b>, ${g.vram_gb} GB. ` : ''}${esc(sg.why)}</small>
-    <div class="looks">${card('provider', 'My AI video plan', 'Higgsfield, Kling, Veo, Runway… Uses the plan you already pay for.')}
-      ${card('local', 'This computer', g ? `Free. Local AI video model on your ${g.vram_gb} GB card.` : 'Needs a graphics card with 8 GB or more.')}
-      ${card('runpod', 'RunPod', 'Your own RunPod account, from about $0.30–0.50 an hour. No work for you.')}</div>
+  el.innerHTML = `<h3>How should Neesmo film this?</h3>
+    ${g ? `<small>Your card: <b>${esc(g.name)}</b>, ${g.vram_gb} GB.</small>` : ''}
+    <div class="looks">${card('provider', 'My video plan', 'Higgsfield, Kling, Veo…')}
+      ${card('local', 'This computer', g ? `Free. ${g.vram_gb} GB card.` : 'Needs 8 GB or more.')}
+      ${card('runpod', 'RunPod', 'Rent a GPU by the hour.')}</div>
     <p class="err" hidden></p><div class="btns"><button type="button" id="rp-later">Decide later</button></div>`;
-  el.querySelector('#rp-later').onclick = done;
+  el.querySelector('#rp-later').onclick = later;
   el.querySelector('.looks').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; ({ provider, local, runpod })[b.dataset.m](); };
   const back = '<button type="button" data-back>Back</button>';
-  const wireBack = () => el.querySelector('[data-back]').onclick = () => renderPick(aid, el, done);
-  const models = (pick, fit) => `<div class="looks">${o.models.map(m => `<button type="button" class="look${m.id === pick ? ' on' : ''}" data-mod="${m.id}"${fit && fit < m.min_vram ? ' disabled' : ''}>
-      <b>${esc(m.name)}${m.id === pick ? ' (suggested)' : ''}</b><small>${m.quality}. ${m.clip} clips. Needs ${m.min_vram} GB, best ${m.rec_vram} GB. ${m.audio ? 'Sound built in.' : 'No sound: Neesmo adds voice, music and SFX.'} ${esc(m.note)}</small></button>`).join('')}</div>`;
+  const wireBack = () => el.querySelector('[data-back]').onclick = () => renderPick(aid, el, done, later);
+  const yn = v => v ? 'Yes' : 'No';
+  const models = (pick, fit) => `<table class="rtab"><thead><tr><th>Model</th><th>VRAM min / best</th><th>Clip</th><th>Quality</th><th>Sound</th><th>Pros</th><th>Cons</th></tr></thead><tbody>${o.models.map(m => {
+    const no = fit && fit < m.min_vram;
+    return `<tr class="${no ? 'no' : ''}"><td><button type="button" class="nm" data-mod="${m.id}"${no ? ' disabled' : ''}>${esc(m.name)}</button>${m.id === pick ? '<em> suggested</em>' : ''}</td><td>${m.min_vram} / ${m.rec_vram} GB</td><td>${esc(m.clip)}</td><td>${esc(m.quality)}</td><td>${yn(m.audio)}</td><td>${esc(m.pros || '')}</td><td>${esc(m.cons || '')}</td></tr>`; }).join('')}</tbody></table>`;
   function provider() {
-    el.innerHTML = `<h3>Your AI video plan</h3><p>Which service do you use?</p>
+    el.innerHTML = `<h3>Your video plan</h3>
       <div class="looks">${o.providers.map(p => `<button type="button" class="look" data-p="${p}"><b>${p}</b></button>`).join('')}</div>
-      <p><small>Set it up once: log in to its app or CLI on this computer (Higgsfield: install its CLI and log in; others: an API key in Settings › System). Drafts are free on Higgsfield; Neesmo upscales only what you approve.</small></p>
+      <small>Log in to its app or CLI on this computer first.</small>
       <p class="err" hidden></p><div class="btns">${back}</div>`;
     wireBack(); el.querySelectorAll('[data-p]').forEach(b => b.onclick = () => save({ mode: 'provider', provider: b.dataset.p }));
   }
   function local() {
-    if (!g || g.vram_gb < 8) { el.innerHTML = `<h3>This computer</h3><p>Neesmo found no graphics card with 8 GB or more, so a local model would take many hours per video. RunPod is the easy way.</p><div class="btns">${back}<button type="button" class="main" id="go-rp">Use RunPod</button></div>`; wireBack(); el.querySelector('#go-rp').onclick = runpod; return; }
-    el.innerHTML = `<h3>Pick a local video model</h3><small>Your card: ${g.vram_gb} GB. Neesmo installs it for you the first time (several GB download).</small>
-      ${models(sg.model, g.vram_gb)}<p><small>Video and sound models run one after another when the card cannot hold both.</small></p><p class="err" hidden></p><div class="btns">${back}</div>`;
+    if (!g || g.vram_gb < 8) { el.innerHTML = `<h3>This computer</h3><p>No GPU with 8 GB or more found.</p><div class="btns">${back}<button type="button" class="main" id="go-rp">Use RunPod</button></div>`; wireBack(); el.querySelector('#go-rp').onclick = runpod; return; }
+    el.innerHTML = `<h3>Local models</h3><small>Your card: ${g.vram_gb} GB. Click a name to pick.</small>
+      ${models(sg.model, g.vram_gb)}<p class="err" hidden></p><div class="btns">${back}</div>`;
     wireBack(); el.querySelectorAll('[data-mod]').forEach(b => b.onclick = () => save({ mode: 'local', model: b.dataset.mod }));
   }
   function runpod() {
-    el.innerHTML = `<h3>RunPod: 1. pick a model</h3>${models('ltx-2.5')}<div class="btns">${back}</div>`;
+    el.innerHTML = `<h3>RunPod: pick a model</h3><small>Click a name. Next: the GPU.</small>${models('ltx-2.5')}<div class="btns">${back}</div>`;
     wireBack(); el.querySelectorAll('[data-mod]').forEach(b => b.onclick = () => runpodGpu(b.dataset.mod));
   }
   function runpodGpu(mid) {
-    el.innerHTML = `<h3>RunPod: 2. pick a graphics card</h3><small>For ${esc(M(mid).name)}. Prices change; RunPod shows the real one. You pay RunPod only while a video is filming.</small>
-      <div class="looks">${o.runpod_gpus[mid].map((c, i) => `<button type="button" class="look" data-gpu="${esc(c.name)}"><b>${esc(c.name)}${i === 0 ? ' (suggested)' : ''}</b><small>${esc(c.price)}</small></button>`).join('')}</div>
+    const m = M(mid);
+    el.innerHTML = `<h3>RunPod: rent a GPU</h3><small>For ${esc(m.name)}. Click a name to pick.</small>
+      <table class="rtab"><thead><tr><th>GPU</th><th>VRAM</th><th>Price</th><th>Pros</th><th>Cons</th></tr></thead><tbody>${o.runpod_gpus[mid].map((c, i, all) => {
+        const pr = x => parseFloat((x.price.match(/[\d.]+/) || [0])[0]), cheap = pr(c) === Math.min(...all.map(pr)), fit = c.vram_gb >= m.rec_vram;
+        return `<tr><td><button type="button" class="nm" data-gpu="${esc(c.name)}">${esc(c.name)}</button>${i === 0 ? '<em> suggested</em>' : ''}</td><td>${c.vram_gb} GB</td><td>${esc(c.price.replace('about ', ''))}</td><td>${[cheap && 'Cheapest', fit && 'Room to spare'].filter(Boolean).join('. ') || 'Works'}</td><td>${[!cheap && 'Pricier', !fit && 'Tight fit, may be slower'].filter(Boolean).join('. ') || 'None'}</td></tr>`; }).join('')}</tbody></table>
       <div class="btns"><button type="button" data-back>Back</button></div>`;
     el.querySelector('[data-back]').onclick = runpod;
     el.querySelectorAll('[data-gpu]').forEach(b => b.onclick = () => runpodKey(mid, b.dataset.gpu));
@@ -1311,13 +1320,12 @@ async function renderPick(aid, el, done) {
   async function runpodKey(mid, gpu) {
     const have = (await G('/runpod').catch(() => ({}))).connected;
     if (have) return save({ mode: 'runpod', model: mid, gpu });
-    el.innerHTML = `<h3>RunPod: 3. connect your account</h3><ol>
-      <li>Make a free account at <a href="https://www.runpod.io" target="_blank" rel="noopener">runpod.io</a>.</li>
-      <li>Add some credit (Billing). $10 is plenty to start. Neesmo never spends without a video to film.</li>
-      <li>Settings › API Keys › Create API Key (read and write). Copy it.</li>
-      <li>Paste it here. It stays on this computer only and is never shown again.</li></ol>
+    el.innerHTML = `<h3>RunPod: connect</h3><ol>
+      <li>Sign up at <a href="https://www.runpod.io" target="_blank" rel="noopener">runpod.io</a>. Add $10 credit.</li>
+      <li>Settings › API Keys › Create (read and write).</li>
+      <li>Paste it here.</li></ol>
       <div class="lform"><label>RunPod API key<input type="password" id="rp-key" autocomplete="off" spellcheck="false"></label></div>
-      <p class="err" hidden></p><div class="btns"><button type="button" data-back>Back</button><button type="button" class="main" id="rp-save">Save and use RunPod</button></div>`;
+      <p class="err" hidden></p><div class="btns"><button type="button" data-back>Back</button><button type="button" class="main" id="rp-save">Save</button></div>`;
     el.querySelector('[data-back]').onclick = () => runpodGpu(mid);
     el.querySelector('#rp-save').onclick = async () => {
       const e = el.querySelector('.err');

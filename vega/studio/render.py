@@ -21,19 +21,19 @@ from . import channel, state
 MODES = ("provider", "local", "runpod")
 
 MODELS = [
-    {"id": "ltx-2.5", "name": "LTX-2.5 22B", "tier": "Premium", "min_vram": 12, "rec_vram": 40, "audio": True,
+    {"id": "ltx-2.5", "pros": "Best quality. Sound built in.", "cons": "Heavy: 40 GB for best results.", "name": "LTX-2.5 22B", "tier": "Premium", "min_vram": 12, "rec_vram": 40, "audio": True,
      "clip": "5-20 s", "quality": "Excellent", "refs": "image + text",
      "url": "https://huggingface.co/Lightricks",
      "note": "Makes voice, music and SFX together with the picture."},
-    {"id": "wan-2.2-vace", "name": "Wan 2.2 VACE Fun A14B", "tier": "Premium", "min_vram": 16, "rec_vram": 48, "audio": False,
+    {"id": "wan-2.2-vace", "pros": "Follows a control video closely.", "cons": "Short clips. No sound. 16 GB or more.", "name": "Wan 2.2 VACE Fun A14B", "tier": "Premium", "min_vram": 16, "rec_vram": 48, "audio": False,
      "clip": "3-5 s", "quality": "Very high", "refs": "1 control video",
      "url": "https://huggingface.co/qqceqqq/Wan2.2-VACE-Fun-A14B",
      "note": "Follows a control video: best with a three.js blockout as the guide."},
-    {"id": "hunyuan-1.5", "name": "HunyuanVideo 1.5", "tier": "Low VRAM", "min_vram": 14, "rec_vram": 24, "audio": False,
+    {"id": "hunyuan-1.5", "pros": "Very high quality on a 24 GB card.", "cons": "No sound. Licence bars EU, UK, South Korea.", "name": "HunyuanVideo 1.5", "tier": "Low VRAM", "min_vram": 14, "rec_vram": 24, "audio": False,
      "clip": "5-10 s", "quality": "Very high", "refs": "1 image",
      "url": "https://github.com/Tencent-Hunyuan/HunyuanVideo-1.5",
      "note": "Check the licence: it is not allowed in some countries (EU, UK, South Korea)."},
-    {"id": "wan-2.2-ti2v", "name": "Wan 2.2 TI2V 5B", "tier": "Low VRAM", "min_vram": 8, "rec_vram": 20, "audio": False,
+    {"id": "wan-2.2-ti2v", "pros": "Runs on most gaming cards.", "cons": "Lowest quality. 5 s clips. No sound.", "name": "Wan 2.2 TI2V 5B", "tier": "Low VRAM", "min_vram": 8, "rec_vram": 20, "audio": False,
      "clip": "5 s", "quality": "Good", "refs": "1 start image",
      "url": "https://github.com/Wan-Video/Wan2.2",
      "note": "Runs on most gaming cards."},
@@ -154,6 +154,12 @@ def choose(aid: str, mode: str, model: str | None = None, gpu_name: str | None =
     channel.write_json(p["style"], st)
     channel.board_post(aid, "owner", "@producer Cinematic render route: " + describe(r))
     return r
+
+
+def pending(aid: str) -> bool:
+    """A cinematic studio whose filming route was never saved: the owner still has to finish the picker."""
+    st = channel.read_json(channel.paths(aid)["style"], {})
+    return st.get("engine") == "neesmo-higgsfield" and not st.get("render")
 
 
 def describe(r: dict) -> str:

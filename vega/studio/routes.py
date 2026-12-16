@@ -1155,7 +1155,8 @@ def _kickoff_view(aid: str) -> dict:
     opts = [{**o, "preview": f"/api/studio/styles/preview/{o['id']}" if styles.preview_path(o["id"]) else None,
              "video": bool(styles.preview_path(o["id"]) and styles.preview_path(o["id"]).suffix == ".mp4"),
              "look": next((s["look"] for s in styles.catalog() if s["id"] == o["id"]), "")} for o in k.get("options") or []]
-    return {"done": state.kickoff_done(aid), "warmup_done": state.warmup_done(aid), "topic": styles.topic_of(aid), "status": status,
+    from . import render
+    return {"done": state.kickoff_done(aid), "render_pending": render.pending(aid), "warmup_done": state.warmup_done(aid), "topic": styles.topic_of(aid), "status": status,
             "error": k.get("error"), "options": opts, "youtube": styles.is_youtube(aid), "long": k.get("long"), "short": k.get("short"),
             "own": _own_view()}
 
