@@ -1401,11 +1401,9 @@ def first_video_get(aid: str):
 
 @router.post("/channels/{aid}/first-video")
 def first_video_start(aid: str, b: FirstIn):
-    """The owner's "Make video": save the story idea as the channel topic, open the gate, start the first video."""
+    """The owner's "Make video" (any time nothing is in progress): save the story idea as the channel topic, open the gate, start the first video."""
     from . import styles
     _channel_or_404(aid)
-    if not state.first_video_pending(aid):
-        raise HTTPException(409, "A video is already waiting or started.")
     if any(v.get("status") in channel.IN_FLIGHT for v in channel.queue(aid)):
         raise HTTPException(409, "A video is still in progress.")
     story = b.story.strip()
