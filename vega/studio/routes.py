@@ -21,7 +21,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 import agents
-from . import channel, install, pipeline, state, stats, tick, update, video_chat
+from . import channel, install, pipeline, stage, state, stats, tick, update, video_chat
 
 router = APIRouter(prefix="/api/studio")
 PUSH_KINDS = {"review", "approval", "important", "auto_schedule"}
@@ -1126,8 +1126,9 @@ def channel_make(aid: str):
     _channel_or_404(aid)
     if not state.warmup_done(aid):
         raise HTTPException(409, "Finish the 10-day warm-up first.")
-    if not state.kickoff_done(aid):
-        raise HTTPException(409, "Tell Neesmo what the channel is about and pick a style first.")
+    block = stage.start_block(aid)   # GATE: story prompt + style + render method before any video
+    if block:
+        raise HTTPException(409, block)
     if pipeline.busy(aid):
         return {"ok": False, "msg": "Already making a video."}
     channel.event(aid, "start", "You asked for a new video")
@@ -1424,6 +1425,9 @@ def _review_sync(aid: str, v: dict) -> None:
     trial = state.in_trial(aid)
     media = [m for m in (v.get("video"), v.get("poster")) if m and Path(m).is_file()]
     title = f"{a['name']}: approve this video?" if v.get("status") == "ready_for_review" else f"{a['name']}: this video needs your eye"
+    if v.get("status") == "stage_review":   # one pipeline stage: plain words + the draft/blockout video to watch
+        media = [m for m in (v.get("stage_media") or []) if m and Path(m).is_file()]
+        title = f"{a['name']}: approve the {stage.LABEL.get(v.get('step'), 'step')}?"
     if v.get("status") == "stills_review":   # Golden Blender: stills before the full render
         media = [m for m in (v.get("stills"),) if m and Path(m).is_file()]
         title = f"{a['name']}: approve this draft?" if "/draft/" in str(v.get("stills")) else f"{a['name']}: approve these stills?"

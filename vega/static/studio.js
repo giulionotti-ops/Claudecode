@@ -14,7 +14,7 @@ const lookUrl = p => '/api/studio/looks/' + encodeURIComponent(p.split('/').pop(
 const media = (aid, p) => `/api/studio/channels/${encodeURIComponent(aid)}/media?p=${encodeURIComponent(p)}`;
 const ago = ts => { if (!ts) return ''; const m = Math.round((Date.now() - new Date(ts)) / 6e4);
   return m < 1 ? 'now' : m < 60 ? m + 'm' : m < 1440 ? Math.round(m / 60) + 'h' : Math.round(m / 1440) + 'd'; };
-const STATUS = { making: 'Making', ready_for_review: 'Waiting for you', needs_owner: 'Needs you', stills_review: 'Stills for you', approved: 'Approved',
+const STATUS = { making: 'Making', ready_for_review: 'Waiting for you', needs_owner: 'Needs you', stills_review: 'Stills for you', stage_review: 'Waiting for you', approved: 'Approved',
   scheduled: 'Scheduled', to_post: 'Ready for you to post', posted: 'Posted', rejected: 'Rejected', failed: 'Failed' };
 
 document.body.insertAdjacentHTML('beforeend', `
@@ -644,7 +644,7 @@ async function enhance() {
     const pic = d.banner ? media(id, d.banner) + '&v=' + encodeURIComponent(d.banner_v ?? '') : d.last_poster ? media(id, d.last_poster) : '';
     if (d.avatar && el.querySelector('.mono-a')) el.querySelector('.mono-a').innerHTML = `<img src="${media(id, d.avatar)}&v=${encodeURIComponent(d.avatar_v ?? '')}" alt="">`;
     el.querySelector('small').insertAdjacentHTML('afterend', `<span class="more"><span class="more-in">${pic ? `<img class="pv${d.banner ? ' bn' : ''}" src="${pic}" alt="">` : ''}
-      <span class="dash"><span><b>${(c.ready_for_review || 0) + (c.needs_owner || 0) + (c.stills_review || 0)}</b>review</span><span><b>${(c.scheduled || 0) + (c.to_post || 0)}</b>sched.</span><span><b>${c.posted || 0}</b>live</span><span><b>${kfmt(d.stats?.views)}</b>views</span></span>
+      <span class="dash"><span><b>${(c.ready_for_review || 0) + (c.needs_owner || 0) + (c.stills_review || 0) + (c.stage_review || 0)}</b>review</span><span><b>${(c.scheduled || 0) + (c.to_post || 0)}</b>sched.</span><span><b>${c.posted || 0}</b>live</span><span><b>${kfmt(d.stats?.views)}</b>views</span></span>
       <span class="run${d.busy ? ' on' : ''}">${esc(run)}</span></span></span>`);
     if (d.busy) el.querySelector('b').textContent = 'Working';
   }
@@ -667,7 +667,7 @@ async function setupCard() {
   if ((noAgent ? sessionStorage : localStorage).getItem('neesmo-setup-off') === '1' || !S.st?.studio || GLOBAL.includes(S.st.step || 'install')) { if (el) el.hidden = true; return; }
   let l = {}; try { l = await (await api('/api/license')).json(); } catch {}
   const chs = (S.st.channels || []).map(id => S.ch[id]).filter(Boolean);
-  const made = chs.some(d => ['posted', 'scheduled', 'approved', 'ready_for_review', 'needs_owner', 'stills_review'].some(k => (d.counts || {})[k] > 0));
+  const made = chs.some(d => ['posted', 'scheduled', 'approved', 'ready_for_review', 'needs_owner', 'stills_review', 'stage_review'].some(k => (d.counts || {})[k] > 0));
   const linked = chs.some(d => Object.entries(d.accounts || {}).some(([k, v]) => v && k !== 'facebook'));
   const first = (S.st.channels || [])[0];
   const steps = [
@@ -708,10 +708,10 @@ async function openChd(id, soft) {
     <section id="chd-kick"${d.kickoff ? '' : ' hidden'}></section>
     <div class="kp">
       <div class="k hero o"><span class="kh"><i class="ri" data-i="eye"></i><small>Views</small></span><b>${kfmt(st.views)}</b><small>across ${(d.platforms || ['youtube']).length} platform${(d.platforms || []).length > 1 ? 's' : ''}</small></div>
-      <div class="k hero g"><div><span class="kh"><i class="ri" data-i="users"></i><small>${yt() ? 'Subscribers' : 'Followers'}</small></span><b>+${kfmt(st.subs)}</b><small>gained</small></div>${ring(c.posted || 0, (c.posted || 0) + (c.scheduled || 0) + (c.ready_for_review || 0) + (c.needs_owner || 0) + (c.stills_review || 0))}</div>
+      <div class="k hero g"><div><span class="kh"><i class="ri" data-i="users"></i><small>${yt() ? 'Subscribers' : 'Followers'}</small></span><b>+${kfmt(st.subs)}</b><small>gained</small></div>${ring(c.posted || 0, (c.posted || 0) + (c.scheduled || 0) + (c.ready_for_review || 0) + (c.needs_owner || 0) + (c.stills_review || 0) + (c.stage_review || 0))}</div>
       <div class="k"><i class="ri" data-i="play"></i><b>${c.posted || 0}</b><small>live</small></div>
       <div class="k"><i class="ri" data-i="clock"></i><b>${c.scheduled || 0}</b><small>scheduled</small></div>
-      <div class="k${(c.ready_for_review || 0) + (c.needs_owner || 0) + (c.stills_review || 0) ? ' hot' : ''}"><i class="ri" data-i="inbox"></i><b>${(c.ready_for_review || 0) + (c.needs_owner || 0) + (c.stills_review || 0)}</b><small>waiting for you</small></div>
+      <div class="k${(c.ready_for_review || 0) + (c.needs_owner || 0) + (c.stills_review || 0) + (c.stage_review || 0) ? ' hot' : ''}"><i class="ri" data-i="inbox"></i><b>${(c.ready_for_review || 0) + (c.needs_owner || 0) + (c.stills_review || 0) + (c.stage_review || 0)}</b><small>waiting for you</small></div>
       <div class="k"><i class="ri" data-i="coin"></i><b>$${(d.cost_usd || 0).toFixed(2)}</b><small>Claude use (est.)</small></div>
     </div>
     <nav class="roles" aria-label="Crew">${d.roles.map(x => `<span class="${d.busy && r.role === x.id ? 'on' : ''}"><i data-i="${ROLE_ICON[x.id] || 'spark'}"></i>${esc(x.label)}${d.busy && r.role === x.id ? ' · working' : ''}</span>`).join('')}</nav>

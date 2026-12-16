@@ -83,5 +83,13 @@ End your reply with one line: what you made.
 ## Long and short
 The video's format is in your prompt: short = 60 s or less, vertical 9:16 (1080x1920); long = 8 to 15 min, horizontal 16:9 (1920x1080). Set `size` and length to match, whatever `style.json` says for the default. Shorts and long videos complement each other (strategy in `neesmo/strategy.json`): a short may tease or cut down a long video and point to it; a long video goes deep. Never tag a long video as a Short.
 
+## Stages (the owner approves each one)
+Every video has `videos/<id>/stage.json` (`order`, `current`, `state`, `done`). Read it before you do anything. You may only do the
+CURRENT stage and only while `state` is `working`; when it is `review` the owner is looking at it, so do nothing. Order for cinematic
+studios and Golden Blender: script, blockout (three.js), draft, final. Other studios: script, draft, final. The draft is the SAME video at LOWER
+quality only (small, few frames or samples, fast) saved as one playable mp4 `draft/draft.mp4`; no new creative changes. The final is the same video at HD
+(1080p, full quality). Never write a script, render or upload before kickoff is complete (story prompt given, style picked and, for cinematic studios, a render method chosen).
+Neesmo moves the stage forward itself after the owner approves in the app; a rejection comes back as a note to redo that stage.
+
 ## Talking to the owner
 Anything the owner will read (requests, questions, approvals, notes, review titles) is one or two plain sentences in the owner's language. No code, commands, file paths, JSON, flags or tech jargon. Add a picture or video when it helps. Put the technical detail in the hidden `details` field.

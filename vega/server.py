@@ -35,6 +35,7 @@ import notes
 import push
 import dash
 from studio import routes as studio_routes, channel as studio_channel, state as studio_state
+from studio import stage as studio_stage, tick
 
 VS_URL = os.environ.get("VOICESTUDIO_URL", "http://localhost:3900").rstrip("/")
 VS_KEY = os.environ.get("VOICESTUDIO_API_KEY", "")
@@ -821,8 +822,50 @@ def _video_extra(aid: str, a: dict, vids: list[dict]) -> list[dict]:
         v["stats"] = {k: (rows.get(v["id"]) or {}).get(k) for k in ("views", "likes", "comments", "shares", "subs")} if rows.get(v["id"]) else None
         sp = v.get("script_path")
         v["verdict"] = dash_scripts.verdict((root / sp).parent) if sp else {}
+        v["pipeline"] = _pipeline_view(aid, root, qi) if qi else None
         out.append(v)
     return out
+
+
+def _pipeline_view(aid: str, root: Path, qi: dict) -> dict | None:
+    """Where this video is in script > blockout > draft > HD, and what the owner can answer now."""
+    sj = studio_stage.read(Path(qi["dir"])) if qi.get("dir") else None
+    if not sj:
+        return None
+    media = []
+    for m in qi.get("stage_media") or []:
+        try:
+            if Path(m).is_file():
+                media.append({"url": f"/api/agents/{aid}/file?p=" + str(Path(m).resolve().relative_to(Path(root).resolve())),
+                              "video": m.endswith(".mp4")})
+        except ValueError:
+            pass
+    waiting = qi.get("status") == "stage_review" and sj.get("state") == "review"
+    return {"order": sj["order"], "labels": [studio_stage.LABEL[x] for x in sj["order"]], "current": sj["current"], "state": sj["state"],
+            "done": sj.get("done", []), "waiting": waiting, "ask": qi.get("summary") if waiting else "", "media": media if waiting else []}
+
+
+class StepIn(BaseModel):
+    decision: str   # approve | reject
+    note: str = ""
+
+
+@app.post("/api/agents/{aid}/videos/{vid}/step")
+async def video_step(aid: str, vid: str, body: StepIn):
+    """Answer the stage a video waits on (same as the request in the inbox): approve = next step, reject = redo with the note."""
+    a = _agent_or_404(aid)
+    if not studio_channel.is_channel(a) or body.decision not in ("approve", "reject"):
+        raise HTTPException(400, "bad request")
+    v = next((x for x in studio_channel.queue(aid) if x["id"] == vid), None)
+    if not v or v.get("status") != "stage_review":
+        raise HTTPException(409, "This video is not waiting for an answer.")
+    for item in notes.history():   # close the matching request in the inbox so it is not answered twice
+        st = item.get("studio") or {}
+        if item["kind"] == "review" and item["status"] == "pending" and st.get("agent") == aid and st.get("video") == vid:
+            notes.decide(item["id"], "allow" if body.decision == "approve" else "changes", body.note or ("redo" if body.decision == "reject" else ""))
+            break
+    await asyncio.to_thread(tick.decide, aid, vid, body.decision, body.note)
+    return {"ok": True}
 
 
 @app.get("/api/agents/{aid}/videos")
@@ -894,7 +937,7 @@ def script_delete(aid: str, vid: str):
     dash._cache.pop(aid, None)
     if studio_channel.is_channel(a):
         studio_channel.remember_script(aid, vid, "deleted by the owner", v["title"][:80])
-        if v.get("status") in ("making", "ready_for_review", "stills_review"):
+        if v.get("status") in ("making", "ready_for_review", "stills_review", "stage_review"):
             studio_channel.update_video(aid, vid, status="rejected")
     return {"ok": True}
 

@@ -13,7 +13,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import channel, pipeline, state, stats
+from . import channel, pipeline, stage, state, stats
 
 LOG = state.DIR / "pipeline.log"
 
@@ -108,8 +108,8 @@ def _post(aid: str, notify) -> None:
 
 def _reviews(aid: str, review, notify) -> None:
     for v in channel.queue(aid):
-        if v.get("status") in ("ready_for_review", "needs_owner", "stills_review") and not v.get("review_sent"):
-            if v.get("status") != "stills_review" and not state.channel(aid).get("learn_note_sent"):   # tell the owner once, on the first video they see
+        if v.get("status") in ("ready_for_review", "needs_owner", "stills_review", "stage_review") and not v.get("review_sent"):
+            if v.get("status") not in ("stills_review", "stage_review") and not state.channel(aid).get("learn_note_sent"):   # tell the owner once, on the first video they see
                 state.save_channel(aid, learn_note_sent=True)
                 from . import voicepick
                 voice = ""
@@ -128,14 +128,14 @@ def _reviews(aid: str, review, notify) -> None:
 
 
 def _buffer(aid: str) -> None:
-    if not state.kickoff_done(aid):   # kickoff first: the owner says what it is about and picks a style
+    if stage.start_block(aid):   # GATE: story prompt + style + render method first; until then nothing is made
         return
     c = state.channel(aid)
     if pipeline.busy(aid):
         return
     q = channel.queue(aid)
     now = state.now()
-    waiting = [v for v in q if v.get("status") in ("making", "stills_review", "ready_for_review", "needs_owner", "approved")
+    waiting = [v for v in q if v.get("status") in ("making", "stills_review", "stage_review", "ready_for_review", "needs_owner", "approved")
                or (v.get("status") in ("scheduled", "to_post") and (_when(v) or now) > now)]
     made_today = [v for v in q if (v.get("created") or "")[:10] == now.date().isoformat()]
     per_day = max(1, int(c.get("videos_per_day", 1)))
@@ -240,6 +240,19 @@ def decide(aid: str, vid: str, decision: str, note: str = "") -> dict | None:
     v = next((x for x in channel.queue(aid) if x["id"] == vid), None)
     if not v:
         return None
+    if v.get("status") == "stage_review":   # one stage of the pipeline: approve = next stage, anything else = redo with the note
+        vdir = Path(v["dir"])
+        try:
+            cur, nxt = stage.answer(vdir, "approve" if decision == "approve" else "redo", note)
+        except ValueError:
+            return v
+        if nxt is None:
+            return v
+        channel.update_video(aid, vid, status="making", review_sent=None)
+        channel.event(aid, "stage", (f"You approved the {stage.LABEL[cur]} of video {vid}" if decision == "approve"
+                                     else f"You sent the {stage.LABEL[cur]} of video {vid} back: {note[:160] or 'redo'}"), video=vid)
+        spawn("stage", aid, vid, nxt, note if decision != "approve" else "")
+        return channel.update_video(aid, vid)
     if v.get("status") == "stills_review":   # Golden Blender: the answer on the stills, not the video
         if decision == "reject":
             v = channel.update_video(aid, vid, status="rejected")
@@ -248,6 +261,9 @@ def decide(aid: str, vid: str, decision: str, note: str = "") -> dict | None:
             channel.update_video(aid, vid, status="making", review_sent=None)
             spawn("stills", aid, vid, "ok" if decision == "approve" else "redo", note or "")
         return v
+    sj = stage.read(Path(v["dir"]))
+    if sj and sj.get("current") == "final" and decision == "approve":
+        stage.save(Path(v["dir"]), state="done", done=sj["order"])
     channel.remember_feedback(aid, vid, decision, note)   # the marketer learns from every owner verdict
     if decision == "approve":
         v = channel.update_video(aid, vid, status="approved", approved=state.now().isoformat(timespec="seconds"))

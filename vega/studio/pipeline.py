@@ -3,6 +3,7 @@
   python3 -m studio.pipeline make <aid> [--draft] [--script film.md]   # next video (--draft: 540x960, 15 fps test;
                                                        #  --script: the owner's own film script, no marketer)
   python3 -m studio.pipeline fix <aid> <vid> "<note>"   # the owner asked for changes
+  python3 -m studio.pipeline stage <aid> <vid> <script|blockout|draft|final> ["note"]   # one unlocked stage (stage.json)
   python3 -m studio.pipeline analyse <aid>              # analyst session (after stats.py)
 
 Every role is its own fresh, short `claude -p` session in its own folder (.roles/<role>, with only its skills) (new session per video, so
@@ -24,7 +25,7 @@ import sys
 import uuid
 from pathlib import Path
 
-from . import audit, channel, director_learn, eleven, filmscript, gate, shotlist, skillpick, state
+from . import audit, channel, director_learn, eleven, filmscript, gate, shotlist, skillpick, stage, state
 
 TIMEOUT = {"marketer": 25 * 60, "producer": 110 * 60, "supervisor": 12 * 60, "director": 20 * 60, "analyst": 15 * 60}
 LABEL = {**channel.ROLE_LABEL, "director": "Directing"}
@@ -344,9 +345,14 @@ def _owner_script(vdir: Path, src: Path) -> str | None:
 
 
 def make(aid: str, draft: bool = False, script: Path | None = None) -> dict:
-    if not state.kickoff_done(aid):
-        return {"ok": False, "msg": "Kickoff first: tell Neesmo what the channel is about and pick a style."}
+    block = stage.start_block(aid)   # GATE: no story prompt / render method / kickoff = nothing is made
+    if block:
+        channel.event(aid, "waiting", block)
+        return {"ok": False, "msg": block}
     vid, vdir = _new_video(aid)
+    staged = not draft and not script   # dev draft runs and owner film scripts keep the old direct path
+    if staged:
+        stage.init(aid, vdir)
     if draft:
         channel.write_json(vdir / "draft.json", {"draft": True, "size": DRAFT_SIZE, "fps": 15})
         channel.update_video(aid, vid, draft=True)
@@ -379,6 +385,8 @@ def make(aid: str, draft: bool = False, script: Path | None = None) -> dict:
                              title=channel.read_json(vdir / "script.json", {}).get("title"))
         channel.event(aid, "video", f"Video {vid}: {summary}", video=vid, status="needs_owner", important=True)
         return channel.update_video(aid, vid)
+    if staged:   # step 1 done: the owner approves the script (and shotlist) before anything is built
+        return _stage_review(aid, vid, vdir, "script")
     _pick_skills(aid, vdir)
     if _stills_first(aid):   # Golden Blender: the owner approves draft stills before the full render
         return _stills_phase(aid, vid, vdir)
@@ -513,6 +521,87 @@ def stills(aid: str, vid: str, answer: str, note: str = "") -> dict:
     return _finish(aid, vid, vdir, verdict)
 
 
+BLOCKOUT_STAGE = ("BLOCKOUT STAGE (the owner approved the script): build the storytelling blockout in three.js "
+                  "(grey-box shots with the neesmo-3d engine: simple shapes, camera moves, timing, no textures) and render it "
+                  "to ONE playable mp4 {v}/draft/blockout.mp4 (h264, yuv420p). Keep the script and shotlist as they are. "
+                  "Do NOT make the draft or the final: the owner approves the blockout first.")
+DRAFT_STAGE = ("DRAFT STAGE (the owner approved the previous step): render the SAME video (same script, shots, timing, voice, "
+               "look, refs) at LOWER QUALITY only: about 540x960, 15 fps, few steps/samples, fast, with draft sound. "
+               "{kind}Save it as ONE playable mp4 {v}/draft/draft.mp4 (h264, yuv420p): the owner WATCHES it in the app. "
+               "No new creative changes, stills or contact sheets alone do not count. Do NOT make the HD version.")
+FINAL_STAGE = ("FINAL STAGE (the owner approved the draft; the draft files are deleted): render the SAME video at HD "
+               "(1080p, the style's full size, full quality, same shots, timing, seeds and refs, no creative changes), "
+               "add sound and captions as the style says, and finish {v}/video.mp4 and {v}/poster.jpg.")
+STAGE_MEDIA = {"blockout": "draft/blockout.mp4", "draft": "draft/draft.mp4"}
+
+
+def _stage_review(aid: str, vid: str, vdir: Path, st: str, bad: str = "") -> dict:
+    """A stage is finished: the video waits in `stage_review` until the owner answers in the app."""
+    s = channel.read_json(vdir / "script.json", {})
+    title = s.get("title") or f"Video {vid}"
+    if bad:
+        stage.working(vdir, st)
+        channel.update_video(aid, vid, status="needs_owner", title=s.get("title"), summary=bad)
+        channel.event(aid, "video", f"Video {vid}: {bad}", video=vid, status="needs_owner", important=True)
+        return channel.update_video(aid, vid)
+    stage.waiting(vdir, st)
+    media = [str(vdir / STAGE_MEDIA[st])] if st in STAGE_MEDIA else []
+    ask = {"script": f"Neesmo wrote the script for \"{title}\". ", "blockout": f"Neesmo made the blockout for \"{title}\". ",
+           "draft": f"Neesmo made the draft for \"{title}\". "}[st] + stage.NEXT_ASK[st]
+    v = channel.update_video(aid, vid, status="stage_review", step=st, stage_media=media, review_sent=None,
+                             title=s.get("title"), hook=s.get("hook"), summary=ask)
+    channel.event(aid, "stage", f"Video {vid}: the {stage.LABEL[st]} is ready for your OK", video=vid, status="stage_review", important=True)
+    return v
+
+
+def _need(vdir: Path, rel: str) -> bool:
+    return stage.playable(vdir / rel)
+
+
+def run_stage(aid: str, vid: str, st: str, note: str = "") -> dict:
+    """Do exactly one stage, only when the owner unlocked it (stage.json). Then wait for the owner again."""
+    vdir = channel.paths(aid)["videos"] / vid
+    if not stage.allowed(vdir, st):
+        return {"ok": False, "msg": f"Stage {st} is not unlocked for video {vid}."}
+    block = stage.start_block(aid)
+    if block:
+        return {"ok": False, "msg": block}
+    channel.update_video(aid, vid, status="making", review_sent=None)
+    n = f"\nThe owner's notes (they beat the style): {note}" if note else ""
+    rel = str(vdir.relative_to(state.channel_dir(aid)))
+    if st == "script":
+        extra = f"The owner rejected the script. Rewrite script.json and SOURCES.md. Their note: {note or 'make it better'}"
+        _role(aid, vid, vdir, "marketer", extra)
+        if _script_ok(vdir) is None:
+            _direct(aid, vid, vdir)
+        return _stage_review(aid, vid, vdir, "script", bad=_script_ok(vdir) or "")
+    _pick_skills(aid, vdir)
+    if st == "final":
+        stage.clean_draft(vdir)
+        _role(aid, vid, vdir, "producer", FINAL_STAGE.format(v=rel) + "\n" + _render_note(aid) + n)
+        verdict = _fix_rounds(aid, vid, vdir, _check(aid, vid, vdir))
+        out = _finish(aid, vid, vdir, verdict)
+        if out.get("status") in ("ready_for_review", "needs_owner"):
+            stage.waiting(vdir, "final")
+        elif out.get("status") == "approved":
+            stage.save(vdir, state="done", done=stage.read(vdir)["order"])
+        return out
+    if st == "draft":
+        channel.write_json(vdir / "draft.json", {"draft": True, "size": DRAFT_SIZE, "fps": 15})
+        kind = ("Golden Blender: low samples, small frame. " if _stills_first(aid) and not _cinematic(aid) else "")
+        text = DRAFT_STAGE.format(v=rel, kind=kind)
+    else:
+        text = BLOCKOUT_STAGE.format(v=rel)
+    media = STAGE_MEDIA[st]
+    extra = text + "\n" + _render_note(aid) + n
+    _role(aid, vid, vdir, "producer", extra)
+    if not _need(vdir, media):
+        _role(aid, vid, vdir, "producer", extra + f"\nThe last try left no playable {media}: make that mp4 now.")
+    if not _need(vdir, media):
+        return _stage_review(aid, vid, vdir, st, bad=f"The {stage.LABEL[st]} video did not render; it needs your eye.")
+    return _stage_review(aid, vid, vdir, st)
+
+
 def fix(aid: str, vid: str, note: str) -> dict:
     """The owner asked for changes on a video. Their note beats the style."""
     vdir = channel.paths(aid)["videos"] / vid
@@ -559,7 +648,7 @@ def main(argv: list[str]) -> int:
             return 2
         script = Path(argv[i + 1]).resolve()
         del argv[i:i + 2]
-    if len(argv) < 2 or argv[0] not in ("make", "fix", "analyse", "stills"):
+    if len(argv) < 2 or argv[0] not in ("make", "fix", "analyse", "stills", "stage"):
         print(__doc__)
         return 2
     lock = channel.paths(argv[1])["n"] / "pipeline.lock"
@@ -576,6 +665,8 @@ def main(argv: list[str]) -> int:
             out = make(argv[1], draft=draft, script=script)
         elif argv[0] == "fix":
             out = fix(argv[1], argv[2], argv[3])
+        elif argv[0] == "stage":
+            out = run_stage(argv[1], argv[2], argv[3], argv[4] if len(argv) > 4 else "")
         elif argv[0] == "stills":
             out = stills(argv[1], argv[2], argv[3], argv[4] if len(argv) > 4 else "")
         else:

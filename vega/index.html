@@ -888,6 +888,9 @@
   #dash .dsheet-in .gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; } #dash .dsheet-in .gal img { aspect-ratio: 9/16; object-fit: cover; cursor: zoom-in; border-radius: 10px; }
   #dash .dsheet-in .kv { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } #dash .dsheet-in .kv div { padding: 10px 12px; border-radius: 14px; background: rgba(0,0,0,.05); } html.night #dash .dsheet-in .kv div { background: rgba(255,255,255,.07); }
   #dash .dsheet-in .kv b { display: block; font: 900 italic 22px "Archivo", var(--sans); } #dash .dsheet-in .kv small { opacity: .65; }
+  #dash .dsheet-in .pl { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; } #dash .dsheet-in .pl span { padding: 5px 11px; border-radius: 999px; font: 700 12px var(--sans); background: rgba(128,128,128,.16); opacity: .7; }
+  #dash .dsheet-in .pl span.done { background: #14E2A1; color: #05261b; opacity: 1; } #dash .dsheet-in .pl span.cur { outline: 2px solid #14E2A1; opacity: 1; }
+  #dash .dsheet-in .pask { margin: 12px 0; padding: 14px; border-radius: 16px; background: rgba(20,226,161,.12); } #dash .dsheet-in .pask p { margin: 0 0 8px; font-size: 15px; line-height: 1.5; font-weight: 600; }
   #dash .dsheet-in .okmsg { color: #0a9b6c; font-weight: 600; margin: 8px 0 0; }
   @media (max-width: 420px) { #dash .seg button { font-size: 11px !important; } }
   @media (max-width: 760px) { #dash .t-vids { grid-column: 1 / -1; } }
@@ -924,8 +927,8 @@
   #dash .dsheet-in h3 { margin: 0 40px 12px 0; font: 900 italic 24px/1.1 "Archivo", var(--sans); }
   #dash .dsheet-in pre { margin: 0; white-space: pre-wrap; word-wrap: break-word; font: 15px/1.6 var(--sans); color: inherit; }
   #dash .dsheet-in img { width: 100%; display: block; border-radius: 16px; }
-  #dash #d-sheet-x { position: sticky; float: right; top: 0; z-index: 2; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(0,0,0,.12); color: inherit; margin: -10px -8px 0 0; }
-  #dash .dsheet.img .dsheet-in { background: transparent; box-shadow: none; padding: 0; width: min(900px, 100%); } #dash .dsheet.img #d-sheet-x { background: rgba(255,255,255,.85); color: #2B1D14; }
+  #dash #d-sheet-x { position: sticky; float: right; top: 0; z-index: 20; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,.35); background: rgba(0,0,0,.65); color: #fff; font-size: 18px; line-height: 1; cursor: pointer; margin: -10px -8px 0 0; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+  #dash .dsheet.img .dsheet-in { background: transparent; box-shadow: none; padding: 0; width: min(900px, 100%); } #dash .dsheet.img #d-sheet-x { margin: 10px 10px 0 0; }
   /* phone */
   @media (max-width: 760px) {
     dialog#dash { width: 100vw; max-width: 100vw; height: 100dvh; border-radius: 0; border: 0 !important; margin: 0 !important; }
@@ -2459,7 +2462,7 @@ const dAsk = n => {   // one plain question for the owner; the long prompt stays
 const dTitle = t => String(t || '').replace(/\s*#\w+/g, '').trim();
 const dWhen = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); };
 const dDate = ts => new Date(ts * 1000).toLocaleDateString([], { day: 'numeric', month: 'short' });
-const D_LABEL = { posted: ['Live', 'ok'], scheduled: ['Scheduled', ''], to_post: ['Ready to post', ''], approved: ['Approved', 'ok'], ready_for_review: ['Waiting for you', ''], stills_review: ['Check the stills', ''], making: ['Being made', ''], rejected: ['Rejected', 'bad'] };
+const D_LABEL = { posted: ['Live', 'ok'], scheduled: ['Scheduled', ''], to_post: ['Ready to post', ''], approved: ['Approved', 'ok'], ready_for_review: ['Waiting for you', ''], stills_review: ['Check the stills', ''], stage_review: ['Waiting for you', ''], making: ['Being made', ''], rejected: ['Rejected', 'bad'] };
 const dLabel = v => D_LABEL[v.status] || (v.stage === 'posted' ? ['Live', 'ok'] : v.stage === 'scripting' ? ['Script', ''] : [v.stage, '']);
 const dLive = v => v.status === 'posted' || (!v.status && v.stage === 'posted');
 const vRow = v => { const [l, c] = dLabel(v); return `<button type="button" class="vrow" data-open="${esc(v.id)}"><b>${esc(dTitle(v.title) || v.id)}</b>${v.publish_at ? `<small>${esc(dWhen(v.publish_at))}</small>` : `<small>${esc(dDate(v.updated))}</small>`}<span class="chip2 ${c}">${esc(l)}</span></button>`; };
@@ -2514,10 +2517,17 @@ async function dScriptVerdict(id, decision, note) {
 }
 function dSched() {   // upcoming videos: planned upload time first
   dBack = null;
-  const up = dashVids.filter(v => ['scheduled', 'to_post', 'approved', 'ready_for_review', 'stills_review'].includes(v.status));
+  const up = dashVids.filter(v => ['scheduled', 'to_post', 'approved', 'ready_for_review', 'stills_review', 'stage_review'].includes(v.status));
   up.sort((a, b) => (a.publish_at ? Date.parse(a.publish_at) : 9e15) - (b.publish_at ? Date.parse(b.publish_at) : 9e15));
   dSheet(`<h3>Scheduled</h3>${up.length ? `<div class="vrows">${up.map(v => { const [l, c] = dLabel(v);
     return `<button type="button" class="vrow" data-open="${esc(v.id)}"><b>${esc(dTitle(v.title) || v.id)}</b><small>${v.publish_at ? esc(dWhen(v.publish_at)) : 'Time not set yet'}</small><span class="chip2 ${c}">${esc(l)}</span></button>`; }).join('')}</div>` : '<p class="sec">Nothing scheduled yet. Approved videos show up here with the day and time they go live.</p>'}`);
+}
+function dPipeline(v) {   // script > blockout > draft > HD: where this video is, and the approve / reject buttons when it waits for you
+  const p = v.pipeline; if (!p) return '';
+  const chips = p.order.map((k, i) => `<span class="${p.done.includes(k) ? 'done' : p.current === k ? 'cur' : ''}">${esc(p.labels[i])}</span>`).join('');
+  const ask = p.waiting ? `<div class="pask" data-pv="${esc(v.id)}"><p>${esc(p.ask)}</p>${(p.media || []).map(m => m.video ? `<video controls playsinline preload="metadata" src="${esc(m.url)}"></video>` : `<img alt="" src="${esc(m.url)}" data-big="${esc(m.url)}">`).join('')}
+    <div class="acts"><button type="button" class="go" data-pstep="approve">Approve</button><button type="button" data-pstep="reject">Reject</button></div><div class="pnote"></div></div>` : '';
+  return `<h4>Steps</h4><div class="pl">${chips}</div>${ask}`;
 }
 async function dVideo(id, back) {
   dBack = back === undefined ? null : back;
@@ -2528,6 +2538,7 @@ async function dVideo(id, back) {
   const img = (arr) => `<div class="gal">${arr.map(f => `<img loading="lazy" alt="" src="${esc(dUrl(dashFor, f))}" data-big="${esc(dUrl(dashFor, f))}">`).join('')}</div>`;
   const nums = S ? `<div class="kv">${[['views', 'Views'], ['likes', 'Likes'], ['comments', 'Comments'], ['shares', 'Shares'], ['subs', 'Subs gained']].map(([k, n]) => S[k] == null ? '' : `<div><b>${kfmt(S[k])}</b><small>${n}</small></div>`).join('')}</div>` : '<p class="sec">No numbers yet. They show up a day after it goes live.</p>';
   dSheet(`${dBackBtn()}<h3>${esc(dTitle(v.title))}</h3><span class="chip2 ${c}">${esc(l)}</span>${v.publish_at ? ` <span class="chip2">${live ? 'Went live' : 'Uploads'} ${esc(dWhen(v.publish_at))}</span>` : ''}${v.platforms?.length ? ` <span class="chip2">${esc(v.platforms.join(', '))}</span>` : ''}
+    ${dPipeline(v)}
     ${v.video ? `<h4>Video</h4><video controls playsinline preload="metadata" src="${esc(dUrl(dashFor, v.video))}"></video>` : ''}
     ${live ? dSec('Numbers', nums) : ''}
     ${!live && (up.title || up.description || up.tags || up.pinned) ? dSec('Upload', `${up.title ? `<p class="sec"><b>Title:</b> ${esc(up.title)}</p>` : ''}${up.description ? `<p class="sec"><b>Description:</b> ${esc(up.description)}</p>` : ''}${up.tags?.length ? `<p class="sec"><b>Tags:</b> ${esc(up.tags.join(', '))}</p>` : ''}${up.pinned ? `<p class="sec"><b>Pinned comment:</b> ${esc(up.pinned)}</p>` : ''}<p class="sec"><b>Planned upload:</b> ${v.publish_at ? esc(dWhen(v.publish_at)) : 'not set yet'}</p>`) : ''}
@@ -2563,6 +2574,14 @@ $('#dash').addEventListener('click', async e => {
   const ss = t.closest('[data-ssave]'); if (ss) return dScriptSave(ss.dataset.ssave);
   const pb = t.closest('.pbtn');
   if (pb) { const box = pb.closest('.t-play'); box.classList.add('on'); box.insertAdjacentHTML('afterbegin', `<video controls autoplay playsinline src="${esc(dUrl(dashFor, box.dataset.vid))}"></video>`); return; }
+  const ps = t.closest('[data-pstep]');
+  if (ps) {
+    const box = ps.closest('.pask'), vid = box.dataset.pv, note = box.querySelector('.pnote');
+    if (ps.dataset.pstep === 'reject' && !note.innerHTML) { note.innerHTML = '<textarea rows="2" placeholder="What should change? (optional)"></textarea><div class="acts"><button type="button" class="warn" data-pstep="reject">Send back</button></div>'; return note.querySelector('textarea').focus(); }
+    box.querySelectorAll('button').forEach(b => b.disabled = true);
+    try { await api(`/api/agents/${encodeURIComponent(dashFor)}/videos/${encodeURIComponent(vid)}/step`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ decision: ps.dataset.pstep, note: note.querySelector('textarea')?.value || '' }) }); } catch (x) { box.querySelectorAll('button').forEach(b => b.disabled = false); return; }
+    await loadNotes(); await dashLoad(dashFor); return dVideo(vid, dBack);
+  }
   const big = t.closest('[data-big]'); if (big) return dSheet(`<img alt="" src="${esc(big.dataset.big)}">`, true);
   const rq = t.closest('.rq');
   if (rq && t.closest('.bt button')) {
@@ -2610,6 +2629,6 @@ setInterval(() => { if (dashFor && !document.hidden) { dashRender(); } }, 4000);
 setInterval(() => { if (dashFor && !document.hidden && !$('#dash .t-play.on')) dashLoad(dashFor); }, 30000);
 document.querySelectorAll('#d-tabs [role=tab]').forEach(b => b.type = 'button');
 </script>
-<script src="/static/studio.js?v=1216e"></script>
+<script src="/static/studio.js?v=1216f"></script>
 </body>
 </html>
