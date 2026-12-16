@@ -442,4 +442,5 @@ def summary(aid: str) -> dict:
             "needs_approval": state.needs_approval(aid), "warmup_left": state.warmup_left(aid),
             "kickoff": (not state.kickoff_done(aid) or _render_pending(aid)) and not state.warmup_left(aid),
             "render_pending": _render_pending(aid),
+            "first_video": state.kickoff_done(aid) and state.first_video_pending(aid) and not _render_pending(aid),
             "events": events(aid, 30), "roles": [{"id": r, "label": ROLE_LABEL[r]} for r in ROLES]}

@@ -1351,6 +1351,112 @@ async def channel_inspiration(aid: str, file: UploadFile):
     return {"ok": True}
 
 
+# ---------------------------------------------------------------- first video + references (owner's story idea and files)
+
+class FirstIn(BaseModel):
+    story: str
+
+
+def _refs_video(aid: str, vid: str | None) -> dict | None:
+    q = [v for v in channel.queue(aid) if v.get("status") != "rejected"]
+    return next((v for v in q if v["id"] == vid), None) if vid else (q[-1] if q else None)
+
+
+def _refs_locked(aid: str, vid: str | None = None) -> bool:
+    """References can change until the owner approves the draft render; after that they are read-only."""
+    v = _refs_video(aid, vid)
+    st = v and stage.read(channel.paths(aid)["videos"] / v["id"])
+    return bool(st and "draft" in (st.get("done") or []))
+
+
+def _refs_view(aid: str, vid: str | None = None) -> dict:
+    d = channel.paths(aid)["inspiration"]
+    files = [f for f in sorted(d.iterdir()) if f.is_file() and not f.name.startswith(".")] if d.is_dir() else []
+    return {"locked": _refs_locked(aid, vid), "files": [{"name": f.name, "size": f.stat().st_size,
+            "kind": "image" if f.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp", ".gif") else "video" if f.suffix.lower() in (".mp4", ".mov", ".webm") else "file",
+            "url": f"/api/studio/channels/{aid}/refs/file/{f.name}"} for f in files]}
+
+
+@router.get("/channels/{aid}/first-video")
+def first_video_get(aid: str):
+    _channel_or_404(aid)
+    from . import styles
+    t = styles.topic_of(aid)
+    return {"pending": state.first_video_pending(aid), "story": "" if t == "not set yet" else t, **_refs_view(aid)}
+
+
+@router.post("/channels/{aid}/first-video")
+def first_video_start(aid: str, b: FirstIn):
+    """The owner's "Make video": save the story idea as the channel topic, open the gate, start the first video."""
+    from . import styles
+    _channel_or_404(aid)
+    if not state.first_video_pending(aid):
+        raise HTTPException(409, "The first video already started.")
+    story = b.story.strip()
+    if not story:
+        raise HTTPException(400, "Write a few words about the story first.")
+    styles.set_topic(aid, story)
+    state.save_channel(aid, first_video_started=True)
+    block = stage.start_block(aid)
+    if block:
+        state.save_channel(aid, first_video_started=False)
+        raise HTTPException(409, block)
+    channel.event(aid, "start", "You started the first video", important=True)
+    channel.board_post(aid, "owner", f"@all First video go. Story idea: {styles.topic_of(aid)[:300]}. References are in inspiration/.")
+    tick.spawn("make", aid)
+    return {"ok": True}
+
+
+def _ref_name(raw: str) -> str:
+    return re.sub(r"[^\w.\-]", "_", Path(raw or "file").name)[-80:] or "file"
+
+
+@router.get("/channels/{aid}/refs")
+def refs_get(aid: str, video: str | None = None):
+    _channel_or_404(aid)
+    return _refs_view(aid, video)
+
+
+@router.post("/channels/{aid}/refs")
+async def refs_add(aid: str, file: UploadFile, video: str | None = None):
+    _channel_or_404(aid)
+    if _refs_locked(aid, video):
+        raise HTTPException(409, "The draft is approved, so references are locked.")
+    data = await file.read((100 << 20) + 1)
+    if len(data) > 100 << 20:
+        raise HTTPException(413, "Max 100 MB.")
+    name = f"{dt.datetime.now():%Y%m%d-%H%M%S}-{_ref_name(file.filename)}"
+    d = channel.paths(aid)["inspiration"]
+    d.mkdir(parents=True, exist_ok=True)
+    (d / name).write_bytes(data)
+    channel.event(aid, "inspiration", f"New reference: {name}")
+    channel.board_post(aid, "owner", f"@director @producer @marketer new reference from the owner: inspiration/{name}. Use it for the video.")
+    return _refs_view(aid, video)
+
+
+@router.delete("/channels/{aid}/refs/{name}")
+def refs_del(aid: str, name: str, video: str | None = None):
+    _channel_or_404(aid)
+    if _refs_locked(aid, video):
+        raise HTTPException(409, "The draft is approved, so references are locked.")
+    f = channel.paths(aid)["inspiration"] / _ref_name(name)
+    if not f.is_file() or f.name != name:
+        raise HTTPException(404, "no such file")
+    f.unlink()
+    channel.event(aid, "inspiration", f"Reference removed: {name}")
+    channel.board_post(aid, "owner", f"@director @producer reference removed by the owner, do not use it: inspiration/{name}.")
+    return _refs_view(aid, video)
+
+
+@router.get("/channels/{aid}/refs/file/{name}")
+def refs_file(aid: str, name: str):
+    _channel_or_404(aid)
+    f = channel.paths(aid)["inspiration"] / _ref_name(name)
+    if not f.is_file() or f.name != name:
+        raise HTTPException(404, "no such file")
+    return FileResponse(f)
+
+
 @router.get("/channels/{aid}/media")
 def channel_media(aid: str, p: str):
     """Posters, contact sheets and videos inside the channel folder only."""

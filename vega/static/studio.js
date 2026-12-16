@@ -841,6 +841,42 @@ async function kickoff(id, el, d0) {
   el.querySelector('#kk-go').onclick = () => { const topic = el.querySelector('#kk-topic').value.trim(); if (!topic) return say('Write a few words first.', 'vega'); localStorage.setItem('neesmo-own-style', '1'); again('/kickoff/topic', { topic }); };
 }
 
+// ---- first video: the owner writes the story idea + adds references, then presses "Make video"
+// references: list + add + remove (inspiration/ in the agent folder); locked on the server after the draft is approved
+async function refsBox(el, id, vid, onChange) {
+  let r; try { r = await G(chp(id) + '/refs' + (vid ? '?video=' + encodeURIComponent(vid) : '')); } catch { el.innerHTML = ''; return; }
+  const q = vid ? '?video=' + encodeURIComponent(vid) : '';
+  const th = f => f.kind === 'image' ? `<img alt="" loading="lazy" src="${esc(f.url)}">` : `<span>${f.kind === 'video' ? 'Video' : 'File'}</span>`;
+  el.innerHTML = `<div class="refs">${r.files.map(f => `<div class="ref" title="${esc(f.name)}">${th(f)}${r.locked ? '' : `<button type="button" class="x" data-rm="${esc(f.name)}" aria-label="Remove">×</button>`}</div>`).join('')}</div>
+    ${r.locked ? '<p class="sec">Locked. The draft is approved.</p>' : `<label class="refadd"><input type="file" multiple hidden>+ Add files</label><p class="rerr err"></p>`}`;
+  if (r.locked) return;
+  const err = el.querySelector('.rerr'), done = () => { refsBox(el, id, vid, onChange); onChange?.(); };
+  el.querySelector('input').onchange = async e => {
+    const fs = [...e.target.files]; err.textContent = fs.length ? 'Uploading…' : '';
+    for (const f of fs) { const fd = new FormData(); fd.append('file', f); try { await J(chp(id) + '/refs' + q, fd); } catch (x) { err.textContent = x.message; return; } }
+    done(); };
+  el.querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => { try { await J(chp(id) + '/refs/' + encodeURIComponent(b.dataset.rm) + q, null, 'DELETE'); } catch (x) { err.textContent = x.message; return; } done(); });
+}
+window.studioRefs = refsBox;
+window.studioFirstVideo = async id => {
+  const sh = $('#d-sheet'), el = $('#d-sheet-b'); sh.classList.remove('img'); el.hidden = false; el.innerHTML = '<small>Loading…</small>'; sh.hidden = false;
+  let d; try { d = await G(chp(id) + '/first-video'); } catch (x) { el.innerHTML = `<p class="err">${esc(x.message)}</p>`; return; }
+  el.innerHTML = `<h3>Create first video</h3>
+    <label class="flab" for="fv-story">Story idea</label>
+    <textarea id="fv-story" rows="4" style="width:100%" placeholder="What is the story about?">${esc(d.story)}</textarea>
+    <label class="flab">References</label><div id="fv-refs"></div>
+    <p class="err" id="fv-err"></p>
+    <div class="btns"><button type="button" class="main" id="fv-go">Make video</button></div>`;
+  refsBox(el.querySelector('#fv-refs'), id, null);
+  el.querySelector('#fv-go').onclick = async e => {
+    const story = el.querySelector('#fv-story').value.trim(), err = el.querySelector('#fv-err');
+    if (!story) { err.textContent = 'Write a few words first.'; return; }
+    e.target.disabled = true; err.textContent = '';
+    try { await J(chp(id) + '/first-video', { story }); } catch (x) { err.textContent = x.message; e.target.disabled = false; return; }
+    sh.hidden = true; say('Neesmo is starting your first video.', 'vega'); window.dashRefresh?.();
+  };
+};
+
 // one row of the video list: poster, #number + title, status, a couple of numbers per platform
 function vRow(aid, v, plats) {
   const when = v.publish_at ? new Date(v.publish_at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ago(v.created) + ' ago';

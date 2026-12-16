@@ -36,6 +36,8 @@ def start_block(aid: str) -> str | None:
         return "Waiting for your story prompt: tell Neesmo what the videos are about."
     if render.pending(aid):
         return "Waiting for you to choose how the cinematic videos are rendered."
+    if state.first_video_pending(aid):
+        return "Waiting for you: write the story idea and press Make video."
     return None
 
 
