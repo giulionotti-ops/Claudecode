@@ -1042,8 +1042,9 @@ openAgentEditor = i => {
     tog($('#c-auto'), s.auto_schedule); tog($('#c-pause'), s.paused); tog($('#c-mw'), s.made_with);
     $('#c-seo-row').hidden = !(s.platforms || ['youtube']).includes('youtube');
     $('#c-seo').onclick = () => { $('#ag').close(); ytSeo(a.id); };
-    G(chp(a.id) + '/ytseo?peek=true').then(y => { const b = $('#c-seo'); b.parentNode.querySelector('#c-seo-edit')?.remove();
+    G(chp(a.id) + '/ytseo?peek=true').then(y => { const b = $('#c-seo'); document.querySelector('#c-seo-edit')?.remove();
       if (y.done) { b.textContent = 'Done'; b.style.cssText = 'background:#14E2A1;color:#05261b;border-color:#14E2A1;font-weight:700;pointer-events:none';
+        let w = b.parentNode.id === 'c-seo-grp' ? b.parentNode : null; if (!w) { w = document.createElement('span'); w.id = 'c-seo-grp'; w.style.cssText = 'display:flex;gap:8px;align-items:center;flex:none'; b.replaceWith(w); w.append(b); }
         b.insertAdjacentHTML('beforebegin', '<button type="button" id="c-seo-edit">Edit</button>'); $('#c-seo-edit').onclick = () => { $('#ag').close(); ytSeo(a.id); }; }
       else { b.textContent = 'Open'; b.style.cssText = ''; } }).catch(() => {});
     tog($('#c-man'), s.manual_post);
