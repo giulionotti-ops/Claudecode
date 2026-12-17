@@ -145,6 +145,9 @@ def _add_session(aid: str, vid: str, role: str, sid: str) -> dict:
 def _role(aid: str, vid: str, vdir: Path, role: str, extra: str = "", brief: str | None = None,
           start: str = "haiku") -> bool:
     r = run_role(aid, role, vdir, extra, brief, start)
+    if role == "producer":
+        from . import gpupod
+        gpupod.release(aid)   # RunPod: the render job is over, delete its pod so billing stops
     _add_session(aid, vid, brief or role, r["session"])
     return r["ok"]
 
@@ -469,7 +472,15 @@ def _sheet(aid: str, vdir: Path) -> Path:
 
 def _render_note(aid: str) -> str:
     from . import render
-    return "Render route: " + render.describe(channel.read_json(channel.paths(aid)["style"], {}).get("render") or {})
+    r = channel.read_json(channel.paths(aid)["style"], {}).get("render") or {}
+    note = "Render route: " + render.describe(r)
+    if r.get("mode") == "runpod":
+        note += (f"\nRUNPOD GPU: `python3 -m studio.gpupod up {aid}` starts a pod on that card and downloads the model to "
+                 f"/workspace/models/{r.get('model')} (billed by the second from now). Run every GPU command with "
+                 f"`python3 -m studio.gpupod run {aid} \"<cmd>\"`, copy with `put {aid} <local> <remote>` / `get {aid} <remote> <local>`. "
+                 "Batch ALL shots in one pod session, copy results back, then `python3 -m studio.gpupod down "
+                 f"{aid}` at once. A pod unused for 5 minutes is deleted, and it is deleted when your turn ends.")
+    return note
 
 
 def _stills_phase(aid: str, vid: str, vdir: Path, note: str = "") -> dict:
