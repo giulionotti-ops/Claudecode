@@ -554,7 +554,7 @@
   html.robot :is(.pop, dialog, dialog#ag, dialog#ap) { background: rgba(250,246,241,.66); -webkit-backdrop-filter: blur(40px) saturate(2); backdrop-filter: blur(40px) saturate(2);
     border: .5px solid rgba(255,255,255,.75); border-radius: 26px; box-shadow: 0 50px 100px -30px rgba(43,29,20,.5); }
   html.robot .pop { border-radius: 22px; }
-  html.robot #pop-s { background: rgb(250,246,241); }   /* settings stay solid */
+  html.robot #pop-s.pop { background: rgb(250,246,241) !important; }   /* settings stay solid */
   html.robot dialog::backdrop { background: rgba(60,40,25,.12); -webkit-backdrop-filter: blur(20px) saturate(1.3); backdrop-filter: blur(20px) saturate(1.3); }
   /* iOS segmented control for settings tabs */
   html.robot .tabs { margin: 10px 0 12px; top: 10px; display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: rgba(118,98,82,.12); border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; overflow-x: auto; scrollbar-width: none; }
@@ -584,7 +584,7 @@
   html.robot.night:not(#z) #agents-l .card:nth-child(n), html.robot.night:not(#z) #agents-r .card:nth-child(n) { background: linear-gradient(160deg, color-mix(in srgb, var(--a) 22%, rgba(255,255,255,.05)), rgba(255,255,255,.03)); }
   html.robot.night:not(#z) .card.agent:hover { box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 34px 60px -24px rgba(0,0,0,.8); }
   html.robot.night:not(#z) :is(.pop, dialog, dialog#ag, dialog#ap) { background: rgba(30,23,19,.78); border-color: rgba(255,255,255,.12); box-shadow: 0 50px 100px -30px rgba(0,0,0,.8); }
-  html.robot.night:not(#z) #pop-s { background: rgb(30,23,19); }
+  html.robot.night:not(#z) #pop-s.pop { background: rgb(30,23,19) !important; }
   html.robot.night:not(#z) dialog::backdrop { background: rgba(0,0,0,.35); }
   html.robot.night:not(#z) .tabs { background: rgba(255,255,255,.08); }
   html.robot.night:not(#z) .tabs button { color: rgba(243,233,223,.7); } html.robot.night:not(#z) .tabs button[aria-selected="true"] { background: rgba(255,255,255,.16); color: #fff; box-shadow: 0 3px 8px -2px rgba(0,0,0,.4); }
@@ -907,13 +907,13 @@ window.NeesmoLoader = (function () {
   #dash .chip2 { flex: none; font: 700 11px/1 var(--sans); padding: 5px 9px; border-radius: 999px; background: color-mix(in srgb, var(--a) 18%, transparent); color: inherit; white-space: nowrap; }
   #dash .plat { display: flex; align-items: center; gap: 6px; font-weight: 700; } #dash .plat svg { width: 16px; height: 16px; flex: none; }
   #dash .vrow.vv { cursor: default; } #dash .vrow.vv > b small { font-weight: 500; }
-  #dash .dsheet-in label.chip2 { display: inline-block; margin: 0; font: 700 11px/1 var(--sans); letter-spacing: 0; text-transform: none; opacity: 1; }
-  #dash .vplay { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--a); color: #fff; font: 700 12px/1 var(--sans); cursor: pointer; }
+  #dash :is(.dsheet-in, .dpg) label.chip2 { display: inline-block; margin: 0; font: 700 11px/1 var(--sans); letter-spacing: 0; text-transform: none; opacity: 1; }
+  #dash .vplay { flex: none; width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 0; background: var(--a); display: grid; place-items: center; cursor: pointer; } #dash .vplay svg { width: 14px; height: 14px; display: block; } #dash .vplay svg :is(path, rect) { fill: #fff !important; stroke: none !important; }
   #dash button.chip2, #dash label.chip2 { border: 0; cursor: pointer; }
   #dash .chip2.ok { background: #14E2A1; color: #05261b; } #dash .chip2.bad { background: #E8574B; color: #fff; }
   #dash .dsheet-in .dback { border: 0; background: transparent; color: inherit; font: 700 14px var(--sans); padding: 4px 0; margin-bottom: 6px; cursor: pointer; opacity: .7; }
-  #dash .dsheet-in h4 { margin: 18px 0 6px; font: 700 12px var(--sans); letter-spacing: .1em; text-transform: uppercase; opacity: .6; }
-  #dash .dsheet-in p.sec { margin: 0 0 6px; font-size: 15px; line-height: 1.55; white-space: pre-wrap; }
+  #dash :is(.dsheet-in, .dpg) h4 { margin: 18px 0 6px; font: 700 12px var(--sans); letter-spacing: .1em; text-transform: uppercase; opacity: .6; }
+  #dash :is(.dsheet-in, .dpg) p.sec { margin: 0 0 6px; font-size: 15px; line-height: 1.55; white-space: pre-wrap; }
   #dash .dsheet-in .vo { margin: 0 0 10px; padding: 10px 14px; border-radius: 14px; background: rgba(0,0,0,.05); } html.night #dash .dsheet-in .vo { background: rgba(255,255,255,.07); }
   #dash .dsheet-in .vo b { display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .6; }
   #dash .dsheet-in .vo span { display: block; font-size: 15px; line-height: 1.5; } #dash .dsheet-in .vo small { display: block; margin-top: 4px; opacity: .65; font-size: 12.5px; line-height: 1.4; }
@@ -923,7 +923,7 @@ window.NeesmoLoader = (function () {
   #dash .dsheet-in .acts button.warn, #dash .dsheet-in .cfm button.warn { background: #E8574B; border-color: #E8574B; color: #fff; }
   #dash .dsheet-in .cfm { margin: 10px 0; padding: 12px 14px; border-radius: 14px; background: rgba(232,87,75,.12); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } #dash .dsheet-in .cfm span { flex: 1 1 200px; font-weight: 600; }
   #dash .dsheet-in textarea { width: 100%; box-sizing: border-box; margin: 4px 0 6px; padding: 9px 11px; border-radius: 12px; border: 1px solid rgba(128,128,128,.4); background: transparent; color: inherit; font: 15px/1.45 var(--sans); resize: vertical; }
-  #dash .dsheet-in label { display: block; font: 700 12px var(--sans); letter-spacing: .08em; text-transform: uppercase; opacity: .6; margin-top: 12px; }
+  #dash :is(.dsheet-in, .dpg) label { display: block; font: 700 12px var(--sans); letter-spacing: .08em; text-transform: uppercase; opacity: .6; margin-top: 12px; }
   #dash .dsheet-in video { width: 100%; border-radius: 16px; display: block; background: #000; max-height: 46vh; }
   #dash .dsheet-in .gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; } #dash .dsheet-in .gal img { aspect-ratio: 9/16; object-fit: cover; cursor: zoom-in; border-radius: 10px; }
   #dash .dsheet-in .kv { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } #dash .dsheet-in .kv div { padding: 10px 12px; border-radius: 14px; background: rgba(0,0,0,.05); } html.night #dash .dsheet-in .kv div { background: rgba(255,255,255,.07); }
@@ -953,7 +953,19 @@ window.NeesmoLoader = (function () {
   #dash .seg { display: flex; gap: 2px; padding: 5px; border-radius: 28px; background: var(--gl2); border: 1px solid var(--edge); box-shadow: 0 16px 34px -12px rgba(43,29,20,.45);
     -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); }
   #dash .seg button { position: relative; padding: 11px 18px; border-radius: 22px; border: 0; background: transparent; font-weight: 700; font-size: 14px; white-space: nowrap; }
-  #dash .seg button[aria-selected=true] { background: var(--a); color: #fff; }
+  #dash .seg { position: relative; } #dash .seg button { z-index: 1; transition: color .25s; }
+  #dash .seg .ind { position: absolute; left: 0; top: 5px; height: 40px; width: 0; border-radius: 22px; background: var(--a); transition: transform .32s cubic-bezier(.3,1.1,.4,1), width .32s cubic-bezier(.3,1.1,.4,1); pointer-events: none; }
+  #dash .seg button[aria-selected=true] { background: transparent; color: #fff; }
+  #dash .dpager { flex: 1; min-width: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+  #dash .dpager::-webkit-scrollbar { display: none; }
+  #dash .dpager > .dmain, #dash .dpager > .dpg { flex: 0 0 100%; box-sizing: border-box; scroll-snap-align: start; scroll-snap-stop: always; }
+  #dash .dpg { min-width: 0; overflow-y: auto; overscroll-behavior: contain; padding: 26px 22px 120px; }
+  #dash .dpg > div { max-width: 760px; margin: 0 auto; }
+  #dash .dpg h3 { margin: 0 0 12px; font: 900 italic 28px/1.1 "Archivo", var(--sans); }
+  #dash .dpg .vhd { display: flex; align-items: center; justify-content: space-between; gap: 10px; } #dash .dpg .vhd h3 { margin: 0; }
+  #dash .dpg .vfix { position: sticky; top: -26px; z-index: 2; margin: 12px -22px 0; padding: 10px 22px 6px; background: rgb(235,225,214); } html.night #dash .dpg .vfix { background: rgb(28,21,17); }
+  #dash .vmore { display: block; margin: 8px auto 0; padding: 9px 18px; border-radius: 999px; border: 1px solid var(--edge); background: transparent; color: inherit; font: 700 13px var(--sans); cursor: pointer; }
+  #dash .vrows.unroll > :nth-child(n+6) { animation: vUn .35s ease both; } @keyframes vUn { from { opacity: 0; transform: translateY(-8px); } }
   #dash .seg b { margin-left: 6px; min-width: 18px; padding: 1px 6px; border-radius: 9px; background: var(--a); color: #fff; font-size: 11px; display: inline-block; text-align: center; }
   #dash .seg button[aria-selected=true] b { background: #fff; color: var(--a); }
   #dash #d-chatbtn { width: 54px; height: 54px; border-radius: 50%; border: 0; background: var(--ink); color: var(--bg, #fff); display: grid; place-items: center; box-shadow: 0 14px 30px -10px rgba(43,29,20,.6); }
@@ -1039,6 +1051,7 @@ window.NeesmoLoader = (function () {
     dialog#dash { -webkit-backdrop-filter: none; backdrop-filter: none; background: radial-gradient(60% 50% at 85% 0%, color-mix(in srgb, var(--a) 22%, transparent), transparent 70%), rgb(235,225,214); }
     html.night dialog#dash { background: radial-gradient(60% 50% at 85% 0%, color-mix(in srgb, var(--a) 24%, transparent), transparent 70%), rgb(28,21,17); }
     #dash .dmain { padding: calc(env(safe-area-inset-top, 0px) + 12px) 14px 170px; }
+    #dash .dpg { padding: calc(env(safe-area-inset-top, 0px) + 16px) 14px 170px; } #dash .dpg .vfix { margin: 12px -14px 0; padding: 10px 14px 6px; top: calc(-16px - env(safe-area-inset-top, 0px)); }
     /* solid bar behind the iPhone status bar so scrolled content never shows under the notch */
     #dash .dsh::before { content: ""; position: absolute; top: 0; left: 0; right: 0; z-index: 7; height: env(safe-area-inset-top, 0px); background: rgb(235,225,214); pointer-events: none; }
     html.night #dash .dsh::before { background: rgb(28,21,17); }
@@ -1081,6 +1094,7 @@ window.NeesmoLoader = (function () {
     <button type="button" data-go="sched" aria-label="Scheduled" title="Scheduled"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
     <button type="button" data-go="reqs" aria-label="Requests" title="Requests"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6zM10 19a2 2 0 0 0 4 0"/></svg><i id="d-rail-n" hidden></i></button>
   </nav>
+  <div class="dpager" id="d-pager">
   <div class="dmain" id="d-main" tabindex="-1" autofocus>
     <div class="dreq" id="d-reqbar" hidden><i class="dot"></i><b id="d-reqbar-n"></b><span id="d-reqbar-t"></span><button type="button" class="main" data-go="reqs">Open</button></div>
     <header class="dhead">
@@ -1096,7 +1110,9 @@ window.NeesmoLoader = (function () {
     <div class="dpick" id="d-pick" role="tablist" aria-label="Choose a video"></div>
     <div class="dgrid b" id="d-grid"></div>
   </div>
-  <div class="dtabs" id="d-tabs"><div class="seg" role="tablist">
+  <section class="dpg" id="d-pg-voice" aria-label="Voice"></section><section class="dpg" id="d-pg-sched" aria-label="Scheduled"></section>
+  </div>
+  <div class="dtabs" id="d-tabs"><div class="seg" role="tablist"><i class="ind" aria-hidden="true"></i>
     <button type="button" role="tab" data-go="top" aria-selected="true">Overview</button><button type="button" role="tab" data-go="voice">Voice</button><button type="button" role="tab" data-go="sched">Scheduled</button><button type="button" role="tab" data-go="reqs">Requests<b id="d-tab-n" hidden></b></button></div>
     <button type="button" id="d-chatbtn" aria-label="Open chat" title="Open chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Chat</span></button></div>
   <div class="dsheet" id="d-sheet" hidden><div class="dsheet-in"><button type="button" id="d-sheet-x" aria-label="Close">✕</button><div id="d-sheet-b"></div></div></div>
@@ -1856,6 +1872,7 @@ function edRead() {
 function edSave() { PREFS.welText = edRead().trim() ? edRead() : WEL_DEF; applyPrefs(); }
 function menu(anchor, items, pick) {
   const m = $('#wmenu'), r = anchor.getBoundingClientRect();
+  const host = anchor.closest('dialog[open]') || document.body; if (m.parentNode !== host) host.append(m);   // stay above an open dialog
   m.innerHTML = items.map((it, i) => `<button type="button" role="menuitemradio" aria-checked="${!!it.on}" data-i="${i}">${it.html}</button>`).join('');
   m.hidden = false; m.style.visibility = 'hidden';
   const w = m.offsetWidth, h = m.offsetHeight;
@@ -1865,7 +1882,7 @@ function menu(anchor, items, pick) {
   m.onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; m.hidden = true; pick(items[+b.dataset.i]); };
   m.querySelector('[aria-checked=true], button')?.focus();
 }
-document.addEventListener('pointerdown', e => { const m = $('#wmenu'); if (!m.hidden && !m.contains(e.target) && !e.target.closest('#wel-lang, #app-lang, .tok-greeting')) m.hidden = true; }, true);
+document.addEventListener('pointerdown', e => { const m = $('#wmenu'); if (!m.hidden && !m.contains(e.target) && !e.target.closest('#wel-lang, #app-lang, #d-vo-lang, .tok-greeting')) m.hidden = true; }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#wmenu').hidden) { $('#wmenu').hidden = true; e.stopPropagation(); } }, true);
 function greetMenu(chip) {
   const cur = chip.dataset.g || 'auto';
@@ -2521,7 +2538,8 @@ async function openDash(id) {
   $('#d-av').textContent = (AGENT_SHORT[id] || id).trim()[0] || '?';
   $('#d-name').textContent = AGENT_SHORT[id] || id; $('#d-q').placeholder = `Ask ${AGENT_SHORT[id] || id}…`;
   $('#d-grid').innerHTML = '<div class="t"><small>Loading…</small></div>'; $('#d-pick').innerHTML = '';
-  if (!dlg.open) { dlg.showModal(); $('#d-main').scrollTop = 0; }
+  dVo = null; $('#d-pg-voice').innerHTML = $('#d-pg-sched').innerHTML = '';
+  if (!dlg.open) { dlg.showModal(); $('#d-main').scrollTop = 0; $('#d-pager').scrollLeft = 0; dPgIdx = 0; dSelTab('top'); requestAnimationFrame(() => dInd(0)); }
   dashLoad(id);
 }
 window.dashRefresh = () => dashFor && dashLoad(dashFor);
@@ -2551,7 +2569,8 @@ function dashRender() {
   document.querySelectorAll('#dash [data-go=reqs]').forEach(b => { b.hidden = !reqs.length; });
   const rb = $('#d-reqbar'); rb.hidden = !reqs.length;
   if (reqs.length) { $('#d-reqbar-n').textContent = reqs.length; $('#d-reqbar-t').textContent = reqs.length > 1 ? `${reqs.length} things need you` : dAsk(reqs[0]); }
-  else if ($('#d-tabs [aria-selected=true]')?.dataset.go === 'reqs') document.querySelectorAll('#d-tabs [role=tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.go === 'top'));
+  else if ($('#d-tabs [aria-selected=true]')?.dataset.go === 'reqs') dSelTab(D_PAGES[dPgIdx]);
+  requestAnimationFrame(() => dInd($('#d-sheet').hidden || dSheetMode !== 'reqs' ? dPgIdx : $('#d-tabs [data-go=reqs]')));
   const wl = dashChan?.warmup_left || 0;
   $('#dash .dsh').classList.toggle('warm', !!wl); $('#d-warm').hidden = !wl;
   $('#d-warm-n').textContent = `${wl} day${wl === 1 ? '' : 's'} left`;
@@ -2601,43 +2620,70 @@ const dLive = v => v.status === 'posted' || (!v.status && v.stage === 'posted');
 let dBack = null, dBackAfterEdit = null;
 const dBackBtn = () => dBack ? '<button type="button" class="dback" data-back>‹ Back</button>' : '';
 const dVid = id => dashVids.find(x => x.id === id);
-let dVo = null, dVoAud = null;
-async function dVoices() {   // the Voice tab: hear samples and pick this agent's voice
-  dBack = null; dSheet('<h3>Voice</h3><p class="sec">Loading…</p>'); dSheetMode = 'voice';
-  try { dVo = await (await api(`/api/studio/channels/${encodeURIComponent(dashFor)}/voices`)).json(); } catch { return dSheet('<h3>Voice</h3><p class="sec">Voices are only for video agents.</p>'); }
+let dVo = null, dVoAud = null, dVoAll = false, dVoLang = localStorage.dVoLang || PREFS.appLang || 'en';
+const dPg = (k, html) => { $('#d-pg-' + k).innerHTML = `<div>${html}</div>`; };
+const PLAY_I = '<svg viewBox="0 0 24 24"><path d="M8.5 5.2v13.6L19.5 12z"/></svg>', PAUSE_I = '<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+async function dVoices() {   // the Voice page: hear samples and pick this agent's voice
+  if (!dVo) dPg('voice', '<h3>Voice</h3><p class="sec">Loading…</p>');
+  try { dVo = await (await api(`/api/studio/channels/${encodeURIComponent(dashFor)}/voices`)).json(); } catch { return dPg('voice', '<h3>Voice</h3><p class="sec">Voices are only for video agents.</p>'); }
   dVoPaint();
 }
 function dVoPaint() {
-  if (dSheetMode !== 'voice' || !dVo) return;
+  if (!dVo) return;
   const c = dVo.current, on = (m, id) => c.mode === m && (!id || c.id === id);
-  const row = (m, v, src) => `<div class="vrow vv"><button type="button" class="vplay" data-vplay="${esc(src)}" aria-label="Play sample">▶</button><b>${esc(v.name)}${v.desc ? `<small> · ${esc(v.desc)}</small>` : ''}</b>${on(m, v.id) ? '<span class="chip2 ok">In use</span>' : `<button type="button" class="chip2" data-vuse="${m}" data-vid="${esc(v.id)}" data-vname="${esc(v.name)}">Use</button>`}</div>`;
-  const el = dVo.elevenlabs, vs = dVo.voicestudio;
-  dSheet(`<h3>Voice</h3><p class="sec">Now: <b>${c.mode === 'clone' ? 'Your voice' : c.mode === 'none' ? 'No voice' : esc(c.name || 'Default voice')}</b>${c.mode === 'elevenlabs' ? ' (ElevenLabs)' : c.mode === 'none' ? '' : ' (Voice Studio)'}. The next video uses the one you pick.</p>
-    ${el.connected ? `<h4>ElevenLabs</h4>${el.error ? `<p class="sec">${esc(el.error)}</p>` : ''}<div class="vrows">${el.voices.map(v => row('elevenlabs', v, v.preview)).join('')}</div>` : ''}
+  const row = (m, v, src) => `<div class="vrow vv"><button type="button" class="vplay" data-vplay="${esc(src)}" aria-label="Play sample">${PLAY_I}</button><b>${esc(v.name)}${v.desc ? `<small> · ${esc(v.desc)}</small>` : ''}</b>${on(m, v.id) ? '<span class="chip2 ok">In use</span>' : `<button type="button" class="chip2" data-vuse="${m}" data-vid="${esc(v.id)}" data-vname="${esc(v.name)}">Use</button>`}</div>`;
+  const best = v => (on('elevenlabs', v.id) ? 0 : 10) + (['cloned', 'professional', 'generated'].includes(v.kind) ? 0 : 4) + (/narrat|story/.test(v.use_case) ? 0 : /social|informative|educat/.test(v.use_case) ? 1 : /conversation/.test(v.use_case) ? 2 : 3);
+  const el = dVo.elevenlabs, vs = dVo.voicestudio, ln = LANGS[dVoLang]?.n || dVoLang;
+  const ev = el.voices.filter(v => (v.lang || 'en') === dVoLang).sort((a, b) => best(a) - best(b));
+  dPg('voice', `<div class="vhd"><h3>Voice</h3><button type="button" class="flagbtn" id="d-vo-lang" aria-haspopup="menu" aria-label="Voice language: ${esc(ln)}" title="${esc(ln)}">${flagSvg(dVoLang)}</button></div>
+    <div class="vfix"><div class="vrow vv"><b>Clone your voice<small> · Voice Studio, 30 to 60 s of you talking</small></b>${on('clone') ? '<span class="chip2 ok">In use</span>' : ''}<label class="chip2">${on('clone') ? 'New recording' : 'Upload'}<input type="file" accept="audio/*" data-vclone hidden></label></div></div>
+    <p class="sec" style="margin-top:12px">Now: <b>${c.mode === 'clone' ? 'Your voice' : c.mode === 'none' ? 'No voice' : esc(c.name || 'Default voice')}</b>${c.mode === 'elevenlabs' ? ' (ElevenLabs)' : c.mode === 'none' ? '' : ' (Voice Studio)'}. The next video uses the one you pick.</p>
+    ${el.connected ? `<h4>ElevenLabs · ${esc(ln)}</h4>${el.error ? `<p class="sec">${esc(el.error)}</p>` : ''}${ev.length ? `<div class="vrows${dVoAll ? ' unroll' : ''}">${(dVoAll ? ev : ev.slice(0, 5)).map(v => row('elevenlabs', v, v.preview)).join('')}</div>${ev.length > 5 ? `<button type="button" class="vmore" data-vmore>${dVoAll ? 'Show fewer' : `Show all ${ev.length}`}</button>` : ''}` : `<p class="sec">No ElevenLabs voices in ${esc(ln)} yet.</p>`}` : ''}
     <h4>Voice Studio</h4>${vs.up ? `<div class="vrows">${vs.voices.map(v => row('voicestudio', v, `/api/studio/voicestudio/sample/${encodeURIComponent(v.id)}`)).join('') || '<p class="sec">No saved voices yet.</p>'}</div>` : '<p class="sec">Voice Studio is not running.</p>'}
-    <h4>Your own voice</h4><div class="vrow vv"><b>Clone your voice<small> · 30 to 60 s of you talking, quiet room</small></b>${on('clone') ? '<span class="chip2 ok">In use</span>' : ''}<label class="chip2">${on('clone') ? 'New recording' : 'Upload'}<input type="file" accept="audio/*" data-vclone hidden></label></div>
     <p class="sec" id="d-vo-err"></p>`);
 }
-$('#d-sheet-b').addEventListener('click', async e => {
-  if (dSheetMode !== 'voice') return;
+$('#d-pg-voice').addEventListener('click', async e => {
+  if (e.target.closest('#d-vo-lang')) return menu(e.target.closest('#d-vo-lang'), Object.entries(LANGS).map(([k, v]) => ({ k, on: k === dVoLang, html: `${flagSvg(k)}<span>${esc(v.n)}</span>` })), it => { dVoLang = localStorage.dVoLang = it.k; dVoAll = false; dVoPaint(); });
+  if (e.target.closest('[data-vmore]')) { dVoAll = !dVoAll; return dVoPaint(); }
   const pl = e.target.closest('[data-vplay]');
   if (pl) {
     const same = dVoAud && dVoAud.src.endsWith(pl.dataset.vplay) && !dVoAud.paused;
-    document.querySelectorAll('#d-sheet [data-vplay]').forEach(b => b.textContent = '▶'); dVoAud?.pause();
+    document.querySelectorAll('#d-pg-voice [data-vplay]').forEach(b => b.innerHTML = PLAY_I); dVoAud?.pause();
     if (same) return;
-    dVoAud = new Audio(pl.dataset.vplay); pl.textContent = '❚❚'; dVoAud.onended = dVoAud.onerror = () => pl.textContent = '▶';
-    dVoAud.play().catch(() => { pl.textContent = '▶'; }); return;
+    dVoAud = new Audio(pl.dataset.vplay); pl.innerHTML = PAUSE_I; dVoAud.onended = dVoAud.onerror = () => pl.innerHTML = PLAY_I;
+    dVoAud.play().catch(() => { pl.innerHTML = PLAY_I; }); return;
   }
   const u = e.target.closest('[data-vuse]'); if (!u) return;
   u.disabled = true; u.textContent = 'Saving…';
   const fd = new FormData(); fd.append('mode', u.dataset.vuse); fd.append('voice_id', u.dataset.vid); fd.append('voice_name', u.dataset.vname);
   try { dVo = await (await api(`/api/studio/channels/${encodeURIComponent(dashFor)}/voice`, { method: 'POST', body: fd })).json(); dVoPaint(); } catch (x) { u.disabled = false; u.textContent = 'Use'; $('#d-vo-err').textContent = x.message || 'Could not save.'; }
 });
-$('#d-sheet-b').addEventListener('change', async e => {
-  const f = e.target.closest('[data-vclone]')?.files?.[0]; if (!f || dSheetMode !== 'voice') return;
+$('#d-pg-voice').addEventListener('change', async e => {
+  const f = e.target.closest('[data-vclone]')?.files?.[0]; if (!f) return;
   const fd = new FormData(); fd.append('mode', 'clone'); fd.append('file', f); e.target.closest('label').firstChild.textContent = 'Uploading…';
-  try { dVo = await (await api(`/api/studio/channels/${encodeURIComponent(dashFor)}/voice`, { method: 'POST', body: fd })).json(); dVoPaint(); } catch (x) { $('#d-vo-err').textContent = x.message || 'Could not upload.'; dVoPaint(); }
+  try { dVo = await (await api(`/api/studio/channels/${encodeURIComponent(dashFor)}/voice`, { method: 'POST', body: fd })).json(); dVoPaint(); } catch (x) { dVoPaint(); $('#d-vo-err').textContent = x.message || 'Could not upload.'; }
 });
+// Overview, Voice and Scheduled are pages side by side: tap a tab or swipe; the orange pill follows
+const D_PAGES = ['top', 'voice', 'sched'];
+let dPgIdx = 0;
+const dSelTab = where => document.querySelectorAll('#d-tabs [role=tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.go === where));
+function dInd(pos) {
+  const seg = $('#d-tabs .seg'), ind = seg?.querySelector('.ind'); if (!ind) return;
+  const bs = D_PAGES.map(k => seg.querySelector(`[data-go=${k}]`));
+  let a = pos, b = pos, f = 0;
+  if (typeof pos === 'number') { const i = Math.max(0, Math.min(D_PAGES.length - 1, Math.floor(pos))); a = bs[i]; b = bs[Math.min(i + 1, bs.length - 1)]; f = Math.max(0, Math.min(1, pos - i)); }
+  if (!a?.offsetWidth) return;
+  ind.style.top = a.offsetTop + 'px'; ind.style.height = a.offsetHeight + 'px';
+  ind.style.transform = `translateX(${a.offsetLeft + (b.offsetLeft - a.offsetLeft) * f}px)`; ind.style.width = (a.offsetWidth + (b.offsetWidth - a.offsetWidth) * f) + 'px';
+}
+function dPageLoad(i) { if (i === 1) dVoices(); if (i === 2) dSched(); }
+function dPage(i) { const p = $('#d-pager'); p.scrollTo({ left: i * p.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+$('#d-pager').addEventListener('scroll', () => {
+  const p = $('#d-pager'), pos = p.scrollLeft / (p.clientWidth || 1), i = Math.round(pos);
+  if ($('#d-sheet').hidden || dSheetMode !== 'reqs') dInd(pos);
+  if (i !== dPgIdx) { dPgIdx = i; dSelTab(D_PAGES[i]); dPageLoad(i); }
+}, { passive: true });
+addEventListener('resize', () => { if ($('#dash').open) { $('#d-pager').scrollLeft = dPgIdx * $('#d-pager').clientWidth; dInd(dPgIdx); } });
 function dScripts() {   // the agent's scripts, newest first
   dBack = null;
   const list = dashVids.filter(v => v.script_path).sort((a, b) => b.updated - a.updated);
@@ -2690,7 +2736,7 @@ function dSched() {   // upcoming videos: planned upload time first
   dBack = null;
   const up = dashVids.filter(v => ['scheduled', 'to_post', 'approved', 'ready_for_review', 'stills_review', 'stage_review'].includes(v.status));
   up.sort((a, b) => (a.publish_at ? Date.parse(a.publish_at) : 9e15) - (b.publish_at ? Date.parse(b.publish_at) : 9e15));
-  dSheet(`<h3>Scheduled</h3>${up.length ? `<div class="vrows">${up.map(v => { const [l, c] = dLabel(v);
+  dPg('sched', `<h3>Scheduled</h3>${up.length ? `<div class="vrows">${up.map(v => { const [l, c] = dLabel(v);
     return `<button type="button" class="vrow" data-open="${esc(v.id)}"><b>${esc(dTitle(v.title) || v.id)}</b><small>${v.publish_at ? esc(dWhen(v.publish_at)) : 'Time not set yet'}</small><span class="chip2 ${c}">${esc(l)}</span></button>`; }).join('')}</div>` : '<p class="sec">Nothing scheduled yet. Approved videos show up here with the day and time they go live.</p>'}`);
 }
 function dPipeline(v) {   // script > blockout > draft > HD: where this video is, and the approve / reject buttons when it waits for you
@@ -2738,12 +2784,13 @@ function dReqSheet() {
 let dSheetMode = '';
 function dGo(where) {
   if (!$('#d-sheet').hidden) $('#d-sheet').hidden = true;
-  document.querySelectorAll('#d-tabs [role=tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.go === where));
   dSheetMode = '';
-  if (where === 'reqs') return dReqSheet();
-  if (where === 'script') return dScripts();
-  if (where === 'voice') return dVoices();
-  if (where === 'sched') return dSched();
+  if (where === 'reqs') { dSelTab('reqs'); dInd($('#d-tabs [data-go=reqs]')); return dReqSheet(); }
+  if (where === 'script') where = 'voice';
+  const pi = D_PAGES.indexOf(where);
+  dSelTab(pi > 0 ? where : 'top'); dInd(pi > 0 ? pi : 0);
+  if (pi > 0) { if (pi === dPgIdx) dPageLoad(pi); return dPage(pi); }
+  if (dPgIdx) dPage(0);
   const el = $(where === 'top' ? '#d-main' : '#d-t-' + where); if (!el) return;
   where === 'top' ? $('#d-main').scrollTo({ top: 0, behavior: 'smooth' }) : el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   if (where !== 'top') { el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1400); }
@@ -2802,7 +2849,7 @@ $('#dash').addEventListener('click', async e => {
     if (dSheetMode === 'reqs') { if (dReqs().length) dReqSheet(); else { $('#d-sheet').hidden = true; dSheetMode = ''; } }
   }
 });
-$('#d-sheet-x').onclick = () => { $('#d-sheet').hidden = true; dSheetMode = ''; };
+$('#d-sheet-x').onclick = () => { const r = dSheetMode === 'reqs'; $('#d-sheet').hidden = true; dSheetMode = ''; if (r) { dSelTab(D_PAGES[dPgIdx]); dInd(dPgIdx); } };
 $('#dash').addEventListener('close', () => { dashFor = null; $('#d-sheet').hidden = true; $('#d-grid').innerHTML = ''; });
 $('#dash').addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#d-sheet').hidden) { e.preventDefault(); $('#d-sheet').hidden = true; } });
 $('#d-close').onclick = () => $('#dash').close();

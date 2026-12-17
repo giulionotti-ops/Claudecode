@@ -1047,7 +1047,7 @@ def voices_list(aid: str):
     el = {"connected": bool(eleven.key()), "voices": []}
     if el["connected"]:
         try:
-            el["voices"] = [{k: v[k] for k in ("id", "name", "desc", "preview")} for v in eleven.voices()][:40]
+            el["voices"] = [{k: v[k] for k in ("id", "name", "desc", "preview", "lang", "kind", "use_case")} for v in eleven.voices()]
         except ValueError as e:
             el["error"] = str(e)
     return {"current": cur, "elevenlabs": el, "voicestudio": {"up": (vv := _vs_voices()) is not None, "voices": vv or []},
