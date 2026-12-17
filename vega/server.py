@@ -865,7 +865,14 @@ def _pipeline_view(aid: str, root: Path, qi: dict) -> dict | None:
         except ValueError:
             pass
     waiting = qi.get("status") == "stage_review" and sj.get("state") == "review"
-    return {"order": sj["order"], "labels": [studio_stage.LABEL[x] for x in sj["order"]], "current": sj["current"], "state": sj["state"],
+    vd, prev = Path(qi["dir"]), None
+    for f in ("video.mp4", "draft/draft.mp4", "draft/blockout.mp4"):   # newest step that has a playable file
+        try:
+            if (vd / f).is_file() and (vd / f).stat().st_size > 1000:
+                prev = f"/api/agents/{aid}/file?p=" + str((vd / f).resolve().relative_to(Path(root).resolve())); break
+        except ValueError:
+            pass
+    return {"preview": prev, "rejected": qi.get("status") == "rejected", "order": sj["order"], "labels": [studio_stage.LABEL[x] for x in sj["order"]], "current": sj["current"], "state": sj["state"],
             "done": sj.get("done", []), "waiting": waiting, "ask": qi.get("summary") if waiting else "", "media": media if waiting else []}
 
 

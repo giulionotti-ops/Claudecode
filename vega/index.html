@@ -929,7 +929,11 @@ window.NeesmoLoader = (function () {
   #dash .dsheet-in .kv { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } #dash .dsheet-in .kv div { padding: 10px 12px; border-radius: 14px; background: rgba(0,0,0,.05); } html.night #dash .dsheet-in .kv div { background: rgba(255,255,255,.07); }
   #dash .dsheet-in .kv b { display: block; font: 900 italic 22px "Archivo", var(--sans); } #dash .dsheet-in .kv small { opacity: .65; }
   #dash .dsheet-in .pl { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; } #dash .dsheet-in .pl span { padding: 5px 11px; border-radius: 999px; font: 700 12px var(--sans); background: rgba(128,128,128,.16); opacity: .7; }
+  #dash .dsheet-in .pl span { display: inline-flex; align-items: center; gap: 5px; } #dash .dsheet-in .pl svg { width: 13px; height: 13px; fill: none !important; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
   #dash .dsheet-in .pl span.done { background: #14E2A1; color: #05261b; opacity: 1; } #dash .dsheet-in .pl span.cur { outline: 2px solid #14E2A1; opacity: 1; }
+  #dash .dsheet-in .pl span.bad { background: #E0604F; color: #fff; outline: 0; } #dash .dsheet-in .pl span.done.cur { outline: 0; }
+  #dash .pl .spin { width: 11px; height: 11px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: plSpin .8s linear infinite; } @keyframes plSpin { to { transform: rotate(1turn); } }
+  #dash .dsheet-in .pprev { display: block; width: min(220px, 60%); aspect-ratio: 9/16; height: auto; margin: 12px 0 4px; border-radius: 16px; object-fit: cover; background: #000; }
   #dash .dsheet-in .pask { margin: 12px 0; padding: 14px; border-radius: 16px; background: rgba(20,226,161,.12); } #dash .dsheet-in .pask p { margin: 0 0 8px; font-size: 15px; line-height: 1.5; font-weight: 600; }
   #dash .dsheet-in .okmsg { color: #0a9b6c; font-weight: 600; margin: 8px 0 0; }
   @media (max-width: 420px) { #dash .seg button { font-size: 11px !important; } }
@@ -2741,12 +2745,17 @@ function dSched() {   // upcoming videos: planned upload time first
   dPg('sched', `<h3>Scheduled</h3>${up.length ? `<div class="vrows">${up.map(v => { const [l, c] = dLabel(v);
     return `<button type="button" class="vrow" data-open="${esc(v.id)}"><b>${esc(dTitle(v.title) || v.id)}</b><small>${v.publish_at ? esc(dWhen(v.publish_at)) : 'Time not set yet'}</small><span class="chip2 ${c}">${esc(l)}</span></button>`; }).join('')}</div>` : '<p class="sec">Nothing scheduled yet. Approved videos show up here with the day and time they go live.</p>'}`);
 }
-function dPipeline(v) {   // script > blockout > draft > HD: where this video is, and the approve / reject buttons when it waits for you
+const ST_I = { done: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>', bad: '<svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>', run: '<i class="spin"></i>' };
+function dPipeline(v) {   // script > blockout > draft > HD: a check, cross or spinner in each step, the preview, then approve / reject when it waits for you
   const p = v.pipeline; if (!p) return '';
-  const chips = p.order.map((k, i) => `<span class="${p.done.includes(k) ? 'done' : p.current === k ? 'cur' : ''}">${esc(p.labels[i])}</span>`).join('');
-  const ask = p.waiting ? `<div class="pask" data-pv="${esc(v.id)}"><p>${esc(p.ask)}</p>${(p.media || []).map(m => m.video ? `<video controls playsinline preload="metadata" src="${esc(m.url)}"></video>` : `<img alt="" src="${esc(m.url)}" data-big="${esc(m.url)}">`).join('')}
+  const chips = p.order.map((k, i) => { const cur = p.current === k && p.state !== 'done', st = p.done.includes(k) && !(cur && p.rejected) ? 'done' : cur && p.rejected ? 'bad' : cur && p.state === 'working' ? 'run' : '';
+    return `<span class="${st || (cur ? 'cur' : '')}${cur ? ' cur' : ''}">${st ? ST_I[st] : ''}${esc(p.labels[i])}</span>`; }).join('');
+  const m = p.media?.find(x => x.video) || (p.preview ? { url: p.preview, video: true } : null) || p.media?.[0];
+  const prev = m ? (m.video ? `<video class="pprev" controls playsinline preload="metadata" src="${esc(m.url)}#t=0.1"></video>` : `<img class="pprev" alt="" src="${esc(m.url)}" data-big="${esc(m.url)}">`)
+    : `<div class="th ph pprev"><svg class="phi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2.2"/><circle cx="8.6" cy="8.6" r="2.3"/><path d="M5.2 20.6 14.4 10.4Q15.5 9.3 16.6 10.4L20.6 15V18.6A2 2 0 0 1 18.6 20.6Z"/></svg></div>`;
+  const ask = p.waiting ? `<div class="pask" data-pv="${esc(v.id)}"><p>${esc(p.ask)}</p>
     <div class="acts"><button type="button" class="go" data-pstep="approve">Approve</button><button type="button" data-pstep="reject">Reject</button></div><div class="pnote"></div></div>` : '';
-  return `<h4>Steps</h4><div class="pl">${chips}</div>${ask}`;
+  return `<h4>Steps</h4><div class="pl">${chips}</div>${prev}${ask}`;
 }
 async function dVideo(id, back) {
   dBack = back === undefined ? null : back;
@@ -2760,10 +2769,11 @@ async function dVideo(id, back) {
   const acts = v.status === 'rejected'
     ? `<div class="acts"><button type="button" class="go" data-react="${esc(v.id)}">Reactivate</button><button type="button" class="warn" data-del="${esc(v.id)}">Delete</button></div>`
     : sc ? `<div class="acts" data-sid="${esc(v.id)}">${vd ? '' : '<button type="button" class="go" data-sv="approve">Approve</button><button type="button" data-sv="reject">Reject</button>'}<button type="button" data-sedit>Edit</button><button type="button" class="warn" data-sdel>Delete</button></div><div id="d-scfm"></div>` : '';
-  dSheet(`${dBackBtn()}<h3>${esc(dTitle(v.title))}</h3><span class="chip2 ${c}">${esc(l)}</span>${v.publish_at ? ` <span class="chip2">${live ? 'Went live' : 'Uploads'} ${esc(dWhen(v.publish_at))}</span>` : ''}${v.platforms?.length ? ` <span class="chip2">${esc(v.platforms.join(', '))}</span>` : ''}${vd ? ` <span class="chip2 ${vd === 'approve' ? 'ok' : 'bad'}">You ${vd === 'approve' ? 'approved' : 'rejected'} the script</span>` : ''}
+  const pl = !!v.pipeline;   // with steps, the step icons say the status: no extra chips
+  dSheet(`${dBackBtn()}<h3>${esc(dTitle(v.title))}</h3>${pl ? '' : `<span class="chip2 ${c}">${esc(l)}</span>`}${v.publish_at ? ` <span class="chip2">${live ? 'Went live' : 'Uploads'} ${esc(dWhen(v.publish_at))}</span>` : ''}${v.platforms?.length ? ` <span class="chip2">${esc(v.platforms.join(', '))}</span>` : ''}${vd && !pl ? ` <span class="chip2 ${vd === 'approve' ? 'ok' : 'bad'}">You ${vd === 'approve' ? 'approved' : 'rejected'} the script</span>` : ''}
     ${acts}
     ${dPipeline(v)}
-    ${v.video ? `<h4>Video</h4><video controls playsinline preload="metadata" src="${esc(dUrl(dashFor, v.video))}"></video>` : ''}
+    ${v.video && !pl ? `<h4>Video</h4><video controls playsinline preload="metadata" src="${esc(dUrl(dashFor, v.video))}"></video>` : ''}
     ${live ? dSec('Numbers', nums) : ''}
     ${!live && (up.title || up.description || up.tags || up.pinned) ? dSec('Upload', `${up.title ? `<p class="sec"><b>Title:</b> ${esc(up.title)}</p>` : ''}${up.description ? `<p class="sec"><b>Description:</b> ${esc(up.description)}</p>` : ''}${up.tags?.length ? `<p class="sec"><b>Tags:</b> ${esc(up.tags.join(', '))}</p>` : ''}${up.pinned ? `<p class="sec"><b>Pinned comment:</b> ${esc(up.pinned)}</p>` : ''}<p class="sec"><b>Planned upload:</b> ${v.publish_at ? esc(dWhen(v.publish_at)) : 'not set yet'}</p>`) : ''}
     ${sc ? dSec('Script', dScriptBody(sc)) : dSec('Script', '<p class="sec">No script yet.</p>')}
