@@ -1020,6 +1020,10 @@ window.NeesmoLoader = (function () {
     dialog#dash { -webkit-backdrop-filter: none; backdrop-filter: none; background: radial-gradient(60% 50% at 85% 0%, color-mix(in srgb, var(--a) 22%, transparent), transparent 70%), rgb(235,225,214); }
     html.night dialog#dash { background: radial-gradient(60% 50% at 85% 0%, color-mix(in srgb, var(--a) 24%, transparent), transparent 70%), rgb(28,21,17); }
     #dash .dmain { padding: calc(env(safe-area-inset-top, 0px) + 12px) 14px 170px; }
+    /* solid bar behind the iPhone status bar so scrolled content never shows under the notch */
+    #dash .dsh::before { content: ""; position: absolute; top: 0; left: 0; right: 0; z-index: 7; height: env(safe-area-inset-top, 0px); background: rgb(235,225,214); pointer-events: none; }
+    html.night #dash .dsh::before { background: rgb(28,21,17); }
+    #dash .dsheet { padding: calc(env(safe-area-inset-top, 0px) + 8px) 12px calc(env(safe-area-inset-bottom, 0px) + 8px); }
     #dash .dhead { grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
     #dash .dpill { grid-column: 1 / -1; grid-row: 2; height: 48px; }
     #dash .dav { width: 46px; height: 46px; font-size: 22px; border-radius: 16px; } #dash h2 { font-size: 22px; }
