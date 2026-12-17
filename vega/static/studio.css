@@ -538,3 +538,7 @@ html.night:not(#z) #setup-card { background: rgb(30,23,19); }
 body:has(#pop-s:not([hidden])) #setup-card { display: none; }
 html:not(#z) #pop-s .sfoot { background: #FFFAF3; -webkit-backdrop-filter: none; backdrop-filter: none; }
 html.night:not(#z) #pop-s .sfoot { background: rgb(30,23,19); }
+/* guide numbers 10+ need room so they are not cut */
+:is(.cxh-guide, .guide) ol { padding-left: 2.1em; }
+html:not(#z) dialog#cxh { background: #FFFAF3; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.night:not(#z) dialog#cxh { background: rgb(30,23,19); }
