@@ -42,10 +42,12 @@ First use: `cd demo && npm ci` (three 0.170 + Baloo/Nunito fonts). Playwright Ch
    Full 10 s example: `episodes/everrot-day412/` (three story scenes, a lead with his own faces, an
    infected variant, end title in `overlay2d`, minor `chords`/`bpm` for a darker bed, hand timing in
    `timeline.json` because it has no voice). Preview: `examples/everrot_day412.mp4`, `examples/everrot_contact_sheet.jpg`.
+   Style preview (same picture as neesmo.eu and the app's style picker): `examples/blocky-3d-preview.webp`.
 3. **New scene types** go in `scenes.js` (`make(p, ctx) → {scene, camera, update(t), overlay2d?}`) and the `SCENES` map.
 4. **Contact sheet.** `node tools/render.mjs <ep> --preview` → `build/preview.jpg`. Show it.
-5. **Voice** (optional): VoiceStudio (free) or `tools/voice.py` (needs ElevenLabs key) → `build/timeline.json`
-   with word timings. Without it, timings are estimated.
+5. **Voice** (the owner chooses with or without voice in setup): the owner's pick in `neesmo/style.json` decides: `"voice": "elevenlabs"` = their ElevenLabs voice (`voice_id`, `/with-timestamps` endpoint for word timings), `"clone"` or a stock voice = Voice Studio (the `voicestudio` skill; `clone` speaks with the owner's cloned voice from `voice_ref`), `"none"` = no voiceover. With voice, write the word
+   timings to `build/timeline.json`. Without voice, hand-time the episode in its own `timeline.json` (see the
+   everrot example) and let music and sound carry it.
 6. **Render + mix.** `bash tools/make.sh <ep>` (or `render.mjs <ep>` then `mix.py`). Sound effects can also be
    designed with the `sound-effects` skill.
 7. **Deliver** the mp4 (and post text if it is a reel).

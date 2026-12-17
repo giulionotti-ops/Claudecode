@@ -308,6 +308,8 @@ def _write_claude_md(p: dict) -> None:
         "If `neesmo/style.json` has `\"voice\": \"clone\"`, the owner's own voice is used: the Producer uses the `voicestudio`\n"
         "skill to make (once) a Voice Studio profile from `voice_ref` and speaks every video with it. If Voice Studio is\n"
         "not reachable, fall back to the stock voice and write a line on `neesmo/board.md`.\n"
+        "If it has `\"voice\": \"voicestudio\"`, speak with the Voice Studio voice `voice_id` (`voicestudio` skill,\n"
+        "`POST http://127.0.0.1:3900/v1/audio/speech`). If it has `\"voice\": \"none\"`, make the video without a voice.\n"
         "If it has `\"voice\": \"elevenlabs\"`, the owner's ElevenLabs account is used: POST\n"
         "`https://api.elevenlabs.io/v1/text-to-speech/<voice_id>/with-timestamps` with header `xi-api-key: $ELEVENLABS_API_KEY`\n"
         "and model `eleven_multilingual_v2` (the timestamps give exact caption timing). If the key is missing or the call\n"

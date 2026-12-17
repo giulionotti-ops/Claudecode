@@ -834,7 +834,16 @@ async def channels_create(b: ChannelIn):
 def channel_get(aid: str):
     _channel_or_404(aid)
     out = channel.summary(aid)
-    out["stats"] = channel.read_json(channel.paths(aid)["stats"], {}).get("totals")
+    sj = channel.read_json(channel.paths(aid)["stats"], {})
+    out["stats"] = sj.get("totals")
+    if out["stats"]:   # views and subs per platform, for the card's YouTube / Instagram lines
+        per: dict = {}
+        for r in sj.get("videos", []):
+            for plat, n in (r.get("platforms") or {}).items():
+                t = per.setdefault(plat, {"views": 0, "subs": 0})
+                t["views"] += n.get("views") or 0
+                t["subs"] += n.get("subs") or 0
+        out["stats"] = {**out["stats"], "platforms": per}
     out["busy"] = pipeline.busy(aid)
     costs = channel.paths(aid)["n"] / "costs.jsonl"
     total = 0.0
@@ -1010,6 +1019,96 @@ def video_get(aid: str, vid: str):
     return {"video": out_v,
             "platforms": {p: _platform_view(aid, v, p, rows) for p in state.channel_platforms(aid)},
             "chat": video_chat.view(aid, vid)}
+
+
+VS = os.environ.get("VOICESTUDIO_URL", "http://127.0.0.1:3900")
+
+
+def _vs_voices() -> list[dict] | None:
+    """Voice Studio's saved voices (not the OpenAI-name aliases, they all sound the same). None = not running."""
+    import urllib.request
+    try:
+        with urllib.request.urlopen(VS + "/v1/audio/voices", timeout=3) as r:
+            vs = json.loads(r.read()).get("voices", [])
+    except Exception:
+        return None
+    return [{"id": v["id"], "name": v.get("name") or v["id"]} for v in vs if v.get("type") != "openai_alias" and v.get("id")]
+
+
+@router.get("/channels/{aid}/voices")
+def voices_list(aid: str):
+    """The Voice tab: the voice in use, ElevenLabs voices (if a key is connected) and Voice Studio voices."""
+    _channel_or_404(aid)
+    from . import eleven
+    st = channel.read_json(channel.paths(aid)["style"], {})
+    mode = st.get("voice") or ""
+    cur = {"mode": "elevenlabs" if mode == "elevenlabs" else "clone" if mode == "clone" else "none" if mode == "none"
+           else "voicestudio", "id": st.get("voice_id") or "", "name": st.get("voice_name") or ""}
+    el = {"connected": bool(eleven.key()), "voices": []}
+    if el["connected"]:
+        try:
+            el["voices"] = [{k: v[k] for k in ("id", "name", "desc", "preview")} for v in eleven.voices()][:40]
+        except ValueError as e:
+            el["error"] = str(e)
+    return {"current": cur, "elevenlabs": el, "voicestudio": {"up": (vv := _vs_voices()) is not None, "voices": vv or []},
+            "cloned": bool(st.get("voice_ref"))}
+
+
+@router.get("/voicestudio/sample/{vid}")
+def voicestudio_sample(vid: str):
+    """A short sample line in one Voice Studio voice (made once, then kept)."""
+    import urllib.request
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", vid):
+        raise HTTPException(400, "Bad voice.")
+    f = state.CONF / "voicestudio-samples" / f"{vid}.wav"
+    if not f.is_file():
+        body = json.dumps({"model": "tts-1", "voice": vid, "input": "Here is how your next video could sound.",
+                           "response_format": "wav"}).encode()
+        req = urllib.request.Request(VS + "/v1/audio/speech", data=body, headers={"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                data = r.read()
+        except Exception:
+            raise HTTPException(503, "Voice Studio is not running.")
+        if data[:4] != b"RIFF":
+            raise HTTPException(502, "Voice Studio sent no audio.")
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(data)
+    return FileResponse(f, media_type="audio/wav")
+
+
+@router.post("/channels/{aid}/voice")
+async def voice_set(aid: str, mode: str = Form(...), voice_id: str = Form(""), voice_name: str = Form(""),
+                    file: UploadFile | None = None):
+    """The owner picked a voice in the Voice tab: an ElevenLabs voice, a Voice Studio voice, or their own recording."""
+    _channel_or_404(aid)
+    p = channel.paths(aid)
+    st = channel.read_json(p["style"], {})
+    name = voice_name.strip()[:80]
+    if mode == "elevenlabs" or mode == "voicestudio":
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", voice_id):
+            raise HTTPException(400, "Pick a voice.")
+        st.update(voice=mode, voice_id=voice_id, voice_name=name, voice_pick="done")
+        what = f"the {'ElevenLabs' if mode == 'elevenlabs' else 'Voice Studio'} voice {name} (voice_id {voice_id})"
+    elif mode == "clone":
+        if file is None or not (file.content_type or "").startswith("audio/"):
+            raise HTTPException(400, "Please upload an audio file.")
+        data = await file.read(25_000_001)
+        if len(data) > 25_000_000:
+            raise HTTPException(400, "That file is over 25 MB. Send a shorter recording.")
+        ext = re.sub(r"[^a-z0-9]", "", Path(file.filename or "").suffix.lower())[:5] or "wav"
+        vd = p["n"] / "voice"
+        vd.mkdir(parents=True, exist_ok=True)
+        (vd / f"voice_ref.{ext}").write_bytes(data)
+        st.update(voice="clone", voice_ref=f"neesmo/voice/voice_ref.{ext}", voice_id="", voice_name="Your voice", voice_pick="done")
+        what = "their own cloned voice (Voice Studio, new recording in neesmo/voice/; make a fresh profile from it)"
+        name = "Your voice"
+    else:
+        raise HTTPException(400, "Unknown voice type.")
+    channel.write_json(p["style"], st)
+    channel.board_post(aid, "owner", f"@producer The owner picked {what}. Use it for every video from now on.")
+    channel.event(aid, "voice", f"Voice picked: {name}. Every next video uses it.")
+    return voices_list(aid)
 
 
 class VoicePickIn(BaseModel):
