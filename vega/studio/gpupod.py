@@ -87,6 +87,23 @@ def _gpu_id(name: str) -> str:
     return hits[0]
 
 
+SLOW = {"L4", "RTX 2000 Ada", "RTX A4000", "RTX A4500", "RTX 4000 Ada"}   # low-power cards: too slow to film
+
+
+def _similar(gid: str, n: int = 4) -> list[dict]:
+    """Stand-ins for a sold-out card: Secure Cloud NVIDIA cards with at least its memory and a similar price
+    (half to 1.6x), closest price first. Same memory or more = the same model settings still fit."""
+    rows = _gql("{ gpuTypes { id displayName memoryInGb securePrice secureCloud } }")["gpuTypes"]
+    base = next((r for r in rows if r["id"] == gid), None)
+    if not base or not base.get("securePrice"):
+        return []
+    bp, mem = base["securePrice"], base["memoryInGb"] or 0
+    ok = [r for r in rows if r["id"] != gid and r.get("secureCloud") and r.get("securePrice") and "MIG" not in r["id"]
+          and "AMD" not in r["id"] and r["displayName"] not in SLOW and (r["memoryInGb"] or 0) >= mem and bp * 0.5 <= r["securePrice"] <= bp * 1.6]
+    ok.sort(key=lambda r: abs(r["securePrice"] - bp))
+    return ok[:n]
+
+
 def _pod(pid: str) -> dict | None:
     q = ("query { pod(input: {podId: %s}) { id name desiredStatus costPerHr runtime { uptimeInSeconds "
          "ports { ip isIpPublic privatePort publicPort type } } } }" % json.dumps(pid))
@@ -230,13 +247,23 @@ def up(aid: str) -> dict:
            "supportPublicIp": True, "env": env}
     _log_job(r["model"])
     vol = _volume_for(r["model"], gid, repo, allow)
-    tries = []   # where to look for the card, best first
+    tries = []   # (where, deploy input, card name, weights): best first
     if vol:      # the model is saved in one data center: a card there (Secure Cloud) needs no download
         tries.append(("next to the saved model", {**inp, "cloudType": "SECURE", "containerDiskInGb": 30,
-                      "networkVolumeId": vol["id"], "dataCenterId": vol["dataCenterId"], "volumeMountPath": "/workspace"}))
-    tries += [("Secure Cloud", inp)]   # always Secure Cloud (owner's choice)
+                      "networkVolumeId": vol["id"], "dataCenterId": vol["dataCenterId"], "volumeMountPath": "/workspace"},
+                      r["gpu"], (repo, allow)))
+    tries.append(("Secure Cloud", inp, r["gpu"], (repo, allow)))   # always Secure Cloud (owner's choice)
+    try:         # chosen card sold out: a similar one (same memory or more, similar price), model settings redone for it
+        from . import render
+        for g in _similar(gid):
+            plan2 = render.render_plan(r["model"], g["displayName"], g["memoryInGb"])
+            rp2, al2, dk2 = _weights(r["model"], plan2)
+            tries.append((f"instead of the sold-out {r['gpu']}", {**inp, "gpuTypeId": g["id"], "containerDiskInGb": dk2},
+                          g["displayName"], (rp2, al2)))
+    except Exception:
+        pass
     last_err = None
-    for where, spec in tries:
+    for where, spec, card, (repo, allow) in tries:
         try:
             pod = _deploy(spec)
         except RuntimeError as e:   # sold out there (or any deploy problem): try the next place
@@ -244,10 +271,10 @@ def up(aid: str) -> dict:
             continue
         now = time.time()
         with _db() as d:
-            d[aid] = {"id": pod["id"], "gpu": r["gpu"], "model": r["model"], "cost_hr": pod.get("costPerHr"),
+            d[aid] = {"id": pod["id"], "gpu": card, "model": r["model"], "cost_hr": pod.get("costPerHr"),
                       "started": now, "last": now, "ip": None, "port": None}
         _watch(aid, pod["id"])
-        channel.event(aid, "gpu", f"RunPod {r['gpu']} started {where} (${pod.get('costPerHr') or '?'}/h, billed by the second)")
+        channel.event(aid, "gpu", f"RunPod {card} started {where} (${pod.get('costPerHr') or '?'}/h, billed by the second)")
         try:
             ip, port = _wait_ssh(aid, pod["id"])
             break
@@ -256,7 +283,7 @@ def up(aid: str) -> dict:
             down(aid)
     else:
         if last_err and _sold_out(last_err):
-            raise RuntimeError(f"RunPod has no {r['gpu']} free right now. Try again later or pick another card.")
+            raise RuntimeError(f"RunPod has no {r['gpu']} or similar card free right now. Try again later.")
         raise last_err or RuntimeError("RunPod did not start a pod.")
     try:
         with _db() as d:
