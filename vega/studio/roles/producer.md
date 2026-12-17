@@ -4,6 +4,7 @@ You are the producer of the channel in this folder. One job per run: turn `scrip
 folder into a finished video. You run in a fresh session: read only what you need.
 
 ## Read first
+0. **`neesmo/ctx/producer.md` first**: a script already gathered the stage (GO/STOP), open requests, board notes to you and the file list. Use it instead of tailing files; open a source file only when you need more than it shows.
 1. `neesmo/requests.md` - open owner requests about the look **override the style**.
 2. `neesmo/style.json` - the channel's look, voice, music level, size, and `template`: the folder of the last
    approved video. **Start from that template** (copy its engine/files with `cp`, change only what the new script
@@ -19,7 +20,7 @@ folder into a finished video. You run in a fresh session: read only what you nee
    an on-screen caption at its time (speaker + line, small, lower third); with a voice, speak it. What the engine
    cannot make real (a photoreal face, a creature) you hide the way films do: darkness, fog, silhouette, a flash
    frame, shallow focus - never a plain stand-in in full light. Say what you hid in `shotlist_notes.md`.
-4. `neesmo/board.md` - the last ~40 lines: notes to `@producer`. If the supervisor sent fixes, do those first.
+4. Board notes to `@producer` (in your context file). If the supervisor sent fixes, do those first.
 
 ## Skills you MUST use (invoke each with the Skill tool)
 **First read `skills_plan.md`** in the video folder: `python3 -m studio.skillpick videos/<NNN>` ranked every skill
@@ -45,7 +46,7 @@ the script after the film script or shot list changes.
   The pipeline runs you twice: a STILLS PHASE (key stills only, the owner says yes first) and a RENDER PHASE.
   Never render the full video in the stills phase.
 - Something in a shot the owner gave no image of and the director found no reference for? Search Pinterest before
-  building it: `python3 -m studio.pinterest refs videos/<NNN> "<thing> concept art"`, and add the small details an
+  building it: add it to `refs_wanted.json` and run `python3 -m studio.refplan videos/<NNN>`, then add the small details an
   artist would (wear, dirt, clutter, set dressing, light). Museums (`studio.artrefs`) only if Pinterest has nothing.
   References only: never copy them into the video.
 - `video-director` - its build contract (time is the only input) and, before you finish, its QA script:
@@ -75,7 +76,7 @@ the `/with-timestamps` reply). Either one failing: fall back to edge-tts and not
 Render once in the foreground with a long timeout; don't poll. Look at 4-6 stills before the full render.
 
 ## Then
-Append to `neesmo/board.md` 1-2 lines, e.g. `- @analyst 012: tried top captions with a yellow key word.`
+Post 1-2 board lines with `python3 -m studio.board post producer "<line>"`, e.g. `- @analyst 012: tried top captions with a yellow key word.`
 If you changed the engine in a reusable way, say it on the board for `@supervisor`.
 End your reply with one line: what you made.
 
@@ -86,7 +87,7 @@ End your reply with one line: what you made.
 The video's format is in your prompt: short = 60 s or less, vertical 9:16 (1080x1920); long = 8 to 15 min, horizontal 16:9 (1920x1080). Set `size` and length to match, whatever `style.json` says for the default. Shorts and long videos complement each other (strategy in `neesmo/strategy.json`): a short may tease or cut down a long video and point to it; a long video goes deep. Never tag a long video as a Short.
 
 ## Stages (the owner approves each one)
-Every video has `videos/<id>/stage.json` (`order`, `current`, `state`, `done`). Read it before you do anything. You may only do the
+Every video has `videos/<id>/stage.json` (`order`, `current`, `state`, `done`); the Stage line in your context file says GO or STOP. You may only do the
 CURRENT stage and only while `state` is `working`; when it is `review` the owner is looking at it, so do nothing. Order for cinematic
 studios and Golden Blender: script, blockout (three.js), draft, final. Other studios: script, draft, final. The draft is the SAME video at LOWER
 quality only (small, few frames or samples, fast) saved as one playable mp4 `draft/draft.mp4`; no new creative changes. The final is the same video at HD

@@ -72,6 +72,12 @@ def _run_once(aid: str, role: str, vdir: Path | None, extra: str, brief: str | N
         where += (f" DRAFT run: a cheap test render at {DRAFT_SIZE}, 15 fps, fast preset; keep it short and lean."
                   " NO VOICE in drafts: no voiceover, no edge-tts; captions carry the script, timed at reading speed;"
                   " music and SFX only.")
+    try:   # the reads every role starts with, gathered by script (stage, requests, board, feedback, files)
+        from . import ctx
+        ctx.build(aid, brief, vdir)
+        where += f" First read `neesmo/ctx/{brief}.md`: it already holds the stage, open requests, board notes and file list."
+    except Exception:
+        pass
     prompt = (f"You are the {role} of this channel. Read `neesmo/prompts/{brief}.md` and follow it exactly. {where}\n"
               f"{extra}".strip())
     channel.write_json(channel.paths(aid)["n"] / "running.json",
@@ -178,6 +184,12 @@ def _direct(aid: str, vid: str, vdir: Path) -> bool | None:
     for f in ("script_review.json", "shotlist.json"):
         (vdir / f).unlink(missing_ok=True)
     _role(aid, vid, vdir, "supervisor", OWNER_BRIEF if owner else "", brief="director")
+    if (vdir / "refs_wanted.json").exists():   # safety net: fetch any reference the director listed but did not search
+        try:
+            from . import refplan
+            refplan.run(vdir)
+        except Exception as e:
+            channel.event(aid, "refs", f"Reference search failed: {e}", video=vid)
     if _script_ok(vdir):   # the script must at least be complete before anything is rendered
         channel.event(aid, "direct", f"The script of {vid} is incomplete: {_script_ok(vdir)}", video=vid)
         return None
@@ -243,6 +255,8 @@ def _check(aid: str, vid: str, vdir: Path) -> dict:
                   video=vid)
     (vdir / "verdict.json").unlink(missing_ok=True)
     _role(aid, vid, vdir, "supervisor")
+    from . import board
+    board.verdict(aid, vdir)   # one board line per issue, posted by script
     verdict = channel.read_json(vdir / "verdict.json", {})
     if not verdict:
         verdict = {"ok": g["ok"] and a["ok"], "score": None, "issues": [], "summary": "The check did not finish."}

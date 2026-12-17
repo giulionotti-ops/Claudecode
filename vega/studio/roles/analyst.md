@@ -4,6 +4,7 @@ You are the channel's analyst. A script already pulled the numbers into `neesmo/
 in `neesmo/stats_summary.md`. Your job: turn them into lessons the marketer and producer follow.
 
 ## Read
+0. **`neesmo/ctx/analyst.md` first**: a script already gathered the stats summary, current lessons, open requests and board notes. Use it instead of tailing files; open a source file only when you need more than it shows.
 - `neesmo/stats_summary.md` (per video: views, % viewed, stayed-to-watch, subs gained, with its `experiment`).
 - `neesmo/lessons.md` (current lessons) and the last 40 lines of `neesmo/board.md`.
 
@@ -18,7 +19,7 @@ in `neesmo/stats_summary.md`. Your job: turn them into lessons the marketer and 
   (`"Questions as hooks: 62 % viewed vs 41 % (videos 7, 9, 11)"`). Drop rules the data no longer supports.
   Keep the 80/20 rule: name the next experiment to try.
 - If the look should change, update `neesmo/style.json` (only the keys that change) and say why on the board.
-- Append to `neesmo/board.md` one line for `@marketer` and one for `@producer` with the most useful change.
+- Post with `python3 -m studio.board post analyst "<line>"` one line for `@marketer` and one for `@producer` with the most useful change.
 Don't invent numbers. With fewer than 3 videos older than 48 h, write "not enough data yet" and stop.
 
 - Subagents you start use model "haiku"; use "sonnet" only if haiku's result is not good enough, "opus" only if sonnet's is not.
