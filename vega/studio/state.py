@@ -158,7 +158,7 @@ def with_tag(aid: str, v: dict) -> dict:
 
 
 # set per agent by the wizard (absent on older agents, which then use the global values)
-CHANNEL_EXTRA = ("platforms", "job", "look", "voice", "warmup_start", "warmup_done", "kickoff_done", "yt_seo", "first_video_started", "owner_starts")
+CHANNEL_EXTRA = ("platforms", "job", "look", "voice", "warmup_start", "warmup_done", "kickoff_done", "yt_seo", "first_video_started", "owner_starts", "owner_go")
 
 
 def channel(aid: str) -> dict:
@@ -192,12 +192,10 @@ def kickoff_done(aid: str) -> bool:
 
 def first_video_pending(aid: str) -> bool:
     """During the approval week every new video waits for the owner's "Make video" (story idea + references).
-    True while the videos made so far (rejected ones too) are not fewer than the owner's starts. Only agents whose style
-    pick set `first_video_started` wait; older agents and agents past the trial week start videos on their own."""
-    raw = _read(channel_settings_path(aid), {})
-    if "first_video_started" not in raw or not in_trial(aid):
+    "Make video" sets `owner_go`; making the video uses it up. Past the trial week videos start on their own."""
+    if not in_trial(aid):
         return False
-    return len(_read(channel_dir(aid) / "neesmo" / "queue.json", [])) >= int(raw.get("owner_starts") or 0)
+    return not _read(channel_settings_path(aid), {}).get("owner_go")
 
 
 def cadence(c: dict) -> dict:

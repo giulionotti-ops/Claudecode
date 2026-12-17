@@ -1410,11 +1410,11 @@ def first_video_start(aid: str, b: FirstIn):
     if not story:
         raise HTTPException(400, "Write a few words about the story first.")
     styles.set_topic(aid, story)
-    n = int(state.channel(aid).get("owner_starts") or 0)
-    state.save_channel(aid, owner_starts=len(channel.queue(aid)) + 1)
+    was = bool(state.channel(aid).get("owner_go"))
+    state.save_channel(aid, owner_go=True)
     block = stage.start_block(aid)
     if block:
-        state.save_channel(aid, owner_starts=n)
+        state.save_channel(aid, owner_go=was)
         raise HTTPException(409, block)
     channel.event(aid, "start", "You started a new video", important=True)
     channel.board_post(aid, "owner", f"@all New video go. Story idea: {styles.topic_of(aid)[:300]}. References are in inspiration/.")

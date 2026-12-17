@@ -110,6 +110,7 @@ def _run_once(aid: str, role: str, vdir: Path | None, extra: str, brief: str | N
 
 
 def _new_video(aid: str) -> tuple[str, Path]:
+    state.save_channel(aid, owner_go=False)   # the owner's "Make video" makes exactly one video
     p = channel.paths(aid)
     nums = [int(m.group(1)) for x in p["videos"].glob("*") if (m := re.match(r"(\d{3})", x.name))]
     vid = f"{(max(nums) + 1) if nums else 1:03d}"
