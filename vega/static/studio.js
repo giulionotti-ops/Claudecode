@@ -559,7 +559,16 @@ function wBrief(box, d) {
 // ---- after the agent is made (YouTube jobs): the 3 settings that tell a new channel's algorithm who it is for
 const csv = t => t.split(/[,\n]/).map(x => x.trim()).filter(Boolean);
 // #onb is a plain overlay: an open modal window (agent dashboard, settings) would sit on top of it and hide it.
-const onbFront = () => document.querySelectorAll('dialog[open]').forEach(d => d.close());
+// Setup panels open ON TOP of an open menu (agent card, Settings) instead of closing it: #onb moves into a
+// top-layer dialog while shown and goes home when hidden, so closing it shows the menu again, ready.
+const onbFront = () => {
+  const o = $('#onb'); if (!document.querySelector('dialog[open]:not(#onbdlg)')) return;
+  let d = $('#onbdlg');
+  if (!d) { document.body.insertAdjacentHTML('beforeend', '<dialog id="onbdlg" aria-label="Neesmo setup"></dialog>'); d = $('#onbdlg');
+    d.addEventListener('cancel', e => { e.preventDefault(); $('#onb').hidden = true; });
+    new MutationObserver(() => { if (o.hidden && o.parentNode === d) { document.body.append(o); d.close(); } }).observe(o, { attributes: true, attributeFilter: ['hidden'] }); }
+  if (o.parentNode !== d) d.append(o); if (!d.open) d.showModal();
+};
 async function ytSeo(aid) {
   onbFront(); S.seo = aid; const box = $('#onb-b'); box.dataset.step = 'seo'; $('#onb').hidden = false;
   box.innerHTML = `<h2>Help YouTube find you</h2><p>Writing suggestions from your brief…</p>`;
@@ -607,11 +616,7 @@ window.studioKickoff = id => {   // dashboard "Pick your style" card: the style 
 
 // ---- connect an agent's accounts after it was made (from Settings › Channel), e.g. to switch from posting by hand to automatic
 // back to the Settings popup (agents tab stays picked), once nothing else is open
-// back to that agent's settings card (Channel tab); its own x then goes back to Settings
-const toAgent = aid => setTimeout(async () => { if (document.querySelector('dialog[open]')) return; await loadAgentCfg();
-  const i = agCfg.agents.findIndex(x => x.id === aid); if (i < 0) return; openAgentEditor(i); showAgTab('channel'); $('#ag')._fromS = 1; });
-async function connectLater(aid, fromS) {
-  if (fromS !== undefined) S.clS = fromS;
+async function connectLater(aid) {
   onbFront(); S.seo = aid; const box = $('#onb-b'); box.dataset.step = 'connect-later'; box.dataset.aid = aid; $('#onb').hidden = false;
   let d; try { d = await G(chp(aid)); } catch (x) { return say(x.message, 'vega'); }
   if (S.seo !== aid) return;
@@ -626,7 +631,7 @@ async function connectLater(aid, fromS) {
   if (man && ready) html += `<div class="guide"><b>Upload by itself from now on?</b><p>This agent is set to "post myself". Switch to automatic uploading now that the accounts are connected.</p><div class="btns"><button type="button" class="main" id="cl-auto">Upload by itself</button></div></div>`;
   box.innerHTML = html + `<p class="err" id="onb-err"></p><div class="btns"><button type="button" id="cl-done">Done</button></div>`;
   wireGuides(box, () => connectLater(aid));
-  $('#cl-done').onclick = $('#w-close').onclick = () => { S.seo = null; $('#onb').hidden = true; box.dataset.step = ''; delete S.ch[aid]; if (S.clS) { const a = S.clS; S.clS = null; toAgent(a); } };
+  $('#cl-done').onclick = $('#w-close').onclick = () => { S.seo = null; $('#onb').hidden = true; box.dataset.step = ''; delete S.ch[aid]; };
   const au = $('#cl-auto'); if (au) au.onclick = async () => {
     try { await J(chp(aid) + '/settings', { manual_post: false }, 'PUT'); delete S.ch[aid]; say('Done: this agent uploads by itself from now on.', 'vega'); connectLater(aid); }
     catch (x) { $('#onb-err').textContent = x.message; } };
@@ -1154,7 +1159,7 @@ openAgentEditor = i => {
     tog($('#c-man'), !s.manual_post); manNote();
     tog($('#c-drf'), s.draft_approval !== false);
     G(chp(a.id) + '/render').then(r => { $('#c-cine').hidden = !r.cinematic; $('#c-rnd-s').textContent = String(r.text || '').split(';')[0].replace(/\.$/, ''); $('#c-rnd-ok').hidden = !r.render;
-      $('#c-rnd').onclick = () => { $('#ag')._fromS = 0; $('#ag').close(); renderDialog(a.id); $('#rndlg').addEventListener('close', () => toAgent(a.id), { once: true }); }; }).catch(() => { $('#c-cine').hidden = true; });
+      $('#c-rnd').onclick = () => renderDialog(a.id); }).catch(() => { $('#c-cine').hidden = true; });
     platRows(a.id, d);
     $('#c-warm-row').hidden = d.warmup_left == null;
     $('#c-warm-st').textContent = d.warmup_left > 0 ? `${d.warmup_left} day${d.warmup_left === 1 ? '' : 's'} left.` : '';
@@ -1192,7 +1197,7 @@ function platRows(aid, d) {
   }).join('') + '<p class="c-perr" role="alert"></p>';
   box.onclick = async e => {
     const add = e.target.closest('[data-addp]'), con = e.target.closest('[data-conp]');
-    if (con) { $('#ag')._fromS = 0; $('#ag').close(); connectLater(aid, aid); }
+    if (con) connectLater(aid);
     if (!add) return;
     add.disabled = true; add.textContent = 'Adding…';
     try { await J(chp(aid) + '/platforms/' + add.dataset.addp, {}); delete S.ch[aid]; platRows(aid, await G(chp(aid))); }
