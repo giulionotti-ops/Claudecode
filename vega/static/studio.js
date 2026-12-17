@@ -859,7 +859,7 @@ window.studioCadence = (el, cad) => {
     <div class="cad-e"><span>5 a day</span><span>1 a day</span><span>1 a week</span></div><div class="cad-d" role="group" aria-label="Days to post"></div></div>`;
   const r = el.querySelector('.cad-r'), lab = el.querySelector('.cad-l'), box = el.querySelector('.cad-d');
   const draw = () => {
-    fit(); const v = val();
+    fit(); const v = val(); if (el._cb && el._get) el._cb(v);
     lab.textContent = `${v.n} video${v.n > 1 ? 's' : ''} a ${v.per}`; box.hidden = v.per !== 'week';
     box.innerHTML = CAD_DAYS.map((n, i) => `<button type="button" class="${days.includes(i) ? 'on' : ''}" data-d="${i}" aria-pressed="${days.includes(i)}">${n}</button>`).join('');
     box.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const d = +b.dataset.d; if (days.includes(d)) return; days.push(d); days.shift(); draw(); });
@@ -1075,24 +1075,58 @@ $('#ag-form .agtab[data-agtab="plugins"]').insertAdjacentHTML('afterend', `<div 
   <p id="b-err" role="alert"></p><div class="btns"><button type="button" id="b-save">Save name and pictures</button></div>
   <h3 class="c-h">Posting</h3>
   <div class="row"><div><label id="l-cas">Schedule by itself</label><small class="sub" id="cas-note">Posts without asking.</small></div><button type="button" class="tog" role="switch" id="c-auto" aria-labelledby="l-cas"></button></div>
-  <div id="c-cadw" hidden><label>How often</label><div id="c-cad"></div></div>
-  <label for="c-times">Post times (24h, comma separated)</label><input id="c-times" placeholder="13:30, 19:30">
-  <label for="c-tz">Time zone</label><input id="c-tz" placeholder="">
-  <div class="row"><div><label id="l-mw">Add 'Made with Neesmo' to video descriptions</label><small class="sub">Adds one line to each upload.</small></div><button type="button" class="tog" role="switch" id="c-mw" aria-labelledby="l-mw"></button></div>
-  <div class="row"><div><label id="l-man">Post the videos myself</label><small class="sub">You download and post by hand.</small></div><button type="button" class="tog" role="switch" id="c-man" aria-labelledby="l-man"></button></div>
+  <div id="c-cadw"><label>How often</label><div id="c-cad"></div></div>
+  <label>Post times</label><div id="c-times" class="tms"></div>
+  <div class="row"><div><label id="l-tz">Time zone</label></div><select id="c-tz" class="tzb" aria-labelledby="l-tz"></select></div>
+  <div class="row"><div><label id="l-mw">Add 'Made with Neesmo' to video descriptions</label></div><button type="button" class="tog" role="switch" id="c-mw" aria-labelledby="l-mw"></button></div>
+  <div class="row"><div><label id="l-man">Automatically post</label><small class="sub" id="man-note"></small></div><button type="button" class="tog" role="switch" id="c-man" aria-labelledby="l-man"></button></div>
   <div class="row" id="c-warm-row" hidden><div><label>Warm-up</label><small class="sub" id="c-warm-st"></small></div><button type="button" id="c-warm">Done</button><style>#c-warm,#c-warm:hover,#c-warm.done{background:#14E2A1 !important;border-color:#14E2A1 !important;color:#05261b !important;font-weight:600}#c-warm.done{opacity:1;cursor:default}</style></div>
   <div id="c-cine" hidden><h3 class="c-h">Cinematic studio</h3>
-    <div class="row"><div><label>How it is filmed</label><small class="sub" id="c-rnd-s"></small></div><button type="button" id="c-rnd">Change</button></div>
-    <div class="row"><div><label id="l-drf">Approve drafts first</label><small class="sub">You see a free draft before the full-quality version.</small></div><button type="button" class="tog" role="switch" id="c-drf" aria-labelledby="l-drf"></button></div></div>
+    <div class="row"><div><label id="l-rnd">How it is filmed<i class="fok" id="c-rnd-ok" hidden aria-label="set"></i></label><small class="sub" id="c-rnd-s"></small></div><button type="button" id="c-rnd">Change</button></div>
+    <div class="row"><div><label id="l-drf">Approve drafts first</label></div><button type="button" class="tog" role="switch" id="c-drf" aria-labelledby="l-drf"></button></div></div>
   <div id="c-plats" class="c-plats"></div>
   <div class="row" id="c-seo-row"><div><label>Help YouTube find you</label><small class="sub">Keywords, pitch and tags.</small></div><button type="button" id="c-seo">Open</button></div>
-  <div class="row"><div><label id="l-cp">Pause this agent</label><small class="sub">Stops videos and posting.</small></div><button type="button" class="tog" role="switch" id="c-pause" aria-labelledby="l-cp"></button></div>
+  <div class="row"><div><label id="l-cp">Pause this agent</label></div><button type="button" class="tog" role="switch" id="c-pause" aria-labelledby="l-cp"></button></div>
   <p id="c-err" role="alert"></p><div class="btns"><button type="button" id="c-save">Save channel settings</button></div></div>`);
 const tog = (el, on) => el.setAttribute('aria-checked', String(!!on));
 $('#c-drf').onclick = () => { const on = $('#c-drf').getAttribute('aria-checked') === 'true';
   if (on && !confirm('Turn off draft approval? Neesmo will go straight to the full-quality video. Quality might drop: you no longer catch a wrong shot at the cheap draft stage.')) return;
   tog($('#c-drf'), !on); };
-for (const t of ['#c-auto', '#c-pause', '#c-mw', '#c-man']) $(t).onclick = () => { if (!$(t).disabled) tog($(t), $(t).getAttribute('aria-checked') !== 'true'); };
+const manNote = () => { $('#man-note').textContent = $('#c-man').getAttribute('aria-checked') === 'true' ? 'Neesmo is automatically posting' : 'You download and post by hand.'; };
+$('#c-man').onclick = () => { tog($('#c-man'), $('#c-man').getAttribute('aria-checked') !== 'true'); manNote(); };
+// iPhone-alarm style time picker: an hour wheel and a minute wheel that snap to the middle row
+const TM_ROW = 34, TM_DEF = ['09:00', '13:30', '17:00', '19:30', '21:30'];
+const tmWheel = v => {
+  const val = (/^\d\d:\d\d$/.test(v) ? v : '13:30').split(':').map(Number), w = document.createElement('div'); w.className = 'tmw';
+  const col = (n, k, lab) => `<div class="tmc" tabindex="0" role="spinbutton" aria-label="${lab}" aria-valuemin="0" aria-valuemax="${n - 1}" aria-valuenow="${val[k]}">${Array.from({ length: n }, (_, i) => `<div>${String(i).padStart(2, '0')}</div>`).join('')}</div>`;
+  w.innerHTML = col(24, 0, 'Hour') + '<b>:</b>' + col(60, 1, 'Minute');
+  w.querySelectorAll('.tmc').forEach((c, k) => {
+    const set = () => { c.scrollTop = val[k] * TM_ROW; };
+    new ResizeObserver(() => { if (c.clientHeight) set(); }).observe(c);   // also fires when the tab becomes visible
+    c.addEventListener('scroll', () => { const i = Math.max(0, Math.min(c.children.length - 1, Math.round(c.scrollTop / TM_ROW))); if (i !== val[k]) { val[k] = i; c.setAttribute('aria-valuenow', i); } }, { passive: true });
+    c.addEventListener('keydown', e => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); val[k] = (val[k] + d + c.children.length) % c.children.length; c.setAttribute('aria-valuenow', val[k]); set(); });
+  });
+  w._get = () => val.map(x => String(x).padStart(2, '0')).join(':');
+  return w;
+};
+let tmKeep = [];
+// wheels stay folded to one row; a tap unfolds one, a tap anywhere else folds it again
+const tmFold = () => document.querySelectorAll('#c-times .tmb.open').forEach(b => b.classList.remove('open'));
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#c-times .tmb.open')) tmFold(); }, true);
+const tmGet = () => [...document.querySelectorAll('#c-times .tmw')].map(w => w._get());
+const tmDraw = (n, src) => {   // one wheel box per post a day (one box for weekly posting)
+  const box = $('#c-times'), have = src || tmGet(); tmKeep = src ? [...src] : [...have, ...tmKeep.slice(have.length)];   // keep times hidden by a lower count
+  const out = [...new Set(tmKeep)].slice(0, n);
+  for (const t of TM_DEF) if (out.length < n && !out.includes(t)) out.push(t);
+  box.innerHTML = ''; out.forEach((t, i) => { const b = document.createElement('div'); b.className = 'tmb';
+    b.onclick = () => { if (b.classList.contains('open')) return; tmFold(); b.classList.add('open'); }; if (n > 1) b.innerHTML = `<span>Post ${i + 1}</span>`; b.append(tmWheel(t)); box.append(b); });
+};
+const tzFill = cur => {
+  let z = []; try { z = Intl.supportedValuesOf('timeZone'); } catch {}
+  if (!z.includes(cur)) z = [cur, ...z];
+  $('#c-tz').innerHTML = z.map(t => `<option value="${esc(t)}"${t === cur ? ' selected' : ''}>${esc(t.replace(/_/g, ' '))}</option>`).join('');
+};
+for (const t of ['#c-auto', '#c-pause', '#c-mw']) $(t).onclick = () => { if (!$(t).disabled) tog($(t), $(t).getAttribute('aria-checked') !== 'true'); };
 const _openAgentEditor = openAgentEditor;
 openAgentEditor = i => {
   _openAgentEditor(i);
@@ -1111,9 +1145,9 @@ openAgentEditor = i => {
         let w = b.parentNode.id === 'c-seo-grp' ? b.parentNode : null; if (!w) { w = document.createElement('span'); w.id = 'c-seo-grp'; w.style.cssText = 'display:flex;gap:8px;align-items:center;flex:none'; b.replaceWith(w); w.append(b); }
         b.insertAdjacentHTML('beforebegin', '<button type="button" id="c-seo-edit">Edit</button>'); $('#c-seo-edit').onclick = () => { $('#ag').close(); ytSeo(a.id); }; }
       else { b.textContent = 'Open'; b.style.cssText = ''; } }).catch(() => {});
-    tog($('#c-man'), s.manual_post);
+    tog($('#c-man'), !s.manual_post); manNote();
     tog($('#c-drf'), s.draft_approval !== false);
-    G(chp(a.id) + '/render').then(r => { $('#c-cine').hidden = !r.cinematic; $('#c-rnd-s').textContent = r.text;
+    G(chp(a.id) + '/render').then(r => { $('#c-cine').hidden = !r.cinematic; $('#c-rnd-s').textContent = String(r.text || '').split(';')[0].replace(/\.$/, ''); $('#c-rnd-ok').hidden = !r.render;
       $('#c-rnd').onclick = () => { $('#ag').close(); renderDialog(a.id); }; }).catch(() => { $('#c-cine').hidden = true; });
     platRows(a.id, d);
     $('#c-warm-row').hidden = d.warmup_left == null;
@@ -1128,9 +1162,8 @@ openAgentEditor = i => {
     };
     $('#c-auto').disabled = d.in_trial || !!d.warmup_left;
     $('#cas-note').textContent = d.in_trial || d.warmup_left ? `Unlocks after ${S.st.trial_days} days.` : 'Posts without asking.';
-    { const c = s.cadence || { per: 'day', n: s.videos_per_day || 1 }; window.studioCadence($('#c-cad'), c); const vis = () => { $('#c-cadw').hidden = $('#c-auto').getAttribute('aria-checked') !== 'true'; }; vis(); $('#c-auto').onclick = () => { if (!$('#c-auto').disabled) { tog($('#c-auto'), $('#c-auto').getAttribute('aria-checked') !== 'true'); vis(); } }; }
-    $('#c-times').value = (s.post_times || []).join(', ');
-    $('#c-tz').value = s.timezone || ''; $('#c-tz').placeholder = Intl.DateTimeFormat().resolvedOptions().timeZone; $('#c-err').textContent = '';
+    { const c = s.cadence || { per: 'day', n: s.videos_per_day || 1 }; const per = v => v.per === 'day' ? v.n : 1; tmDraw(per(c), s.post_times || ['13:30', '19:30']); $('#c-cad')._cb = v => tmDraw(per(v)); window.studioCadence($('#c-cad'), c); }
+    tzFill(s.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone); $('#c-err').textContent = '';
   }).catch(() => {});
 };
 // Accounts in channel settings: YouTube and Instagram, each with its status. A platform this edition doesn't include
@@ -1162,14 +1195,13 @@ function platRows(aid, d) {
 }
 const _showAgTab = showAgTab;
 showAgTab = t => { _showAgTab(t); if (t === 'channel') $('#ag-btns').hidden = true; };
-for (const t of ['#c-times', '#c-tz']) $(t).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#c-save').click(); } });
 $('#c-save').onclick = async () => {
   const id = $('#ag-form').dataset.chan;
   try {
     await J(chp(id) + `/settings`, {
-      auto_schedule: $('#c-auto').getAttribute('aria-checked') === 'true', paused: $('#c-pause').getAttribute('aria-checked') === 'true', made_with: $('#c-mw').getAttribute('aria-checked') === 'true', draft_approval: $('#c-drf').getAttribute('aria-checked') === 'true', manual_post: $('#c-man').getAttribute('aria-checked') === 'true',
-      ...($('#c-cadw').hidden ? {} : { cadence: $('#c-cad')._get() }), post_times: $('#c-times').value.split(/[,\s]+/).filter(Boolean),
-      timezone: $('#c-tz').value.trim() || Intl.DateTimeFormat().resolvedOptions().timeZone }, 'PUT');
+      auto_schedule: $('#c-auto').getAttribute('aria-checked') === 'true', paused: $('#c-pause').getAttribute('aria-checked') === 'true', made_with: $('#c-mw').getAttribute('aria-checked') === 'true', draft_approval: $('#c-drf').getAttribute('aria-checked') === 'true', manual_post: $('#c-man').getAttribute('aria-checked') !== 'true',
+      cadence: $('#c-cad')._get(), post_times: tmGet(),
+      timezone: $('#c-tz').value || Intl.DateTimeFormat().resolvedOptions().timeZone }, 'PUT');
     $('#c-err').textContent = 'Saved.'; delete S.ch[id];
   } catch (x) { $('#c-err').textContent = x.message; }
 };

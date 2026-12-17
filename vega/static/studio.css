@@ -486,3 +486,41 @@ html.night :is(#d-close,#d-sheet-x,#ag-close,#ap-close,#r-close,#agf-x,#map-x,#c
 .cad-d[hidden] { display: none; }
 .cad-d button { padding: 10px 0; border-radius: 999px; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); background: transparent; color: inherit; font: 700 13px var(--sans); cursor: pointer; min-width: 0; box-shadow: none; }
 .cad .cad-d button.on { background: #14E2A1 !important; border-color: #14E2A1 !important; color: #000 !important; -webkit-text-fill-color: #000; }
+
+/* agent card: solid top bar so scrolled content never shows through it faded */
+html:not(#z) :is(#ap, #ag) .rp > header { background: #FFFAF3; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.robot.night:not(#z) :is(#ap, #ag) .rp > header { background: rgb(30,23,19); }
+html.robot:not(#z) dialog#ag { background: rgba(255,250,243,.97); }
+html.robot.night:not(#z) dialog#ag { background: rgba(30,23,19,.97); }
+/* every switch turns green when on */
+html:not(#z) .tog[aria-checked="true"] { background: #34C759; border-color: #34C759; }
+html:not(#z) .tog[aria-checked="true"]::after { background: #fff; }
+/* iPhone-alarm style time wheels, one box per post */
+#ag .tms { display: grid; align-items: start; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+#ag .tmb { border-radius: 16px; background: rgba(120,104,92,.08); padding: 8px 10px 10px; display: grid; gap: 2px; }
+#ag .tmb > span { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .55; text-align: center; }
+.tmw { position: relative; display: flex; align-items: center; justify-content: center; gap: 2px; height: 34px; overflow: hidden; transition: height .28s cubic-bezier(.3,1,.4,1); }
+.tmb { cursor: pointer; } .tmb.open .tmw { height: 102px; } .tmb:not(.open) .tmc { pointer-events: none; }
+.tmw::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); height: 34px; border-radius: 10px; background: rgba(120,104,92,.14); pointer-events: none; }
+.tmw b { position: relative; font: 600 22px/1 var(--sans); }
+.tmc { position: relative; flex: none; width: 52px; height: 102px; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; padding: 34px 0; box-sizing: border-box; overscroll-behavior: contain; outline: none;
+  -webkit-mask-image: linear-gradient(transparent, #000 35%, #000 65%, transparent); mask-image: linear-gradient(transparent, #000 35%, #000 65%, transparent); }
+.tmc::-webkit-scrollbar { display: none; }
+.tmc > div { height: 34px; line-height: 34px; text-align: center; scroll-snap-align: center; font: 600 22px/34px var(--sans); font-variant-numeric: tabular-nums; }
+.tmc:focus-visible { outline: 2px solid #34C759; border-radius: 8px; }
+html.robot.night:not(#z) :is(#ag .tmb, .tmw::before) { background: rgba(255,255,255,.08); }
+/* time zone: a button that opens the list */
+#ag select.tzb { flex: none; max-width: 60%; padding: 10px 34px 10px 16px; border-radius: 999px; border: 1px solid rgba(var(--rgb),.3); color: var(--c); font: 600 15px var(--sans);
+  -webkit-appearance: none; appearance: none; background: rgba(255,255,255,.6) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 14px center; text-overflow: ellipsis; }
+html.robot.night:not(#z) #ag select.tzb { background-color: rgba(255,255,255,.08); }
+/* small green check next to "How it is filmed" */
+#ag .fok { display: inline-block; vertical-align: -2px; width: 15px; height: 15px; margin-left: 7px; border-radius: 50%; background: #34C759 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='8'%3E%3Cpath d='M1 4l3 3 5-6' stroke='%23fff' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat center; }
+#ag .fok[hidden] { display: none; }
+
+/* connect guides (YouTube, Instagram): fit the screen, wrap long text instead of sliding sideways */
+#cxh, #cxh .rp, .cxh-guide, .cxh-chat, .cxh-log { overflow-x: hidden; }
+.cxh-body > *, .cxh-chat > * { min-width: 0; }
+#cxh .rp, .cxh-guide, .cxh-log, .guide { overflow-wrap: anywhere; word-break: break-word; }
+:is(.cxh-guide, .cxh-log, .guide) :is(pre, code) { white-space: pre-wrap; overflow-wrap: anywhere; }
+:is(.cxh-guide, .cxh-log, .guide) :is(img, table, pre) { max-width: 100%; }
+#cxh { max-width: calc(100vw - 16px); box-sizing: border-box; }
