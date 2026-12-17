@@ -1035,9 +1035,10 @@ window.NeesmoLoader = (function () {
   #dash .vids:has(> .nxt0) { display: block; } #dash .nxt0 { display: grid; place-items: center; min-height: 160px; text-align: center; color: var(--mut); font-weight: 700; }
   #dash .nxt { border: 2px dashed rgba(43,29,20,.18); border-radius: 16px; aspect-ratio: 9/16; display: grid; place-items: center; text-align: center; color: var(--mut); font-weight: 700; }
   /* requests bar: first thing in the Overview, only while something waits */
-  #dash .dreq { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; padding: 10px 14px; border-radius: 16px; border: 1px solid var(--a); background: color-mix(in srgb, var(--a) 14%, var(--gl2)); font-size: 14px; font-weight: 600; }
+  #dash .dreq { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; padding: 10px 14px; border-radius: 16px; border: 1px solid var(--a); background: color-mix(in srgb, var(--a) 14%, var(--gl2)); font-size: 14px; font-weight: 600; }
   #dash .dreq[hidden] { display: none; } #dash .dreq .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--a); flex: none; }
   #dash .dreq span { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #dash .dreq button.main:not(#z) { background: #14E2A1 !important; color: #05261b !important; opacity: 1 !important; }   /* stays bright in Espresso too */
   #dash .dreq button { margin-left: auto; flex: none; padding: 9px 20px; border-radius: 999px; border: 0; background: #14E2A1; color: #05261b; font-weight: 700; font-size: 14px; }
   #dash [hidden] { display: none !important; }
   @media (max-width: 760px) {
@@ -1100,7 +1101,6 @@ window.NeesmoLoader = (function () {
   </nav>
   <div class="dpager" id="d-pager">
   <div class="dmain" id="d-main" tabindex="-1" autofocus>
-    <div class="dreq" id="d-reqbar" hidden><i class="dot"></i><b id="d-reqbar-n"></b><span id="d-reqbar-t"></span><button type="button" class="main" data-go="reqs">Open</button></div>
     <header class="dhead">
       <div class="dwho"><i class="dav" id="d-av">?</i><div><h2 id="d-name">Agent</h2><small id="d-sub"></small></div></div>
       <form class="dpill" id="d-form" autocomplete="off"><input id="d-q" type="text" enterkeyhint="send" placeholder="Ask…" aria-label="Ask this agent">
@@ -1109,6 +1109,7 @@ window.NeesmoLoader = (function () {
       <div class="dbtns"><button type="button" id="d-chan" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
       <button type="button" id="d-close" aria-label="Close">✕</button></div>
     </header>
+    <div class="dreq" id="d-reqbar" hidden><i class="dot"></i><b id="d-reqbar-n"></b><span id="d-reqbar-t"></span><button type="button" class="main" data-go="reqs">Open</button></div>
     <div class="dwarm" id="d-warm" hidden><div><b>Warming up :)</b><small id="d-warm-n"></small></div></div>
     <div class="dfin" id="d-fin" hidden><span>Video setup not finished.</span><button type="button" class="main" id="d-finb">Finish</button></div>
     <div class="dpick" id="d-pick" role="tablist" aria-label="Choose a video"></div>
