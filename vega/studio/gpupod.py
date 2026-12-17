@@ -32,7 +32,7 @@ from pathlib import Path
 from . import channel, render, state
 
 IDLE = int(os.environ.get("NEESMO_GPU_IDLE", "300"))   # seconds without use before a pod is deleted
-BOOT_TIMEOUT = 900              # seconds for a pod to come up and answer ssh
+BOOT_TIMEOUT = 360              # seconds for a pod to come up and answer ssh, else try another place
 IMAGE = "runpod/pytorch:3.1.0-cu1290-torch290-ubuntu2404"   # CUDA 12.9: also runs Blackwell cards (5090, PRO 6000)
 MODELS_DIR = "/workspace/models"
 API = "https://api.runpod.io/graphql"
@@ -224,24 +224,41 @@ def up(aid: str) -> dict:
     hf = _env("HF_TOKEN")
     if hf:
         env.append({"key": "HF_TOKEN", "value": hf})
-    inp = {"cloudType": "ALL", "gpuCount": 1, "gpuTypeId": _gpu_id(r["gpu"]), "name": f"neesmo-{aid}"[:60],
+    gid = _gpu_id(r["gpu"])
+    inp = {"cloudType": "ALL", "gpuCount": 1, "gpuTypeId": gid, "name": f"neesmo-{aid}"[:60],
            "imageName": IMAGE, "containerDiskInGb": disk, "volumeInGb": 0, "ports": "22/tcp", "startSsh": True,
            "supportPublicIp": True, "env": env}
+    _log_job(r["model"])
+    vol = _volume_for(r["model"], gid, repo, allow)
+    tries = []   # where to look for the card, best first
+    if vol:      # the model is saved in one data center: a card there (Secure Cloud) needs no download
+        tries.append(("next to the saved model", {**inp, "cloudType": "SECURE", "containerDiskInGb": 30,
+                      "networkVolumeId": vol["id"], "dataCenterId": vol["dataCenterId"], "volumeMountPath": "/workspace"}))
+    tries += [("anywhere", inp), ("Secure Cloud", {**inp, "cloudType": "SECURE"})]
+    last_err = None
+    for where, spec in tries:
+        try:
+            pod = _deploy(spec)
+        except RuntimeError as e:   # sold out there (or any deploy problem): try the next place
+            last_err = e
+            continue
+        now = time.time()
+        with _db() as d:
+            d[aid] = {"id": pod["id"], "gpu": r["gpu"], "model": r["model"], "cost_hr": pod.get("costPerHr"),
+                      "started": now, "last": now, "ip": None, "port": None}
+        _watch(aid, pod["id"])
+        channel.event(aid, "gpu", f"RunPod {r['gpu']} started {where} (${pod.get('costPerHr') or '?'}/h, billed by the second)")
+        try:
+            ip, port = _wait_ssh(aid, pod["id"])
+            break
+        except RuntimeError as e:   # never became reachable (some community hosts): delete it, try the next place
+            last_err = e
+            down(aid)
+    else:
+        if last_err and _sold_out(last_err):
+            raise RuntimeError(f"RunPod has no {r['gpu']} free right now. Try again later or pick another card.")
+        raise last_err or RuntimeError("RunPod did not start a pod.")
     try:
-        pod = _gql("mutation($i: PodFindAndDeployOnDemandInput) { podFindAndDeployOnDemand(input: $i) { id costPerHr } }",
-                   {"i": inp})["podFindAndDeployOnDemand"]
-    except RuntimeError as e:
-        if "instances available" in str(e) or "no longer any" in str(e):
-            raise RuntimeError(f"RunPod has no {r['gpu']} free right now. Try again later or pick another card.") from None
-        raise
-    now = time.time()
-    with _db() as d:
-        d[aid] = {"id": pod["id"], "gpu": r["gpu"], "model": r["model"], "cost_hr": pod.get("costPerHr"),
-                  "started": now, "last": now, "ip": None, "port": None}
-    _watch(aid, pod["id"])
-    channel.event(aid, "gpu", f"RunPod {r['gpu']} started (${pod.get('costPerHr') or '?'}/h, billed by the second)")
-    try:
-        ip, port = _wait_ssh(aid, pod["id"])
         with _db() as d:
             d[aid].update(ip=ip, port=port)
         pat = [] if allow == ["*"] else allow
@@ -259,6 +276,124 @@ def up(aid: str) -> dict:
     return _get(aid)
 
 
+def _deploy(inp: dict) -> dict:
+    return _gql("mutation($i: PodFindAndDeployOnDemandInput) { podFindAndDeployOnDemand(input: $i) { id costPerHr } }",
+                {"i": inp})["podFindAndDeployOnDemand"]
+
+
+def _sold_out(e: Exception) -> bool:
+    m = str(e).lower()
+    return any(w in m for w in ("instances available", "no longer any", "not available", "no gpu", "not have the resources"))
+
+
+# ---- saved model (RunPod network volume): only for busy agents.
+# Reloading the model costs ~3 GPU-minutes per job; a saved model costs ~$0.07/GB/month even when idle. Busy = about
+# 3 videos a day (draft + final = 2 jobs each). It turns off when usage falls to about 1.5 videos a day or the model
+# is no longer used. A volume lives in ONE data center: when the card is sold out there, the pod goes elsewhere and
+# loads the model as before.
+VOL_PRICE = 0.07                 # $/GB/month
+BUSY_JOBS_7D = 42                # >= 6 GPU jobs a day for a week: save the model
+QUIET_JOBS_14D = 42              # < 3 GPU jobs a day over two weeks: delete it
+JOBS = state.DIR / "gpujobs.json"
+
+
+def _log_job(model: str) -> None:
+    with _db():   # same lock
+        d = channel.read_json(JOBS, {})
+        now = time.time()
+        d[model] = [t for t in d.get(model, []) if now - t < 30 * 86400] + [now]
+        channel.write_json(JOBS, d)
+
+
+def _jobs(model: str, days: int) -> int:
+    now = time.time()
+    return sum(1 for t in channel.read_json(JOBS, {}).get(model, []) if now - t < days * 86400)
+
+
+def _volumes() -> list[dict]:
+    return [v for v in (_gql("{ myself { networkVolumes { id name size dataCenterId } } }")["myself"]["networkVolumes"] or [])
+            if (v.get("name") or "").startswith("neesmo-")]
+
+
+def _model_gb(repo: str, allow: list[str]) -> float:
+    """Download size of the model files Neesmo fetches (Hugging Face API)."""
+    import fnmatch
+    with urllib.request.urlopen(f"https://huggingface.co/api/models/{repo}?blobs=true", timeout=20) as f:
+        files = json.load(f)["siblings"]
+    return sum((x.get("size") or 0) for x in files
+               if any(fnmatch.fnmatch(x["rfilename"], a) for a in allow)) / 1e9
+
+
+def _volume_for(model: str, gid: str, repo: str, allow: list[str]) -> dict | None:
+    """The saved-model volume for this model, made now if the agent got busy. None: reload the model on each pod."""
+    name = f"neesmo-{model}"
+    v = next((v for v in _volumes() if v["name"] == name), None)
+    if v or _jobs(model, 7) < BUSY_JOBS_7D:
+        return v
+    rank = {"high": 0, "medium": 1, "low": 2}
+    v = None
+    try:
+        dcs = _gql("{ dataCenters { id gpuAvailability { gpuTypeId available stockStatus } } }")["dataCenters"]
+        cands = sorted((rank.get((g.get("stockStatus") or "").lower(), 3), dc["id"]) for dc in dcs
+                       for g in dc.get("gpuAvailability") or [] if g["gpuTypeId"] == gid and g.get("available"))
+        if not cands:
+            return None
+        size = int(_model_gb(repo, allow) * 1.1) + 5
+    except Exception:
+        return None   # RunPod or Hugging Face did not answer: just reload the model
+    for _, dc in cands:   # the best-stocked data center that takes network volumes
+        try:
+            v = _gql("mutation { createNetworkVolume(input: {name: %s, size: %d, dataCenterId: %s}) { id name size dataCenterId } }"
+                     % (json.dumps(name), size, json.dumps(dc)))["createNetworkVolume"]
+            break
+        except RuntimeError:
+            continue
+    if not v:
+        return None
+    _note_all(model, f"Lots of videos lately: Neesmo now keeps the model saved on RunPod ({v['dataCenterId']}, {size} GB, "
+                     f"about ${size * VOL_PRICE:.2f}/month) so each render skips the 3-minute reload.")
+    return v
+
+
+def _note_all(model: str, text: str) -> None:
+    import agents
+    for a in agents.load():
+        r = channel.read_json(channel.paths(a["id"])["style"], {}).get("render") or {} if channel.is_channel(a) else {}
+        if r.get("mode") == "runpod" and r.get("model") == model:
+            channel.event(a["id"], "gpu", text)
+
+
+def _used_models() -> set[str]:
+    import agents
+    out = set()
+    for a in agents.load():
+        if channel.is_channel(a):
+            r = channel.read_json(channel.paths(a["id"])["style"], {}).get("render") or {}
+            if r.get("mode") == "runpod":
+                out.add(r.get("model"))
+    return out
+
+
+def _prune_volumes() -> None:
+    """Delete saved models nobody needs: usage dropped, or no agent films with that model on RunPod any more."""
+    vols = _volumes()
+    if not vols:
+        return
+    used = _used_models()
+    live = {p.get("model") for p in channel.read_json(DB, {}).values()}
+    for v in vols:
+        model = v["name"][len("neesmo-"):]
+        if model in live:
+            continue   # a pod may be using it right now
+        if model not in used or _jobs(model, 14) < QUIET_JOBS_14D:
+            try:
+                _gql("mutation { deleteNetworkVolume(input: {id: %s}) }" % json.dumps(v["id"]))
+                _note_all(model, "Fewer videos lately: Neesmo deleted the saved model on RunPod (no more monthly storage); "
+                                 "renders reload the model again.")
+            except RuntimeError:
+                pass
+
+
 def _wait_ssh(aid: str, pid: str) -> tuple[str, int]:
     end = time.time() + BOOT_TIMEOUT
     while time.time() < end:
@@ -273,7 +408,7 @@ def _wait_ssh(aid: str, pid: str) -> tuple[str, int]:
                 if ok.returncode == 0:
                     return pt["ip"], pt["publicPort"]
         time.sleep(10)
-    raise RuntimeError("The RunPod pod did not come up in 15 minutes.")
+    raise RuntimeError(f"The RunPod pod did not come up in {BOOT_TIMEOUT // 60} minutes.")
 
 
 def down(aid: str) -> bool:
@@ -338,6 +473,10 @@ def sweep() -> None:
                 pass
             _forget(aid, p["id"])
             channel.event(aid, "gpu", f"RunPod {p['gpu']} deleted: idle for {IDLE // 60} minutes")
+    try:
+        _prune_volumes()
+    except Exception:
+        pass
     known = {p["id"] for p in channel.read_json(DB, {}).values()}
     for pod in _my_pods():
         if (pod.get("name") or "").startswith("neesmo-") and pod["id"] not in known:
