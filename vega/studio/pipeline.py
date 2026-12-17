@@ -621,6 +621,7 @@ def rewrite(aid: str, vid: str) -> dict:
     if not note:
         return {"ok": False, "msg": "no rewrite asked"}
     channel.update_video(aid, vid, rewrite_note=None)
+    stage.reset_renders(vdir)   # the blockout and drafts belong to the old script: the whole video is remade
     block = stage.start_block(aid, new=False)
     if block:
         channel.update_video(aid, vid, status="needs_owner", review_sent=None, summary=block)

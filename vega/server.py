@@ -866,7 +866,10 @@ def _pipeline_view(aid: str, root: Path, qi: dict) -> dict | None:
             pass
     waiting = qi.get("status") == "stage_review" and sj.get("state") == "review"
     vd, prev = Path(qi["dir"]), None
-    for f in ("video.mp4", "draft/draft.mp4", "draft/blockout.mp4"):   # newest step that has a playable file
+    made = set(sj.get("done") or []) | ({sj.get("current")} if sj.get("state") in ("review", "done") else set())
+    for f, st in (("video.mp4", "final"), ("draft/draft.mp4", "draft"), ("draft/blockout.mp4", "blockout")):   # newest step that has a playable file
+        if st not in made:   # a step not made for this script version (e.g. after a rewrite) shows the placeholder
+            continue
         try:
             if (vd / f).is_file() and (vd / f).stat().st_size > 1000:
                 prev = f"/api/agents/{aid}/file?p=" + str((vd / f).resolve().relative_to(Path(root).resolve())); break
