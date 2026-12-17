@@ -2539,7 +2539,7 @@ async function openDash(id) {
   $('#d-name').textContent = AGENT_SHORT[id] || id; $('#d-q').placeholder = `Ask ${AGENT_SHORT[id] || id}…`;
   $('#d-grid').innerHTML = '<div class="t"><small>Loading…</small></div>'; $('#d-pick').innerHTML = '';
   dVo = null; $('#d-pg-voice').innerHTML = $('#d-pg-sched').innerHTML = '';
-  if (!dlg.open) { dlg.showModal(); $('#d-main').scrollTop = 0; $('#d-pager').scrollLeft = 0; dPgIdx = 0; dSelTab('top'); requestAnimationFrame(() => dInd(0)); }
+  if (!dlg.open) { dlg.showModal(); $('#d-main').scrollTop = 0; $('#d-pager').scrollLeft = 0; dPgIdx = 0; dSelTab('top'); requestAnimationFrame(() => dInd(0, false)); }
   dashLoad(id);
 }
 window.dashRefresh = () => dashFor && dashLoad(dashFor);
@@ -2667,8 +2667,9 @@ $('#d-pg-voice').addEventListener('change', async e => {
 const D_PAGES = ['top', 'voice', 'sched'];
 let dPgIdx = 0;
 const dSelTab = where => document.querySelectorAll('#d-tabs [role=tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.go === where));
-function dInd(pos) {
+function dInd(pos, anim = true) {   // anim off while a swipe or slide drives it frame by frame
   const seg = $('#d-tabs .seg'), ind = seg?.querySelector('.ind'); if (!ind) return;
+  ind.style.transition = anim ? '' : 'none';
   const bs = D_PAGES.map(k => seg.querySelector(`[data-go=${k}]`));
   let a = pos, b = pos, f = 0;
   if (typeof pos === 'number') { const i = Math.max(0, Math.min(D_PAGES.length - 1, Math.floor(pos))); a = bs[i]; b = bs[Math.min(i + 1, bs.length - 1)]; f = Math.max(0, Math.min(1, pos - i)); }
@@ -2678,12 +2679,13 @@ function dInd(pos) {
 }
 function dPageLoad(i) { if (i === 1) dVoices(); if (i === 2) dSched(); }
 function dPage(i) { const p = $('#d-pager'); p.scrollTo({ left: i * p.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+let dIndRaf = 0;
 $('#d-pager').addEventListener('scroll', () => {
   const p = $('#d-pager'), pos = p.scrollLeft / (p.clientWidth || 1), i = Math.round(pos);
-  if ($('#d-sheet').hidden || dSheetMode !== 'reqs') dInd(pos);
+  if (($('#d-sheet').hidden || dSheetMode !== 'reqs') && !dIndRaf) dIndRaf = requestAnimationFrame(() => { dIndRaf = 0; dInd(p.scrollLeft / (p.clientWidth || 1), false); });
   if (i !== dPgIdx) { dPgIdx = i; dSelTab(D_PAGES[i]); dPageLoad(i); }
 }, { passive: true });
-addEventListener('resize', () => { if ($('#dash').open) { $('#d-pager').scrollLeft = dPgIdx * $('#d-pager').clientWidth; dInd(dPgIdx); } });
+addEventListener('resize', () => { if ($('#dash').open) { $('#d-pager').scrollLeft = dPgIdx * $('#d-pager').clientWidth; dInd(dPgIdx, false); } });
 function dScripts() {   // the agent's scripts, newest first
   dBack = null;
   const list = dashVids.filter(v => v.script_path).sort((a, b) => b.updated - a.updated);
@@ -2788,9 +2790,10 @@ function dGo(where) {
   if (where === 'reqs') { dSelTab('reqs'); dInd($('#d-tabs [data-go=reqs]')); return dReqSheet(); }
   if (where === 'script') where = 'voice';
   const pi = D_PAGES.indexOf(where);
-  dSelTab(pi > 0 ? where : 'top'); dInd(pi > 0 ? pi : 0);
+  const to = pi > 0 ? pi : 0, moving = Math.abs($('#d-pager').scrollLeft - to * $('#d-pager').clientWidth) > 2;
+  dSelTab(pi > 0 ? where : 'top'); if (!moving) dInd(to);   // when the pager slides, the scroll drives the pill
   if (pi > 0) { if (pi === dPgIdx) dPageLoad(pi); return dPage(pi); }
-  if (dPgIdx) dPage(0);
+  if (moving) dPage(0);
   const el = $(where === 'top' ? '#d-main' : '#d-t-' + where); if (!el) return;
   where === 'top' ? $('#d-main').scrollTo({ top: 0, behavior: 'smooth' }) : el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   if (where !== 'top') { el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1400); }
