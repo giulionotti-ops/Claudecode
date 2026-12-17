@@ -225,7 +225,7 @@ def up(aid: str) -> dict:
     if hf:
         env.append({"key": "HF_TOKEN", "value": hf})
     gid = _gpu_id(r["gpu"])
-    inp = {"cloudType": "ALL", "gpuCount": 1, "gpuTypeId": gid, "name": f"neesmo-{aid}"[:60],
+    inp = {"cloudType": "SECURE", "gpuCount": 1, "gpuTypeId": gid, "name": f"neesmo-{aid}"[:60],
            "imageName": IMAGE, "containerDiskInGb": disk, "volumeInGb": 0, "ports": "22/tcp", "startSsh": True,
            "supportPublicIp": True, "env": env}
     _log_job(r["model"])
@@ -234,7 +234,7 @@ def up(aid: str) -> dict:
     if vol:      # the model is saved in one data center: a card there (Secure Cloud) needs no download
         tries.append(("next to the saved model", {**inp, "cloudType": "SECURE", "containerDiskInGb": 30,
                       "networkVolumeId": vol["id"], "dataCenterId": vol["dataCenterId"], "volumeMountPath": "/workspace"}))
-    tries += [("anywhere", inp), ("Secure Cloud", {**inp, "cloudType": "SECURE"})]
+    tries += [("Secure Cloud", inp)]   # always Secure Cloud (owner's choice)
     last_err = None
     for where, spec in tries:
         try:
@@ -292,8 +292,8 @@ def _sold_out(e: Exception) -> bool:
 # is no longer used. A volume lives in ONE data center: when the card is sold out there, the pod goes elsewhere and
 # loads the model as before.
 VOL_PRICE = 0.07                 # $/GB/month
-BUSY_JOBS_7D = 42                # >= 6 GPU jobs a day for a week: save the model
-QUIET_JOBS_14D = 42              # < 3 GPU jobs a day over two weeks: delete it
+BUSY_JOBS_7D = 21                # >= 3 GPU jobs a day (~1.5 videos) for a week: save the model
+QUIET_JOBS_14D = 28              # < 2 GPU jobs a day (~1 video) over two weeks: delete it
 JOBS = state.DIR / "gpujobs.json"
 
 
