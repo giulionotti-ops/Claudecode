@@ -1488,8 +1488,8 @@ async function loadAgents() {
     learnAgents(agents); lastAgents = agents;
     const busy = agents.filter(a => a.status === 'working').length;
     $('#busy').dataset.n = busy; $('#busy').classList.toggle('on', busy > 0); $('#busy span').textContent = busy ? `${busy} agent${busy > 1 ? 's' : ''} working` : 'All agents resting';
-    const card = (a, i) => `<button type="button" class="card agent s-${AGENT_DEV.has(a.id) ? 'dev' : esc(a.status)}${AGENT_DEV.has(a.id) ? ' dev' : ''}" style="--a:${AGENT_COLORS[a.id] || '#3dff8f'};--i:${i}" data-id="${esc(a.id)}" aria-label="${esc(a.name)} report">
-      <i class="mono-a" aria-hidden="true" style="color:${inkFor(AGENT_COLORS[a.id])}">${esc((AGENT_SHORT[a.id] || a.name).trim()[0] || '?')}</i><span class="st">${esc(AGENT_SHORT[a.id] || a.name)}</span><b>${AGENT_DEV.has(a.id) ? 'In dev' : { working: 'Working', idle: 'Resting', offline: 'Offline' }[a.status] || esc(a.status)}</b>
+    const card = (a, i) => `<button type="button" class="card agent s-${AGENT_DEV.has(a.id) ? 'dev' : a.status === 'working' ? 'working' : 'idle'}${AGENT_DEV.has(a.id) ? ' dev' : ''}" style="--a:${AGENT_COLORS[a.id] || '#3dff8f'};--i:${i}" data-id="${esc(a.id)}" aria-label="${esc(a.name)} report">
+      <i class="mono-a" aria-hidden="true" style="color:${inkFor(AGENT_COLORS[a.id])}">${esc((AGENT_SHORT[a.id] || a.name).trim()[0] || '?')}</i><span class="st">${esc(AGENT_SHORT[a.id] || a.name)}</span><b>${AGENT_DEV.has(a.id) ? 'In dev' : (a.paused ? 'Paused' : a.status === 'working' ? 'Working' : 'Online') || esc(a.status)}</b>
       <small>${esc(a.last_reply || a.role)}</small><i class="live" aria-hidden="true"></i></button>`;
     // at most 6 cards on the home screen; more agents go on swipe pages or into a folder (Settings → Look)
     const lay = PREFS.agLay === 'folder' ? 'folder' : 'pages', many = agents.length > AG_PER, pages = many && lay === 'pages' ? Math.ceil(agents.length / AG_PER) : 1;
@@ -1522,7 +1522,7 @@ async function openReport(id) {
     setMini(r.id, AGENT_COLORS[r.id] || '#3dff8f', r.status === 'working');
     $('#r-av').textContent = (AGENT_SHORT[r.id] || r.name || '?').trim()[0]; $('#r-av').style.color = inkFor(AGENT_COLORS[r.id]);
     $('#r-name').textContent = AGENT_DEV.has(r.id) ? `${AGENT_SHORT[r.id]} (in development)` : r.name;
-    $('#r-sub').innerHTML = `<span class="st ${esc(r.status)}">${esc(r.status)}</span> · ${esc(r.role)} · last active ${esc(r.last_active_ago || '—')}${r.model ? ' · ' + esc(r.model) : ''}`;
+    $('#r-sub').innerHTML = `<span class="st ${r.status === 'working' ? 'working' : 'idle'}">${r.status === 'working' ? 'working' : 'online'}</span> · ${esc(r.role)} · last active ${esc(r.last_active_ago || '—')}${r.model ? ' · ' + esc(r.model) : ''}`;
     const last = (g.commits || [])[0], now = (r.requests || [])[0];
     const first = $('#report').dataset.shown !== id; $('#report').dataset.shown = id;
     const nb = (n, suf = '') => `<b data-n="${n || 0}" data-s="${suf}">${fmt(n || 0)}${suf}</b>`;

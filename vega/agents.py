@@ -420,5 +420,13 @@ def overview() -> list[dict]:
         r = report(a["id"], a) or {}
         card = {k: r.get(k) for k in keep}
         card["last_reply"] = (card.get("last_reply") or "")[:160]
+        try:   # video channels: paused setting, and a video being made counts as working
+            from studio import channel as _ch, state as _st
+            if _ch.is_channel(a):
+                card["paused"] = bool(_st.channel(a["id"]).get("paused"))
+                if any(v.get("status") == "making" for v in _ch.queue(a["id"])):
+                    card["status"] = "working"
+        except Exception:
+            pass
         out.append(card)
     return out
