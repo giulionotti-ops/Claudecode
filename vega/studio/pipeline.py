@@ -373,8 +373,7 @@ def make(aid: str, draft: bool = False, script: Path | None = None) -> dict:
             channel.update_video(aid, vid, status="failed", summary=_script_ok(vdir))
             channel.event(aid, "failed", f"Video {vid} stopped: {_script_ok(vdir)}", video=vid, important=True)
             return channel.update_video(aid, vid)
-    _pinterest_refs(aid, vid, vdir)
-    try:
+    try:   # the director searches Pinterest per scene and prop the owner gave no image of (roles/director.md)
         directed = _direct(aid, vid, vdir)
     except Exception as e:   # a broken director pass never stops the video: the producer works from the script
         channel.event(aid, "error", f"Director pass failed: {str(e)[:160]}", video=vid)
@@ -418,37 +417,6 @@ RENDER_PHASE = ("RENDER PHASE (Golden Blender): the owner approved the stills in
                 "Keep that look. Run `python3 -m studio.blenderkit render {v}`, look at {v}/blender/sheet.jpg, then "
                 "finish {v}/video.mp4 from {v}/blender/picture.mp4 with the channel's voice, captions, music and "
                 "SFX, and {v}/poster.jpg.")
-
-
-def _pinterest_refs(aid: str, vid: str, vdir: Path) -> None:
-    """No new image from the owner for this video and a Pinterest login: fetch references for the story first,
-    so the director and producer have real images to work from (studio.pinterest; never stops the video)."""
-    from . import pinterest
-    if not pinterest.connected():
-        return
-    q = channel.queue(aid)
-    prev = [v.get("created") or "" for v in q if v["id"] != vid]
-    since = max(prev)[:19] if prev else ""
-    insp = channel.paths(aid)["inspiration"]
-    new = [f for f in (insp.iterdir() if insp.is_dir() else [])
-           if f.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp") and
-           dt.datetime.fromtimestamp(f.stat().st_mtime, dt.timezone.utc).isoformat(timespec="seconds")[:19] > since]
-    if new:
-        return
-    s = channel.read_json(vdir / "script.json", {})
-    query = (s.get("title") or s.get("hook") or "").strip()
-    if not query:
-        return
-    try:
-        r = pinterest.refs(vdir, query, 12)
-    except Exception as e:
-        r = {"ok": False, "error": str(e)}
-    if r.get("ok"):
-        rel = Path(r["sheet"]).relative_to(state.channel_dir(aid))
-        channel.event(aid, "refs", f"Video {vid}: {len(r['refs'])} Pinterest references for \"{query}\"", video=vid)
-        channel.board_post(aid, "owner", f"@director @producer Pinterest references (no image from the owner): {rel}")
-    else:
-        channel.event(aid, "refs", f"Video {vid}: Pinterest references failed: {r.get('error', '')[:120]}", video=vid)
 
 
 HF_ENGINE = "neesmo-higgsfield"

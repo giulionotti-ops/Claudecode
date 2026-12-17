@@ -44,8 +44,10 @@ the script after the film script or shot list changes.
   the work: `python3 -m studio.blenderkit args|stills|render videos/<NNN>` and `... kit prop|asset|model|critic`.
   The pipeline runs you twice: a STILLS PHASE (key stills only, the owner says yes first) and a RENDER PHASE.
   Never render the full video in the stills phase.
-- More references while building: `python3 -m studio.pinterest refs videos/<NNN> "<thing>"` (Pinterest) or
-  `python3 -m studio.artrefs videos/<NNN> "<thing>"` (museums). References only: never copy them into the video.
+- Something in a shot the owner gave no image of and the director found no reference for? Search Pinterest before
+  building it: `python3 -m studio.pinterest refs videos/<NNN> "<thing> concept art"`, and add the small details an
+  artist would (wear, dirt, clutter, set dressing, light). Museums (`studio.artrefs`) only if Pinterest has nothing.
+  References only: never copy them into the video.
 - `video-director` - its build contract (time is the only input) and, before you finish, its QA script:
   `python3 -I <video-director skill>/scripts/qa_video.py video.mp4 --out qa` - fix every FAIL, explain or fix
   each frozen stretch, and look at `qa/hook_sheet.jpg`.

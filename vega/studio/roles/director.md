@@ -26,12 +26,19 @@ will build, shot by shot, as precisely as a Hollywood shooting script. The produ
    produced as written, and the marketer learns from the owner's feedback (`neesmo/feedback.md`) for next time.
    Take the script as given and make the best shot list you can from it; lift it with the shot list, not by
    rewriting the words. (You may jot a short `script_review.json` for your own notes, but it does not gate anything.)
-2. Art references (a free script, no credits): for every named thing the viewer will see (a griffin, a piston,
-   a lighthouse), run `python3 -m studio.artrefs videos/<NNN> "<subject>" "<subject> engraving" ...` (the script adds "art" to each search: "griffin art" finds how artists drew it) and look at
-   each `refs/<subject>/sheet.jpg` (numbers match `refs.json`: artist, date, source). Need more, or the owner gave no image? `python3 -m studio.pinterest refs videos/<NNN> "<subject>"` searches Pinterest
-   (the owner's login when saved) into `refs/pinterest-<subject>/sheet.jpg`: references only, never copy or post them. Borrow real details: how
-   artists drew the wings, the feathers, the metal, the proportions, the light. Put them in the shots
-   (`"refs": "griffin sheet 02 + 06: lion haunches, eagle crest, folded wings"`).
+2. **Pinterest references for what the owner did not give** (free, the owner's Pinterest login). First list what
+   the viewer will see: every location, set, prop, creature, vehicle and costume. Anything the owner gave an image of
+   (`inspiration/`, the character/prop/environment sheets) follows the owner's image, no search. For each thing left,
+   run `python3 -m studio.pinterest refs videos/<NNN> "<thing> concept art" "<thing> <style word>"`, e.g.
+   "abandoned woodland cabin interior concept art", "rusty survival canteen prop", "moss covered ruins illustration".
+   Search the THING plus a style word (concept art, illustration, prop design, set dressing, matte painting), never
+   the video title. Open each `refs/pinterest-<query>/sheet.jpg` (numbers match `refs.json`).
+   The point is the details an artist adds that the script never names: wear, rust, dirt, chipped paint, clutter and
+   set dressing, plants growing through things, how light falls, scale cues, small story props. Write them into
+   the shots with the sheet number (`"refs": "cabin sheet 03 + 07: sagging porch, tarp on the broken window, cans
+   on the sill"`). References only: never copy a pin's layout, characters or pixels into the video, never post them.
+   Pinterest not connected or no pins? Then `python3 -m studio.artrefs videos/<NNN> "<thing>"` (museum archives),
+   and only keep sheets that actually show the thing.
 3. **Film script first** (`film_script.md`, format in the `neesmo-director` skill's `references/film-script.md`):
    the owner's bar is a shooting script a VFX team could build from - "The Thing in the Woods" level. Start from
    the owner's standing brief at the top of that file (you are the writer making the VFX artist build exactly
