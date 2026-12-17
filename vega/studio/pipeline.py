@@ -574,8 +574,9 @@ def run_stage(aid: str, vid: str, st: str, note: str = "") -> dict:
     vdir = channel.paths(aid)["videos"] / vid
     if not stage.allowed(vdir, st):
         return {"ok": False, "msg": f"Stage {st} is not unlocked for video {vid}."}
-    block = stage.start_block(aid)
-    if block:
+    block = stage.start_block(aid, new=False)
+    if block:   # say why on the card, never sit on "making" with nothing running
+        channel.update_video(aid, vid, status="needs_owner", review_sent=None, summary=block)
         return {"ok": False, "msg": block}
     channel.update_video(aid, vid, status="making", review_sent=None)
     n = f"\nThe owner's notes (they beat the style): {note}" if note else ""

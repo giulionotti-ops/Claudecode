@@ -921,7 +921,7 @@ async def video_reactivate(aid: str, vid: str):
         vf = dash_scripts.verdict((Path(agents.folders()[aid]) / sp).parent)
         if vf.get("decision") == "reject":
             (Path(agents.folders()[aid]) / sp).parent.joinpath(dash_scripts.VERDICT).unlink(missing_ok=True)
-    block = studio_stage.start_block(aid)
+    block = studio_stage.start_block(aid, new=False)
     studio_channel.event(aid, "reactivated", f"You brought video {vid} back at the {studio_stage.LABEL[st]} step", video=vid)
     if block:
         studio_channel.update_video(aid, vid, status="needs_owner", review_sent=None, summary=block)

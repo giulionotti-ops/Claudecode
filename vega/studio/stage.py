@@ -26,7 +26,7 @@ def order(aid: str) -> list[str]:
     return CINEMATIC if eng in ("neesmo-higgsfield", blenderkit.ENGINE) else PLAIN
 
 
-def start_block(aid: str) -> str | None:
+def start_block(aid: str, new: bool = True) -> str | None:
     """Why this agent may NOT start a video yet (None = go). Kickoff means: a story prompt from the owner,
     a style, and for cinematic studios a chosen render method."""
     from . import render, styles
@@ -36,7 +36,7 @@ def start_block(aid: str) -> str | None:
         return "Waiting for your story prompt: tell Neesmo what the videos are about."
     if render.pending(aid):
         return "Waiting for you to choose how the cinematic videos are rendered."
-    if state.first_video_pending(aid):
+    if new and state.first_video_pending(aid):   # "Make video" gates a NEW video, not the next stage of one already going
         return "Waiting for you: write the story idea and press Make video."
     return None
 
