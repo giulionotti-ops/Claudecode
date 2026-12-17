@@ -493,7 +493,7 @@ html.robot.night:not(#z) :is(#ap, #ag) .rp > header { background: rgb(30,23,19);
 html.robot:not(#z) dialog#ag { background: rgba(255,250,243,.97); }
 html.robot.night:not(#z) dialog#ag { background: rgba(30,23,19,.97); }
 /* every switch turns green when on */
-html:not(#z) .tog[aria-checked="true"] { background: #34C759; border-color: #34C759; }
+html:not(#z) .tog[aria-checked="true"], html.robot.night:not(#z) .tog[aria-checked="true"] { background: #14E2A1; border-color: #14E2A1; }
 html:not(#z) .tog[aria-checked="true"]::after { background: #fff; }
 /* iPhone-alarm style time wheels, one box per post */
 #ag .tms { display: grid; align-items: start; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
@@ -514,7 +514,8 @@ html.robot.night:not(#z) :is(#ag .tmb, .tmw::before) { background: rgba(255,255,
   -webkit-appearance: none; appearance: none; background: rgba(255,255,255,.6) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 14px center; text-overflow: ellipsis; }
 html.robot.night:not(#z) #ag select.tzb { background-color: rgba(255,255,255,.08); }
 /* small green check next to "How it is filmed" */
-#ag .fok { display: inline-block; vertical-align: -2px; width: 15px; height: 15px; margin-left: 7px; border-radius: 50%; background: #34C759 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='8'%3E%3Cpath d='M1 4l3 3 5-6' stroke='%23fff' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat center; }
+#ag .fok { display: inline; margin-left: 6px; color: #14A97A; font: 700 1em var(--sans); font-style: normal; }
+#ag .fok::before { content: "✓"; }
 #ag .fok[hidden] { display: none; }
 
 /* connect guides (YouTube, Instagram): fit the screen, wrap long text instead of sliding sideways */
@@ -524,3 +525,16 @@ html.robot.night:not(#z) #ag select.tzb { background-color: rgba(255,255,255,.08
 :is(.cxh-guide, .cxh-log, .guide) :is(pre, code) { white-space: pre-wrap; overflow-wrap: anywhere; }
 :is(.cxh-guide, .cxh-log, .guide) :is(img, table, pre) { max-width: 100%; }
 #cxh { max-width: calc(100vw - 16px); box-sizing: border-box; }
+
+/* settings popup: solid, nothing shows through */
+html:not(#z) #pop-s, html:not(#z) #pop-n { background: #FFFAF3; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html:not(#z) #pop-s .tabs { background: #EFE7DE; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 -10px 0 #FFFAF3; }
+html.night:not(#z) :is(#pop-s, #pop-n) { background: rgb(30,23,19); }
+html.night:not(#z) #pop-s .tabs { background: rgb(44,36,31); box-shadow: 0 -10px 0 rgb(30,23,19); }
+/* sub-page close x */
+.nhead .subx { margin-left: auto; width: 30px; height: 30px; padding: 0; border-radius: 50%; font-size: 15px; line-height: 1; }
+html:not(#z) #setup-card { background: #FFFAF3; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.night:not(#z) #setup-card { background: rgb(30,23,19); }
+body:has(#pop-s:not([hidden])) #setup-card { display: none; }
+html:not(#z) #pop-s .sfoot { background: #FFFAF3; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.night:not(#z) #pop-s .sfoot { background: rgb(30,23,19); }

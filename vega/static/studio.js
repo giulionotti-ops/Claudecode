@@ -855,7 +855,7 @@ window.studioCadence = (el, cad) => {
     for (let d = 0; days.length < n; d++) if (!days.includes(d)) days.push(d);
   };
   el.innerHTML = `<div class="cad"><div class="cad-l"></div>
-    <input type="range" class="cad-r" min="0" max="10" step="1" value="${step}" aria-label="Videos a day or a week">
+    <input type="range" class="cad-r" min="0" max="10" step="any" value="${step}" aria-label="Videos a day or a week">
     <div class="cad-e"><span>5 a day</span><span>1 a day</span><span>1 a week</span></div><div class="cad-d" role="group" aria-label="Days to post"></div></div>`;
   const r = el.querySelector('.cad-r'), lab = el.querySelector('.cad-l'), box = el.querySelector('.cad-d');
   const draw = () => {
@@ -864,7 +864,8 @@ window.studioCadence = (el, cad) => {
     box.innerHTML = CAD_DAYS.map((n, i) => `<button type="button" class="${days.includes(i) ? 'on' : ''}" data-d="${i}" aria-pressed="${days.includes(i)}">${n}</button>`).join('');
     box.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const d = +b.dataset.d; if (days.includes(d)) return; days.push(d); days.shift(); draw(); });
   };
-  r.oninput = () => { step = +r.value; draw(); };
+  r.oninput = () => { const s = Math.round(+r.value); if (s !== step) { step = s; draw(); } };
+  r.onchange = () => { r.value = step; };
   draw(); el._get = val;
 };
 window.studioCadenceSave = (id, el) => J(chp(id) + '/settings', { cadence: el._get() }, 'PUT');
@@ -1119,7 +1120,7 @@ const tmDraw = (n, src) => {   // one wheel box per post a day (one box for week
   const out = [...new Set(tmKeep)].slice(0, n);
   for (const t of TM_DEF) if (out.length < n && !out.includes(t)) out.push(t);
   box.innerHTML = ''; out.forEach((t, i) => { const b = document.createElement('div'); b.className = 'tmb';
-    b.onclick = () => { if (b.classList.contains('open')) return; tmFold(); b.classList.add('open'); }; if (n > 1) b.innerHTML = `<span>Post ${i + 1}</span>`; b.append(tmWheel(t)); box.append(b); });
+    b.onclick = () => { if (b.classList.contains('open')) return; tmFold(); b.classList.add('open'); }; b.append(tmWheel(t)); box.append(b); });
 };
 const tzFill = cur => {
   let z = []; try { z = Intl.supportedValuesOf('timeZone'); } catch {}
@@ -1371,7 +1372,7 @@ function charSheets(aid, el, done) {
 // or RunPod (the owner's own account: they pick a model, then one of the suggested cards).
 function renderDialog(aid) {
   let d = $('#rndlg');
-  if (!d) { document.body.insertAdjacentHTML('beforeend', '<dialog class="chd" id="rndlg" aria-label="How to film"><div class="rp" id="rndlg-b"></div></dialog>'); d = $('#rndlg'); }
+  if (!d) { document.body.insertAdjacentHTML('beforeend', '<dialog class="chd" id="rndlg" aria-label="How to film"><button type="button" class="dx" aria-label="Close" style="position:absolute;top:12px;right:12px;z-index:3;width:32px;height:32px;padding:0;border-radius:50%">✕</button><div class="rp" id="rndlg-b"></div></dialog>'); d = $('#rndlg'); d.querySelector('.dx').onclick = () => d.close(); }
   d.showModal(); renderPick(aid, $('#rndlg-b'), () => d.close());
 }
 // done = a final choice was saved. later = closed early: nothing is saved, so the picker stays open to reopen.

@@ -610,7 +610,7 @@
   #nl.gone { display: none; }
   @media (prefers-reduced-motion: reduce) { #nl { display: none; } }
 </style>
-<link rel="stylesheet" href="/static/studio.css?v=1217b">
+<link rel="stylesheet" href="/static/studio.css?v=1217c">
 </head>
 <body class="boot">
 <div id="nl" aria-hidden="true"><div class="curtain"><svg viewBox="-50 -50 100 100" focusable="false"><path class="isb" d="M0-48Q4-10 30 0Q4 10 0 48Q-4 10-30 0Q-4-10 0-48ZM0-11Q1.6-2.6 8 0Q1.6 2.6 0 11Q-1.6 2.6-8 0Q-1.6-2.6 0-11Z" fill-rule="evenodd" pathLength="1"/></svg></div></div>
@@ -705,7 +705,7 @@ window.NeesmoLoader = (function () {
     </div>
   </section>
   <section class="tab" data-tab="license" role="tabpanel" hidden>
-    <div class="nhead back"><button type="button" class="ib bk" data-back><i data-i="back"></i>Back</button><h3>Your key</h3></div>
+    <div class="nhead back"><h3>Your key</h3><button type="button" class="subx" data-back aria-label="Close">✕</button></div>
     <div class="grp">
       <div class="row"><i class="ri" data-i="key"></i><small class="rl">Status</small><small id="lic-state">…</small></div>
     </div>
@@ -715,7 +715,7 @@ window.NeesmoLoader = (function () {
     <div class="links"><a href="#" id="lic-buy" target="_blank" rel="noopener" hidden>Buy a key</a><a href="#" id="lic-rm" hidden>Remove key</a></div>
   </section>
   <section class="tab" data-tab="notices" role="tabpanel" hidden>
-    <div class="nhead back"><button type="button" class="ib bk" data-back><i data-i="back"></i>Back</button><h3>Open-source licenses</h3></div>
+    <div class="nhead back"><h3>Open-source licenses</h3><button type="button" class="subx" data-back aria-label="Close">✕</button></div>
     <small class="sub">What Neesmo installs, with licenses.</small>
     <div id="notices"><small>loading…</small></div>
   </section>
@@ -1632,6 +1632,13 @@ function togglePop(btn, pop, open = pop.hidden) {
 }
 $('#mapbtn').onclick = async () => { const f = $('#map-f'); if (!f.srcdoc) { try { f.srcdoc = (await (await fetch('/static/robot/graph.html')).text()).replace('<head>', '<head><base href="/"><script>window.EMBED = 1<\/script>'); } catch {} } $('#pop-s').hidden = $('#pop-n').hidden = true; $('#mapdlg').showModal(); };
 $('#map-x').onclick = () => $('#mapdlg').close();
+// a menu opened from Settings returns to Settings when closed with its x
+let sTap = 0;
+$('#pop-s').addEventListener('pointerdown', () => { sTap = performance.now(); }, true);
+{ const sm = HTMLDialogElement.prototype.showModal;
+  HTMLDialogElement.prototype.showModal = function () { if (performance.now() - sTap < 4000 && !this.open) this._fromS = 1; sTap = 0; return sm.call(this); }; }
+document.addEventListener('close', e => { const d = e.target; if (!d._fromS) return; d._fromS = 0;
+  setTimeout(() => { if (document.querySelector('dialog[open]') || !$('#pop-s').hidden) return; togglePop($('#gear'), $('#pop-s'), true); showTab(settingsTab); }, 0); }, true);
 $('#gear').onclick = () => { togglePop($('#gear'), $('#pop-s')); if (!$('#pop-s').hidden) { loadLicense(); showTab(settingsTab); } };
 // ── agents editor ──
 let agCfg = { agents: [], colors: [] }, agEdit = -1, agColor = '';
@@ -2761,6 +2768,6 @@ setInterval(() => { if (dashFor && !document.hidden) { dashRender(); } }, 4000);
 setInterval(() => { if (dashFor && !document.hidden && !$('#dash .t-play.on')) dashLoad(dashFor); }, 30000);
 document.querySelectorAll('#d-tabs [role=tab]').forEach(b => b.type = 'button');
 </script>
-<script src="/static/studio.js?v=1217b"></script>
+<script src="/static/studio.js?v=1217c"></script>
 </body>
 </html>
