@@ -111,6 +111,26 @@ def clean_draft(vdir: Path) -> None:
     (Path(vdir) / "draft.json").unlink(missing_ok=True)
 
 
+RENDERS = ("draft", "shots", "qa", "blender", "stills", "scene.html", "video.mp4", "poster.jpg", "captions.srt",
+           "voice.mp3", "voice.srt", "voice.vtt", "music.wav", "contact.jpg", "gate.json", "audit.json", "verdict.json",
+           "adherence.json", "draft.json", "look_skipped.txt", "shotlist_notes.md", "NOT_APPROVED.txt")
+
+
+def reset_renders(vdir: Path) -> list[str]:
+    """The script is being rewritten: delete the blockout, drafts and every render made so far, so the whole video
+    is remade from the new script. Script, sources, references, downloaded assets, chat and stage.json stay."""
+    gone = []
+    for name in RENDERS:
+        p = Path(vdir) / name
+        if p.is_dir():
+            shutil.rmtree(p, ignore_errors=True)
+            gone.append(name)
+        elif p.exists():
+            p.unlink(missing_ok=True)
+            gone.append(name)
+    return gone
+
+
 def playable(p: Path) -> bool:
     """True when `p` is an mp4 a browser can play (h264/yuv420p, has a video stream). Re-encodes once if not."""
     if not p.is_file() or p.stat().st_size < 1000:

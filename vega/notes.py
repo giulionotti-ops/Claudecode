@@ -163,6 +163,21 @@ def expire(nid: int) -> None:
             _save()
 
 
+def cancel_video(aid: str, vid: str) -> int:
+    """Cancel every still-open approval request about one video (its script is being rewritten)."""
+    n = 0
+    with _locked(False):
+        for i in _items:
+            st = i.get("studio") or {}
+            if (i.get("kind") == "review" and i.get("status") in ("pending", "ignored") and st.get("agent") == aid
+                    and st.get("video") == vid):
+                i["status"], i["decided_at"], i["collected"] = "cancelled", _now(), True
+                n += 1
+        if n:
+            _save()
+    return n
+
+
 def ignore(nid: int) -> dict:
     """Skip a pending request without opening it. An approval goes back to the Claude app's own prompt
     (the hook stops waiting); an ignored review just sits and can still be answered later."""
