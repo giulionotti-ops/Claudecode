@@ -612,12 +612,37 @@ def fix(aid: str, vid: str, note: str) -> dict:
     return _finish(aid, vid, vdir, verdict)
 
 
+def rewrite(aid: str, vid: str) -> dict:
+    """The owner asked for script changes (at any step). The video went back to the script stage; the marketer
+    rewrites it with their note, the director redoes the shot list, then the owner reviews the script again."""
+    vdir = channel.paths(aid)["videos"] / vid
+    v = next((x for x in channel.queue(aid) if x["id"] == vid), None) or {}
+    note = (v.get("rewrite_note") or "").strip()
+    if not note:
+        return {"ok": False, "msg": "no rewrite asked"}
+    channel.update_video(aid, vid, rewrite_note=None)
+    block = stage.start_block(aid, new=False)
+    if block:
+        channel.update_video(aid, vid, status="needs_owner", review_sent=None, summary=block)
+        return {"ok": False, "msg": block}
+    channel.update_video(aid, vid, status="making", review_sent=None, summary="Rewriting the script with your changes.")
+    channel.board_post(aid, "owner", f"@marketer @director {vid}: rewrite the script: {note}")
+    channel.event(aid, "fix", f"You asked for script changes on {vid}: {note[:200]}", video=vid)
+    extra = (f"The OWNER asked for changes to the script of this video (beats the style and the lessons): {note}\n"
+             "Change what they asked and keep the rest. Rewrite script.json and SOURCES.md. The later steps "
+             "(blockout, draft, final) are redone from the new script after the owner approves it.")
+    _role(aid, vid, vdir, "marketer", extra)
+    if _script_ok(vdir) is None:
+        _direct(aid, vid, vdir)
+    return _stage_review(aid, vid, vdir, "script", bad=_script_ok(vdir) or "")
+
+
 def analyse(aid: str) -> dict:
     r = run_role(aid, "analyst", None)
     return {"ok": r["ok"], "text": r["text"][-300:]}
 
 
-def stop(aid: str, vid: str) -> bool:
+def stop(aid: str, vid: str, why: str = "was deleted") -> bool:
     """Stop the running pipeline and agent session if they work on video `vid` (kills the whole process group)."""
     import signal
     n = channel.paths(aid)["n"]
@@ -639,7 +664,7 @@ def stop(aid: str, vid: str) -> bool:
                 time.sleep(1)
     (n / "pipeline.lock").unlink(missing_ok=True)
     (n / "running.json").unlink(missing_ok=True)
-    channel.event(aid, "role_failed", f"Stopped: video {vid} was deleted", video=vid)
+    channel.event(aid, "role_failed", f"Stopped: video {vid} {why}", video=vid)
     return True
 
 
@@ -674,7 +699,7 @@ def main(argv: list[str]) -> int:
             return 2
         script = Path(argv[i + 1]).resolve()
         del argv[i:i + 2]
-    if len(argv) < 2 or argv[0] not in ("make", "fix", "analyse", "stills", "stage"):
+    if len(argv) < 2 or argv[0] not in ("make", "fix", "analyse", "stills", "stage", "rewrite"):
         print(__doc__)
         return 2
     lock = channel.paths(argv[1])["n"] / "pipeline.lock"
@@ -691,6 +716,8 @@ def main(argv: list[str]) -> int:
             out = make(argv[1], draft=draft, script=script)
         elif argv[0] == "fix":
             out = fix(argv[1], argv[2], argv[3])
+        elif argv[0] == "rewrite":
+            out = rewrite(argv[1], argv[2])
         elif argv[0] == "stage":
             out = run_stage(argv[1], argv[2], argv[3], argv[4] if len(argv) > 4 else "")
         elif argv[0] == "stills":

@@ -869,6 +869,10 @@ window.NeesmoLoader = (function () {
   #dash .t-play.pick h3 { color: var(--ink); }
   #dash #d-sheet-b button.main { background: #14E2A1; color: #05261b; border: 0; padding: 10px 22px; border-radius: 999px; font-weight: 600; margin-top: 10px; }
   #dash #d-sheet-b textarea { margin-top: 8px; }
+  #dash .dask { padding: 12px; margin: 6px 0 14px; border-radius: 16px; background: rgba(255,122,0,.08); border: 1px solid rgba(255,122,0,.25); }
+  #dash .dask-n { margin: 2px 0 8px; font-size: 13px; opacity: .7; }
+  #dash .dask .acts { margin-top: 0; }
+  #dash .dask-or { margin: 8px 0 4px; font-size: 15px; opacity: .8; }
   #dash #d-sheet-b #fv-go { color: #000; }
   #dash #d-sheet-b .flab { display: block; margin-top: 14px; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--mut); }
   #dash #d-sheet-b .refs, #dash .dsheet-in .refs { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin-top: 8px; }
@@ -2721,6 +2725,10 @@ let dScCache = null;
 function dScriptEdit(id) {
   const sc = dScCache; if (!sc) return;
   dSheet(`<button type="button" class="dback" data-sback="${esc(id)}">‹ Cancel</button><h3>Edit script</h3>
+    <div class="dask"><label>Ask Neesmo to change it</label><textarea id="e-ask" rows="3" placeholder="e.g. Give Daniel a dog, and end on a cliffhanger"></textarea>
+    <p class="dask-n">Neesmo rewrites the script at any step. You approve the new script, then it redoes the later steps.</p>
+    <div class="acts"><button type="button" class="go" data-srew="${esc(id)}">Rewrite</button></div><p class="err" id="e-aerr"></p></div>
+    <h4 class="dask-or">Or edit it yourself</h4>
     <label>Scene / setting</label><textarea id="e-set" rows="4">${esc(sc.setting)}</textarea>
     <label>Characters (one per line)</label><textarea id="e-chr" rows="4">${esc(sc.characters.join('\n'))}</textarea>
     <label>Story</label><textarea id="e-sto" rows="6">${esc(sc.story)}</textarea>
@@ -2733,6 +2741,16 @@ async function dScriptSave(id) {
   try { const r = await api(`/api/agents/${encodeURIComponent(dashFor)}/scripts/${encodeURIComponent(id)}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); if (!r.ok) throw new Error('Could not save'); }
   catch (x) { $('#e-err').textContent = x.message; return; }
   await dashLoad(dashFor); if (dActVid === id) return dVideo(id, dBack); dScriptOpen(id, 'Saved. Your agent will write the next scripts this way.');
+}
+async function dScriptRewrite(id, btn) {
+  const note = $('#e-ask').value.trim(), err = $('#e-aerr');
+  if (!note) { err.textContent = 'Write what should change.'; return; }
+  btn.disabled = true; err.textContent = '';
+  try {
+    const r = await api(`/api/agents/${encodeURIComponent(dashFor)}/scripts/${encodeURIComponent(id)}/rewrite`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ note }) });
+    if (!r.ok) { let m = 'Could not send'; try { m = (await r.json()).detail || m; } catch (_) {} throw new Error(m); }
+  } catch (x) { err.textContent = x.message; btn.disabled = false; return; }
+  await dashLoad(dashFor); dVideo(id, dBack);
 }
 async function dScriptVerdict(id, decision, note) {
   try { await api(`/api/agents/${encodeURIComponent(dashFor)}/scripts/${encodeURIComponent(id)}/verdict`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ decision, note: note || '' }) }); }
@@ -2837,6 +2855,7 @@ $('#dash').addEventListener('click', async e => {
   if (t.closest('[data-sdel0]')) return $('#d-scfm').innerHTML = '';
   const sd2 = t.closest('[data-sdel2]'); if (sd2) { try { await api(`/api/agents/${encodeURIComponent(dashFor)}/scripts/${encodeURIComponent(sd2.dataset.sdel2)}`, { method: 'DELETE' }); } catch (e) { return $('#d-scfm').innerHTML = `<div class="cfm"><span>Could not delete: ${esc(e.message || e)}</span><button type="button" data-sdel0>OK</button></div>`; } await dashLoad(dashFor); const vid = sd2.dataset.sdel2; if (dActVid === vid) return dVideo(vid, dBack); return dScripts(); }
   const ss = t.closest('[data-ssave]'); if (ss) return dScriptSave(ss.dataset.ssave);
+  const sr = t.closest('[data-srew]'); if (sr) return dScriptRewrite(sr.dataset.srew, sr);
   const pb = t.closest('.pbtn');
   if (pb) { const box = pb.closest('.t-play'); box.classList.add('on'); box.insertAdjacentHTML('afterbegin', `<video controls autoplay playsinline src="${esc(dUrl(dashFor, box.dataset.vid))}"></video>`); return; }
   const ps = t.closest('[data-pstep]');

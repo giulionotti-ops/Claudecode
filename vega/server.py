@@ -1022,6 +1022,40 @@ def script_verdict(aid: str, vid: str, body: ScriptVerdict):
     return r
 
 
+class RewriteIn(BaseModel):
+    note: str
+
+
+@app.post("/api/agents/{aid}/scripts/{vid}/rewrite")
+def script_rewrite(aid: str, vid: str, body: RewriteIn):
+    """The owner asks Neesmo to change the script, at any step: the video goes back to the script stage,
+    Neesmo rewrites it with the note, and the later steps are redone after the owner approves the new script."""
+    a = _agent_or_404(aid)
+    note = body.note.strip()[:2000]
+    if not studio_channel.is_channel(a) or not note:
+        raise HTTPException(400, "Write what should change.")
+    v = next((x for x in studio_channel.queue(aid) if x["id"] == vid), None)
+    if not v or not v.get("dir"):
+        raise HTTPException(404, "no such video")
+    if v.get("platform_ids") or v.get("platform_id") or v.get("status") == "posted":
+        raise HTTPException(409, "This video is already posted, so its script can't change.")
+    from studio import pipeline as studio_pipeline
+    studio_pipeline.stop(aid, vid, "is being rewritten")   # drop the step in progress; it is redone from the new script
+    vdir = Path(v["dir"])
+    sj = studio_stage.read(vdir) or studio_stage.init(aid, vdir)
+    hist = sj.get("history", []) + [{"stage": sj.get("current"), "decision": "rewrite", "note": note,
+                                     "at": studio_stage._now()}]
+    studio_stage.save(vdir, current="script", state="working", done=[], history=hist, note=note)
+    studio_channel.remember_script(aid, vid, "changes asked by the owner", note)
+    studio_channel.update_video(aid, vid, status="making", review_sent=None, rewrite_note=note,
+                                summary="Rewriting the script with your changes.")
+    queued = studio_pipeline.busy(aid)   # busy on another video: the tick starts the rewrite when it is free
+    if not queued:
+        tick.spawn("rewrite", aid, vid)
+    dash._cache.pop(aid, None)
+    return {"ok": True, "queued": queued}
+
+
 @app.delete("/api/agents/{aid}/scripts/{vid}")
 def script_delete(aid: str, vid: str):
     a, v, f = _script_file(aid, vid)

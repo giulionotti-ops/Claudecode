@@ -135,6 +135,10 @@ def _buffer(aid: str) -> None:
     if pipeline.busy(aid):
         return
     q = channel.queue(aid)
+    pend = [v for v in q if v.get("rewrite_note")]
+    if pend:   # the owner asked for script changes while another video was running
+        spawn("rewrite", aid, pend[0]["id"])
+        return
     now = state.now()
     waiting = [v for v in q if v.get("status") in ("making", "stills_review", "stage_review", "ready_for_review", "needs_owner", "approved")
                or (v.get("status") in ("scheduled", "to_post") and (_when(v) or now) > now)]
