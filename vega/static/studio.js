@@ -606,12 +606,15 @@ window.studioKickoff = id => {   // dashboard "Pick your style" card: the style 
 };
 
 // ---- connect an agent's accounts after it was made (from Settings › Channel), e.g. to switch from posting by hand to automatic
-async function connectLater(aid) {
+// back to the Settings popup (agents tab stays picked), once nothing else is open
+const toSettings = () => setTimeout(() => { if (document.querySelector('dialog[open]')) return; togglePop($('#gear'), $('#pop-s'), true); showTab(settingsTab); });
+async function connectLater(aid, fromS) {
+  if (fromS !== undefined) S.clS = fromS;
   onbFront(); S.seo = aid; const box = $('#onb-b'); box.dataset.step = 'connect-later'; box.dataset.aid = aid; $('#onb').hidden = false;
   let d; try { d = await G(chp(aid)); } catch (x) { return say(x.message, 'vega'); }
   if (S.seo !== aid) return;
   const g = S.st.guides || {}, c = d.accounts || {}, plats = d.platforms || [], man = d.settings?.manual_post;
-  let html = `<h2>Connect accounts</h2><p>Connected accounts let Neesmo upload by itself. Only for this agent.</p>`;
+  let html = `<button type="button" id="w-close" aria-label="Close" title="Close">×</button><h2>Connect accounts</h2><p>Connected accounts let Neesmo upload by itself. Only for this agent.</p>`;
   if (plats.includes('youtube')) html += guide({ ...g.youtube, client: d.client, found: d.client_found }, c.youtube);
   if (plats.includes('instagram')) {
     if (g.meta && !(c.instagram && c.facebook)) html += `<div class="guide"><b>${esc(g.meta.title)}</b><ol>${g.meta.steps.map(x => `<li>${lnk(x)}</li>`).join('')}</ol>${helpBtn('instagram')}</div>`;
@@ -621,7 +624,7 @@ async function connectLater(aid) {
   if (man && ready) html += `<div class="guide"><b>Upload by itself from now on?</b><p>This agent is set to "post myself". Switch to automatic uploading now that the accounts are connected.</p><div class="btns"><button type="button" class="main" id="cl-auto">Upload by itself</button></div></div>`;
   box.innerHTML = html + `<p class="err" id="onb-err"></p><div class="btns"><button type="button" id="cl-done">Done</button></div>`;
   wireGuides(box, () => connectLater(aid));
-  $('#cl-done').onclick = () => { S.seo = null; $('#onb').hidden = true; box.dataset.step = ''; delete S.ch[aid]; };
+  $('#cl-done').onclick = $('#w-close').onclick = () => { S.seo = null; $('#onb').hidden = true; box.dataset.step = ''; delete S.ch[aid]; if (S.clS) { S.clS = false; toSettings(); } };
   const au = $('#cl-auto'); if (au) au.onclick = async () => {
     try { await J(chp(aid) + '/settings', { manual_post: false }, 'PUT'); delete S.ch[aid]; say('Done: this agent uploads by itself from now on.', 'vega'); connectLater(aid); }
     catch (x) { $('#onb-err').textContent = x.message; } };
@@ -1149,7 +1152,7 @@ openAgentEditor = i => {
     tog($('#c-man'), !s.manual_post); manNote();
     tog($('#c-drf'), s.draft_approval !== false);
     G(chp(a.id) + '/render').then(r => { $('#c-cine').hidden = !r.cinematic; $('#c-rnd-s').textContent = String(r.text || '').split(';')[0].replace(/\.$/, ''); $('#c-rnd-ok').hidden = !r.render;
-      $('#c-rnd').onclick = () => { $('#ag').close(); renderDialog(a.id); }; }).catch(() => { $('#c-cine').hidden = true; });
+      $('#c-rnd').onclick = () => { $('#ag')._fromS = 0; $('#ag').close(); renderDialog(a.id); $('#rndlg')._fromS = 1; }; }).catch(() => { $('#c-cine').hidden = true; });
     platRows(a.id, d);
     $('#c-warm-row').hidden = d.warmup_left == null;
     $('#c-warm-st').textContent = d.warmup_left > 0 ? `${d.warmup_left} day${d.warmup_left === 1 ? '' : 's'} left.` : '';
@@ -1187,7 +1190,7 @@ function platRows(aid, d) {
   }).join('') + '<p class="c-perr" role="alert"></p>';
   box.onclick = async e => {
     const add = e.target.closest('[data-addp]'), con = e.target.closest('[data-conp]');
-    if (con) { $('#ag').close(); connectLater(aid); }
+    if (con) { $('#ag')._fromS = 0; $('#ag').close(); connectLater(aid, true); }
     if (!add) return;
     add.disabled = true; add.textContent = 'Adding…';
     try { await J(chp(aid) + '/platforms/' + add.dataset.addp, {}); delete S.ch[aid]; platRows(aid, await G(chp(aid))); }
