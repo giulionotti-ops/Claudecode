@@ -877,7 +877,7 @@ window.NeesmoLoader = (function () {
   #dash #d-sheet-b .flab { display: block; margin-top: 14px; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--mut); }
   #dash #d-sheet-b .refs, #dash .dsheet-in .refs { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin-top: 8px; }
   #dash .refs .ref { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: var(--gl); display: grid; place-items: center; font-size: 12px; color: var(--mut); border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); }
-  #dash .refs .ref img { width: 100%; height: 100%; object-fit: cover; }
+  #dash .refs .ref img { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; }
   #dash .refs .ref.up img, #dash .refs .ref.up span { opacity: .35; }
   #dash .refs .ref .spin { display: none; }
   #dash .refs .ref.up .spin { display: block; position: absolute; top: 50%; left: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; background: rgba(0,0,0,.35); box-shadow: 0 0 0 4px rgba(0,0,0,.35); border: 3px solid rgba(255,255,255,.35); border-top-color: #fff; animation: refspin .8s linear infinite; }
@@ -994,12 +994,31 @@ window.NeesmoLoader = (function () {
   /* expanded script / big frame */
   #dash .dsheet { position: absolute; inset: 0; z-index: 8; background: rgba(20,12,8,.45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); display: grid; place-items: center; padding: 18px; }
   #dash .dsheet[hidden] { display: none; }
+  #dash .dsheet.sub { z-index: 9; }   /* a submenu opens above the card; ✕ / Cancel closes only it */
+  #dash .dsheet.iv { background: rgba(8,5,3,.88); padding: 0; }
+  #dash .dsheet.iv .dsheet-in { background: transparent; box-shadow: none; padding: 0; width: 100%; height: 100%; max-height: none; overflow: hidden; border-radius: 0; color: #fff; }
+  #dash .dsheet.iv #d-over-x { position: absolute; float: none; top: calc(env(safe-area-inset-top, 0px) + 12px); right: 12px; margin: 0; }
+  #dash .dsheet.iv #d-over-b { height: 100%; }
+  #dash .iv-track { display: flex; height: 100%; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior: contain; }
+  #dash .iv-track::-webkit-scrollbar { display: none; }
+  #dash .iv-track figure { flex: 0 0 100%; height: 100%; margin: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; scroll-snap-align: center; scroll-snap-stop: always; padding: 56px 14px; box-sizing: border-box; }
+  #dash .dsheet-in .iv-track img { width: auto; height: auto; min-height: 0; max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 14px; }
+  #dash .iv-n { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); transform: translateX(-50%); padding: 5px 12px; border-radius: 999px; background: rgba(0,0,0,.55); font: 700 13px var(--sans); }
+  #dash .iv-a { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(0,0,0,.5); color: #fff; font-size: 26px; line-height: 1; cursor: pointer; }
+  #dash .iv-a.l { left: 12px; } #dash .iv-a.r { right: 12px; } #dash .iv-a[disabled] { opacity: 0; pointer-events: none; }
+  @media (hover: none) { #dash .iv-a { display: none; } }
+  #dash .sk { display: block; border-radius: 10px; height: 14px; margin: 10px 0; background: linear-gradient(90deg, rgba(128,128,128,.13) 25%, rgba(128,128,128,.26) 50%, rgba(128,128,128,.13) 75%); background-size: 300% 100%; animation: skel 1.3s ease-in-out infinite; }
+  #dash .sk-row { display: flex; gap: 8px; margin: 12px 0; } #dash .sk-row .sk { margin: 0; }
+  #dash .sk.pill { width: 92px; height: 38px; border-radius: 999px; } #dash .sk.chip { width: 70px; height: 26px; border-radius: 999px; }
+  #dash .sk.prev { width: min(220px, 60%); aspect-ratio: 9/16; height: auto; border-radius: 16px; margin-top: 12px; }
+  #dash .sk.box { height: 120px; border-radius: 16px; margin-top: 16px; } #dash .sk.w30 { width: 30%; } #dash .sk.w60 { width: 60%; } #dash .sk.w80 { width: 80%; }
+  @keyframes skel { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
   #dash .dsheet-in { position: relative; width: min(760px, 100%); max-height: 100%; overflow: auto; border-radius: 26px; padding: 26px 24px 28px; background: rgba(250,244,237,.97); color: #2B1D14; box-shadow: 0 30px 70px -20px rgba(0,0,0,.6); }
   html.night #dash .dsheet-in { background: rgba(34,26,21,.97); color: #F3E9DF; }
   #dash .dsheet-in h3 { margin: 0 40px 12px 0; font: 900 italic 24px/1.1 "Archivo", var(--sans); }
   #dash .dsheet-in pre { margin: 0; white-space: pre-wrap; word-wrap: break-word; font: 15px/1.6 var(--sans); color: inherit; }
   #dash .dsheet-in img { width: 100%; display: block; border-radius: 16px; }
-  #dash #d-sheet-x { position: sticky; float: right; top: 0; z-index: 20; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,.35); background: rgba(0,0,0,.65); color: #fff; font-size: 18px; line-height: 1; cursor: pointer; margin: -10px -8px 0 0; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+  #dash :is(#d-sheet-x, #d-over-x) { position: sticky; float: right; top: 0; z-index: 20; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,.35); background: rgba(0,0,0,.65); color: #fff; font-size: 18px; line-height: 1; cursor: pointer; margin: -10px -8px 0 0; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
   #dash .dsheet.img .dsheet-in { background: transparent; box-shadow: none; padding: 0; width: min(900px, 100%); } #dash .dsheet.img #d-sheet-x { margin: 10px 10px 0 0; }
 
   /* dashboard B: now card, stats, videos */
@@ -1139,6 +1158,7 @@ window.NeesmoLoader = (function () {
     <button type="button" role="tab" data-go="top" aria-selected="true">Overview</button><button type="button" role="tab" data-go="voice">Voice</button><button type="button" role="tab" data-go="sched">Scheduled</button><button type="button" role="tab" data-go="reqs">Requests<b id="d-tab-n" hidden></b></button></div>
     <button type="button" id="d-chatbtn" aria-label="Open chat" title="Open chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Chat</span></button></div>
   <div class="dsheet" id="d-sheet" hidden><div class="dsheet-in"><button type="button" id="d-sheet-x" aria-label="Close">✕</button><div id="d-sheet-b"></div></div></div>
+  <div class="dsheet sub" id="d-over" hidden><div class="dsheet-in"><button type="button" id="d-over-x" aria-label="Close">✕</button><div id="d-over-b"></div></div></div>
 </div></dialog>
 <dialog id="report" aria-labelledby="r-name"><div class="rp">
   <header><button type="button" id="r-back" aria-label="Back to dashboard" title="Back to dashboard">‹</button><i class="dav" id="r-av" aria-hidden="true">?</i><div><h2 id="r-name">Agent</h2><small id="r-sub"></small></div><button type="button" id="r-gear" aria-label="Agent settings" title="Agent settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button type="button" id="r-close" aria-label="Close">✕</button></header>
@@ -2632,6 +2652,23 @@ function dashRender() {
   if (!keep) $('#d-grid').innerHTML = h;
   else dashKey = '';
 }
+const dSub = (html, cls) => { const el = $('#d-over'); el.className = 'dsheet sub' + (cls ? ' ' + cls : ''); $('#d-over-b').innerHTML = html; el.hidden = false; $('#d-over .dsheet-in').scrollTop = 0; };
+const dSubX = () => { $('#d-over').hidden = true; $('#d-over-b').innerHTML = ''; };
+const dSkel = t => `${dBackBtn()}<h3>${esc(t)}</h3><div aria-busy="true" aria-label="Loading"><div class="sk-row"><i class="sk pill"></i><i class="sk pill"></i><i class="sk pill"></i></div><i class="sk w30"></i><div class="sk-row"><i class="sk chip"></i><i class="sk chip"></i><i class="sk chip"></i><i class="sk chip"></i></div><i class="sk prev"></i><i class="sk box"></i><i class="sk w80"></i><i class="sk w60"></i></div>`;
+function dViewer(big) {   // every picture of that group, one at a time: swipe (or arrows) left / right
+  const grp = big.closest('.gal, .refs, .ims, .pl, .dsheet-in'), list = [...grp.querySelectorAll('[data-big]')].map(x => x.dataset.big);
+  let i = Math.max(0, list.indexOf(big.dataset.big));
+  dSub(`<div class="iv-track">${list.map(u => `<figure><img alt="" src="${esc(u)}"></figure>`).join('')}</div>${list.length > 1 ? `<button type="button" class="iv-a l" aria-label="Previous">‹</button><button type="button" class="iv-a r" aria-label="Next">›</button><div class="iv-n"></div>` : ''}`, 'iv');
+  const tr = $('#d-over .iv-track'), n = $('#d-over .iv-n'), l = $('#d-over .iv-a.l'), r = $('#d-over .iv-a.r');
+  const show = () => { if (n) n.textContent = `${i + 1} / ${list.length}`; if (l) { l.disabled = i === 0; r.disabled = i === list.length - 1; } };
+  tr.scrollLeft = i * tr.clientWidth; show();
+  tr.onscroll = () => { const k = Math.round(tr.scrollLeft / tr.clientWidth); if (k !== i) { i = k; show(); } };
+  const go = d => tr.scrollTo({ left: Math.min(list.length - 1, Math.max(0, i + d)) * tr.clientWidth, behavior: 'smooth' });
+  if (l) { l.onclick = () => go(-1); r.onclick = () => go(1); }
+}
+document.addEventListener('keydown', e => { if ($('#d-over')?.hidden !== false) return;
+  if ($('#d-over').classList.contains('iv') && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); $(`#d-over .iv-a.${e.key === 'ArrowLeft' ? 'l' : 'r'}`)?.click(); }
+  if (e.key === 'Escape') { e.preventDefault(); dSubX(); } }, true);
 const dSheet = (html, img) => { $('#d-sheet').classList.toggle('img', !!img); $('#d-sheet-b').innerHTML = html; $('#d-sheet').hidden = false; $('#d-sheet .dsheet-in').scrollTop = 0; };
 const dAsk = n => {   // one plain question for the owner; the long prompt stays inside
   const cut = x => { const t = String(x || '').replace(/[`*_#>\[\]{}]/g, '').trim().split(/(?<=[.?!])\s|\n/)[0]; return t.length > 90 ? t.slice(0, 89).trimEnd() + '…' : t; };
@@ -2734,7 +2771,7 @@ function dScriptBody(sc) {
 async function dScriptOpen(id, flash, back) {
   dActVid = null;
   dBack = back === undefined ? dScripts : back;
-  const v = dVid(id); dSheet(`${dBackBtn()}<h3>${esc(dTitle(v?.title) || 'Script')}</h3><p class="sec">Loading…</p>`);
+  const v = dVid(id); dSheet(dSkel(dTitle(v?.title) || 'Script'));
   let sc; try { sc = await (await api(`/api/agents/${encodeURIComponent(dashFor)}/scripts/${encodeURIComponent(id)}`)).json(); } catch { return dSheet(`${dBackBtn()}<h3>Script</h3><p class="sec">Could not open this script.</p>`); }
   if (sc.detail) return dSheet(`${dBackBtn()}<h3>Script</h3><p class="sec">${esc(sc.detail)}</p>`);
   const vd = sc.verdict?.decision, trial = !!dashChan?.in_trial;
@@ -2747,7 +2784,7 @@ async function dScriptOpen(id, flash, back) {
 let dScCache = null;
 function dScriptEdit(id) {
   const sc = dScCache; if (!sc) return;
-  dSheet(`<button type="button" class="dback" data-sback="${esc(id)}">‹ Cancel</button><h3>Edit script</h3>
+  dSub(`<h3>Edit script</h3>
     <div class="dask"><label>Ask Neesmo to change it</label><textarea id="e-ask" rows="3" placeholder="e.g. Give Daniel a dog, and end on a cliffhanger"></textarea>
     <p class="dask-n">Neesmo rewrites the script at any step. The blockout and drafts made so far are deleted and open approvals are cancelled; you approve the new script, then it remakes the video.</p>
     <div class="acts"><button type="button" class="go" data-srew="${esc(id)}">Rewrite</button></div><p class="err" id="e-aerr"></p></div>
@@ -2756,14 +2793,14 @@ function dScriptEdit(id) {
     <label>Characters (one per line)</label><textarea id="e-chr" rows="4">${esc(sc.characters.join('\n'))}</textarea>
     <label>Story</label><textarea id="e-sto" rows="6">${esc(sc.story)}</textarea>
     <label>Voice lines</label>${sc.scenes.map((s, i) => `<div class="vo"><b>Scene ${i + 1}</b><textarea class="e-vo" rows="2">${esc(s.voice)}</textarea><textarea class="e-pic" rows="2" placeholder="What we see">${esc(s.picture)}</textarea></div>`).join('')}
-    <div class="acts"><button type="button" class="go" data-ssave="${esc(id)}">Save</button><button type="button" data-sback="${esc(id)}">Cancel</button></div><p class="err" id="e-err"></p>`);
+    <div class="acts"><button type="button" class="go" data-ssave="${esc(id)}">Save</button><button type="button" data-subx>Cancel</button></div><p class="err" id="e-err"></p>`);
 }
 async function dScriptSave(id) {
   const body = { setting: $('#e-set').value, characters: $('#e-chr').value.split('\n'), story: $('#e-sto').value,
-    scenes: [...document.querySelectorAll('#d-sheet-b .vo')].map(el => ({ voice: el.querySelector('.e-vo').value, picture: el.querySelector('.e-pic').value })) };
+    scenes: [...document.querySelectorAll('#d-over-b .vo')].map(el => ({ voice: el.querySelector('.e-vo').value, picture: el.querySelector('.e-pic').value })) };
   try { const r = await api(`/api/agents/${encodeURIComponent(dashFor)}/scripts/${encodeURIComponent(id)}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); if (!r.ok) throw new Error('Could not save'); }
   catch (x) { $('#e-err').textContent = x.message; return; }
-  await dashLoad(dashFor); if (dActVid === id) return dVideo(id, dBack); dScriptOpen(id, 'Saved. Your agent will write the next scripts this way.');
+  dSubX(); await dashLoad(dashFor); if (dActVid === id) return dVideo(id, dBack); dScriptOpen(id, 'Saved. Your agent will write the next scripts this way.');
 }
 async function dScriptRewrite(id, btn) {
   const note = $('#e-ask').value.trim(), err = $('#e-aerr');
@@ -2773,7 +2810,7 @@ async function dScriptRewrite(id, btn) {
     const r = await api(`/api/agents/${encodeURIComponent(dashFor)}/scripts/${encodeURIComponent(id)}/rewrite`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ note }) });
     if (!r.ok) { let m = 'Could not send'; try { m = (await r.json()).detail || m; } catch (_) {} throw new Error(m); }
   } catch (x) { err.textContent = x.message; btn.disabled = false; return; }
-  await dashLoad(dashFor); dVideo(id, dBack);
+  dSubX(); await dashLoad(dashFor); dVideo(id, dBack);
 }
 async function dScriptVerdict(id, decision, note) {
   try { await api(`/api/agents/${encodeURIComponent(dashFor)}/scripts/${encodeURIComponent(id)}/verdict`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ decision, note: note || '' }) }); }
@@ -2796,12 +2833,12 @@ function dPipeline(v) {   // script > blockout > draft > HD: a check, cross or s
   const prev = m ? (m.video ? `<video class="pprev" controls playsinline preload="metadata" src="${esc(m.url)}#t=0.1"></video>` : `<img class="pprev" alt="" src="${esc(m.url)}" data-big="${esc(m.url)}">`)
     : `<div class="th ph pprev"><svg class="phi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2.2"/><circle cx="8.6" cy="8.6" r="2.3"/><path d="M5.2 20.6 14.4 10.4Q15.5 9.3 16.6 10.4L20.6 15V18.6A2 2 0 0 1 18.6 20.6Z"/></svg></div>`;
   const ask = p.waiting ? `<div class="pask" data-pv="${esc(v.id)}"><p>${esc(p.ask)}</p>
-    <div class="acts"><button type="button" class="go" data-pstep="approve">Approve</button><button type="button" data-pstep="reject">Reject</button></div><div class="pnote"></div></div>` : '';
+    <div class="acts"><button type="button" class="go" data-pstep="approve">Approve</button><button type="button" data-pstep="edit">Edit</button></div><div class="pnote"></div></div>` : '';
   return `${ask}<h4>Steps</h4><div class="pl">${chips}</div>${prev}`;
 }
 async function dVideo(id, back) {
   dBack = back === undefined ? null : back;
-  const v0 = dVid(id); dSheet(`${dBackBtn()}<h3>${esc(dTitle(v0?.title) || 'Video')}</h3><p class="sec">Loading…</p>`);
+  const v0 = dVid(id); dSheet(dSkel(dTitle(v0?.title) || 'Video'));
   let v; try { v = await (await api(`/api/agents/${encodeURIComponent(dashFor)}/videos/${encodeURIComponent(id)}/detail`)).json(); } catch { v = null; }
   if (!v || v.detail) return dSheet(`${dBackBtn()}<h3>Video</h3><p class="sec">Could not open this video.</p>`);
   const [l, c] = dLabel(v), live = dLive(v), sc = v.script, up = v.upload || {}, S = v.stats;
@@ -2873,7 +2910,7 @@ $('#dash').addEventListener('click', async e => {
   const cs = t.closest('[data-copyscript]'); if (cs) { const txt = dScriptText[cs.dataset.copyscript] || '';
     try { await navigator.clipboard.writeText(txt); } catch { const ta = document.createElement('textarea'); ta.value = txt; document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
     cs.textContent = 'Copied'; cs.classList.add('ok'); return setTimeout(() => { cs.textContent = 'Copy'; cs.classList.remove('ok'); }, 1500); }
-  const sb = t.closest('[data-sback]'); if (sb) return dScriptOpen(sb.dataset.sback, '', dBackAfterEdit);
+  if (t === $('#d-over') || t.closest('[data-subx]')) return dSubX();
   const op = t.closest('[data-open]'); if (op) { const sched = !!t.closest('.dsheet'); return dVideo(op.dataset.open, sched ? (document.querySelector('#d-tabs [aria-selected=true]')?.dataset.go === 'sched' ? dSched : dScripts) : undefined); }
   const so = t.closest('[data-script]'); if (so) { const fromVid = so.dataset.from === 'video', vb = dBack, vid = so.dataset.script; dBackAfterEdit = fromVid ? () => dVideo(vid, vb) : dScripts; return dScriptOpen(so.dataset.script, '', dBackAfterEdit); }
   const sv = t.closest('[data-sv]'); if (sv) { const id = sv.closest('[data-sid]').dataset.sid; if (sv.dataset.sv === 'approve') return dScriptVerdict(id, 'approve'); return $('#d-scfm').innerHTML = `<div class="cfm"><span>Why? One line helps your agent learn (optional).</span><textarea id="e-note" rows="2"></textarea><button type="button" class="warn" data-sv2="${esc(id)}">Reject script</button></div>`; }
@@ -2889,12 +2926,13 @@ $('#dash').addEventListener('click', async e => {
   const ps = t.closest('[data-pstep]');
   if (ps) {
     const box = ps.closest('.pask'), vid = box.dataset.pv, note = box.querySelector('.pnote');
-    if (ps.dataset.pstep === 'reject' && !note.innerHTML) { note.innerHTML = '<textarea rows="2" placeholder="What should change? (optional)"></textarea><div class="acts"><button type="button" class="warn" data-pstep="reject">Send back</button></div>'; return note.querySelector('textarea').focus(); }
+    if (ps.dataset.pstep === 'edit') { if (!note.innerHTML) note.innerHTML = '<textarea rows="3" placeholder="What should change? e.g. Daniel walks slower, show the city first"></textarea><div class="acts"><button type="button" class="go" data-pstep="reject">Send changes</button></div><p class="err"></p>'; return note.querySelector('textarea').focus(); }
+    if (ps.dataset.pstep === 'reject' && !note.querySelector('textarea')?.value.trim()) { note.querySelector('.err').textContent = 'Write what should change first.'; return note.querySelector('textarea').focus(); }
     box.querySelectorAll('button').forEach(b => b.disabled = true);
     try { await api(`/api/agents/${encodeURIComponent(dashFor)}/videos/${encodeURIComponent(vid)}/step`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ decision: ps.dataset.pstep, note: note.querySelector('textarea')?.value || '' }) }); } catch (x) { box.querySelectorAll('button').forEach(b => b.disabled = false); return; }
     await loadNotes(); await dashLoad(dashFor); return dVideo(vid, dBack);
   }
-  const big = t.closest('[data-big]'); if (big) return dSheet(`<img alt="" src="${esc(big.dataset.big)}">`, true);
+  const big = t.closest('[data-big]'); if (big) return dViewer(big);
   if (t.closest('[data-hf]')) return window.studioHf?.();
   const rq = t.closest('.rq');
   if (rq && t.closest('.bt button')) {
@@ -2911,7 +2949,8 @@ $('#dash').addEventListener('click', async e => {
     if (dSheetMode === 'reqs') { if (dReqs().length) dReqSheet(); else { $('#d-sheet').hidden = true; dSheetMode = ''; } }
   }
 });
-$('#d-sheet-x').onclick = () => { const r = dSheetMode === 'reqs'; $('#d-sheet').hidden = true; dSheetMode = ''; if (r) { dSelTab(D_PAGES[dPgIdx]); dInd(dPgIdx); } };
+$('#d-over-x').onclick = dSubX;
+$('#d-sheet-x').onclick = () => { dSubX(); const r = dSheetMode === 'reqs'; $('#d-sheet').hidden = true; dSheetMode = ''; if (r) { dSelTab(D_PAGES[dPgIdx]); dInd(dPgIdx); } };
 $('#dash').addEventListener('close', () => { dashFor = null; $('#d-sheet').hidden = true; $('#d-grid').innerHTML = ''; });
 $('#dash').addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#d-sheet').hidden) { e.preventDefault(); $('#d-sheet').hidden = true; } });
 $('#d-close').onclick = () => $('#dash').close();
@@ -2943,6 +2982,6 @@ setInterval(() => { if (dashFor && !document.hidden) { dashRender(); } }, 4000);
 setInterval(() => { if (dashFor && !document.hidden && !$('#dash .t-play.on')) dashLoad(dashFor); }, 30000);
 document.querySelectorAll('#d-tabs [role=tab]').forEach(b => b.type = 'button');
 </script>
-<script src="/static/studio.js?v=1218b"></script>
+<script src="/static/studio.js?v=1218c"></script>
 </body>
 </html>

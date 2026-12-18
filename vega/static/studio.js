@@ -885,7 +885,7 @@ window.studioCadenceSave = (id, el) => J(chp(id) + '/settings', { cadence: el._g
 async function refsBox(el, id, vid, onChange) {
   let r; try { r = await G(chp(id) + '/refs' + (vid ? '?video=' + encodeURIComponent(vid) : '')); } catch { el.innerHTML = ''; return; }
   const q = vid ? '?video=' + encodeURIComponent(vid) : '';
-  const th = f => f.kind === 'image' ? `<img alt="" loading="lazy" src="${esc(f.url)}">` : `<span>${f.kind === 'video' ? 'Video' : 'File'}</span>`;
+  const th = f => f.kind === 'image' ? `<img alt="" loading="lazy" src="${esc(f.url)}" data-big="${esc(f.url)}">` : `<span>${f.kind === 'video' ? 'Video' : 'File'}</span>`;
   el.innerHTML = `<div class="refs">${r.files.map(f => `<div class="ref" title="${esc(f.name)}">${th(f)}${r.locked ? '' : `<button type="button" class="x" data-rm="${esc(f.name)}" aria-label="Remove">×</button>`}</div>`).join('')}</div>
     ${r.locked ? '<p class="sec">Locked. The draft is approved.</p>' : `<label class="refadd"><input type="file" multiple hidden>+ Add files</label><p class="rerr err"></p>`}`;
   if (r.locked) return;
