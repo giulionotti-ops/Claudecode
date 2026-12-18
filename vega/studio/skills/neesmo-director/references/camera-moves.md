@@ -1,7 +1,16 @@
 # Camera moves and angles: pick the one that carries the emotion
 
 Every shot names ONE angle and ONE move (or "locked off") from this list, and why it fits the beat.
-Pick from the emotion, never at random. Vary them: no more than two shots in a row with the same move.
+Pick from the emotion, never at random.
+
+**Owner's rule: don't overdo camera motion.**
+- Calm beats (setting up, talking, waiting, exploring): a STATIC shot. Vary the angle instead of moving:
+  eye level, over-the-shoulder, worm's-eye, low/high angle, bird's-eye, POV, close-up, wide - all locked off
+  (a slow, barely-felt drift is the most a calm shot gets).
+- Dynamic moves (dolly in/out, dolly zoom, crane, whip pan, handheld, orbit, tracking, zoom) only for STRONG
+  emotion: dread building, shock, panic, a chase, awe, a big decision.
+- At most about 1 shot in 3 moves; never more than two moving shots in a row, never the same move twice in a row.
+- Check it: `python3 -m studio.camcheck videos/<NNN>` must say ok.
 
 ## Angles (where the camera is)
 | Angle | What it does | Use it for |

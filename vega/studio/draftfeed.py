@@ -1,9 +1,10 @@
 """Everything the AI video model gets for each shot, gathered by a script (owner's rule: blockout made, feed it all).
 
-python3 -m studio.draftfeed videos/NNN [--fps 24]
+python3 -m studio.draftfeed videos/NNN [--fps 24]      (Wan 2.2 VACE films at 16 fps: --fps 16)
 Writes videos/NNN/draft/feed/:
   NN_layout.mp4   the blockout clip of that shot = the control video (camera path, character motion, placement)
   NN_key.png      the look keyframe (stills/NN.png, else a picked reference); never the grey clay frame
+  NN_ref.png      the shot's cast sheets on white (Wan VACE reference image)
   refsheet.jpg    one reference sheet on black: a panel per cast member, prop and location (consistency)
   feed.json       per shot: layout, keyframe, frames, the full prompt (cast looks + camera + action + look), seed
 The producer then runs the model's own runner on it (LTX-2.5: Layout-To-Render IC-LoRA; Wan 2.2 VACE: control
@@ -66,6 +67,57 @@ def refsheet(vdir: Path, cast: list[dict], extra: list[Path], dest: Path) -> Pat
     return dest
 
 
+def castref(vdir: Path, who: list[dict], dest: Path) -> Path | None:
+    """The shot's cast sheets side by side on white = Wan VACE's reference image (who looks how)."""
+    from PIL import Image
+    ims = []
+    for c in who:
+        p = vdir / c["sheet"] if c.get("sheet") else None
+        if p and p.exists():
+            try:
+                ims.append(Image.open(p).convert("RGB"))
+            except OSError:
+                pass
+    if not ims:
+        return None
+    hgt = 768
+    ims = [im.resize((max(1, im.width * hgt // im.height), hgt)) for im in ims[:3]]
+    out = Image.new("RGB", (sum(im.width for im in ims) + 16 * (len(ims) + 1), hgt + 32), "white")
+    x = 16
+    for im in ims:
+        out.paste(im, (x, 16))
+        x += im.width + 16
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    out.save(dest)
+    return dest
+
+
+def negative(aid_dir: Path | None) -> str:
+    """The Negative prompt section of the channel's style-prompt.md (one line, or the paragraph after the heading)."""
+    try:
+        t = (aid_dir / "neesmo" / "style-prompt.md").read_text()
+    except (OSError, TypeError):
+        return ""
+    lines = t.splitlines()
+    for i, ln in enumerate(lines):
+        if "negative" in ln.lower():
+            rest = ln.split(":", 1)[1].strip(" *") if ":" in ln else ""
+            if rest:
+                return rest
+            body = []
+            for x in lines[i + 1:]:
+                if not x.strip():
+                    if body:
+                        break
+                    continue
+                if x.lstrip().startswith("#") or (x.startswith("**") and body):
+                    break
+                body.append(x.strip(" -*"))
+            j = " ".join(body)
+            return j.split(":", 1)[1].strip() if j.lower().startswith("negative:") else j
+    return ""
+
+
 def prompt(sl: dict, shot: dict, who: list[dict], style_look: str) -> str:
     look = sl.get("look") or {}
     look_t = "; ".join(f"{k}: {v}" for k, v in look.items()) if isinstance(look, dict) else str(look)
@@ -98,7 +150,7 @@ def build(vdir: Path, fps: int = 24) -> dict:
     style_look = style.get("look") if isinstance(style.get("look"), str) else ""
     shots = []
     for s in sl.get("shots") or []:
-        sid = f"{int(s['id']):02d}"
+        sid = f"{int(s['id']):02d}" if str(s["id"]).isdigit() else str(s["id"])
         dur = max(0.4, float(s["end"]) - float(s["start"]))
         frames = 8 * math.ceil(dur * fps / 8) + 1               # LTX grid 8k+1 (Wan accepts 4k+1: 8k+1 fits both)
         lay = feed / f"{sid}_layout.mp4"
@@ -110,11 +162,12 @@ def build(vdir: Path, fps: int = 24) -> dict:
         if not key:
             warn.append(f"no look keyframe for shot {sid} (stills/{sid}.png): the model gets layout + prompt + refsheet only")
         who = _who(s, cast)
-        shots.append({"id": sid, "start": s["start"], "dur": round(dur, 2), "frames": frames,
+        ref = castref(vdir, who, feed / f"{sid}_ref.png")
+        shots.append({"ref": str(ref.relative_to(vdir)) if ref else None, "id": sid, "start": s["start"], "dur": round(dur, 2), "frames": frames,
                       "layout": str(lay.relative_to(vdir)), "keyframe": str(key.relative_to(vdir)) if key else None,
                       "cast": [c["name"] for c in who], "prompt": prompt(sl, s, who, style_look),
-                      "seed": 1000 + int(s["id"])})
-    out = {"fps": fps, "refsheet": str(rs.relative_to(vdir)) if rs else None, "shots": shots, "missing": missing, "warn": warn}
+                      "seed": 1000 + len(shots)})
+    out = {"fps": fps, "negative": negative(aid_dir), "refsheet": str(rs.relative_to(vdir)) if rs else None, "shots": shots, "missing": missing, "warn": warn}
     channel.write_json(feed / "feed.json", out)
     return out
 

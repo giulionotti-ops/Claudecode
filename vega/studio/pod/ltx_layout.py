@@ -16,7 +16,7 @@ LORA = f"{M}/loras/ltx-2.5-22b-ic-lora-layout-to-render-1.0.safetensors"
 args = sys.argv[1:]
 H = int(args[args.index("--h") + 1]) if "--h" in args else 1024   # both divisible by 64; vertical short draft
 W = int(args[args.index("--w") + 1]) if "--w" in args else 576
-only = {a for a in args if a.isdigit() and len(a) == 2}
+only = {a for i, a in enumerate(args) if not a.startswith("--") and (i == 0 or args[i - 1] not in ("--h", "--w"))}
 os.makedirs(O, exist_ok=True)
 feed = json.load(open(f"{J}/draft/feed/feed.json"))
 paths = ModelPaths.from_split(

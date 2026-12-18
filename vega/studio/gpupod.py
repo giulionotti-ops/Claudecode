@@ -52,12 +52,16 @@ def _weights(model: str, plan: dict) -> tuple[str, list[str], int]:
         return ("Lightricks/LTX-2.5", ["*.json", "*.md", "vae/*", "latent_upscale_models/*", "model_patches/*",
                                        f"diffusion_models/ltx-2.5-22b-distilled-transformer-{tr}.safetensors",
                                        f"text_encoders/*-{te}.safetensors", "text_encoders/*.json"], 120)
-    if model == "wan-2.2-vace":
-        return ("qqceqqq/Wan2.2-VACE-Fun-A14B", ["*"], 140)
-    if model == "hunyuan-1.5":
-        return ("tencent/HunyuanVideo-1.5", ["*.json", "*.md", "scheduler/*", "vae/*", "upsampler/*",
-                                             "transformer/720p_i2v_distilled/*", "transformer/720p_sr_distilled/*"], 140)
-    return ("Wan-AI/Wan2.2-TI2V-5B", ["*"], 80)
+    # Wan 2.2 VACE, HunyuanVideo 1.5, Wan 2.2 TI2V run in ComfyUI (studio/pod/comfy_run.py): Comfy-Org's split files
+    return _comfy().weights(model)
+
+
+def _comfy():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("comfy_run", Path(__file__).parent / "pod" / "comfy_run.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
 
 
 # ---- RunPod API

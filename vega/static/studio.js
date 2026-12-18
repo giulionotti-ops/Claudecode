@@ -1433,7 +1433,7 @@ async function renderPick(aid, el, done, later) {
     const m = M(mid); let pick = (o.runpod_gpus[mid].find(c => c.recommended) || o.runpod_gpus[mid][0]).name;
     const nv = mid === 'ltx-2.5' ? '<p><small>On RTX 5090 and Blackwell cards Neesmo uses the NVFP4 distilled LTX checkpoint. Larger models run quantised or with CPU offload when the card is tight.</small></p>' : '';
     el.innerHTML = `<h3>RunPod: rent a GPU</h3><small>For ${esc(m.name)}. Click a name to pick; the recommended one is selected. Neesmo turns it on only to film, then deletes it. Billed by the second.</small>
-      <table class="rtab"><thead><tr><th>Option</th><th>GPU</th><th>VRAM</th><th>Price</th></tr></thead><tbody>${o.runpod_gpus[mid].map(c =>
+      <table class="rtab"><thead><tr><th>Option</th><th>GPU</th><th>VRAM</th><th>Price (Secure Cloud)</th></tr></thead><tbody>${o.runpod_gpus[mid].map(c =>
         `<tr><td>${esc(c.tier_label)}</td><td><button type="button" class="nm${c.name === pick ? ' sel' : ''}" data-gpu="${esc(c.name)}">${esc(c.name)}</button></td><td>${c.vram_gb} GB</td><td>${esc(c.price_text)}${c.live ? ' <em>live</em>' : ''}${c.stock && c.stock !== 'high' && c.stock !== 'medium' ? ' <em>' + esc(c.stock === 'low' ? 'low stock' : c.stock) + '</em>' : ''}</td></tr>`).join('')}</tbody></table>${nv}
       <div class="btns"><button type="button" data-back>Back</button><button type="button" class="main" id="rp-go">Use this GPU</button></div>`;
     el.querySelector('[data-back]').onclick = runpod;

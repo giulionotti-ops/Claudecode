@@ -49,7 +49,7 @@ AUDIO = [
 ]
 AUDIO_VRAM = max(a["vram"] for a in AUDIO)   # they run one after another, so the biggest one counts
 
-# RunPod cards for each model: the owner's table (Dec 16 2026). Prices are the table's advertised rates, shown as approximate
+# RunPod cards for each model: the owner's table (Dec 16 2026). Prices are Secure Cloud rates (checked Dec 18 2026), shown as approximate
 # unless the RunPod API (key set) gives live ones. Tiers: budget, recommended (preselected), high-performance.
 _B, _R, _H = "budget", "recommended", "high"
 RUNPOD_GPUS = {
@@ -94,7 +94,9 @@ def live_prices() -> dict:
     out = {}
     for r in rows:
         low = r.get("lowestPrice") or {}
-        pr = r.get("communityPrice") or low.get("uninterruptablePrice") or r.get("securePrice")
+        pr = r.get("securePrice")   # pods run on Secure Cloud (gpupod cloudType SECURE): show what they cost
+        if not pr:
+            continue
         if pr:
             out[r["displayName"]] = {"price": float(pr), "stock": (low.get("stockStatus") or "").lower()}
     _live.update(t=time.time(), data=out)
