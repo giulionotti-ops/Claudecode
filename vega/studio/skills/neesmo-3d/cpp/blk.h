@@ -214,6 +214,13 @@ struct Node;
 struct Grow { Node* m; V3 base; float t0, t1; };
 struct Item { Node* m = nullptr; float x = 0, y = 0, z = 0, a = 0, r = 0, sp = 0, t0 = 0, t1 = 0, k = 0; };
 struct Person { Node *root = nullptr, *head = nullptr, *armL = nullptr, *armR = nullptr, *legL = nullptr, *legR = nullptr, *torso = nullptr; };
+// jointed character (mannequin): every joint is a node you can rotate; rot.x < 0 swings a limb forward
+struct Rig {
+  Node *root = nullptr, *hips = nullptr, *chest = nullptr, *neck = nullptr, *head = nullptr;
+  Node *shL = nullptr, *elL = nullptr, *handL = nullptr, *shR = nullptr, *elR = nullptr, *handR = nullptr;
+  Node *hipL = nullptr, *kneeL = nullptr, *footL = nullptr, *hipR = nullptr, *kneeR = nullptr, *footR = nullptr;
+  float hipY = 0.93f;
+};
 
 struct Node {
   World* w = nullptr;
@@ -228,6 +235,7 @@ struct Node {
   std::map<std::string, Node*> ud;
   std::map<std::string, std::vector<Item>> list;
   std::map<std::string, Person> people;
+  std::map<std::string, Rig> rigs;
   std::map<std::string, float> num;
   M4 local() const {
     M4 T; T.at(0, 3) = pos.x; T.at(1, 3) = pos.y; T.at(2, 3) = pos.z;
@@ -332,6 +340,105 @@ inline void grow(Node* g, float lt) {
     it.m->scl = it.base * e;
   }
 }
+
+// ---------- jointed characters ----------
+// rig(g, pos, look): a 1.78 m mannequin (scaled by look.h) with real joints: neck, shoulders, elbows, wrists, hips,
+// knees, ankles. A nose and a jaw show where the face points; joint balls show the pose. Feet at pos, faces +z
+// (look.ry turns it). Pose it every frame with the helpers below (they reset first, then add up).
+struct Look {
+  const char *top = "#6b7078", *legs = "#44484e", *skin = "#a7aaa5", *joint = "#2f3236", *shoe = "#2a2c2f";
+  float h = 1.78f, ry = 0, wide = 1;   // height in metres, facing (radians), build
+  bool coat = false, pack = false, hood = false, cap = false;
+  const char* packCol = "#3d4a3a";
+};
+inline Rig rig(Node* g, A3 p, Look o = {}) {
+  Rig r; float k = o.h / 1.78f, w = o.wide;
+  r.root = Group(g, p, {0, o.ry, 0}); r.root->scl = {k, k, k};
+  r.hips = Group(r.root, {0, r.hipY, 0});
+  B(r.hips, 0.34f * w, 0.18f, 0.21f, o.legs, {0, 0, 0});
+  r.chest = Group(r.hips, {0, 0.08f, 0});
+  B(r.chest, 0.30f * w, 0.22f, 0.19f, o.top, {0, 0.1f, 0});                 // waist
+  B(r.chest, 0.42f * w, 0.30f, 0.23f, o.top, {0, 0.34f, 0});                // ribcage / shoulders
+  if (o.coat) B(r.chest, 0.44f * w, 0.36f, 0.25f, o.top, {0, -0.12f, 0});  // coat skirt over the hips
+  if (o.pack) B(r.chest, 0.32f, 0.44f, 0.18f, o.packCol, {0, 0.26f, -0.21f});
+  r.neck = Group(r.chest, {0, 0.5f, 0});
+  C(r.neck, 0.05f, 0.06f, 0.1f, o.skin, {0, 0.03f, 0});
+  S(r.neck, 0.05f, o.joint, {0, 0, 0});
+  r.head = Group(r.neck, {0, 0.07f, 0});
+  S(r.head, 0.11f, o.skin, {0, 0.11f, 0}, {0.9f, 1.15f, 1.0f});
+  B(r.head, 0.035f, 0.05f, 0.05f, o.skin, {0, 0.09f, 0.11f});              // nose: shows where he looks
+  B(r.head, 0.13f, 0.04f, 0.09f, o.skin, {0, 0.0f, 0.05f});                // jaw
+  B(r.head, 0.06f, 0.02f, 0.01f, o.joint, {-0.045f, 0.135f, 0.1f}); B(r.head, 0.06f, 0.02f, 0.01f, o.joint, {0.045f, 0.135f, 0.1f});  // brows/eyes
+  if (o.hood) S(r.head, 0.135f, o.top, {0, 0.13f, -0.025f}, {0.95f, 1.1f, 1.0f});
+  if (o.cap) C(r.head, 0.12f, 0.12f, 0.06f, o.top, {0, 0.2f, 0});
+  for (int sd = -1; sd <= 1; sd += 2) {
+    Node* sh = Group(r.chest, {0.23f * w * sd, 0.45f, 0});
+    S(sh, 0.065f, o.joint);
+    B(sh, 0.1f, 0.3f, 0.11f, o.top, {0, -0.15f, 0});
+    Node* el = Group(sh, {0, -0.3f, 0}); S(el, 0.05f, o.joint);
+    B(el, 0.085f, 0.27f, 0.09f, o.top, {0, -0.135f, 0});
+    Node* hd = Group(el, {0, -0.28f, 0}); S(hd, 0.035f, o.joint);
+    B(hd, 0.075f, 0.11f, 0.04f, o.skin, {0, -0.06f, 0});
+    Node* hp = Group(r.hips, {0.1f * w * sd, -0.04f, 0}); S(hp, 0.075f, o.joint);
+    B(hp, 0.15f, 0.42f, 0.16f, o.legs, {0, -0.21f, 0});
+    Node* kn = Group(hp, {0, -0.43f, 0}); S(kn, 0.06f, o.joint);
+    B(kn, 0.12f, 0.42f, 0.13f, o.legs, {0, -0.21f, 0});
+    Node* ft = Group(kn, {0, -0.43f, 0}); S(ft, 0.045f, o.joint);
+    B(ft, 0.11f, 0.07f, 0.26f, o.shoe, {0, -0.01f, 0.06f});
+    if (sd < 0) { r.shL = sh; r.elL = el; r.handL = hd; r.hipL = hp; r.kneeL = kn; r.footL = ft; }
+    else { r.shR = sh; r.elR = el; r.handR = hd; r.hipR = hp; r.kneeR = kn; r.footR = ft; }
+  }
+  return r;
+}
+// pose helpers: call pose(r) first each frame, then any mix of the others
+inline void pose(Rig& r) {
+  for (Node* n : {r.hips, r.chest, r.neck, r.head, r.shL, r.elL, r.handL, r.shR, r.elR, r.handR,
+                  r.hipL, r.kneeL, r.footL, r.hipR, r.kneeR, r.footR}) n->rot = {0, 0, 0};
+  r.hips->pos = {0, r.hipY, 0};
+  r.shL->rot.z = -0.08f; r.shR->rot.z = 0.08f; r.elL->rot.x = r.elR->rot.x = -0.15f;   // relaxed arms
+}
+// walk cycle: t in seconds, pace = steps per second (1.8 walk, 2.8 run), amt 0..1 blends from standing
+inline void walk(Rig& r, float t, float pace = 1.8f, float amt = 1, bool run = false) {
+  float ph = t * pace * PI, s = std::sin(ph), c = std::cos(ph), A = run ? 0.75f : 0.45f;
+  r.hipL->rot.x += -s * A * amt; r.hipR->rot.x += s * A * amt;
+  r.kneeL->rot.x += std::max(0.f, c) * (run ? 1.3f : 0.7f) * amt; r.kneeR->rot.x += std::max(0.f, -c) * (run ? 1.3f : 0.7f) * amt;
+  r.footL->rot.x += -0.2f * s * amt; r.footR->rot.x += 0.2f * s * amt;
+  r.shL->rot.x += s * A * 0.8f * amt; r.shR->rot.x += -s * A * 0.8f * amt;
+  r.elL->rot.x += (run ? -1.2f : -0.3f) * amt; r.elR->rot.x += (run ? -1.2f : -0.3f) * amt;
+  r.hips->pos.y -= std::fabs(c) * (run ? 0.06f : 0.03f) * amt;
+  r.hips->rot.y += s * 0.08f * amt; r.chest->rot.y -= s * 0.12f * amt;
+  if (run) r.chest->rot.x += 0.25f * amt;
+}
+// the Turned: dragging lurch, head lolled, arms half raised
+inline void shamble(Rig& r, float t, float pace = 1.1f, float amt = 1) {
+  walk(r, t, pace, 0.6f * amt);
+  float s = std::sin(t * pace * PI);
+  r.chest->rot.x += 0.35f * amt; r.chest->rot.z += 0.12f * s * amt;
+  r.head->rot.z += 0.35f * amt; r.head->rot.x += -0.2f * amt;
+  r.shL->rot.x += -1.3f * amt; r.shR->rot.x += -0.9f * amt + 0.2f * s * amt;
+  r.elL->rot.x += -0.3f * amt; r.kneeR->rot.x += 0.25f * amt;
+}
+// cough: k 0..1 how hard (hunch + hand to the mouth)
+inline void cough(Rig& r, float k) {
+  r.chest->rot.x += 0.45f * k; r.head->rot.x += 0.25f * k;
+  r.shR->rot.x += -2.0f * k; r.shR->rot.z += -0.35f * k; r.elR->rot.x += -1.9f * k;
+  r.hips->pos.y -= 0.03f * k;
+}
+// crouch: k 0..1 (knees bend, hips drop, back leans)
+inline void crouch(Rig& r, float k) {
+  r.hipL->rot.x += -1.2f * k; r.hipR->rot.x += -1.2f * k; r.kneeL->rot.x += 2.0f * k; r.kneeR->rot.x += 2.0f * k;
+  r.footL->rot.x += -0.8f * k; r.footR->rot.x += -0.8f * k;
+  r.hips->pos.y -= 0.42f * k; r.chest->rot.x += 0.5f * k;
+}
+// reach forward with one arm (side -1 left, +1 right), k 0..1, up = extra raise (radians)
+inline void reach(Rig& r, int side, float k, float up = 0) {
+  Node *sh = side < 0 ? r.shL : r.shR, *el = side < 0 ? r.elL : r.elR;
+  sh->rot.x += (-1.4f - up) * k; el->rot.x += 0.12f * k;
+}
+// turn the head (yaw > 0 looks to his left) and nod (pitch > 0 looks down)
+inline void lookTo(Rig& r, float yaw, float pitch = 0) { r.neck->rot.y += yaw * 0.4f; r.head->rot.y += yaw * 0.6f; r.head->rot.x += pitch; }
+// breathe while standing still
+inline void idle(Rig& r, float t) { r.chest->rot.x += 0.02f * std::sin(t * 1.6f); r.shL->rot.z += -0.02f * std::sin(t * 1.6f); r.shR->rot.z += 0.02f * std::sin(t * 1.6f); }
 
 // ---------- renderer ----------
 struct Light {
