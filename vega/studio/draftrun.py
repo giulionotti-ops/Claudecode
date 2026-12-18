@@ -5,7 +5,7 @@ python3 -m studio.draftrun <aid> videos/NNN [--quality draft|final] [--keep] [id
      (Cloudflare free). No keyframes, ever (owner's rule).
   2. studio.draftfeed        (layout clips, cast refs, prompts, negative) at the model's fps
   3. studio.gpupod up        (Secure Cloud pod, weights downloaded once)
-  4. the model's runner      LTX-2.5: pod/ltx_layout.py (Layout-To-Render IC-LoRA); Wan VACE / Hunyuan / TI2V: pod/comfy_run.py
+  4. the model's runner      LTX-2.5: pod/ltx_layout.py (Layout-To-Render IC-LoRA); Wan VACE / VACE 1.3B / Fun 5B: pod/comfy_run.py
   5. draft/shots/<id>.mp4 -> draft/draft.mp4 + draft/contact.jpg; the pod is deleted (unless --keep)
 Sound is not made here: the producer adds the voice, sound effects and music after (models without native audio).
 """
@@ -17,7 +17,7 @@ from pathlib import Path
 from . import castsheets, channel, draftfeed, gpupod
 
 POD = Path(__file__).parent / "pod"
-FPS = {"wan-2.2-vace": 16}
+FPS = {"wan-2.2-vace": 16, "wan-2.1-vace-1.3b": 16}
 
 
 def _say(aid: str, msg: str) -> None:

@@ -1,16 +1,17 @@
-"""Runs on the RunPod pod: films every shot of the draft feed with ComfyUI (Wan 2.2 VACE, HunyuanVideo 1.5, Wan 2.2 TI2V).
+"""Runs on the RunPod pod: films every shot of the draft feed with ComfyUI (Wan 2.2 VACE, Wan 2.1 VACE 1.3B,
+Wan 2.2 Fun Control 5B). All three follow the blockout (control video) and the cast sheets (reference image).
 
 python3 comfy_run.py --model wan-2.2-vace [--quality draft|final] [--job /workspace/job] [ids...]
 python3 comfy_run.py --model wan-2.2-vace --dry      prints the ComfyUI graph of the first shot (no GPU needed)
 
 Reads <job>/draft/feed/feed.json (made by studio.draftfeed on the server) and writes /workspace/out/<id>.mp4, then
 prints BATCH_DONE. Workflows follow ComfyUI's own templates (Comfy-Org/workflow_templates):
-  wan-2.2-vace  WanVaceToVideo: the blockout clip is the control video (camera, motion, placement), the cast sheet is
-                the reference image (who looks how). High-noise then low-noise 14B model; draft = lightx2v 4-step LoRAs.
-  hunyuan-1.5   text-to-video (no keyframes, owner's rule): follows the prompt only, not the blockout or the sheets.
-  wan-2.2-ti2v  text-to-video the same way (Wan22ImageToVideoLatent without a start image).
-Weights come from Comfy-Org/Wan-2.2 and Comfy-Org/Hunyuan-Video-1.5 (downloaded by studio.gpupod to
-/workspace/models/<model>/split_files/...); this script links them into ComfyUI/models and starts ComfyUI if needed.
+  wan-2.2-vace        WanVaceToVideo: blockout clip = control video (camera, motion, placement), cast sheet =
+                      reference image (who looks how). High-noise then low-noise 14B; draft = lightx2v 4-step LoRAs.
+  wan-2.1-vace-1.3b   the same WanVaceToVideo graph on the light 1.3B model, one sampler (8-12 GB cards).
+  wan-2.2-fun-5b      Wan22FunControlToVideo: control_video = blockout clip, ref_image = cast sheet (16-24 GB cards).
+No keyframes (owner's rule). Weights come from Comfy-Org/Wan-2.2 and Comfy-Org/Wan-2.1 (downloaded by studio.gpupod
+to /workspace/models/<model>/split_files/...); this script links them into ComfyUI/models and starts ComfyUI if needed.
 """
 import argparse
 import json
@@ -29,11 +30,11 @@ OUT = Path("/workspace/out")
 NEG = ("text, watermark, logo, subtitles, extra limbs, warped anatomy, extra fingers, blurry, low detail, static, "
        "overexposed, worst quality, jpeg artifacts, deformed face, morphing, flicker")
 
-# Sizes (portrait). Wan VACE / Hunyuan step 16, TI2V step 32.
-SIZE = {"wan-2.2-vace": {"draft": (480, 832), "final": (720, 1280)},
-        "hunyuan-1.5": {"draft": (480, 848), "final": (720, 1280)},
-        "wan-2.2-ti2v": {"draft": (480, 832), "final": (704, 1280)}}
-FPS = {"wan-2.2-vace": 16, "hunyuan-1.5": 24, "wan-2.2-ti2v": 24}
+# Sizes (portrait, as (h, w)). Wan 2.1 VAE step 16, Wan 2.2 VAE (Fun 5B) step 32.
+SIZE = {"wan-2.2-vace": {"draft": (832, 480), "final": (1280, 720)},
+        "wan-2.1-vace-1.3b": {"draft": (832, 480), "final": (1280, 720)},
+        "wan-2.2-fun-5b": {"draft": (832, 480), "final": (1280, 704)}}
+FPS = {"wan-2.2-vace": 16, "wan-2.1-vace-1.3b": 16, "wan-2.2-fun-5b": 24}
 
 
 def files(model: str, quality: str) -> dict:
@@ -43,31 +44,23 @@ def files(model: str, quality: str) -> dict:
                 "te": "umt5_xxl_fp8_e4m3fn_scaled.safetensors", "vae": "wan_2.1_vae.safetensors",
                 "lora_high": "wan2.2_t2v_lightx2v_4steps_lora_v1.1_high_noise.safetensors",
                 "lora_low": "wan2.2_t2v_lightx2v_4steps_lora_v1.1_low_noise.safetensors"}
-    if model == "hunyuan-1.5":
-        return {"unet": "hunyuanvideo1.5_480p_t2v_cfg_distilled_fp8_scaled.safetensors" if quality == "draft"
-                else "hunyuanvideo1.5_720p_t2v_fp16.safetensors",
-                "te1": "qwen_2.5_vl_7b_fp8_scaled.safetensors", "te2": "byt5_small_glyphxl_fp16.safetensors",
-                "vae": "hunyuanvideo15_vae_fp16.safetensors"}
-    return {"unet": "wan2.2_ti2v_5B_fp16.safetensors", "te": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+    if model == "wan-2.1-vace-1.3b":
+        return {"unet": "wan2.1_vace_1.3B_fp16.safetensors", "te": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+                "vae": "wan_2.1_vae.safetensors"}
+    return {"unet": "wan2.2_fun_control_5B_bf16.safetensors", "te": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
             "vae": "wan2.2_vae.safetensors"}
 
 
 # Hugging Face download patterns (used by studio.gpupod): (repo, patterns, container disk GB)
 def weights(model: str) -> tuple[str, list[str], int]:
+    f = files(model, "draft")
     if model == "wan-2.2-vace":
-        f = files(model, "draft")
         return ("Comfy-Org/Wan-2.2", [f"split_files/diffusion_models/{f['high']}", f"split_files/diffusion_models/{f['low']}",
                                       f"split_files/text_encoders/{f['te']}", f"split_files/vae/{f['vae']}",
                                       f"split_files/loras/{f['lora_high']}", f"split_files/loras/{f['lora_low']}"], 90)
-    if model == "hunyuan-1.5":
-        d, fi = files(model, "draft"), files(model, "final")
-        return ("Comfy-Org/Hunyuan-Video-1.5", [f"split_files/diffusion_models/{d['unet']}",
-                                                f"split_files/diffusion_models/{fi['unet']}",
-                                                f"split_files/text_encoders/{d['te1']}", f"split_files/text_encoders/{d['te2']}",
-                                                f"split_files/vae/{d['vae']}"], 70)
-    f = files(model, "draft")
-    return ("Comfy-Org/Wan-2.2", [f"split_files/diffusion_models/{f['unet']}", f"split_files/text_encoders/{f['te']}",
-                                  f"split_files/vae/{f['vae']}"], 50)
+    repo, disk = ("Comfy-Org/Wan-2.1", 30) if model == "wan-2.1-vace-1.3b" else ("Comfy-Org/Wan-2.2", 40)
+    return (repo, [f"split_files/diffusion_models/{f['unet']}", f"split_files/text_encoders/{f['te']}",
+                   f"split_files/vae/{f['vae']}"], disk)
 
 
 # ---- graphs (ComfyUI API format: {node id: {class_type, inputs}}; a link is [node id, output index])
@@ -112,50 +105,64 @@ def g_vace(shot: dict, f: dict, quality: str, w: int, h: int, neg: str) -> dict:
     return g
 
 
-def g_hunyuan(shot: dict, f: dict, quality: str, w: int, h: int, neg: str) -> dict:
-    distilled = quality == "draft"            # 480p cfg-distilled: cfg 1; 720p full model: cfg 6 (template)
-    return {
-        "1": {"class_type": "UNETLoader", "inputs": {"unet_name": f["unet"], "weight_dtype": "default"}},
-        "2": {"class_type": "DualCLIPLoader", "inputs": {"clip_name1": f["te1"], "clip_name2": f["te2"], "type": "hunyuan_video_15"}},
-        "3": {"class_type": "VAELoader", "inputs": {"vae_name": f["vae"]}},
-        "7": {"class_type": "CLIPTextEncode", "inputs": {"text": shot["prompt"], "clip": ["2", 0]}},
-        "8": {"class_type": "CLIPTextEncode", "inputs": {"text": neg, "clip": ["2", 0]}},
-        "9": {"class_type": "HunyuanVideo15ImageToVideo", "inputs": {   # no start image = text-to-video latent
-            "positive": ["7", 0], "negative": ["8", 0], "vae": ["3", 0], "width": w, "height": h,
-            "length": shot["frames"], "batch_size": 1}},
-        "10": {"class_type": "ModelSamplingSD3", "inputs": {"model": ["1", 0], "shift": 7.0}},
-        "11": {"class_type": "KSampler", "inputs": {"model": ["10", 0], "seed": shot["seed"], "steps": 12 if distilled else 20,
-               "cfg": 1.0 if distilled else 6.0, "sampler_name": "euler", "scheduler": "simple", "positive": ["9", 0],
-               "negative": ["9", 1], "latent_image": ["9", 2], "denoise": 1.0}},
-        "12": {"class_type": "VAEDecodeTiled", "inputs": {"samples": ["11", 0], "vae": ["3", 0], "tile_size": 512,
-               "overlap": 64, "temporal_size": 64, "temporal_overlap": 4}},
-        "13": {"class_type": "SaveImage", "inputs": {"images": ["12", 0], "filename_prefix": f"neesmo/{shot['id']}"}},
-    }
-
-
-def g_ti2v(shot: dict, f: dict, quality: str, w: int, h: int, neg: str) -> dict:
-    return {
+def g_vace13(shot: dict, f: dict, quality: str, w: int, h: int, neg: str) -> dict:
+    """Wan 2.1 VACE 1.3B: one model, one KSampler (template: 20 steps, cfg 6, uni_pc)."""
+    g = {
         "1": {"class_type": "UNETLoader", "inputs": {"unet_name": f["unet"], "weight_dtype": "default"}},
         "2": {"class_type": "CLIPLoader", "inputs": {"clip_name": f["te"], "type": "wan"}},
         "3": {"class_type": "VAELoader", "inputs": {"vae_name": f["vae"]}},
         "5": {"class_type": "CLIPTextEncode", "inputs": {"text": shot["prompt"], "clip": ["2", 0]}},
         "6": {"class_type": "CLIPTextEncode", "inputs": {"text": neg, "clip": ["2", 0]}},
-        "7": {"class_type": "Wan22ImageToVideoLatent", "inputs": {"vae": ["3", 0], "width": w, "height": h,
-              "length": shot["frames"], "batch_size": 1}},   # no start image: text-to-video
-        "8": {"class_type": "ModelSamplingSD3", "inputs": {"model": ["1", 0], "shift": 8.0}},
-        "9": {"class_type": "KSampler", "inputs": {"model": ["8", 0], "seed": shot["seed"], "steps": 12 if quality == "draft" else 20,
-              "cfg": 5.0, "sampler_name": "uni_pc", "scheduler": "simple", "positive": ["5", 0], "negative": ["6", 0],
-              "latent_image": ["7", 0], "denoise": 1.0}},
-        "10": {"class_type": "VAEDecode", "inputs": {"samples": ["9", 0], "vae": ["3", 0]}},
-        "11": {"class_type": "SaveImage", "inputs": {"images": ["10", 0], "filename_prefix": f"neesmo/{shot['id']}"}},
+        "7": {"class_type": "LoadVideo", "inputs": {"file": shot["_layout"]}},
+        "8": {"class_type": "GetVideoComponents", "inputs": {"video": ["7", 0]}},
+        "10": {"class_type": "WanVaceToVideo", "inputs": {
+            "positive": ["5", 0], "negative": ["6", 0], "vae": ["3", 0], "width": w, "height": h,
+            "length": shot["frames"], "batch_size": 1, "strength": 1.0, "control_video": ["8", 0]}},
+        "11": {"class_type": "ModelSamplingSD3", "inputs": {"model": ["1", 0], "shift": 8.0}},
+        "12": {"class_type": "KSampler", "inputs": {"model": ["11", 0], "seed": shot["seed"],
+               "steps": 14 if quality == "draft" else 20, "cfg": 6.0, "sampler_name": "uni_pc", "scheduler": "simple",
+               "positive": ["10", 0], "negative": ["10", 1], "latent_image": ["10", 2], "denoise": 1.0}},
+        "13": {"class_type": "TrimVideoLatent", "inputs": {"samples": ["12", 0], "trim_amount": ["10", 3]}},
+        "14": {"class_type": "VAEDecode", "inputs": {"samples": ["13", 0], "vae": ["3", 0]}},
+        "15": {"class_type": "SaveImage", "inputs": {"images": ["14", 0], "filename_prefix": f"neesmo/{shot['id']}"}},
     }
+    if shot.get("_ref"):
+        g["9"] = {"class_type": "LoadImage", "inputs": {"image": shot["_ref"]}}
+        g["10"]["inputs"]["reference_image"] = ["9", 0]
+    return g
 
 
-GRAPH = {"wan-2.2-vace": g_vace, "hunyuan-1.5": g_hunyuan, "wan-2.2-ti2v": g_ti2v}
+def g_fun5b(shot: dict, f: dict, quality: str, w: int, h: int, neg: str) -> dict:
+    """Wan 2.2 Fun Control 5B: blockout = control_video, cast sheet = ref_image (no trim output)."""
+    g = {
+        "1": {"class_type": "UNETLoader", "inputs": {"unet_name": f["unet"], "weight_dtype": "default"}},
+        "2": {"class_type": "CLIPLoader", "inputs": {"clip_name": f["te"], "type": "wan"}},
+        "3": {"class_type": "VAELoader", "inputs": {"vae_name": f["vae"]}},
+        "5": {"class_type": "CLIPTextEncode", "inputs": {"text": shot["prompt"], "clip": ["2", 0]}},
+        "6": {"class_type": "CLIPTextEncode", "inputs": {"text": neg, "clip": ["2", 0]}},
+        "7": {"class_type": "LoadVideo", "inputs": {"file": shot["_layout"]}},
+        "8": {"class_type": "GetVideoComponents", "inputs": {"video": ["7", 0]}},
+        "10": {"class_type": "Wan22FunControlToVideo", "inputs": {
+            "positive": ["5", 0], "negative": ["6", 0], "vae": ["3", 0], "width": w, "height": h,
+            "length": shot["frames"], "batch_size": 1, "control_video": ["8", 0]}},
+        "11": {"class_type": "ModelSamplingSD3", "inputs": {"model": ["1", 0], "shift": 8.0}},
+        "12": {"class_type": "KSampler", "inputs": {"model": ["11", 0], "seed": shot["seed"],
+               "steps": 12 if quality == "draft" else 20, "cfg": 5.0, "sampler_name": "uni_pc", "scheduler": "simple",
+               "positive": ["10", 0], "negative": ["10", 1], "latent_image": ["10", 2], "denoise": 1.0}},
+        "13": {"class_type": "VAEDecode", "inputs": {"samples": ["12", 0], "vae": ["3", 0]}},
+        "14": {"class_type": "SaveImage", "inputs": {"images": ["13", 0], "filename_prefix": f"neesmo/{shot['id']}"}},
+    }
+    if shot.get("_ref"):
+        g["9"] = {"class_type": "LoadImage", "inputs": {"image": shot["_ref"]}}
+        g["10"]["inputs"]["ref_image"] = ["9", 0]
+    return g
+
+
+GRAPH = {"wan-2.2-vace": g_vace, "wan-2.1-vace-1.3b": g_vace13, "wan-2.2-fun-5b": g_fun5b}
 
 
 def frames_for(model: str, n: int) -> int:
-    """Wan/Hunyuan latents need 4k+1 frames; cap long shots (quality drops past ~5-6 s)."""
+    """Wan latents need 4k+1 frames; cap long shots (quality drops past ~5-6 s)."""
     n = min(n, 121)
     return 4 * ((n - 1 + 3) // 4) + 1
 

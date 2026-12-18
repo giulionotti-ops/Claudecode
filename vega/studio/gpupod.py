@@ -52,7 +52,7 @@ def _weights(model: str, plan: dict) -> tuple[str, list[str], int]:
         return ("Lightricks/LTX-2.5", ["*.json", "*.md", "vae/*", "latent_upscale_models/*", "model_patches/*",
                                        f"diffusion_models/ltx-2.5-22b-distilled-transformer-{tr}.safetensors",
                                        f"text_encoders/*-{te}.safetensors", "text_encoders/*.json"], 120)
-    # Wan 2.2 VACE, HunyuanVideo 1.5, Wan 2.2 TI2V run in ComfyUI (studio/pod/comfy_run.py): Comfy-Org's split files
+    # Wan 2.2 VACE, Wan 2.1 VACE 1.3B, Wan 2.2 Fun Control 5B run in ComfyUI (studio/pod/comfy_run.py): Comfy-Org's split files
     return _comfy().weights(model)
 
 

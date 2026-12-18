@@ -6,7 +6,7 @@
 Model table: the owner's AI video model shortlist (2026-12). VRAM numbers are estimates; low-VRAM runs assume
 quantisation or offloading. Models without native audio get voice, music and SFX from the audio models, run
 after the video when the card cannot hold both at once. Check each checkpoint's licence before use
-(HunyuanVideo has territory limits).
+(the Wan models are Apache 2.0; LTX-2.5 has its own community licence).
 """
 import json
 import os
@@ -29,14 +29,14 @@ MODELS = [
      "clip": "5-20 s", "quality": "Excellent", "refs": "image + text",
      "url": "https://huggingface.co/Lightricks",
      "note": "Makes voice, music and SFX together with the picture."},
-    {"id": "hunyuan-1.5", "pros": "Very high quality on a 24 GB card.", "cons": "No sound. Licence bars EU, UK, South Korea.", "name": "HunyuanVideo 1.5", "tier": "Low VRAM", "min_vram": 14, "rec_vram": 24, "audio": False,
-     "clip": "5-10 s", "quality": "Very high", "refs": "1 image",
-     "url": "https://github.com/Tencent-Hunyuan/HunyuanVideo-1.5",
-     "note": "Check the licence: it is not allowed in some countries (EU, UK, South Korea)."},
-    {"id": "wan-2.2-ti2v", "pros": "Runs on most gaming cards.", "cons": "Lowest quality. 5 s clips. No sound.", "name": "Wan 2.2 TI2V 5B", "tier": "Low VRAM", "min_vram": 8, "rec_vram": 20, "audio": False,
-     "clip": "5 s", "quality": "Good", "refs": "1 start image",
-     "url": "https://github.com/Wan-Video/Wan2.2",
-     "note": "Runs on most gaming cards."},
+    {"id": "wan-2.1-vace-1.3b", "pros": "Follows the blockout and character sheets on an 8-12 GB card.", "cons": "Lower detail. 5 s clips. No sound.", "name": "Wan 2.1 VACE 1.3B", "tier": "Low VRAM", "min_vram": 8, "rec_vram": 12, "audio": False,
+     "clip": "3-5 s", "quality": "Good", "refs": "control video + reference image",
+     "url": "https://huggingface.co/Wan-AI/Wan2.1-VACE-1.3B",
+     "note": "Light VACE: follows the three.js blockout and the cast sheets, like Wan 2.2 VACE but smaller."},
+    {"id": "wan-2.2-fun-5b", "pros": "Follows the blockout and character sheets on a 16-24 GB card.", "cons": "5 s clips. No sound.", "name": "Wan 2.2 Fun Control 5B", "tier": "Low VRAM", "min_vram": 12, "rec_vram": 24, "audio": False,
+     "clip": "5 s", "quality": "Very good", "refs": "control video + reference image",
+     "url": "https://huggingface.co/alibaba-pai/Wan2.2-Fun-5B-Control",
+     "note": "Follows the three.js blockout (control video) and a cast sheet (reference image)."},
 ]
 
 # Models without native sound: voice = the agent's chosen voice (style.json voice: edge-tts / clone / ElevenLabs
@@ -55,8 +55,8 @@ _B, _R, _H = "budget", "recommended", "high"
 RUNPOD_GPUS = {
     "ltx-2.5": [(_B, "RTX A6000", 48, 0.69), (_R, "RTX 5090", 32, 1.39), (_H, "RTX PRO 6000 Blackwell", 96, 2.69)],
     "wan-2.2-vace": [(_B, "RTX A6000", 48, 0.69), (_R, "L40S", 48, 1.09), (_H, "RTX PRO 6000 Blackwell", 96, 2.69)],
-    "hunyuan-1.5": [(_B, "RTX 3090", 24, 0.50), (_R, "RTX 4090", 24, 0.89), (_H, "RTX 5090", 32, 1.39)],
-    "wan-2.2-ti2v": [(_B, "RTX 3090", 24, 0.50), (_R, "RTX 4090", 24, 0.89), (_H, "RTX 5090", 32, 1.39)],
+    "wan-2.2-fun-5b": [(_B, "RTX 3090", 24, 0.50), (_R, "RTX 4090", 24, 0.89), (_H, "RTX 5090", 32, 1.39)],
+    "wan-2.1-vace-1.3b": [(_B, "RTX 3090", 24, 0.50), (_R, "RTX 4090", 24, 0.89), (_H, "RTX 5090", 32, 1.39)],
 }
 TIER_LABEL = {_B: "Budget", _R: "Recommended", _H: "High-performance"}
 _live = {"t": 0.0, "data": {}}
@@ -169,10 +169,10 @@ def suggest(vram: int | None) -> dict:
         return {"model": None, "why": "No graphics card with 8 GB or more: RunPod films it for you.", "mode": "runpod"}
     if vram >= 16:
         m = "wan-2.2-vace"   # owner's pick: Wan 2.2 VACE first (follows the blockout), LTX-2.5 second
-    elif vram >= 14:
-        m = "hunyuan-1.5"
+    elif vram >= 12:
+        m = "wan-2.2-fun-5b"
     else:
-        m = "wan-2.2-ti2v"
+        m = "wan-2.1-vace-1.3b"
     mod = next(x for x in MODELS if x["id"] == m)
     return {"model": m, "mode": "local", "audio_after": not mod["audio"] and vram < mod["rec_vram"] + AUDIO_VRAM,
             "why": f"{mod['name']} fits {vram} GB." + ("" if mod["audio"] else

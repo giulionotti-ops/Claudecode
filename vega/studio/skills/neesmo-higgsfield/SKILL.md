@@ -47,7 +47,7 @@ Every cinematic video goes in this order. Never skip step 1.
 2. **Draft: feed everything.** `python3 -m studio.draftfeed videos/<id>` cuts the blockout clip per shot (the
    control video), each shot's character sheets, the full prompt (camera + fixed cast looks + action + style look) and one
    reference sheet (cast, props, places). Then the model's runner: Wan 2.2 VACE = control video + reference images;
-   LTX-2.5 = `studio/pod/ltx_layout.py` (Layout-To-Render IC-LoRA); Wan VACE / Hunyuan 1.5 / TI2V = `studio/pod/comfy_run.py`
+   LTX-2.5 = `studio/pod/ltx_layout.py` (Layout-To-Render IC-LoRA); Wan 2.2 VACE / Wan 2.1 VACE 1.3B / Wan 2.2 Fun Control 5B = `studio/pod/comfy_run.py` (all follow the blockout + cast sheets)
    (ComfyUI). On RunPod run it all with ONE command: `python3 -m studio.draftrun <aid> videos/<id>` (feed; pod; film; cut;
    pod deleted). NO keyframes, ever (owner's rule): the look comes from the owner's character sheets
    (inspiration/characters/) and scene art (inspiration/); only a missing sheet is made (`studio.castsheets`). Never just the clay frame as a start image. Higgsfield drafts are free: always use draft mode there.

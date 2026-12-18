@@ -42,4 +42,4 @@ Keep the pixel grid locked: no sub-pixel drift, no smoothing between frames. Fir
 
 ### Model route
 
-Nano Banana Pro or GPT Image 2 (stills; keep 6-8 pixel refs, pixel art drifts easily) -> Seedance 2.0. Local: Wan 2.2 TI2V 5B from the first still, then nearest-neighbour downscale + upscale to re-snap pixels.
+Nano Banana Pro or GPT Image 2 (stills; keep 6-8 pixel refs, pixel art drifts easily) -> Seedance 2.0. Local: Wan 2.1 VACE 1.3B (blockout + cast sheets), then nearest-neighbour downscale + upscale to re-snap pixels.
