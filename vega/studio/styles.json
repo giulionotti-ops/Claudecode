@@ -107,7 +107,7 @@
    "id": "sticker-man-low-poly",
    "name": "Sticker Man Low Poly",
    "skill": "neesmo-sticker-man-low-poly",
-   "look": "3D low-poly world (faceted mountains, pines, grass, water, block clouds) with flat cartoon sticker characters, moving camera, game-style HUD, punch captions and a vote at the end so viewers choose the next part.",
+   "look": "3D low-poly world (faceted mountains, pines, grass, water, block clouds) and Polyfork low-poly props and buildings, with flat cartoon sticker characters, moving camera, game-style HUD, punch captions and a vote at the end so viewers choose the next part.",
    "best_for": "interactive story series, choose-what-happens-next reels, creature, fantasy, survival and game-like adventures",
    "preview": "styles/sticker-man-low-poly.webp",
    "formats": [

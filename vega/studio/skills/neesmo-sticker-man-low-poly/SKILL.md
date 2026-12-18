@@ -1,6 +1,6 @@
 ---
 name: neesmo-sticker-man-low-poly
-description: "Sticker Man Low Poly style (was Cel Quest): an adventure reel where viewers vote on what happens next. The world is real 3D low-poly (three.js: faceted mountains and cliffs, pine forests, wind-blown grass, faceted water and cloud sea, block clouds, warm sun and lavender shade) with a moving camera; characters are flat cartoon stickers (thick dark outline, soft shading, drop shadow, NO white border) standing in the 3D world. Game HUD, yellow-word punch captions, battle screen and a vote card for the next part. Drawn fully in code in headless Chromium, no AI images. Use for interactive story series, 'choose what happens next' reels, creature, fantasy, survival and game-like adventures."
+description: "Sticker Man Low Poly style (was Cel Quest): an adventure reel where viewers vote on what happens next. The world is real 3D low-poly (three.js: faceted mountains and cliffs, pine forests, wind-blown grass, faceted water and cloud sea, block clouds, warm sun and lavender shade), plus ready low-poly props and buildings from Polyfork, with a moving camera; characters are flat cartoon stickers (thick dark outline, soft shading, drop shadow, NO white border) standing in the 3D world. Game HUD, yellow-word punch captions, battle screen and a vote card for the next part. Drawn fully in code in headless Chromium, no AI images. Use for interactive story series, 'choose what happens next' reels, creature, fantasy, survival and game-like adventures."
 ---
 
 # Sticker Man Low Poly
@@ -13,6 +13,21 @@ Vertical 1080x1920 reel, 10-20 s per part. Each part ends on a vote (comment 1, 
 - `chars.js` - the cast drawn as SVG (`mira()`, `fizz()`, poses). `sticker()` turns each pose into a canvas texture with a soft drop shadow; characters are `THREE.Sprite` billboards anchored at the feet with a blob shadow on the ground.
 - Render: `node engine3d/render.js <scene.html> <outdir> 30 <seconds> [t1,t2]`, then `engine3d/encode.sh <frames> <out.mp4> [mix.wav]`. `node_modules` links to `../../neesmo-3d/engine/node_modules`.
 - WebGL runs on SwiftShader: keep every 2D canvas on the CPU (`getContext('2d',{willReadFrequently:true})`) or the first render stalls; about 1 s per frame.
+
+## Props and sets (Polyfork)
+Buildings, furniture, boats, rocks and other props come from Polyfork (polyfork.dev): about 1,000 free low-poly GLBs in real metres, CC BY 4.0, no key. Full API in `references/polyfork.md`.
+- Find: `python3 engine3d/polyfork.py search <words>` (id, title, size in m); `thumbs <id>...` saves hero renders to check before picking.
+- Fetch into the video's scene folder: `python3 engine3d/polyfork.py get <id>... --out models`. It writes `models/<id>.glb` and appends the credit lines to `CREDITS.txt`. Put those lines in the video description.
+- Place: never rescale a model (real metres; size the cast to them). Base is y=0. For small props on rocks or decks, set y from a downward raycast on the big pieces (`groundY()` in the demo). Keep `NoToneMapping` (no ACES).
+- Worked demo: `engine3d/scene_props.html` (lighthouse at dusk, Mira and Fizz relight the lamp; frame in `examples/props-lighthouse.jpg`). Its header lists the model ids to fetch. It shows:
+  - the `PLACE` list `[id, x, y|'g', z, rotY]`;
+  - `paperize()`: Lambert flat shading, paper-grain map, faint light cut edges;
+  - the faceted animated sea;
+  - the sweeping lamp beam;
+  - the HUD paper-grain overlay;
+  - the code-drawn cast redrawn every frame (`put()` with `chars.js`).
+- Use Polyfork for man-made things and set dressing; keep the coded terrain, water and sky for big landscapes. Mix both freely.
+- Cast stays the code-drawn sticker cast (`chars.js`) or new code-drawn characters, not AI images.
 
 ## Rules of the look
 - Everything except the characters is 3D low-poly: hard flat facets, no outlines, no textures, warm sunlit faces and cool lavender shade, aerial haze on far ridges.

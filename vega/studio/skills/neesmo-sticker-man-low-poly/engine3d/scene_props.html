@@ -1,0 +1,206 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script src="chars.js"></script>
+<canvas id="stage" width="1080" height="1920"></canvas>
+<script type="module">
+// Polyfork props demo: lighthouse at dusk (Mira and Fizz relight the lamp). Fetch the models first:
+//   python3 polyfork.py get old-lighthouse-48ca6c lighthouse-keeper-s-cottage-4f6d33 rowboat-c42d85 lifebuoy-on-a-post-57421b rope-coil-776dcc lobster-pot-stack-d870f0 anchor-789816 flat-basking-rock-fc313d mooring-buoy-41c141 fishing-net-heap-d0ce10 black-rock-shoreline-tile-6a090c pier-deck-corner-c56248
+// Props: Polyfork low-poly GLBs (real metres, never rescaled, base at y=0). Sea, sky, clouds: coded.
+// Cast: Cloudflare Flux sprite sheets cut into frames, swapped at a low frame rate.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const W=1080,H=1920;
+const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('stage'),antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(1);renderer.setSize(W,H,false);renderer.toneMapping=THREE.NoToneMapping;renderer.autoClear=false;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();
+scene.fog=new THREE.Fog('#d98f8a',40,140);
+const cam=new THREE.PerspectiveCamera(50,W/H,.1,400);
+function mb(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=mb(41);
+const lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t),cl=t=>Math.max(0,Math.min(1,t));
+const step=(t,fps)=>Math.floor(t*fps);
+// ---------- paper texture (fibres + speckle) used on every surface
+const paperTex=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+ g.fillStyle='#fff';g.fillRect(0,0,256,256);const r=mb(9);
+ for(let i=0;i<5000;i++){const v=225+r()*30|0;g.fillStyle=`rgb(${v},${v-2},${v-6})`;g.fillRect(r()*256,r()*256,1+r()*2,1+r()*2)}
+ g.globalAlpha=.25;for(let i=0;i<220;i++){g.strokeStyle=r()<.5?'#d8d0c4':'#fffaf0';g.lineWidth=.6;g.beginPath();const x=r()*256,y=r()*256,a=r()*6.3,l=4+r()*14;g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;return t})();
+const mat=(c,o={})=>new THREE.MeshLambertMaterial({color:c,flatShading:true,map:paperTex,...o});
+// ---------- sky dome (dusk gradient) + paper sun + clouds
+{const c=document.createElement('canvas');c.width=4;c.height=512;const g=c.getContext('2d');const gr=g.createLinearGradient(0,0,0,512);
+ gr.addColorStop(0,'#3b3770');gr.addColorStop(.35,'#7d5a93');gr.addColorStop(.58,'#e0879a');gr.addColorStop(.7,'#ffbd8a');gr.addColorStop(1,'#ffd9a0');
+ g.fillStyle=gr;g.fillRect(0,0,4,512);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+ const s=new THREE.Mesh(new THREE.SphereGeometry(300,24,16,0,Math.PI*2,0,Math.PI/2+.1),new THREE.MeshBasicMaterial({map:t,side:THREE.BackSide,fog:false}));scene.add(s);}
+const sun=new THREE.Mesh(new THREE.CircleGeometry(9,10),new THREE.MeshBasicMaterial({color:'#ffe2a6',fog:false}));sun.position.set(-40,14,-120);sun.lookAt(0,10,0);scene.add(sun);
+function cloud(x,y,z,s,c){const sh=new THREE.Shape();sh.moveTo(-3,0);sh.lineTo(3,0);
+ [[2.2,1.1],[1,1.9],[-.4,1.5],[-1.6,2],[-2.6,.9]].forEach(p=>sh.lineTo(p[0],p[1]));sh.lineTo(-3,0);
+ const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.3,bevelEnabled:false}),new THREE.MeshBasicMaterial({color:c,map:paperTex,fog:false}));
+ m.position.set(x,y,z);m.scale.setScalar(s);m.lookAt(0,y,0);scene.add(m);return m}
+const clouds=[cloud(-30,26,-90,2.4,'#f4a7a8'),cloud(25,32,-100,3,'#e897a6'),cloud(55,18,-80,2,'#ffc0a0'),cloud(-60,16,-70,2.2,'#ffb7a0'),cloud(5,44,-110,2.2,'#b98bb4')];
+// ---------- sea: faceted animated plane
+const SEA=.15;
+const seaGeo=new THREE.PlaneGeometry(260,260,90,90).toNonIndexed();seaGeo.rotateX(-Math.PI/2);
+const seaBase=seaGeo.attributes.position.array.slice();
+const sea=new THREE.Mesh(seaGeo,mat('#3f8aa0',{map:null}));sea.position.y=SEA;sea.receiveShadow=true;scene.add(sea);
+function waves(t){const p=seaGeo.attributes.position.array;for(let i=0;i<p.length;i+=3){const x=seaBase[i],z=seaBase[i+2];
+ p[i+1]=Math.sin(x*.45+t*1.3)*.09+Math.sin(z*.6-t*1.1+x*.2)*.08+Math.sin((x+z)*1.3+t*2.2)*.03}
+ seaGeo.attributes.position.needsUpdate=true;seaGeo.computeVertexNormals()}
+// ---------- light (warm dusk, soft)
+scene.add(new THREE.HemisphereLight('#ffd2b8','#4a5a86',1.25));
+const key=new THREE.DirectionalLight('#ffb27a',1.7);key.position.set(-30,22,-25);key.castShadow=true;
+key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-22,right:22,top:22,bottom:-22,near:1,far:120});key.shadow.bias=-.0006;key.shadow.radius=4;scene.add(key);
+const fill=new THREE.DirectionalLight('#c9b6ff',.45);fill.position.set(20,10,30);scene.add(fill);
+// ---------- Polyfork props
+const loader=new GLTFLoader();
+const glb=id=>new Promise((res,rej)=>loader.load('models/'+id+'.glb',g=>res(g.scene),undefined,rej));
+// [id, x, y(null = sit on ground under it / 0), z, rotY]
+const PLACE=window.PLACE=[
+ ['old-lighthouse-48ca6c',0,0,0,0],
+ ['lighthouse-keeper-s-cottage-4f6d33',-11,0,-6,.7],
+ ['black-rock-shoreline-tile-6a090c',3.2,0,6.2,.3],
+ ['black-rock-shoreline-tile-6a090c',-1.5,0,6.8,-.25],
+ ['flat-basking-rock-fc313d',5.6,0,9.6,.6],
+ ['pier-deck-corner-c56248',6.6,0,3.4,0],
+ ['rowboat-c42d85',9.5,0,7.5,.9],
+ ['mooring-buoy-41c141',-6,0,13,0],
+ ['lifebuoy-on-a-post-57421b',0.3,'g',5.9,-.3],
+ ['rope-coil-776dcc',4.0,'g',6.7,0],
+ ['lobster-pot-stack-d870f0',4.9,'g',5.8,-.5],
+ ['anchor-789816',-2.9,'g',5.9,.6],
+ ['fishing-net-heap-d0ce10',6.8,'g',3.0,.2],
+];
+const ground=[],ray=new THREE.Raycaster();
+function groundY(x,z){ray.set(new THREE.Vector3(x,60,z),new THREE.Vector3(0,-1,0));const h=ray.intersectObjects(ground,true)[0];return h?Math.max(h.point.y,SEA):SEA}
+let lamp=new THREE.Vector3(0,12,0),boat;
+function paperize(o){o.traverse(m=>{if(!m.isMesh)return;m.castShadow=m.receiveShadow=true;
+ const ms=Array.isArray(m.material)?m.material:[m.material];
+ const nm=ms.map(s=>{const n=new THREE.MeshLambertMaterial({color:s.color||0xffffff,map:s.map||paperTex,vertexColors:!!m.geometry.attributes.color,flatShading:true});
+  if(!s.map&&m.geometry.attributes.uv===undefined){n.map=null}return n});
+ m.material=Array.isArray(m.material)?nm:nm[0];
+ // light cut-paper edges
+ const e=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry,35),new THREE.LineBasicMaterial({color:'#fff1dc',transparent:true,opacity:.22}));m.add(e)})}
+// ---------- sprites
+const PAD=24;
+async function loadImg(u){const im=new Image();im.src=u;await im.decode();return im}
+function sticker(im){const c=document.createElement('canvas');c.width=im.width+PAD*2;c.height=im.height+PAD*2;
+ const g=c.getContext('2d');g.shadowColor='rgba(40,18,50,.35)';g.shadowBlur=12;g.shadowOffsetX=-4;g.shadowOffsetY=6;g.drawImage(im,PAD,PAD);return c}
+function texOf(c){const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
+const shTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');const r=g.createRadialGradient(64,64,4,64,64,62);r.addColorStop(0,'rgba(30,16,40,.5)');r.addColorStop(1,'rgba(30,16,40,0)');g.fillStyle=r;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})();
+function blob(w){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,w*.45),new THREE.MeshBasicMaterial({map:shTex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4}));m.rotation.x=-Math.PI/2;m.renderOrder=2;scene.add(m);return m}
+// cast: code-drawn SVG stickers from chars.js (Mira, Fizz), re-drawn each frame into a canvas
+const CV={mira:{x0:-270,y0:-660,w:540,h:700,H:1.2},fizz:{x0:-190,y0:-380,w:380,h:410,H:.62}};
+const cast={};
+// ---------- beam
+const beamGeo=new THREE.ConeGeometry(2.4,34,20,1,true);beamGeo.translate(0,-17,0);beamGeo.rotateX(-Math.PI/2);
+const beamTex=(()=>{const c=document.createElement('canvas');c.width=4;c.height=256;const g=c.getContext('2d');const gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'rgba(255,240,180,0)');gr.addColorStop(.85,'rgba(255,236,170,.55)');gr.addColorStop(1,'rgba(255,248,210,.9)');g.fillStyle=gr;g.fillRect(0,0,4,256);return new THREE.CanvasTexture(c)})();
+const beam=new THREE.Mesh(beamGeo,new THREE.MeshBasicMaterial({map:beamTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,fog:false}));
+const beamPivot=new THREE.Group();beamPivot.add(beam);beam.rotation.x=-.06;scene.add(beamPivot);
+const lampGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');const r=g.createRadialGradient(64,64,2,64,64,62);r.addColorStop(0,'rgba(255,250,220,1)');r.addColorStop(.3,'rgba(255,220,140,.7)');r.addColorStop(1,'rgba(255,200,120,0)');g.fillStyle=r;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})(),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));
+lampGlow.scale.set(5,5,1);scene.add(lampGlow);
+const lampLight=new THREE.PointLight('#ffd590',30,30,1.6);scene.add(lampLight);
+const lantern=new THREE.PointLight('#ffb35a',0,5,1.5);scene.add(lantern);
+const lanternGlow=lampGlow.clone();lanternGlow.material=lampGlow.material.clone();lanternGlow.scale.set(.38,.38,1);scene.add(lanternGlow);
+// ---------- music notes + splash
+const noteTex=(()=>{const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d');g.font='bold 80px serif';g.textAlign='center';g.textBaseline='middle';g.shadowColor='rgba(80,30,80,.4)';g.shadowBlur=6;g.fillStyle='#fff4c8';g.fillText('♪',48,52);return texOf(c)})();
+const notes=[...Array(5)].map(()=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:noteTex,transparent:true,depthWrite:false}));s.scale.set(.35,.35,1);s.renderOrder=6;scene.add(s);return s});
+const drops=[...Array(26)].map(()=>{const m=new THREE.Mesh(new THREE.IcosahedronGeometry(.06+R()*.07,0),mat('#e9fbff',{map:null,emissive:'#5a8a9a'}));m.userData={vx:(R()-.5)*2.6,vy:2.5+R()*2.5,vz:(R()-.5)*1.6};scene.add(m);return m});
+const rings=[...Array(2)].map(()=>{const m=new THREE.Mesh(new THREE.RingGeometry(.4,.52,18),new THREE.MeshBasicMaterial({color:'#e9fbff',transparent:true,depthWrite:false,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;scene.add(m);return m});
+// ---------- HUD: captions + paper grain
+const hud=new THREE.Scene(),hcam=new THREE.OrthographicCamera(0,W,H,0,-1,1);
+const grainTex=paperTex.clone();grainTex.needsUpdate=true;grainTex.repeat.set(W/256*1.4,H/256*1.4);
+const grain=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshBasicMaterial({map:grainTex,blending:THREE.MultiplyBlending,transparent:true,premultipliedAlpha:true}));grain.position.set(W/2,H/2,0);hud.add(grain);
+const vig=(()=>{const c=document.createElement('canvas');c.width=270;c.height=480;const g=c.getContext('2d');const r=g.createRadialGradient(135,240,120,135,240,330);r.addColorStop(0,'rgba(60,30,60,0)');r.addColorStop(1,'rgba(60,30,60,.45)');g.fillStyle=r;g.fillRect(0,0,270,480);
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(W,H),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));m.position.set(W/2,H/2,0);hud.add(m);return m})();
+const capC=document.createElement('canvas');capC.width=W;capC.height=360;const capG=capC.getContext('2d');const capT=texOf(capC);
+const cap=new THREE.Mesh(new THREE.PlaneGeometry(W,360),new THREE.MeshBasicMaterial({map:capT,transparent:true,depthWrite:false}));cap.position.set(W/2,1920-1600,0);hud.add(cap);
+let capKey='';
+function caption(parts,a){const k=JSON.stringify(parts)+a.toFixed(2);if(k===capKey)return;capKey=k;capG.clearRect(0,0,W,360);if(!parts||a<=0){capT.needsUpdate=true;return}
+ capG.globalAlpha=a;capG.font='900 74px "Arial Rounded MT Bold","Nunito","Arial Black",sans-serif';capG.textBaseline='middle';
+ const lines=parts;lines.forEach((ln,li)=>{let w=ln.reduce((s,p)=>s+capG.measureText(p[0]).width,0),x=(W-w)/2,y=110+li*100;
+  ln.forEach(([s,hi])=>{capG.lineJoin='round';capG.lineWidth=16;capG.strokeStyle='#2a1836';capG.strokeText(s,x,y);capG.fillStyle=hi?'#ffd23a':'#fffaf0';capG.fillText(s,x,y);x+=capG.measureText(s).width})});
+ capT.needsUpdate=true}
+// ---------- load
+window.ready=(async()=>{
+ const objs=await Promise.all(PLACE.map(p=>glb(p[0])));
+ const rocksFirst=PLACE.map((p,i)=>[p,objs[i]]);
+ for(const [p,src] of rocksFirst){const o=src.clone();paperize(o);
+  let y=p[2]==='g'?groundY(p[1],p[3]):p[2];o.position.set(p[1],y,p[3]);o.rotation.y=p[4];scene.add(o);o.updateMatrixWorld(true);
+  if(p[0]==='rowboat-c42d85')boat=o; else if(p[2]!=='g'&&p[0]!=='mooring-buoy-41c141')ground.push(o);
+  if(p[0]==='old-lighthouse-48ca6c'){const bb=new THREE.Box3().setFromObject(o);let sx=0,sz=0,n=0,v=new THREE.Vector3();
+   o.traverse(m=>{if(!m.isMesh)return;const a=m.geometry.attributes.position;for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).applyMatrix4(m.matrixWorld);if(v.y>bb.max.y-3.2){sx+=v.x;sz+=v.z;n++}}});
+   lamp.set(sx/n,bb.max.y-2.6,sz/n);window._lh=[bb.min.toArray(),bb.max.toArray(),lamp.toArray()]}}
+ for(const [k,C] of Object.entries(CV)){
+  const c=document.createElement('canvas');c.width=C.w+PAD*2;c.height=C.h+PAD*2;const t=texOf(c);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,color:'#f6e8e0'}));sp.renderOrder=5;scene.add(sp);
+  const u=C.H/(-C.y0);sp.scale.set(c.width*u,c.height*u,1);sp.center.set(.5,(PAD+C.h+C.y0)/c.height);
+  cast[k]={s:sp,c,t,u,b:blob(k=='fizz'?.55:.75)};
+ }
+ window.gy=(x,z)=>groundY(x,z);
+ beamPivot.position.copy(lamp);lampGlow.position.copy(lamp);lampLight.position.copy(lamp);
+})();
+// draw one pose: svg = chars.js call string (feet at 0,0), x,y,z world, flip mirrors
+async function put(k,svg,x,y,z,{bob=0,flip=false,sq=1,vis=true}={}){const C=CV[k],o=cast[k];o.s.visible=vis;o.b.visible=vis;if(!vis)return;
+ const src=`<svg xmlns="http://www.w3.org/2000/svg" width="${C.w}" height="${C.h}" viewBox="${C.x0} ${C.y0} ${C.w} ${C.h}">${defs()}${svg}</svg>`;
+ const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(src);await im.decode();
+ const g=o.c.getContext('2d');g.clearRect(0,0,o.c.width,o.c.height);g.shadowColor='rgba(40,18,50,.35)';g.shadowBlur=14;g.shadowOffsetX=-5;g.shadowOffsetY=7;g.drawImage(im,PAD,PAD);o.t.needsUpdate=true;
+ const w=o.c.width*o.u,h=o.c.height*o.u;o.s.scale.set(w*(flip?-1:1)/sq,h*sq,1);o.s.position.set(x,y+bob,z);
+ o.b.position.set(x,y+.01,z+.02);o.b.scale.setScalar(1-Math.min(.5,bob*1.2))}
+// ---------- story (seconds)
+const KX=2.4,KZ=6.2;   // keeper's spot on the front rocks
+const MX=2.7,MZ=9.3;   // mermaid's spot in the water
+const DUR=19;
+window.DUR=DUR;
+function shotCam(t){
+ if(t<0){ if(t>-1.5){cam.fov=50;cam.position.set(0,60,.1);cam.lookAt(0,0,0)} else {cam.fov=50;cam.position.set(4,6,30);cam.lookAt(1,5,0)} return}
+ if(t<4.5){const u=ease(t/4.5);cam.fov=50;cam.position.set(lerp(9,6.5,u),lerp(4.5,3.6,u),lerp(30,22,u));cam.lookAt(lerp(1.5,2,u),lerp(7.5,5.6,u),0);}
+ else if(t<10){const u=ease((t-4.5)/5.5);cam.fov=40;cam.position.set(lerp(-.6,1.2,u),lerp(1.7,1.6,u),lerp(11.6,11.9,u));cam.lookAt(lerp(-.9,.95,u),1.05,7.1);}
+ else if(t<12.6){const u=ease(cl((t-11.4)/1.1));cam.fov=44;cam.position.set(2.2,lerp(1.5,2.2,u),lerp(11.6,12.6,u));cam.lookAt(lerp(1,lamp.x,u),lerp(1.1,lamp.y,u),lerp(7.1,lamp.z,u));}
+ else {const u=ease((t-12.6)/6.4);cam.fov=50;cam.position.set(lerp(4.2,5.4,u),lerp(2.2,3.4,u),lerp(15,18,u));cam.lookAt(lerp(1.2,1.4,u),lerp(2,4.2,u),lerp(6.5,4.5,u));}
+ cam.updateProjectionMatrix()}
+window.frame=async t=>{
+ waves(t);
+ // beam sweeps (full turn ~6s), glow pulses when facing camera
+ beamPivot.rotation.y=t*1.05+.6;
+ lampLight.intensity=26+Math.sin(t*1.05*2)*4;
+ if(boat){boat.position.y=SEA-.15+Math.sin(t*1.6)*.05;boat.rotation.z=Math.sin(t*1.3)*.05;boat.rotation.x=Math.sin(t*1.1)*.03}
+ clouds.forEach((c,i)=>c.position.x+=0);
+ // ---- lamp: dark until Fizz lights it at 12.0
+ const on=cl((t-12.0)/.5),flick=t>=12&&t<12.5?(step(t,12)%2?1:.3):1;
+ beam.visible=on>0;beam.material.opacity=on;lampGlow.visible=on>0;lampGlow.material.opacity=on*flick;lampLight.intensity*=on*flick;
+ lantern.intensity=0;lanternGlow.visible=false;
+ notes.forEach(n=>n.visible=false);rings.forEach(r=>r.visible=false);
+ const FX=lerp(-3.2,.5,cl((t-3.3)/4.5)),FZ=7.4,fy=groundY(FX,FZ);
+ // sparks fly up from Fizz's flame toward the lamp (11.2-12.2)
+ drops.forEach((d,i)=>{const lt=t-11.2-i*.03;d.visible=lt>0&&lt<1;if(!d.visible)return;const f=ease(cl(lt));
+  d.position.set(lerp(FX,lamp.x,f)+Math.sin(i*7+lt*9)*.3*(1-f),lerp(fy+.8,lamp.y,f*f),lerp(FZ,lamp.z,f));d.material.emissive.set('#ff7a1c');d.material.color.set('#ffd27a');d.scale.setScalar(1.6)});
+ // ---- MIRA + FIZZ walk the rocks, Mira points up, Fizz hops and sends sparks, both cheer
+ const fs=step(t,6),wk=t*7;
+ {const w=cl((t-3.0)/4.5),x=lerp(-2.4,1.4,w),z=7.0,y=groundY(x,z);
+  let svg,o={};
+  if(t<7.5){svg=mira('front',0,0,1,{step:fs%2?1:-1,bob:fs%2?6:0,blink:fs%9==0});o={bob:fs%2?.03:0};}
+  else if(t<10.6){svg=mira('front',0,0,1,{point:t>8.2,worried:t<8.2,blink:step(t,4)%7==0});}
+  else if(t<12.4){svg=mira('back',0,0,1,{});}
+  else {const h=Math.max(0,Math.sin((t-12.4)*6));svg=mira('front',0,0,1,{bob:h*20,blink:h>.9});o={bob:h*.12,sq:h>.2?1.03:.97};}
+  await put('mira',svg,x,y,z,o);}
+ {let svg,o={};
+  if(t<7.8){svg=fizz('front',0,0,1,t,{hop:fs%2?14:0});o={bob:fs%2?.04:0};}
+  else if(t<10.8){svg=fizz('front',0,0,1,t,{blink:step(t,4)%6==0});}
+  else if(t<12.4){const h=Math.abs(Math.sin((t-10.8)*Math.PI*1.9));svg=fizz('back',0,0,1,t,{});o={bob:h*.35,sq:h>.1?1.08:.9};}
+  else {const h=Math.abs(Math.sin((t-12.4)*Math.PI*1.7));svg=fizz('front',0,0,1,t,{});o={bob:h*.25,sq:h>.1?1.05:.95};}
+  await put('fizz',svg,FX,fy,FZ,o);}
+ // ---- captions
+ const CAP=[[.5,4.2,[[["One night, the",0]],[["lighthouse went ",0],["dark.",1]]]],
+  [4.8,9.6,[[["Ships would be ",0],["lost...",1]]]],
+  [10,11.9,[[["Fizz, ",0],["now!",1]]]],
+  [12.6,18.8,[[["The light",0]],[["shines ",0],["again.",1]]]]];
+ const c=CAP.find(c=>t>=c[0]&&t<c[1]);caption(c?c[2]:null,c?Math.min(1,(t-c[0])*4,(c[1]-t)*4):0);
+ shotCam(t);
+ // fade from/to black at shot edges
+ renderer.clear();renderer.render(scene,cam);renderer.clearDepth();
+ const fadeIn=t<0?1:Math.min(1,t/.5,(DUR-t)/.6);vig.material.opacity=1;cap.visible=t>=0;
+ grain.material.color.setScalar(fadeIn);
+ renderer.render(hud,hcam);
+};
+</script></body></html>
