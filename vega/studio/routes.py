@@ -1693,6 +1693,8 @@ def _review_sync(aid: str, v: dict) -> None:
     details = "\n".join(x for x in (v.get("summary"), f"Title: {v.get('title')}", v.get("description"),
                                     f"Pinned comment: {v['pinned']}" if v.get("pinned") else None,
                                     "Trial week: every video waits for your OK." if trial else None) if x)
+    import notes
+    notes.cancel_video(aid, v["id"])   # one open ask per video: older asks for it are stale
     asyncio.run_coroutine_threadsafe(_notify(
         title, v.get("title") or f"Video {v['id']}", kind="review", status="pending", agent=aid, agent_name=a["name"],
         details=details[:4000], studio={"agent": aid, "video": v["id"]},

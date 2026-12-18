@@ -47,7 +47,7 @@ the script after the film script or shot list changes.
   Never render the full video in the stills phase.
 - Something in a shot the owner gave no image of and the director found no reference for? Search Pinterest before
   building it: add it to `refs_wanted.json` and run `python3 -m studio.refplan videos/<NNN>`, then add the small details an
-  artist would (wear, dirt, clutter, set dressing, light). Museums (`studio.artrefs`) only if Pinterest has nothing.
+  artist would (wear, dirt, clutter, set dressing, light).
   References only: never copy them into the video.
 - `video-director` - its build contract (time is the only input) and, before you finish, its QA script:
   `python3 -I <video-director skill>/scripts/qa_video.py video.mp4 --out qa` - fix every FAIL, explain or fix

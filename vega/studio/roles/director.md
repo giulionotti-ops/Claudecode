@@ -27,8 +27,11 @@ will build, shot by shot, as precisely as a Hollywood shooting script. The produ
    produced as written, and the marketer learns from the owner's feedback (`neesmo/feedback.md`) for next time.
    Take the script as given and make the best shot list you can from it; lift it with the shot list, not by
    rewriting the words. (You may jot a short `script_review.json` for your own notes, but it does not gate anything.)
-2. **Pinterest references for what the owner did not give** (free, the owner's Pinterest login). First list what
-   the viewer will see: every location, set, prop, creature, vehicle and costume. Anything the owner gave an image of
+2. **Pinterest references for what the owner did not give** (free, the owner's Pinterest login). Owner's rule: every
+   reference must match THIS script. Go through the script line by line and list what it names and the viewer will
+   see: every real place by its name (city, country, landmark, street, era: "1990s Detroit street", "Pripyat
+   apartment block"), every location, set, prop, creature, vehicle and costume, in the script's own words. No
+   generic mood searches. Anything the owner gave an image of
    (`inspiration/`, the character/prop/environment sheets) follows the owner's image, no search. For each thing left,
    write them in `videos/<NNN>/refs_wanted.json` (`["abandoned woodland cabin interior", {"thing": "rusty survival
    canteen", "style": "prop design"}]`: the THING, never the video title) and run one command:
@@ -39,8 +42,8 @@ will build, shot by shot, as precisely as a Hollywood shooting script. The produ
    set dressing, plants growing through things, how light falls, scale cues, small story props. Write them into
    the shots with the sheet number (`"refs": "cabin sheet 03 + 07: sagging porch, tarp on the broken window, cans
    on the sill"`). References only: never copy a pin's layout, characters or pixels into the video, never post them.
-   Pinterest not connected or no pins? Then `python3 -m studio.artrefs videos/<NNN> "<thing>"` (museum archives),
-   and only keep sheets that actually show the thing.
+   Use Pinterest only. Not connected or no pins? Tell the owner in one line and work from the script; delete any
+   sheet that does not show the thing.
 3. **Film script first** (`film_script.md`, format in the `neesmo-director` skill's `references/film-script.md`):
    the owner's bar is a shooting script a VFX team could build from - "The Thing in the Woods" level. Start from
    the owner's standing brief at the top of that file (you are the writer making the VFX artist build exactly

@@ -1102,8 +1102,12 @@ def video_detail(aid: str, vid: str):
                 d = {}
             out["upload"] = {k: d.get(k) for k in ("title", "description", "tags", "pinned", "hook") if d.get(k)}
         rd = f.parent / "refs"
-        if rd.is_dir():
-            out["refs"] = [str(p.relative_to(root)) for p in sorted(rd.rglob("*")) if p.is_file() and p.suffix.lower() in dash.IMG][:12]
+        if rd.is_dir():   # Pinterest finds only, one picture per thing searched, at most 6 (two short rows)
+            dirs = sorted((d for d in rd.iterdir() if d.is_dir() and d.name.startswith("pinterest-")), key=lambda d: -d.stat().st_mtime)
+            dirs = [d for d in dirs if not any(o != d and d.name.startswith(o.name + "-") for o in dirs)]   # skip "<thing> <style>" twins
+            pics = [sorted(p for p in d.iterdir() if p.suffix.lower() in dash.IMG and p.stem != "sheet") for d in dirs]
+            pick = [ps[i] for i in range(3) for ps in pics if len(ps) > i]
+            out["refs"] = [str(p.relative_to(root)) for p in pick[:6]]
     return out
 
 

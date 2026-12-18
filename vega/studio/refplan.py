@@ -3,7 +3,7 @@
 
 refs_wanted.json: ["abandoned cabin interior", {"thing": "moss-covered house", "style": "dark fantasy painting"}, ...]
 python3 -m studio.refplan videos/NNN [--style "post-apocalyptic illustration"] [--n 12]
-Each thing gets two searches: "<thing> concept art" and "<thing> <style>". Already fetched ones are skipped.
+Each thing gets two searches: "<thing>" and "<thing> <style>". Already fetched ones are skipped.
 Writes refs_plan.md (thing -> sheet paths) for the director and producer.
 """
 import json
@@ -29,7 +29,7 @@ def wanted(vdir: Path) -> list[dict]:
 
 def queries(item: dict, style: str) -> list[str]:
     st = item.get("style") or style
-    qs = [f"{item['thing']} concept art"]
+    qs = [item["thing"]]   # the script's own words first (a named city or object as it really looks)
     if st:
         qs.append(f"{item['thing']} {st}")
     return qs

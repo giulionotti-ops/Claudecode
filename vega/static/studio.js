@@ -891,9 +891,17 @@ async function refsBox(el, id, vid, onChange) {
   if (r.locked) return;
   const err = el.querySelector('.rerr'), done = () => { refsBox(el, id, vid, onChange); onChange?.(); };
   el.querySelector('input').onchange = async e => {
-    const fs = [...e.target.files]; err.textContent = fs.length ? 'Uploading…' : '';
-    for (const f of fs) { const fd = new FormData(); fd.append('file', f); try { await J(chp(id) + '/refs' + q, fd); } catch (x) { err.textContent = x.message; return; } }
-    done(); };
+    const fs = [...e.target.files], grid = el.querySelector('.refs'); err.textContent = '';
+    const tiles = fs.map(f => {   // faded preview + live spinner while each file uploads
+      const t = document.createElement('div'); t.className = 'ref up'; t.title = f.name;
+      const u = f.type.startsWith('image/') ? URL.createObjectURL(f) : '';
+      t.innerHTML = (u ? `<img alt="" src="${u}">` : `<span>${f.type.startsWith('video/') ? 'Video' : 'File'}</span>`) + '<i class="spin"></i>';
+      grid.appendChild(t); return [t, u]; });
+    for (const [i, f] of fs.entries()) { const fd = new FormData(); fd.append('file', f);
+      try { await J(chp(id) + '/refs' + q, fd); tiles[i][0].classList.remove('up'); }
+      catch (x) { err.textContent = x.message; tiles.slice(i).forEach(([t]) => t.remove()); break; } }
+    tiles.forEach(([, u]) => u && URL.revokeObjectURL(u));
+    if (!err.textContent) done(); };
   el.querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => { try { await J(chp(id) + '/refs/' + encodeURIComponent(b.dataset.rm) + q, null, 'DELETE'); } catch (x) { err.textContent = x.message; return; } done(); });
 }
 window.studioRefs = refsBox;

@@ -22,7 +22,7 @@ not this engine.
 - `cpp/blk.h`: the **C++ blockout engine** (grey box only, no GPU, no browser, every CPU core). Same shot helpers as
   a three.js blockout (B S C P I T, person, CAM, mossOn), so write `blockout/scene.cpp` instead of scene.html and run
   `python3 -m studio.cppblockout videos/NNN --frame 9:16` -> `draft/blockout.mp4`. About 4x faster than the browser
-  render; use it for blockouts. See `cpp/README.md`.
+  render. **Blockouts are always C++ (owner's rule): never a three.js blockout.** See `cpp/README.md`.
 
 ## Contract (the renderer needs it)
 - `window.DUR` (seconds), `window.READY` (a Promise), `window.seek(t)` draws the frame at `t`, synchronously.

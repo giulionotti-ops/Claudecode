@@ -878,6 +878,10 @@ window.NeesmoLoader = (function () {
   #dash #d-sheet-b .refs, #dash .dsheet-in .refs { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin-top: 8px; }
   #dash .refs .ref { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: var(--gl); display: grid; place-items: center; font-size: 12px; color: var(--mut); border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); }
   #dash .refs .ref img { width: 100%; height: 100%; object-fit: cover; }
+  #dash .refs .ref.up img, #dash .refs .ref.up span { opacity: .35; }
+  #dash .refs .ref .spin { display: none; }
+  #dash .refs .ref.up .spin { display: block; position: absolute; top: 50%; left: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; background: rgba(0,0,0,.35); box-shadow: 0 0 0 4px rgba(0,0,0,.35); border: 3px solid rgba(255,255,255,.35); border-top-color: #fff; animation: refspin .8s linear infinite; }
+  @keyframes refspin { to { transform: rotate(360deg); } }
   #dash .refs .ref .x { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; border-radius: 50%; border: 0; background: rgba(0,0,0,.7); color: #fff; font-size: 16px; line-height: 1; cursor: pointer; padding: 0; }
   #dash .refadd { display: inline-block; margin-top: 8px; padding: 9px 16px; border-radius: 999px; border: 1px dashed color-mix(in srgb, var(--ink) 35%, transparent); font-size: 14px; font-weight: 600; cursor: pointer; color: var(--ink); }
   #dash .refadd:hover { border-color: #14E2A1; }
@@ -2939,6 +2943,6 @@ setInterval(() => { if (dashFor && !document.hidden) { dashRender(); } }, 4000);
 setInterval(() => { if (dashFor && !document.hidden && !$('#dash .t-play.on')) dashLoad(dashFor); }, 30000);
 document.querySelectorAll('#d-tabs [role=tab]').forEach(b => b.type = 'button');
 </script>
-<script src="/static/studio.js?v=1218a"></script>
+<script src="/static/studio.js?v=1218b"></script>
 </body>
 </html>

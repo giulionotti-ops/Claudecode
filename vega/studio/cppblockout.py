@@ -22,7 +22,7 @@ def run(vdir: Path, frame: str = "9:16", fps: int = 16, out: str = "draft/blocko
         return {"ok": False, "error": f"missing {src}"}
     exe = vdir / "blockout" / ".scene"
     t0 = time.time()
-    b = subprocess.run(["g++", "-O3", "-march=native", "-std=c++17", "-pthread", f"-I{ENGINE}", str(src), "-o", str(exe)],
+    b = subprocess.run(["nice", "-n", "15", "g++", "-O3", "-march=native", "-std=c++17", "-pthread", f"-I{ENGINE}", str(src), "-o", str(exe)],
                        capture_output=True, text=True)
     if b.returncode:
         return {"ok": False, "error": "compile failed", "log": b.stderr[-3000:]}
@@ -30,7 +30,7 @@ def run(vdir: Path, frame: str = "9:16", fps: int = 16, out: str = "draft/blocko
     w, h = SIZE.get(frame, SIZE["9:16"])
     dest = vdir / out
     dest.parent.mkdir(parents=True, exist_ok=True)
-    cmd = [str(exe.resolve()), "--w", str(w), "--h", str(h), "--fps", str(fps), "--timeline", "timeline.json", "--out", str(dest.resolve())]
+    cmd = ["nice", "-n", "15", str(exe.resolve()), "--w", str(w), "--h", str(h), "--fps", str(fps), "--timeline", "timeline.json", "--out", str(dest.resolve())]
     if stills:
         cmd += ["--stills", stills]
     t1 = time.time()

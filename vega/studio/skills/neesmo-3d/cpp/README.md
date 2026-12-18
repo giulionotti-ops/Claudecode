@@ -3,7 +3,7 @@
 `blk.h` is one header: a software rasterizer for grey-box blockouts (the control video the AI video model follows).
 No GPU, no browser, no libraries: g++ and ffmpeg only.
 
-- Same look as the three.js blockout: hemisphere + key light, linear fog, flat grey shapes, alpha haze, billboards,
+- The only blockout engine (owner's rule: no three.js blockouts). Look: hemisphere + key light, linear fog, flat grey shapes, alpha haze, billboards,
   2x2 supersampling, split-screen viewports. Captions/subtitles are burned from `timeline.json` by ffmpeg (libass).
 - Same helpers, so a scene ports line by line: `B` box, `S` sphere, `C` cylinder, `P` plane, `I` icosahedron,
   `T` torus, `Group`, `CAM(p0,p1,l0,l1,fov,up)`, `mossOn`/`grow`, `rng()` (seeded 7 + id*31 per shot, like the JS).

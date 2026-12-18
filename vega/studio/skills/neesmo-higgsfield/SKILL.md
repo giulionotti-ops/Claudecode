@@ -39,7 +39,7 @@ If none is set up, tell the owner in one line and offer the closest free built-i
 
 Every cinematic video goes in this order. Never skip step 1.
 
-1. **Storytelling blockout in three.js = the consistency guide.** Grey-box every shot with the `neesmo-3d` engine.
+1. **Storytelling blockout in C++ = the consistency guide.** Grey-box every shot with the `neesmo-3d` C++ blockout engine (`cpp/blk.h`, `python3 -m studio.cppblockout`), never three.js.
    Main goal: consistency, character motion and camera. The same proxy per character in every shot (size, colour,
    silhouette), the real motion paths and timing, the exact angle and move from the shot list (`camera-moves.md`:
    dolly in, crane, pan, zoom, worm's-eye, OTS, POV...). Placeholder props and sets too. Render
