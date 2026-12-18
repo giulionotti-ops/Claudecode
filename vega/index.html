@@ -2933,6 +2933,7 @@ $('#dash').addEventListener('click', async e => {
     if (ps.dataset.pstep === 'reject' && !note.querySelector('textarea')?.value.trim()) { note.querySelector('.err').textContent = 'Write what should change first.'; return note.querySelector('textarea').focus(); }
     box.querySelectorAll('button').forEach(b => b.disabled = true);
     try { await api(`/api/agents/${encodeURIComponent(dashFor)}/videos/${encodeURIComponent(vid)}/step`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ decision: ps.dataset.pstep, note: note.querySelector('textarea')?.value || '' }) }); } catch (x) { box.querySelectorAll('button').forEach(b => b.disabled = false); return; }
+    loadAgents();   // the home card's working glow starts now, not at the next 15 s poll
     await loadNotes(); await dashLoad(dashFor); return dVideo(vid, dBack);
   }
   const big = t.closest('[data-big]'); if (big) return dViewer(big);
@@ -2954,7 +2955,7 @@ $('#dash').addEventListener('click', async e => {
 });
 $('#d-over-x').onclick = dSubX;
 $('#d-sheet-x').onclick = () => { dSubX(); const r = dSheetMode === 'reqs'; $('#d-sheet').hidden = true; dSheetMode = ''; if (r) { dSelTab(D_PAGES[dPgIdx]); dInd(dPgIdx); } };
-$('#dash').addEventListener('close', () => { dashFor = null; $('#d-sheet').hidden = true; $('#d-grid').innerHTML = ''; });
+$('#dash').addEventListener('close', () => { loadAgents(); dashFor = null; $('#d-sheet').hidden = true; $('#d-grid').innerHTML = ''; });
 $('#dash').addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#d-sheet').hidden) { e.preventDefault(); $('#d-sheet').hidden = true; } });
 $('#d-close').onclick = () => $('#dash').close();
 $('#d-chan').onclick = async () => {   // this channel agent's settings: Channel tab (accounts, posting)
