@@ -824,6 +824,8 @@ def _video_extra(aid: str, a: dict, vids: list[dict]) -> list[dict]:
     for v in vids:
         v = dict(v)
         qi = q.get(v["id"], {})
+        if qi.get("status"):
+            v["status"] = qi["status"]   # live from the queue: the project list is cached 30 s, the status must not lag
         v["publish_at"] = qi.get("publish_at") or ""
         v["platforms"] = sorted((qi.get("platform_ids") or {}).keys())
         v["stats"] = {k: (rows.get(v["id"]) or {}).get(k) for k in ("views", "likes", "comments", "shares", "subs")} if rows.get(v["id"]) else None

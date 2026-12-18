@@ -558,6 +558,18 @@ def _need(vdir: Path, rel: str) -> bool:
     return stage.playable(vdir / rel)
 
 
+def _snapshot(vdir: Path, st: str) -> Path:
+    """Copy what the owner just reviewed (the stage video + the blockout source) to <stage>_history/<n>/."""
+    import shutil
+    hist = vdir / "draft" / f"{st}_history"
+    dest = hist / f"{len([d for d in hist.iterdir() if d.is_dir()]) + 1 if hist.is_dir() else 1:02d}"
+    dest.mkdir(parents=True, exist_ok=True)
+    for f in [vdir / STAGE_MEDIA[st]] + ([vdir / "blockout" / x for x in ("scene.cpp", "timeline.json")] if st == "blockout" else []):
+        if f.exists():
+            shutil.copy2(f, dest / f.name)
+    return dest
+
+
 def run_stage(aid: str, vid: str, st: str, note: str = "") -> dict:
     """Do exactly one stage, only when the owner unlocked it (stage.json). Then wait for the owner again."""
     vdir = channel.paths(aid)["videos"] / vid
@@ -596,6 +608,13 @@ def run_stage(aid: str, vid: str, st: str, note: str = "") -> dict:
     else:
         text = BLOCKOUT_STAGE.format(v=rel)
     media = STAGE_MEDIA[st]
+    if note:   # a redo: keep the version the owner saw, so "go back" always works, and change only what they named
+        snap = _snapshot(vdir, st)
+        n += (f"\nEDIT RULE (owner): this is a change to the {stage.LABEL[st]} they already saw, not a new one. Change ONLY "
+              f"what the note names; every other shot, camera, cut and timing stays exactly as it is (edit the existing "
+              f"files, never rebuild from scratch). The result always goes to {media} (the file the owner reviews). "
+              f"The versions they saw before are in {snap.parent.relative_to(vdir)}/ (newest last): if they ask for a "
+              f"previous version, copy that folder's files back into place, do not make a new file beside them.")
     extra = text + "\n" + _render_note(aid) + n
     _role(aid, vid, vdir, "producer", extra)
     if not _need(vdir, media):
