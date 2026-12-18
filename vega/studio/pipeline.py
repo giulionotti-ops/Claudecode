@@ -424,7 +424,7 @@ STILLS_PHASE = ("STILLS PHASE (Golden Blender): build the scene and render ONLY 
                 "image for this video, run the critic step first (CRITIC.md, at most 3 rounds). Look at the sheet "
                 "yourself. Do NOT render the full video: the owner approves the stills first.")
 DRAFT_PHASE = ("DRAFT PHASE (cinematic studio, neesmo-higgsfield SKILL.md > Cinematic pipeline): 1) storytelling "
-               "blockout in three.js (grey-box Three.js shots rendered with the neesmo-3d engine: simple shapes, camera moves, timing, no textures) -> {v}/draft/blockout.mp4; 2) a cheap DRAFT "
+               "blockout (grey-box shots with the neesmo-3d C++ blockout engine: {v}/blockout/scene.cpp + timeline.json, rendered by python3 -m studio.cppblockout {v} --frame <the channel frame>; three.js scene.html only as a fallback; simple shapes, camera moves, timing, no textures) -> {v}/draft/blockout.mp4; 2) a cheap DRAFT "
                "of every shot from the blockout (Higgsfield draft mode is free; local or RunPod: low resolution, few steps) "
                "-> {v}/draft/draft.mp4; 3) a contact sheet of the key frames -> {v}/draft/draft_sheet.jpg. Look at it yourself. "
                "Do NOT upscale or make the final: the owner approves the draft first.")
@@ -519,8 +519,10 @@ def stills(aid: str, vid: str, answer: str, note: str = "") -> dict:
     return _finish(aid, vid, vdir, verdict)
 
 
-BLOCKOUT_STAGE = ("BLOCKOUT STAGE (the owner approved the script): build the storytelling blockout in three.js "
-                  "(grey-box shots with the neesmo-3d engine: simple shapes, camera moves, timing, no textures) and render it "
+BLOCKOUT_STAGE = ("BLOCKOUT STAGE (the owner approved the script): build the storytelling blockout with the neesmo-3d C++ "
+                  "blockout engine ({v}/blockout/scene.cpp + timeline.json, render: python3 -m studio.cppblockout {v} "
+                  "--frame <the channel frame>; see neesmo-3d cpp/README.md; three.js only as a fallback): grey-box shots, "
+                  "simple shapes, camera moves, timing, no textures. Render it "
                   "to ONE playable mp4 {v}/draft/blockout.mp4 (h264, yuv420p). Keep the script and shotlist as they are. "
                   "Do NOT make the draft or the final: the owner approves the blockout first.")
 DRAFT_STAGE = ("DRAFT STAGE (the owner approved the previous step): render the SAME video (same script, shots, timing, voice, "

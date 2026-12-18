@@ -19,6 +19,10 @@ not this engine.
 - `engine/scene.html`: the starter scene. **Copy it into the video folder** and replace the subject. Keep the
   contract and the look stack.
 - First use on a machine: `cd <this skill>/engine && npm i --no-audit --no-fund` (installs three.js 0.170.0).
+- `cpp/blk.h`: the **C++ blockout engine** (grey box only, no GPU, no browser, every CPU core). Same shot helpers as
+  a three.js blockout (B S C P I T, person, CAM, mossOn), so write `blockout/scene.cpp` instead of scene.html and run
+  `python3 -m studio.cppblockout videos/NNN --frame 9:16` -> `draft/blockout.mp4`. About 4x faster than the browser
+  render; use it for blockouts. See `cpp/README.md`.
 
 ## Contract (the renderer needs it)
 - `window.DUR` (seconds), `window.READY` (a Promise), `window.seek(t)` draws the frame at `t`, synchronously.
