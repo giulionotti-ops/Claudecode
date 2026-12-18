@@ -78,7 +78,7 @@ def style_short(aid_dir: Path | None, words: int = 110) -> str:
         if re.match(r"#+\s*(negative|animation|model route)", s, re.I) or s.upper().startswith("IMPORTANT"):
             break
         if re.match(r"^[A-Z ,&]+:$", s):
-            take = True
+            take = "CAMERA" not in s          # the shot list decides framing; the portrait/backdrop line would fight it
             continue
         if take and s and not s.startswith("#"):
             out.append(re.split(r"(?<=\.)\s", s)[0])
