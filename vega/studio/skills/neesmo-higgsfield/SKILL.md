@@ -39,11 +39,15 @@ If none is set up, tell the owner in one line and offer the closest free built-i
 
 Every cinematic video goes in this order. Never skip step 1.
 
-1. **Storytelling blockout in three.js.** Grey-box every shot with the `neesmo-3d` engine: simple shapes for
-   characters and sets, the real camera moves, the real timing and cuts, no textures. Render
-   `videos/<id>/draft/blockout.mp4`. This fixes story, staging and rhythm before any paid frame.
-2. **Draft.** Make each shot cheaply from the blockout (the blockout frame or clip as the composition/control
-   reference, the style file's prompts for the look). Higgsfield drafts are free: always use draft mode there.
+1. **Storytelling blockout in three.js = the consistency guide.** Grey-box every shot with the `neesmo-3d` engine.
+   Main goal: consistency, character motion and camera. The same proxy per character in every shot (size, colour,
+   silhouette), the real motion paths and timing, the exact angle and move from the shot list (`camera-moves.md`:
+   dolly in, crane, pan, zoom, worm's-eye, OTS, POV...). Placeholder props and sets too. Render
+   `videos/<id>/draft/blockout.mp4`.
+2. **Draft: feed everything.** `python3 -m studio.draftfeed videos/<id>` cuts the blockout clip per shot (the
+   control video), the look keyframe, the full prompt (camera + fixed cast looks + action + style look) and one
+   reference sheet (cast, props, places). Then the model's runner: Wan 2.2 VACE = control video + reference images;
+   LTX-2.5 = `studio/pod/ltx_layout.py` (Layout-To-Render IC-LoRA). Never just the clay frame as a start image. Higgsfield drafts are free: always use draft mode there.
    Local or RunPod: low resolution and few steps. Cut `draft/draft.mp4` and a contact sheet
    `draft/draft_sheet.jpg`.
 3. **Owner approval** (agent setting "Approve drafts first", on by default). Yes: go to step 4. Changes: make a
@@ -60,7 +64,8 @@ Every cinematic video goes in this order. Never skip step 1.
 - `runpod`: the named model on a RunPod pod with the chosen GPU, through `RUNPOD_API_KEY` (in ~/.env, never print
   it). Start the pod only for the render, stop it right after: the owner pays per hour.
 
-Models without native audio (all but LTX-2.5): after the video, add voice (Qwen3-TTS), music (ACE-Step 1.5) and
-SFX (MMAudio). When `audio_after` is true, unload the video model first; the card cannot hold both.
+Models without native audio (all but LTX-2.5): after the video, add the voice with the agent's chosen voice
+(`style.json` voice: edge-tts, clone or ElevenLabs `voice_id`), SFX with the `sound-effects` skill and music with
+the `neesmo-music` skill, or ElevenLabs for SFX and music (few credits). When `audio_after` is true, unload the video model first; the card cannot hold both.
 Load the video model as the saved `render.plan` says: `precision`/`checkpoint` (LTX-2.5 on Blackwell: the NVFP4 distilled checkpoint), `quantization` (fp8) and `cpu_offload` when true.
 If `render` is missing, ask the owner once (agent settings › Cinematic studio) and draft on the free route meanwhile.

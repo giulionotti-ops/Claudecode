@@ -39,6 +39,9 @@ API = "https://api.runpod.io/graphql"
 DB = state.DIR / "gpupods.json"
 KEY = state.DIR / "runpod_ssh"
 
+# Extra weights per model: (repo, patterns, subfolder). LTX-2.5 follows the blockout with the Layout-To-Render IC-LoRA.
+EXTRA = {"ltx-2.5": [("Lightricks/LTX-2.5-22b-IC-LoRA-Layout-To-Render", ["*.safetensors"], "loras")]}
+
 # What to download for each model: (Hugging Face repo, file patterns, container disk GB). The plan (render.render_plan)
 # picks the checkpoint: nvfp4 on Blackwell, int8/fp8 when the card is under the recommended VRAM, bf16 otherwise.
 def _weights(model: str, plan: dict) -> tuple[str, list[str], int]:
@@ -293,7 +296,9 @@ def up(aid: str) -> dict:
             d[aid].update(ip=ip, port=port)
         pat = [] if allow == ["*"] else allow
         py = (f"from huggingface_hub import snapshot_download as s; "
-              f"s({repo!r}, local_dir={MODELS_DIR + '/' + r['model']!r}, allow_patterns={pat or None!r})")
+              f"s({repo!r}, local_dir={MODELS_DIR + '/' + r['model']!r}, allow_patterns={pat or None!r})"
+              + "".join(f"; s({x!r}, local_dir={MODELS_DIR + '/' + r['model'] + '/' + sub!r}, allow_patterns={ap!r})"
+                        for x, ap, sub in EXTRA.get(r["model"], [])))
         dl = (f"set -o pipefail; export PIP_BREAK_SYSTEM_PACKAGES=1; python3 -m pip install -q -U huggingface_hub hf_transfer 2>&1 | tail -3; "
               f"mkdir -p {MODELS_DIR} && python3 -c {shlex.quote(py)} 2>&1 | tail -5 && "
               f"test -n \"$(ls -A {MODELS_DIR}/{r['model']} 2>/dev/null)\" && echo MODEL_OK")

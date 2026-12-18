@@ -1426,7 +1426,7 @@ async function renderPick(aid, el, done, later) {
     wireBack(); el.querySelectorAll('[data-mod]').forEach(b => b.onclick = () => save({ mode: 'local', model: b.dataset.mod }));
   }
   function runpod() {
-    el.innerHTML = `<h3>RunPod: pick a model</h3><small>Click a name. Next: the GPU.</small>${models('ltx-2.5')}<div class="btns">${back}</div>`;
+    el.innerHTML = `<h3>RunPod: pick a model</h3><small>Click a name. Next: the GPU.</small>${models('wan-2.2-vace')}<div class="btns">${back}</div>`;
     wireBack(); el.querySelectorAll('[data-mod]').forEach(b => b.onclick = () => runpodGpu(b.dataset.mod));
   }
   function runpodGpu(mid) {
@@ -1466,7 +1466,7 @@ function hfSteps(el, close) {
   el.innerHTML = `<h3>LTX-2.5: connect Hugging Face</h3>
     <small>LTX-2.5 is free, but its makers ask you to accept their terms first. Until then Neesmo can't start new videos.</small>
     <ol><li>Make a free account: ${a('https://huggingface.co/join', 'huggingface.co/join')}</li>
-      <li>Open ${a('https://huggingface.co/Lightricks/LTX-2.5', 'huggingface.co/Lightricks/LTX-2.5')} and press <b>Agree and access repository</b>.</li>
+      <li>On both pages press <b>Agree and access repository</b>: ${a('https://huggingface.co/Lightricks/LTX-2.5', 'LTX-2.5')} and ${a('https://huggingface.co/Lightricks/LTX-2.5-22b-IC-LoRA-Layout-To-Render', 'Layout-To-Render')}.</li>
       <li>Make a token: ${a('https://huggingface.co/settings/tokens/new?tokenType=read', 'huggingface.co/settings/tokens')}. Type <b>Read</b>, name it Neesmo, Create, Copy.</li>
       <li>Paste it here.</li></ol>
     <div class="lform"><label>Hugging Face token<input type="password" id="hf-key" autocomplete="off" spellcheck="false" placeholder="hf_..."></label></div>

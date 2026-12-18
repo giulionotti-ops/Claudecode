@@ -21,14 +21,14 @@ from . import channel, state
 MODES = ("provider", "local", "runpod")
 
 MODELS = [
+    {"id": "wan-2.2-vace", "pros": "Follows a control video closely.", "cons": "Short clips. No sound. 16 GB or more.", "name": "Wan 2.2 VACE Fun A14B", "tier": "Premium", "min_vram": 16, "rec_vram": 48, "audio": False,
+     "clip": "3-5 s", "quality": "Very high", "refs": "control video + reference images",
+     "url": "https://huggingface.co/qqceqqq/Wan2.2-VACE-Fun-A14B",
+     "note": "Follows a control video: best with a three.js blockout as the guide."},
     {"id": "ltx-2.5", "pros": "Best quality. Sound built in.", "cons": "Heavy: 40 GB for best results.", "name": "LTX-2.5 22B", "tier": "Premium", "min_vram": 12, "rec_vram": 40, "audio": True,
      "clip": "5-20 s", "quality": "Excellent", "refs": "image + text",
      "url": "https://huggingface.co/Lightricks",
      "note": "Makes voice, music and SFX together with the picture."},
-    {"id": "wan-2.2-vace", "pros": "Follows a control video closely.", "cons": "Short clips. No sound. 16 GB or more.", "name": "Wan 2.2 VACE Fun A14B", "tier": "Premium", "min_vram": 16, "rec_vram": 48, "audio": False,
-     "clip": "3-5 s", "quality": "Very high", "refs": "1 control video",
-     "url": "https://huggingface.co/qqceqqq/Wan2.2-VACE-Fun-A14B",
-     "note": "Follows a control video: best with a three.js blockout as the guide."},
     {"id": "hunyuan-1.5", "pros": "Very high quality on a 24 GB card.", "cons": "No sound. Licence bars EU, UK, South Korea.", "name": "HunyuanVideo 1.5", "tier": "Low VRAM", "min_vram": 14, "rec_vram": 24, "audio": False,
      "clip": "5-10 s", "quality": "Very high", "refs": "1 image",
      "url": "https://github.com/Tencent-Hunyuan/HunyuanVideo-1.5",
@@ -39,6 +39,9 @@ MODELS = [
      "note": "Runs on most gaming cards."},
 ]
 
+# Models without native sound: voice = the agent's chosen voice (style.json voice: edge-tts / clone / ElevenLabs
+# voice_id), SFX = the sound-effects skill, music = the neesmo-music skill, or ElevenLabs for both (few credits).
+# These local models are the fallback the sfx/music skills may load on the GPU.
 AUDIO = [
     {"id": "qwen3-tts", "name": "Qwen3-TTS 1.7B", "job": "voice", "vram": 8},
     {"id": "ace-step-1.5", "name": "ACE-Step 1.5", "job": "music", "vram": 8},
@@ -162,8 +165,8 @@ def suggest(vram: int | None) -> dict:
     """The model Neesmo suggests for a card, and whether audio runs after the video. No usable card: RunPod."""
     if not vram or vram < 8:
         return {"model": None, "why": "No graphics card with 8 GB or more: RunPod films it for you.", "mode": "runpod"}
-    if vram >= 32:
-        m = "ltx-2.5"
+    if vram >= 16:
+        m = "wan-2.2-vace"   # owner's pick: Wan 2.2 VACE first (follows the blockout), LTX-2.5 second
     elif vram >= 14:
         m = "hunyuan-1.5"
     else:
@@ -211,7 +214,10 @@ def forget_runpod_key() -> None:
 
 # ---- Hugging Face token: LTX-2.5 is gated (the owner accepts Lightricks' terms on huggingface.co with their own
 # account). Saved in ~/.env (mode 600), never shown back. No accepted token = no new videos on LTX-2.5.
-HF_GATED = {"ltx-2.5": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-audio-vae-bf16.safetensors"}
+HF_GATED = {"ltx-2.5": [   # each repo has its own "Agree" button; the token's account must accept both
+    "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-audio-vae-bf16.safetensors",
+    "https://huggingface.co/Lightricks/LTX-2.5-22b-IC-LoRA-Layout-To-Render/resolve/main/"
+    "ltx-2.5-22b-ic-lora-layout-to-render-1.0.safetensors"]}
 _hf_seen: dict[str, tuple[float, str]] = {}   # token -> (checked at, "ok" | "bad" | "terms" | "offline")
 
 
@@ -233,23 +239,27 @@ def hf_check(token: str, model: str = "ltx-2.5") -> str:
     import urllib.request
     if not token:
         return "bad"
-    hit = _hf_seen.get(token)
+    hit = _hf_seen.get(token + model)
     if hit and time.time() - hit[0] < (600 if hit[1] == "ok" else 30):
         return hit[1]
 
     class _Stay(urllib.request.HTTPRedirectHandler):   # a redirect to the file store already means "allowed"
         def redirect_request(self, *a, **k):
             return None
-    req = urllib.request.Request(HF_GATED[model], method="GET",
-                                 headers={"Authorization": f"Bearer {token}", "Range": "bytes=0-0"})
-    try:
-        urllib.request.build_opener(_Stay).open(req, timeout=8).close()
-        res = "ok"
-    except urllib.error.HTTPError as e:
-        res = "ok" if 300 <= e.code < 400 else "bad" if e.code == 401 else "terms" if e.code == 403 else "offline"
-    except OSError:
-        res = "offline"
-    _hf_seen[token] = (time.time(), res)
+    res = "ok"
+    for url in HF_GATED[model]:
+        req = urllib.request.Request(url, method="GET", headers={"Authorization": f"Bearer {token}", "Range": "bytes=0-0"})
+        try:
+            urllib.request.build_opener(_Stay).open(req, timeout=8).close()
+            one = "ok"
+        except urllib.error.HTTPError as e:
+            one = "ok" if 300 <= e.code < 400 else "bad" if e.code == 401 else "terms" if e.code == 403 else "offline"
+        except OSError:
+            one = "offline"
+        if one != "ok":
+            res = one
+            break
+    _hf_seen[token + model] = (time.time(), res)
     return res
 
 
@@ -270,13 +280,13 @@ def save_hf_token(token: str) -> None:
     token = token.strip()
     if not re.fullmatch(r"hf_[A-Za-z0-9]{20,}", token):
         raise ValueError("That is not a Hugging Face token. It starts with hf_ (step 3).")
-    _hf_seen.pop(token, None)
+    _hf_seen.pop(token + "ltx-2.5", None)
     res = hf_check(token)
     if res == "bad":
         raise ValueError("Hugging Face does not accept this token. Copy it again (step 3).")
     if res == "terms":
-        raise ValueError("Token works, but the LTX-2.5 terms are not accepted yet. Do step 2 with the same account, "
-                         "then press Check again.")
+        raise ValueError("Token works, but the LTX-2.5 terms are not accepted yet. Do step 2 (both pages) with the "
+                         "same account, then press Check again.")
     if res == "offline":
         raise ValueError("Could not reach Hugging Face. Try again in a minute.")
     f = Path.home() / ".env"

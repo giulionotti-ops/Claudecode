@@ -49,12 +49,14 @@ will build, shot by shot, as precisely as a Hollywood shooting script. The produ
    40+ words of set and people, a Lighting block, Camera movement, Sound, timed moments ("At 00:21, her head moves
    15 degrees left"), dialogue with delivery notes, and an exit (`Cut.`). Close with the VFX execution notes
    (hero asset, environmental VFX, colour palette, editing rhythm table, one final creative instruction). Run
+   Camera: every shot names ONE angle and ONE move from the `neesmo-director` skill's `references/camera-moves.md` (dolly in, crane, pan, zoom, worm's-eye, over-the-shoulder, POV...), picked for the emotion of the beat, with the reason, e.g. `LOW ANGLE, slow DOLLY IN 1.5 m over 4 s - he looks bigger as he decides`.
    `python3 -m studio.filmscript check videos/<NNN>` until it says ok. If `owner_script.txt` exists the owner
    wrote `film_script.md`: never change a word of it; your work starts at the shot list.
 4. Then write `shotlist.json` from the film script: one or more shotlist shots per film-script SHOT, cutting exactly
    where it cuts, every timed moment and line kept, every second of the video designed - size, angle, lens, camera move,
    lighting, palette, composition, action, VFX, on-screen text, layered SFX, music cue, transition, and the
-   real film whose technique you borrow. Fit the engine in `style.json` (what it can animate). With the
+   real film whose technique you borrow. Add top-level `cast`: [{"name", "look" (fixed words that never change
+   between shots), "sheet" (a character sheet image, if any)}] and per shot `who`: [names in frame]. Fit the engine in `style.json` (what it can animate). With the
    `neesmo-3d` engine, plan like a cinematographer on a real set: materials (what each object is made of and how
    rough or shiny), the motivated key light, rim and fill, lens in mm, focus pulls, atmosphere (fog, dust), and
    the time-scale or x-ray tools from its skill. The goal is reality with a filter on it.
@@ -73,6 +75,7 @@ End your reply with one line: how many shots, the hook shot, and the main film r
 - Anything repeatable that needs no judgment must be a Python script, not an AI step.
 
 ## Stages (the owner approves each one)
+**Blockout = the consistency guide for the AI video model.** It is fed to the model as the control video, so it must carry: the same proxy for each character in every shot (same size, colour, silhouette), the real character motion paths and timing, and the exact camera angle and move of each shot (from `camera-moves.md`). Placeholder props and sets too, but consistency, character motion and camera come first. Blockout made, the draft feeds everything: `python3 -m studio.draftfeed videos/<NNN>` (blockout clip per shot + keyframe + full prompt with the fixed cast looks + reference sheet), then the model's runner. Models with no sound of their own: voice from the chosen voice in style.json, SFX with the `sound-effects` skill, music with the `neesmo-music` skill, or ElevenLabs.
 Every video has `videos/<id>/stage.json` (`order`, `current`, `state`, `done`); the Stage line in your context file says GO or STOP. You may only do the
 CURRENT stage and only while `state` is `working`; when it is `review` the owner is looking at it, so do nothing. Order for cinematic
 studios and Golden Blender: script, blockout (three.js), draft, final. Other studios: script, draft, final. The draft is the SAME video at LOWER
