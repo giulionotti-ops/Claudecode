@@ -46,7 +46,7 @@ def check(vdir: Path, style: dict) -> dict:
     want = style.get("size", "1080x1920")
     if f"{v.get('width')}x{v.get('height')}" != want:
         problems.append(f"size is {v.get('width')}x{v.get('height')}, the channel uses {want}")
-    max_s = style.get("max_seconds") or (59 if style.get("format", "short") == "short" else 1800)
+    max_s = style.get("max_seconds") or (62 if style.get("format", "short") == "short" else 1800)
     min_s = style.get("min_seconds") or (15 if style.get("format", "short") == "short" else 120)
     if dur > max_s:
         problems.append(f"{dur:.1f} s is longer than {max_s} s")

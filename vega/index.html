@@ -1096,6 +1096,8 @@ window.NeesmoLoader = (function () {
   .rpk .rtab td { padding: 8px; border-top: 1px solid rgba(128,128,128,.25); vertical-align: top; }
   .rpk .rtab tr.no { opacity: .4; } .rpk .rtab em { font-size: 11px; opacity: .7; font-style: normal; }
   .rpk .rtab .nm { background: rgba(128,128,128,.14); border: 1px solid rgba(128,128,128,.45); padding: 7px 16px; border-radius: 999px; font: inherit; font-weight: 600; color: inherit; cursor: pointer; text-align: left; white-space: nowrap; transition: background .15s, border-color .15s; } .rpk .rtab .nm:hover:not(:disabled), .rpk .rtab .nm.sel { background: #14E2A1; border-color: #14E2A1; color: #05261b; } .rpk .rtab .nm:disabled { cursor: not-allowed; opacity: .6; }
+  .rpk .rframe { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0 0; } .rpk .rframe small { grid-column: 1 / -1; opacity: .7; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+  .rpk .rframe .nm:not(#z) { min-width: 0; height: auto; padding: 10px 8px; border-radius: 14px; font: 700 14px/1.2 var(--sans); white-space: nowrap; background: rgba(128,128,128,.14); border: 1px solid rgba(128,128,128,.45); color: inherit; cursor: pointer; } .rpk .rframe .nm.sel:not(#z) { background: #14E2A1; border-color: #14E2A1; color: #05261b; }
   .rpk .looks { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 14px 0; }
   .rpk .look { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; padding: 12px 14px; border-radius: 14px; height: auto; white-space: normal; }
   .rpk .btns { display: flex; gap: 10px; justify-content: space-between; margin-top: 10px; }
@@ -2937,6 +2939,6 @@ setInterval(() => { if (dashFor && !document.hidden) { dashRender(); } }, 4000);
 setInterval(() => { if (dashFor && !document.hidden && !$('#dash .t-play.on')) dashLoad(dashFor); }, 30000);
 document.querySelectorAll('#d-tabs [role=tab]').forEach(b => b.type = 'button');
 </script>
-<script src="/static/studio.js?v=1217h"></script>
+<script src="/static/studio.js?v=1218a"></script>
 </body>
 </html>

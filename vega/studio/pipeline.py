@@ -30,7 +30,12 @@ from . import audit, channel, director_learn, eleven, filmscript, gate, shotlist
 
 TIMEOUT = {"marketer": 25 * 60, "producer": 110 * 60, "supervisor": 12 * 60, "director": 20 * 60, "analyst": 15 * 60}
 LABEL = {**channel.ROLE_LABEL, "director": "Directing"}
-DRAFT_SIZE = "540x960"
+DRAFT_SIZE = "540x960"   # vertical default; _draft_size follows the channel's frame (9:16 or 16:9)
+
+
+def _draft_size(aid: str) -> str:
+    from . import render
+    return render.draft_size(channel.read_json(channel.paths(aid)["style"], {}))
 TOOLS = "Bash Read Write Edit Glob Grep Skill Agent WebSearch WebFetch TodoWrite"
 CHANGE_WORDS = re.compile(r"\b(title|hook|script|topic|words?|say|line|caption text|description|facts?|story)\b", re.I)
 
@@ -69,7 +74,7 @@ def _run_once(aid: str, role: str, vdir: Path | None, extra: str, brief: str | N
         fmt = next((v.get("format") for v in channel.queue(aid) if v["id"] == vdir.name), None) or "short"
         where += " " + styles.format_line(aid, fmt)
     if vdir and channel.read_json(vdir / "draft.json", {}).get("draft"):
-        where += (f" DRAFT run: a cheap test render at {DRAFT_SIZE}, 15 fps, fast preset; keep it short and lean."
+        where += (f" DRAFT run: a cheap test render at {_draft_size(aid)}, 15 fps, fast preset; keep it short and lean."
                   " NO VOICE in drafts: no voiceover, no edge-tts; captions carry the script, timed at reading speed;"
                   " music and SFX only.")
     try:   # the reads every role starts with, gathered by script (stage, requests, board, feedback, files)
@@ -242,7 +247,7 @@ def _check(aid: str, vid: str, vdir: Path) -> dict:
     """gate + audit (scripts), then the supervisor session. Returns the verdict."""
     style = channel.read_json(channel.paths(aid)["style"], {})
     if channel.read_json(vdir / "draft.json", {}).get("draft"):
-        style = {**style, "size": DRAFT_SIZE}
+        style = {**style, "size": _draft_size(aid)}
     g = gate.check(vdir, style)
     (vdir / "gate.json").write_text(json.dumps(g, indent=1))
     v = next(x for x in channel.queue(aid) if x["id"] == vid)
@@ -371,7 +376,7 @@ def make(aid: str, draft: bool = False, script: Path | None = None) -> dict:
     if staged:
         stage.init(aid, vdir)
     if draft:
-        channel.write_json(vdir / "draft.json", {"draft": True, "size": DRAFT_SIZE, "fps": 15})
+        channel.write_json(vdir / "draft.json", {"draft": True, "size": _draft_size(aid), "fps": 15})
         channel.update_video(aid, vid, draft=True)
     if script:
         problem = _owner_script(vdir, script)
@@ -583,7 +588,7 @@ def run_stage(aid: str, vid: str, st: str, note: str = "") -> dict:
             stage.save(vdir, state="done", done=stage.read(vdir)["order"])
         return out
     if st == "draft":
-        channel.write_json(vdir / "draft.json", {"draft": True, "size": DRAFT_SIZE, "fps": 15})
+        channel.write_json(vdir / "draft.json", {"draft": True, "size": _draft_size(aid), "fps": 15})
         kind = ("Golden Blender: low samples, small frame. " if _stills_first(aid) and not _cinematic(aid) else "")
         text = DRAFT_STAGE.format(v=rel, kind=kind)
     else:

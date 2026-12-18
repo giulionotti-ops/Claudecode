@@ -24,7 +24,7 @@ STATIC = state.STUDIO.parent / "static"
 DEFAULT_ENGINE = "vox-explainer-skill"   # engine skill for catalog styles that have no skill of their own (Lemo-Opuscar looks)
 LADDER = ("haiku", "sonnet")
 LONG_EVERY = 4          # one long video after this many shorts (YouTube jobs)
-SHORT_RULE = "60 seconds or less, vertical 9:16 (1080x1920)"
+SHORT_RULE = "about 60 seconds (aim for 55-60 s) unless the owner asks for another length, vertical 9:16 (1080x1920)"
 LONG_RULE = "8 to 15 minutes, horizontal 16:9 (1920x1080)"
 
 
@@ -193,6 +193,11 @@ def format_line(aid: str, fmt: str) -> str:
     """One line for the role prompts: how long this video is, and how it fits the strategy."""
     st = strategy(aid)
     line = f"This video is a {fmt} video: {LONG_RULE if fmt == 'long' else SHORT_RULE}."
+    from . import channel, render
+    sty = channel.read_json(channel.paths(aid)["style"], {})
+    if (sty.get("render") or {}).get("aspect"):
+        line += (f" Frame: {render.aspect(sty)} ({sty.get('size')}), the owner's choice: overrides the size above;"
+                 " every pass (blockout, draft, final) is made in this frame.")
     if len(st["formats"]) > 1:
         line += " The channel runs long videos and shorts that complement each other; see `neesmo/strategy.json`."
     return line

@@ -6,6 +6,8 @@ python3 -m studio.draftrun <aid> videos/NNN [--quality draft|final] [--keep] [id
   2. studio.draftfeed        (layout clips, cast refs, prompts, negative) at the model's fps
   3. studio.gpupod up        (Secure Cloud pod, weights downloaded once)
   4. the model's runner      LTX-2.5: pod/ltx_layout.py (Layout-To-Render IC-LoRA); Wan VACE / VACE 1.3B / Fun 5B: pod/comfy_run.py
+  Long shots are filmed in ~5 s pieces joined without a visible seam (pod/comfy_run.py). Frame: the channel's
+  9:16 or 16:9 (style.json render.aspect).
   5. draft/shots/<id>.mp4 -> draft/draft.mp4 + draft/contact.jpg; the pod is deleted (unless --keep)
 Sound is not made here: the producer adds the voice, sound effects and music after (models without native audio).
 """
@@ -14,7 +16,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import castsheets, channel, draftfeed, gpupod
+from . import castsheets, channel, draftfeed, gpupod, render
 
 POD = Path(__file__).parent / "pod"
 FPS = {"wan-2.2-vace": 16, "wan-2.1-vace-1.3b": 16}
@@ -28,7 +30,7 @@ def _say(aid: str, msg: str) -> None:
         pass
 
 
-def cut(vdir: Path, ids: list[str]) -> dict:
+def cut(vdir: Path, ids: list[str], frame: str = "9:16") -> dict:
     shots = vdir / "draft" / "shots"
     clips = [shots / f"{i}.mp4" for i in ids if (shots / f"{i}.mp4").exists()]
     if not clips:
@@ -36,8 +38,9 @@ def cut(vdir: Path, ids: list[str]) -> dict:
     lst = shots / "concat.txt"
     lst.write_text("".join(f"file '{c.name}'\n" for c in clips))
     out = vdir / "draft" / "draft.mp4"
+    w, h = render.ASPECTS[frame][2]
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(lst), "-vf",
-                    "scale=720:1280:force_original_aspect_ratio=decrease,pad=720:1280:(ow-iw)/2:(oh-ih)/2,fps=24",
+                    f"scale={w}:{h}:force_original_aspect_ratio=decrease,pad={w}:{h}:(ow-iw)/2:(oh-ih)/2,fps=24",
                     "-c:v", "libx264", "-crf", "20", "-pix_fmt", "yuv420p", "-an", str(out)], check=True)
     from PIL import Image
     thumbs = []
@@ -58,7 +61,8 @@ def cut(vdir: Path, ids: list[str]) -> dict:
 
 def run(aid: str, vdir: Path, quality: str = "draft", ids: list[str] = (), keep: bool = False) -> dict:
     vdir = Path(vdir)
-    r = channel.read_json(channel.paths(aid)["style"], {}).get("render") or {}
+    sty = channel.read_json(channel.paths(aid)["style"], {})
+    r, frame = sty.get("render") or {}, render.aspect(sty)
     model = r.get("model") or "wan-2.2-vace"
     if r.get("mode") != "runpod":
         return {"ok": False, "error": "this agent does not film on RunPod"}
@@ -81,10 +85,12 @@ def run(aid: str, vdir: Path, quality: str = "draft", ids: list[str] = (), keep:
         if model == "ltx-2.5":
             gpupod.put(aid, str(POD / "ltx_layout.py"), "/workspace/pod/")
             h, w = (1024, 576) if quality == "draft" else (1536, 864)
+            if frame == "16:9":
+                h, w = w, h
             cmd = f"cd /workspace/pod && python3 ltx_layout.py --h {h} --w {w} {' '.join(ids)}"
         else:
             gpupod.put(aid, str(POD / "comfy_run.py"), "/workspace/pod/")
-            cmd = f"cd /workspace/pod && python3 comfy_run.py --model {model} --quality {quality} {' '.join(ids)}"
+            cmd = f"cd /workspace/pod && python3 comfy_run.py --model {model} --quality {quality} --aspect {frame} {' '.join(ids)}"
         _say(aid, f"Filming on the pod: {cmd.split('&& ')[1]}")
         out = gpupod.run(aid, cmd + " 2>&1 | tail -40", capture=True)
         log = out.stdout or ""
@@ -96,7 +102,7 @@ def run(aid: str, vdir: Path, quality: str = "draft", ids: list[str] = (), keep:
     finally:
         if not keep:
             gpupod.release(aid)
-    res = cut(vdir, want)
+    res = cut(vdir, want, frame)
     ok = "BATCH_DONE" in log and res["clips"] == len(want)
     _say(aid, f"Draft: {res['clips']}/{len(want)} shots filmed" + ("" if ok else " (see draft/pod.log)"))
     return {"ok": ok, "model": model, **res, "log_tail": log[-600:] if not ok else ""}

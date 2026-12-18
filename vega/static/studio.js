@@ -1392,19 +1392,23 @@ async function renderPick(aid, el, done, later) {
   const o = await G('/render/options').catch(() => null);
   if (!o) { el.innerHTML = '<p class="err">Could not load the options.</p><div class="btns"><button type="button" id="rp-later">Close</button></div>'; el.querySelector('#rp-later').onclick = later; return; }
   const M = id => o.models.find(m => m.id === id), save = async body => {
-    try { const r = await J(chp(aid) + '/render', body, 'PUT'); say('Filming: ' + r.text, 'vega');
+    try { const r = await J(chp(aid) + '/render', { ...body, aspect: frame }, 'PUT'); say('Filming: ' + r.text, 'vega');
       if (r.hf_needed) return hfSteps(el, () => { window.dashRefresh?.(); done(); }); done(); }
     catch (x) { const e = el.querySelector('.err'); if (e) { e.textContent = x.message; e.hidden = false; } }
   };
   const g = o.gpu, sg = o.suggest, rec = sg.mode;
+  let frame = (await G(chp(aid) + '/render').catch(() => ({})))?.render?.aspect || '9:16';
+  const frameRow = () => `<div class="rframe"><small>Format</small>${[['9:16', 'Vertical 9:16'], ['16:9', 'Horizontal 16:9']].map(([v, t]) => `<button type="button" class="nm${v === frame ? ' sel' : ''}" data-frame="${v}">${t}</button>`).join('')}</div>`;
   const card = (m, t, sub) => `<button type="button" class="look" data-m="${m}"><b>${t}${m === rec || (m === 'provider' && !g) ? ' ✓' : ''}</b><small>${sub}</small></button>`;
   el.innerHTML = `<h3>How should Neesmo film this?</h3>
     ${g ? `<small>Your card: <b>${esc(g.name)}</b>, ${g.vram_gb} GB.</small>` : ''}
+    ${frameRow()}
     <div class="looks">${card('provider', 'My video plan', 'Higgsfield, Kling, Veo…')}
       ${card('local', 'This computer', g ? `Free. ${g.vram_gb} GB card.` : 'Needs 8 GB or more.')}
       ${card('runpod', 'RunPod', 'Pay only while it films.')}</div>
     <p class="err" hidden></p><div class="btns"><button type="button" id="rp-later">Decide later</button></div>`;
   el.querySelector('#rp-later').onclick = later;
+  el.querySelectorAll('[data-frame]').forEach(b => b.onclick = () => { frame = b.dataset.frame; el.querySelectorAll('[data-frame]').forEach(x => x.classList.toggle('sel', x === b)); });
   el.querySelector('.looks').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; ({ provider, local, runpod })[b.dataset.m](); };
   const back = '<button type="button" data-back>Back</button>';
   const wireBack = () => el.querySelector('[data-back]').onclick = () => renderPick(aid, el, done, later);

@@ -48,6 +48,7 @@ Every cinematic video goes in this order. Never skip step 1.
    control video), each shot's character sheets, the full prompt (camera + fixed cast looks + action + style look) and one
    reference sheet (cast, props, places). Then the model's runner: Wan 2.2 VACE = control video + reference images;
    LTX-2.5 = `studio/pod/ltx_layout.py` (Layout-To-Render IC-LoRA); Wan 2.2 VACE / Wan 2.1 VACE 1.3B / Wan 2.2 Fun Control 5B = `studio/pod/comfy_run.py` (all follow the blockout + cast sheets)
+   Shots longer than one pass (~5 s) are filmed in pieces that share 9 frames (VACE keeps them as fixed frames, all joins are crossfaded), so a long shot plays as one clip. Frame = the channel's 9:16 or 16:9 (`style.json` render.aspect, picked in the render settings). Shorts run about 60 s unless the owner asks for another length.
    (ComfyUI). On RunPod run it all with ONE command: `python3 -m studio.draftrun <aid> videos/<id>` (feed; pod; film; cut;
    pod deleted). NO keyframes, ever (owner's rule): the look comes from the owner's character sheets
    (inspiration/characters/) and scene art (inspiration/); only a missing sheet is made (`studio.castsheets`). Never just the clay frame as a start image. Higgsfield drafts are free: always use draft mode there.

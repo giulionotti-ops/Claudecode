@@ -299,7 +299,24 @@ def save_hf_token(token: str) -> None:
     os.environ["HF_TOKEN"] = token   # this process and every job it starts from now on
 
 
-def choose(aid: str, mode: str, model: str | None = None, gpu_name: str | None = None, provider: str | None = None) -> dict:
+ASPECTS = {"9:16": ("1080x1920", "540x960", (720, 1280)), "16:9": ("1920x1080", "960x540", (1280, 720))}
+
+
+def aspect(style: dict) -> str:
+    """The channel's frame: render.aspect, else from its size (default vertical 9:16)."""
+    a = (style.get("render") or {}).get("aspect")
+    if a in ASPECTS:
+        return a
+    w, _, h = str(style.get("size", "1080x1920")).partition("x")
+    return "16:9" if w.isdigit() and h.isdigit() and int(w) > int(h) else "9:16"
+
+
+def draft_size(style: dict) -> str:
+    return ASPECTS[aspect(style)][1]
+
+
+def choose(aid: str, mode: str, model: str | None = None, gpu_name: str | None = None, provider: str | None = None,
+           frame: str | None = None) -> dict:
     """Save how this agent films its cinematic studio (style.json `render`) and tell the crew on the board."""
     if mode not in MODES:
         raise ValueError("Pick: AI video plan, this computer, or RunPod.")
@@ -323,6 +340,8 @@ def choose(aid: str, mode: str, model: str | None = None, gpu_name: str | None =
             r["gpu"] = gpu_name
     p = channel.paths(aid)
     st = channel.read_json(p["style"], {})
+    r["aspect"] = frame if frame in ASPECTS else aspect(st)
+    st["size"] = ASPECTS[r["aspect"]][0]
     st["render"] = r
     channel.write_json(p["style"], st)
     channel.board_post(aid, "owner", "@producer Cinematic render route: " + describe(r))
@@ -339,14 +358,14 @@ def describe(r: dict) -> str:
     if not r:
         return "not chosen yet (ask the owner)."
     if r["mode"] == "provider":
-        return f"the owner's AI video plan ({r.get('provider')})."
+        return f"the owner's AI video plan ({r.get('provider')}); frame {r.get('aspect', '9:16')}."
     where = f"RunPod on {r.get('gpu')}" if r["mode"] == "runpod" else f"this computer ({r.get('vram_gb')} GB card)"
     audio = "native audio" if r.get("native_audio") else (
         "then voice/music/SFX with Qwen3-TTS, ACE-Step 1.5 and MMAudio" + (" AFTER the video (not enough VRAM for both)" if r.get("audio_after") else ""))
     pl = r.get("plan") or {}
     how = (f" Load it as {pl['precision']}" + (f" ({pl['checkpoint']} checkpoint)" if pl.get("checkpoint", "default") != "default" else "")
            + (", with CPU offload" if pl.get("cpu_offload") else "") + ".") if pl else ""
-    return f"{r.get('model_name')} on {where}; {audio}.{how}"
+    return f"{r.get('model_name')} on {where}; {audio}.{how} Frame {r.get('aspect', '9:16')}."
 
 
 def main(argv: list[str]) -> int:

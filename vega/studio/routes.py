@@ -437,6 +437,7 @@ class RenderIn(BaseModel):
     model: str | None = None
     gpu: str | None = None
     provider: str | None = None
+    aspect: str | None = None
 
 
 @router.get("/render/options")
@@ -459,7 +460,7 @@ def render_put(aid: str, b: RenderIn):
     from . import render
     _channel_or_404(aid)
     try:
-        r = render.choose(aid, b.mode, b.model, b.gpu, b.provider)
+        r = render.choose(aid, b.mode, b.model, b.gpu, b.provider, b.aspect)
     except ValueError as e:
         raise HTTPException(400, str(e))
     return {"render": r, "text": render.describe(r), "hf_needed": render.hf_needed(aid)}

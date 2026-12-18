@@ -80,7 +80,7 @@ def scene_args(vdir: Path) -> dict:
     draft = _read(vdir / "draft.json", {}).get("draft", False)
     fps = 15 if draft else 24
     spoken = _words(s.get("script")) or sum(_words(x.get("line")) for x in shots)
-    seconds = round(min(60.0, max(5.0, spoken / WPS + 1.0)), 1)
+    seconds = round(min(62.0, max(5.0, spoken / WPS + 1.0)), 1)
     total = int(seconds * fps)
     # one key moment per shot, at the middle of its share of the voice-over (by words)
     weights = [max(1, _words(x.get("line") or x.get("idea"))) for x in shots] or [1, 1, 1]

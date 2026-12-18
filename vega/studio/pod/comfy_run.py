@@ -1,7 +1,7 @@
 """Runs on the RunPod pod: films every shot of the draft feed with ComfyUI (Wan 2.2 VACE, Wan 2.1 VACE 1.3B,
 Wan 2.2 Fun Control 5B). All three follow the blockout (control video) and the cast sheets (reference image).
 
-python3 comfy_run.py --model wan-2.2-vace [--quality draft|final] [--job /workspace/job] [ids...]
+python3 comfy_run.py --model wan-2.2-vace [--quality draft|final] [--aspect 9:16|16:9] [--job /workspace/job] [ids...]
 python3 comfy_run.py --model wan-2.2-vace --dry      prints the ComfyUI graph of the first shot (no GPU needed)
 
 Reads <job>/draft/feed/feed.json (made by studio.draftfeed on the server) and writes /workspace/out/<id>.mp4, then
@@ -10,6 +10,9 @@ prints BATCH_DONE. Workflows follow ComfyUI's own templates (Comfy-Org/workflow_
                       reference image (who looks how). High-noise then low-noise 14B; draft = lightx2v 4-step LoRAs.
   wan-2.1-vace-1.3b   the same WanVaceToVideo graph on the light 1.3B model, one sampler (8-12 GB cards).
   wan-2.2-fun-5b      Wan22FunControlToVideo: control_video = blockout clip, ref_image = cast sheet (16-24 GB cards).
+Long shots: a model makes ~5 s per pass, so a longer shot is filmed in pieces that share OVER frames. VACE models
+get the previous piece's last frames as kept frames (mask 0) so the motion carries on; every join is also crossfaded
+over those frames, so no seam shows. --aspect 9:16 (default) or 16:9.
 No keyframes (owner's rule). Weights come from Comfy-Org/Wan-2.2 and Comfy-Org/Wan-2.1 (downloaded by studio.gpupod
 to /workspace/models/<model>/split_files/...); this script links them into ComfyUI/models and starts ComfyUI if needed.
 """
@@ -35,6 +38,9 @@ SIZE = {"wan-2.2-vace": {"draft": (832, 480), "final": (1280, 720)},
         "wan-2.1-vace-1.3b": {"draft": (832, 480), "final": (1280, 720)},
         "wan-2.2-fun-5b": {"draft": (832, 480), "final": (1280, 704)}}
 FPS = {"wan-2.2-vace": 16, "wan-2.1-vace-1.3b": 16, "wan-2.2-fun-5b": 24}
+MAXF = {"wan-2.2-vace": 81, "wan-2.1-vace-1.3b": 81, "wan-2.2-fun-5b": 121}   # one pass = ~5 s (model's trained length)
+OVER = 9   # frames shared by two pieces of a long shot (= 3 latent frames)
+MASKED = {"wan-2.2-vace", "wan-2.1-vace-1.3b"}   # can keep given frames (control_masks)
 
 
 def files(model: str, quality: str) -> dict:
@@ -61,6 +67,15 @@ def weights(model: str) -> tuple[str, list[str], int]:
     repo, disk = ("Comfy-Org/Wan-2.1", 30) if model == "wan-2.1-vace-1.3b" else ("Comfy-Org/Wan-2.2", 40)
     return (repo, [f"split_files/diffusion_models/{f['unet']}", f"split_files/text_encoders/{f['te']}",
                    f"split_files/vae/{f['vae']}"], disk)
+
+
+def _mask(g: dict, shot: dict, node: str) -> None:
+    """Long-shot piece: black mask frames = keep the previous piece's frames, white = film."""
+    if shot.get("_mask"):
+        g["30"] = {"class_type": "LoadVideo", "inputs": {"file": shot["_mask"]}}
+        g["31"] = {"class_type": "GetVideoComponents", "inputs": {"video": ["30", 0]}}
+        g["32"] = {"class_type": "ImageToMask", "inputs": {"image": ["31", 0], "channel": "red"}}
+        g[node]["inputs"]["control_masks"] = ["32", 0]
 
 
 # ---- graphs (ComfyUI API format: {node id: {class_type, inputs}}; a link is [node id, output index])
@@ -90,6 +105,7 @@ def g_vace(shot: dict, f: dict, quality: str, w: int, h: int, neg: str) -> dict:
     if shot.get("_ref"):
         g["13"] = {"class_type": "LoadImage", "inputs": {"image": shot["_ref"]}}
         g["14"]["inputs"]["reference_image"] = ["13", 0]
+    _mask(g, shot, "14")
     half = steps // 2
     common = {"steps": steps, "cfg": cfg, "sampler_name": "euler", "scheduler": "simple",
               "positive": ["14", 0], "negative": ["14", 1]}
@@ -129,6 +145,7 @@ def g_vace13(shot: dict, f: dict, quality: str, w: int, h: int, neg: str) -> dic
     if shot.get("_ref"):
         g["9"] = {"class_type": "LoadImage", "inputs": {"image": shot["_ref"]}}
         g["10"]["inputs"]["reference_image"] = ["9", 0]
+    _mask(g, shot, "10")
     return g
 
 
@@ -161,10 +178,69 @@ def g_fun5b(shot: dict, f: dict, quality: str, w: int, h: int, neg: str) -> dict
 GRAPH = {"wan-2.2-vace": g_vace, "wan-2.1-vace-1.3b": g_vace13, "wan-2.2-fun-5b": g_fun5b}
 
 
-def frames_for(model: str, n: int) -> int:
-    """Wan latents need 4k+1 frames; cap long shots (quality drops past ~5-6 s)."""
-    n = min(n, 121)
-    return 4 * ((n - 1 + 3) // 4) + 1
+def frames_for(n: int) -> int:
+    """Wan latents need 4k+1 frames."""
+    return 4 * ((max(n, 5) - 1 + 3) // 4) + 1
+
+
+def pieces(n: int, maxf: int) -> list[tuple[int, int]]:
+    """(start, length) passes covering n frames; each piece after the first starts OVER frames before the last ends."""
+    out, start = [], 0
+    while True:
+        ln = frames_for(min(maxf, n - start))
+        out.append((start, ln))
+        if start + ln >= n:
+            return out
+        start += ln - OVER
+        if n - start <= OVER + 4:          # the tail is inside the overlap already
+            return out
+
+
+def _frames_dir(src: Path, fps: int, w: int, h: int, dest: Path) -> list[Path]:
+    shutil.rmtree(dest, ignore_errors=True)
+    dest.mkdir(parents=True)
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(src), "-vf",
+                    f"fps={fps},scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h}",
+                    str(dest / "%05d.png")], check=True)
+    return sorted(dest.glob("*.png"))
+
+
+def _png_mp4(frames: list[Path], fps: int, dest: Path) -> None:
+    tmp = dest.with_suffix("")
+    shutil.rmtree(tmp, ignore_errors=True)
+    tmp.mkdir(parents=True)
+    for i, f in enumerate(frames):
+        shutil.copy(f, tmp / f"{i:05d}.png")
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-framerate", str(fps), "-i", str(tmp / "%05d.png"),
+                    "-c:v", "libx264", "-pix_fmt", "yuv444p", "-crf", "8", str(dest)], check=True)
+    shutil.rmtree(tmp, ignore_errors=True)
+
+
+def _mask_mp4(n: int, keep: int, w: int, h: int, fps: int, dest: Path) -> None:
+    from PIL import Image
+    tmp = dest.with_suffix("")
+    shutil.rmtree(tmp, ignore_errors=True)
+    tmp.mkdir(parents=True)
+    black, white = Image.new("RGB", (w, h), "black"), Image.new("RGB", (w, h), "white")
+    for i in range(n):
+        (black if i < keep else white).save(tmp / f"{i:05d}.png")
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-framerate", str(fps), "-i", str(tmp / "%05d.png"),
+                    "-c:v", "libx264", "-pix_fmt", "yuv444p", "-crf", "0", str(dest)], check=True)
+    shutil.rmtree(tmp, ignore_errors=True)
+
+
+def crossfade(a: list[Path], b: list[Path], work: Path) -> list[Path]:
+    """Join two pieces: their OVER shared frames are blended a -> b, so the seam is invisible."""
+    from PIL import Image
+    k = min(OVER, len(a), len(b))
+    out = a[:-k] if k else list(a)
+    for i in range(k):
+        t = (i + 1) / (k + 1)
+        im = Image.blend(Image.open(a[len(a) - k + i]).convert("RGB"), Image.open(b[i]).convert("RGB"), t)
+        f = work / f"x{len(out):05d}.png"
+        im.save(f)
+        out.append(f)
+    return out + b[k:]
 
 
 # ---- ComfyUI process
@@ -256,6 +332,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True, choices=sorted(GRAPH))
     ap.add_argument("--quality", default="draft", choices=["draft", "final"])
+    ap.add_argument("--aspect", default="9:16", choices=["9:16", "16:9"])
     ap.add_argument("--job", default="/workspace/job")
     ap.add_argument("--dry", action="store_true")
     ap.add_argument("ids", nargs="*")
@@ -264,6 +341,8 @@ def main() -> int:
     feed = json.loads((job / "draft" / "feed" / "feed.json").read_text())
     f = files(a.model, a.quality)
     h, w = SIZE[a.model][a.quality]
+    if a.aspect == "16:9":
+        h, w = w, h
     neg = feed.get("negative") or NEG
     shots = [s for s in feed["shots"] if not a.ids or s["id"] in a.ids]
     inp = COMFY / "input" / "neesmo"
@@ -272,28 +351,56 @@ def main() -> int:
         inp.mkdir(parents=True, exist_ok=True)
         OUT.mkdir(parents=True, exist_ok=True)
     done, failed = 0, []
+    fps = FPS[a.model]
     for s in shots:
-        s = dict(s, frames=frames_for(a.model, int(s["frames"])))
+        n = int(s["frames"])
+        segs = pieces(n, MAXF[a.model])
         for k, src in (("_layout", s.get("layout")), ("_ref", s.get("ref"))):
             if src:
                 if not a.dry:
                     shutil.copy(job / src, inp / Path(src).name)
                 s[k] = f"neesmo/{Path(src).name}"
-        g = GRAPH[a.model](s, f, a.quality, w, h, neg)
         if a.dry:
-            print(json.dumps(g, indent=1))
+            print(json.dumps({"pieces": segs}))
+            print(json.dumps(GRAPH[a.model](dict(s, frames=segs[0][1]), f, a.quality, w, h, neg), indent=1))
             return 0
-        if done == 0 and not failed:
-            preflight(g)
         t0 = time.time()
+        work = OUT / f".{s['id']}"
         try:
-            frames = wait(queue(g))
-            to_mp4(frames, FPS[a.model], OUT / f"{s['id']}.mp4")
+            if len(segs) == 1:
+                g = GRAPH[a.model](dict(s, frames=segs[0][1]), f, a.quality, w, h, neg)
+                if done == 0 and not failed:
+                    preflight(g)
+                frames = wait(queue(g))[:n]
+            else:
+                lay = _frames_dir(inp / Path(s["layout"]).name, fps, w, h, work / "lay")
+                frames = []
+                for i, (st, ln) in enumerate(segs):
+                    piece = dict(s, frames=ln, seed=s["seed"])
+                    ctl = lay[st:st + ln]
+                    if i and a.model in MASKED:       # carry the last frames over as kept frames
+                        ctl = frames[-OVER:] + lay[st + OVER:st + ln]
+                        _mask_mp4(ln, OVER, w, h, fps, inp / f"{s['id']}_m{i}.mp4")
+                        piece["_mask"] = f"neesmo/{s['id']}_m{i}.mp4"
+                    _png_mp4(ctl, fps, inp / f"{s['id']}_c{i}.mp4")
+                    piece["_layout"] = f"neesmo/{s['id']}_c{i}.mp4"
+                    g = GRAPH[a.model](piece, f, a.quality, w, h, neg)
+                    if done == 0 and not failed and i == 0:
+                        preflight(g)
+                    got = wait(queue(g))
+                    keep = work / f"p{i}"
+                    keep.mkdir(parents=True, exist_ok=True)
+                    got = [Path(shutil.move(str(x), keep / x.name)) for x in got]
+                    frames = crossfade(frames, got, work) if frames else got
+                    print(f"shot {s['id']}: piece {i + 1}/{len(segs)} done", flush=True)
+                frames = frames[:n]
+            to_mp4(frames, fps, OUT / f"{s['id']}.mp4")
             done += 1
-            print(f"shot {s['id']}: {len(frames)} frames in {time.time() - t0:.0f} s", flush=True)
+            print(f"shot {s['id']}: {len(frames)} frames ({len(segs)} piece(s)) in {time.time() - t0:.0f} s", flush=True)
         except RuntimeError as e:
             failed.append(f"{s['id']}: {e}")
             print(f"shot {s['id']} FAILED: {e}", flush=True)
+        shutil.rmtree(work, ignore_errors=True)
     print(json.dumps({"done": done, "failed": failed}))
     print("BATCH_DONE")
     return 0 if not failed else 1

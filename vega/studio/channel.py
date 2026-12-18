@@ -388,7 +388,7 @@ def create(name: str, brief: str, edition: str | None = None, style: str | None 
                 dv = voicepick.default_voice() or {}
                 vextra = {"voice": "elevenlabs", "voice_id": dv.get("id"), "voice_name": dv.get("name") or "", "voice_pick": "samples"}
         write_json(p["style"], {
-            "format": "short", "size": "1080x1920", "max_seconds": 58, "engine": ENGINE_FOR_STYLE.get(style, "neesmo-3d"),
+            "format": "short", "size": "1080x1920", "max_seconds": 62, "engine": ENGINE_FOR_STYLE.get(style, "neesmo-3d"),
             "art_style": style, "voice": "clone" if vextra.get("voice_ref") else VOICES.get(edition, "en-US-AndrewNeural"), **vextra, "music_level": 0.3,
             "captions": "top, key word highlighted", "accent": color or "#ff6b35", "template": None})
     for k, text in (("lessons", "# Lessons\n\nNot enough data yet. Follow neesmo-viral-rules.\n"),
