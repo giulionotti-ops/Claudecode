@@ -7,8 +7,8 @@ Reads <job>/draft/feed/feed.json (made by studio.draftfeed on the server) and wr
 prints BATCH_DONE. Workflows follow ComfyUI's own templates (Comfy-Org/workflow_templates):
   wan-2.2-vace  WanVaceToVideo: the blockout clip is the control video (camera, motion, placement), the cast sheet is
                 the reference image (who looks how). High-noise then low-noise 14B model; draft = lightx2v 4-step LoRAs.
-  hunyuan-1.5   HunyuanVideo15ImageToVideo from the styled keyframe (it cannot follow a control video).
-  wan-2.2-ti2v  Wan22ImageToVideoLatent from the styled keyframe.
+  hunyuan-1.5   text-to-video (no keyframes, owner's rule): follows the prompt only, not the blockout or the sheets.
+  wan-2.2-ti2v  text-to-video the same way (Wan22ImageToVideoLatent without a start image).
 Weights come from Comfy-Org/Wan-2.2 and Comfy-Org/Hunyuan-Video-1.5 (downloaded by studio.gpupod to
 /workspace/models/<model>/split_files/...); this script links them into ComfyUI/models and starts ComfyUI if needed.
 """
@@ -44,10 +44,10 @@ def files(model: str, quality: str) -> dict:
                 "lora_high": "wan2.2_t2v_lightx2v_4steps_lora_v1.1_high_noise.safetensors",
                 "lora_low": "wan2.2_t2v_lightx2v_4steps_lora_v1.1_low_noise.safetensors"}
     if model == "hunyuan-1.5":
-        res = "480p" if quality == "draft" else "720p"
-        return {"unet": f"hunyuanvideo1.5_{res}_i2v_cfg_distilled_fp8_scaled.safetensors",
+        return {"unet": "hunyuanvideo1.5_480p_t2v_cfg_distilled_fp8_scaled.safetensors" if quality == "draft"
+                else "hunyuanvideo1.5_720p_t2v_fp16.safetensors",
                 "te1": "qwen_2.5_vl_7b_fp8_scaled.safetensors", "te2": "byt5_small_glyphxl_fp16.safetensors",
-                "vae": "hunyuanvideo15_vae_fp16.safetensors", "vision": "sigclip_vision_patch14_384.safetensors"}
+                "vae": "hunyuanvideo15_vae_fp16.safetensors"}
     return {"unet": "wan2.2_ti2v_5B_fp16.safetensors", "te": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
             "vae": "wan2.2_vae.safetensors"}
 
@@ -64,7 +64,7 @@ def weights(model: str) -> tuple[str, list[str], int]:
         return ("Comfy-Org/Hunyuan-Video-1.5", [f"split_files/diffusion_models/{d['unet']}",
                                                 f"split_files/diffusion_models/{fi['unet']}",
                                                 f"split_files/text_encoders/{d['te1']}", f"split_files/text_encoders/{d['te2']}",
-                                                f"split_files/vae/{d['vae']}", f"split_files/clip_vision/{d['vision']}"], 70)
+                                                f"split_files/vae/{d['vae']}"], 70)
     f = files(model, "draft")
     return ("Comfy-Org/Wan-2.2", [f"split_files/diffusion_models/{f['unet']}", f"split_files/text_encoders/{f['te']}",
                                   f"split_files/vae/{f['vae']}"], 50)
@@ -113,23 +113,20 @@ def g_vace(shot: dict, f: dict, quality: str, w: int, h: int, neg: str) -> dict:
 
 
 def g_hunyuan(shot: dict, f: dict, quality: str, w: int, h: int, neg: str) -> dict:
+    distilled = quality == "draft"            # 480p cfg-distilled: cfg 1; 720p full model: cfg 6 (template)
     return {
         "1": {"class_type": "UNETLoader", "inputs": {"unet_name": f["unet"], "weight_dtype": "default"}},
         "2": {"class_type": "DualCLIPLoader", "inputs": {"clip_name1": f["te1"], "clip_name2": f["te2"], "type": "hunyuan_video_15"}},
         "3": {"class_type": "VAELoader", "inputs": {"vae_name": f["vae"]}},
-        "4": {"class_type": "CLIPVisionLoader", "inputs": {"clip_name": f["vision"]}},
-        "5": {"class_type": "LoadImage", "inputs": {"image": shot["_key"]}},
-        "6": {"class_type": "CLIPVisionEncode", "inputs": {"clip_vision": ["4", 0], "image": ["5", 0], "crop": "center"}},
         "7": {"class_type": "CLIPTextEncode", "inputs": {"text": shot["prompt"], "clip": ["2", 0]}},
         "8": {"class_type": "CLIPTextEncode", "inputs": {"text": neg, "clip": ["2", 0]}},
-        "9": {"class_type": "HunyuanVideo15ImageToVideo", "inputs": {
+        "9": {"class_type": "HunyuanVideo15ImageToVideo", "inputs": {   # no start image = text-to-video latent
             "positive": ["7", 0], "negative": ["8", 0], "vae": ["3", 0], "width": w, "height": h,
-            "length": shot["frames"], "batch_size": 1, "start_image": ["5", 0], "clip_vision_output": ["6", 0]}},
+            "length": shot["frames"], "batch_size": 1}},
         "10": {"class_type": "ModelSamplingSD3", "inputs": {"model": ["1", 0], "shift": 7.0}},
-        # cfg-distilled checkpoint: cfg 1 is its native setting (half the compute)
-        "11": {"class_type": "KSampler", "inputs": {"model": ["10", 0], "seed": shot["seed"], "steps": 12 if quality == "draft" else 20,
-               "cfg": 1.0, "sampler_name": "euler", "scheduler": "simple", "positive": ["9", 0], "negative": ["9", 1],
-               "latent_image": ["9", 2], "denoise": 1.0}},
+        "11": {"class_type": "KSampler", "inputs": {"model": ["10", 0], "seed": shot["seed"], "steps": 12 if distilled else 20,
+               "cfg": 1.0 if distilled else 6.0, "sampler_name": "euler", "scheduler": "simple", "positive": ["9", 0],
+               "negative": ["9", 1], "latent_image": ["9", 2], "denoise": 1.0}},
         "12": {"class_type": "VAEDecodeTiled", "inputs": {"samples": ["11", 0], "vae": ["3", 0], "tile_size": 512,
                "overlap": 64, "temporal_size": 64, "temporal_overlap": 4}},
         "13": {"class_type": "SaveImage", "inputs": {"images": ["12", 0], "filename_prefix": f"neesmo/{shot['id']}"}},
@@ -141,11 +138,10 @@ def g_ti2v(shot: dict, f: dict, quality: str, w: int, h: int, neg: str) -> dict:
         "1": {"class_type": "UNETLoader", "inputs": {"unet_name": f["unet"], "weight_dtype": "default"}},
         "2": {"class_type": "CLIPLoader", "inputs": {"clip_name": f["te"], "type": "wan"}},
         "3": {"class_type": "VAELoader", "inputs": {"vae_name": f["vae"]}},
-        "4": {"class_type": "LoadImage", "inputs": {"image": shot["_key"]}},
         "5": {"class_type": "CLIPTextEncode", "inputs": {"text": shot["prompt"], "clip": ["2", 0]}},
         "6": {"class_type": "CLIPTextEncode", "inputs": {"text": neg, "clip": ["2", 0]}},
         "7": {"class_type": "Wan22ImageToVideoLatent", "inputs": {"vae": ["3", 0], "width": w, "height": h,
-              "length": shot["frames"], "batch_size": 1, "start_image": ["4", 0]}},
+              "length": shot["frames"], "batch_size": 1}},   # no start image: text-to-video
         "8": {"class_type": "ModelSamplingSD3", "inputs": {"model": ["1", 0], "shift": 8.0}},
         "9": {"class_type": "KSampler", "inputs": {"model": ["8", 0], "seed": shot["seed"], "steps": 12 if quality == "draft" else 20,
               "cfg": 5.0, "sampler_name": "uni_pc", "scheduler": "simple", "positive": ["5", 0], "negative": ["6", 0],
@@ -271,11 +267,7 @@ def main() -> int:
     done, failed = 0, []
     for s in shots:
         s = dict(s, frames=frames_for(a.model, int(s["frames"])))
-        need_key = a.model != "wan-2.2-vace"
-        if need_key and not s.get("keyframe"):
-            failed.append(f"{s['id']}: no keyframe (this model starts from a styled keyframe)")
-            continue
-        for k, src in (("_layout", s.get("layout")), ("_ref", s.get("ref")), ("_key", s.get("keyframe"))):
+        for k, src in (("_layout", s.get("layout")), ("_ref", s.get("ref"))):
             if src:
                 if not a.dry:
                     shutil.copy(job / src, inp / Path(src).name)

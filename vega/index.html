@@ -932,12 +932,16 @@ window.NeesmoLoader = (function () {
   #dash .dsheet-in .gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; } #dash .dsheet-in .gal img { aspect-ratio: 9/16; object-fit: cover; cursor: zoom-in; border-radius: 10px; }
   #dash .dsheet-in .kv { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } #dash .dsheet-in .kv div { padding: 10px 12px; border-radius: 14px; background: rgba(0,0,0,.05); } html.night #dash .dsheet-in .kv div { background: rgba(255,255,255,.07); }
   #dash .dsheet-in .kv b { display: block; font: 900 italic 22px "Archivo", var(--sans); } #dash .dsheet-in .kv small { opacity: .65; }
-  #dash .dsheet-in .pl { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; } #dash .dsheet-in .pl span { padding: 5px 11px; border-radius: 999px; font: 700 12px var(--sans); background: rgba(128,128,128,.16); opacity: .7; }
-  #dash .dsheet-in .pl span { display: inline-flex; align-items: center; gap: 5px; } #dash .dsheet-in .pl svg { width: 13px; height: 13px; fill: none !important; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  #dash .dsheet-in .pl { display: flex; flex-wrap: nowrap; gap: 5px; margin: 10px 0 4px; } #dash .dsheet-in .pl span { flex: 0 1 auto; min-width: 0; white-space: nowrap; padding: 5px 9px; border-radius: 999px; font: 700 clamp(10.5px, 3vw, 12px) var(--sans); background: rgba(128,128,128,.16); opacity: .7; }
+  #dash .dsheet-in .pl span { display: inline-flex; align-items: center; gap: 4px; } #dash .dsheet-in .pl svg { width: 13px; height: 13px; fill: none !important; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
   #dash .dsheet-in .pl span.done { background: #14E2A1; color: #05261b; opacity: 1; } #dash .dsheet-in .pl span.cur { outline: 2px solid #14E2A1; opacity: 1; }
   #dash .dsheet-in .pl span.bad { background: #E0604F; color: #fff; outline: 0; } #dash .dsheet-in .pl span.done.cur { outline: 0; }
   #dash .pl .spin { width: 11px; height: 11px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: plSpin .8s linear infinite; } @keyframes plSpin { to { transform: rotate(1turn); } }
   #dash .dsheet-in .pprev { display: block; width: min(220px, 60%); aspect-ratio: 9/16; height: auto; margin: 12px 0 4px; border-radius: 16px; object-fit: cover; background: #000; }
+  #dash .dsheet-in .dbox { margin: 16px 0; padding: 4px 16px 12px; border-radius: 16px; border: 1px solid var(--edge); background: var(--gl2); }
+  #dash .dsheet-in .dbox > h4.big { display: flex; align-items: center; justify-content: flex-start; gap: 12px; margin: 12px 0 4px; font-size: 15px; color: #FF8A3D; opacity: 1; }
+  #dash .dsheet-in .dcopy { padding: 5px 12px; border-radius: 999px; border: 1px solid #FF8A3D; background: transparent; color: #FF8A3D !important; font: 700 12px var(--sans); letter-spacing: 0; text-transform: none; cursor: pointer; }
+  #dash .dsheet-in .dcopy.ok { background: #FF8A3D; color: #241405; }
   #dash .dsheet-in .pask { margin: 12px 0; padding: 14px; border-radius: 16px; background: rgba(20,226,161,.12); } #dash .dsheet-in .pask p { margin: 0 0 8px; font-size: 15px; line-height: 1.5; font-weight: 600; }
   #dash .dsheet-in .okmsg { color: #0a9b6c; font-weight: 600; margin: 8px 0 0; }
   @media (max-width: 420px) { #dash .seg button { font-size: 11px !important; } }
@@ -2708,6 +2712,12 @@ function dScripts() {   // the agent's scripts, newest first
     return `<button type="button" class="vrow" data-script="${esc(v.id)}"><b>${esc(dTitle(v.title) || v.id)}</b><small>${esc(dDate(v.updated))}</small>${vd ? `<span class="chip2 ${vd === 'approve' ? 'ok' : 'bad'}">${vd === 'approve' ? 'You approved' : 'You rejected'}</span>` : ''}<span class="chip2 ${c}">${esc(l)}</span></button>`; }).join('')}</div>` : '<p class="sec">No scripts yet. They show up here when the agent writes one.</p>'}`);
 }
 const dSec = (h, body) => body ? `<h4>${h}</h4>${body}` : '';
+const dBox = (h, body, btn = '') => `<div class="dbox"><h4 class="big"><span>${h}</span>${btn}</h4>${body}</div>`;   // a boxed section, like the dashboard cards
+let dScriptText = {};   // video id -> the script as plain text (Copy button)
+function dScriptPlain(sc) {
+  return [`SCENE / SETTING\n${sc.setting || ''}`, `CHARACTERS\n${(sc.characters || []).join('\n')}`, `STORY\n${sc.story || ''}`,
+    `VOICE LINES\n${(sc.scenes || []).map((s, i) => `Scene ${i + 1}: ${s.voice}${s.picture ? `\n  Shows: ${s.picture}` : ''}`).join('\n')}`].join('\n\n');
+}
 function dScriptBody(sc) {
   return dSec('Scene / setting', `<p class="sec">${esc(sc.setting || 'Not written yet.')}</p>`)
     + dSec('Characters', sc.characters.length ? sc.characters.map(c => `<p class="sec">${esc(c)}</p>`).join('') : '<p class="sec">Not written yet.</p>')
@@ -2788,6 +2798,7 @@ async function dVideo(id, back) {
   let v; try { v = await (await api(`/api/agents/${encodeURIComponent(dashFor)}/videos/${encodeURIComponent(id)}/detail`)).json(); } catch { v = null; }
   if (!v || v.detail) return dSheet(`${dBackBtn()}<h3>Video</h3><p class="sec">Could not open this video.</p>`);
   const [l, c] = dLabel(v), live = dLive(v), sc = v.script, up = v.upload || {}, S = v.stats;
+  if (sc) dScriptText[v.id] = dScriptPlain(sc);
   const img = (arr) => `<div class="gal">${arr.map(f => `<img loading="lazy" alt="" src="${esc(dUrl(dashFor, f))}" data-big="${esc(dUrl(dashFor, f))}">`).join('')}</div>`;
   const nums = S ? `<div class="kv">${[['views', 'Views'], ['likes', 'Likes'], ['comments', 'Comments'], ['shares', 'Shares'], ['subs', 'Subs gained']].map(([k, n]) => S[k] == null ? '' : `<div><b>${kfmt(S[k])}</b><small>${n}</small></div>`).join('')}</div>` : '<p class="sec">No numbers yet. They show up a day after it goes live.</p>';
   const vd = v.verdict?.decision || sc?.verdict?.decision;
@@ -2800,8 +2811,8 @@ async function dVideo(id, back) {
     ${dPipeline(v)}
     ${v.video && !pl ? `<h4>Video</h4><video controls playsinline preload="metadata" src="${esc(dUrl(dashFor, v.video))}"></video>` : ''}
     ${live ? dSec('Numbers', nums) : ''}
-    ${!live && (up.title || up.description || up.tags || up.pinned) ? dSec('Upload', `${up.title ? `<p class="sec"><b>Title:</b> ${esc(up.title)}</p>` : ''}${up.description ? `<p class="sec"><b>Description:</b> ${esc(up.description)}</p>` : ''}${up.tags?.length ? `<p class="sec"><b>Tags:</b> ${esc(up.tags.join(', '))}</p>` : ''}${up.pinned ? `<p class="sec"><b>Pinned comment:</b> ${esc(up.pinned)}</p>` : ''}<p class="sec"><b>Planned upload:</b> ${v.publish_at ? esc(dWhen(v.publish_at)) : 'not set yet'}</p>`) : ''}
-    ${sc ? dSec('Script', dScriptBody(sc)) : dSec('Script', '<p class="sec">No script yet.</p>')}
+    ${!live && (up.title || up.description || up.tags || up.pinned) ? dBox('Upload', dSec('Title', up.title ? `<p class="sec">${esc(up.title)}</p>` : '') + dSec('Description', up.description ? `<p class="sec">${esc(up.description)}</p>` : '') + dSec('Tags', up.tags?.length ? `<p class="sec">${esc(up.tags.join(', '))}</p>` : '') + dSec('Pinned comment', up.pinned ? `<p class="sec">${esc(up.pinned)}</p>` : '') + dSec('Planned upload', `<p class="sec">${v.publish_at ? esc(dWhen(v.publish_at)) : 'not set yet'}</p>`)) : ''}
+    ${sc ? dBox('Script', dScriptBody(sc), `<button type="button" class="dcopy" data-copyscript="${esc(v.id)}">Copy</button>`) : dBox('Script', '<p class="sec">No script yet.</p>')}
     ${v.refs?.length ? dSec('References', img(v.refs)) : ''}
     ${window.studioSt?.()?.channels?.includes(dashFor) ? dSec('Your references', '<div id="d-myrefs"></div>') : ''}
     ${v.frames?.length ? dSec('Frames', img(v.frames)) : ''}`);
@@ -2852,6 +2863,9 @@ $('#dash').addEventListener('click', async e => {
   }
   const go = t.closest('[data-go]'); if (go) return dGo(go.dataset.go);
   if (t.closest('[data-back]')) return dBack && dBack();
+  const cs = t.closest('[data-copyscript]'); if (cs) { const txt = dScriptText[cs.dataset.copyscript] || '';
+    try { await navigator.clipboard.writeText(txt); } catch { const ta = document.createElement('textarea'); ta.value = txt; document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+    cs.textContent = 'Copied'; cs.classList.add('ok'); return setTimeout(() => { cs.textContent = 'Copy'; cs.classList.remove('ok'); }, 1500); }
   const sb = t.closest('[data-sback]'); if (sb) return dScriptOpen(sb.dataset.sback, '', dBackAfterEdit);
   const op = t.closest('[data-open]'); if (op) { const sched = !!t.closest('.dsheet'); return dVideo(op.dataset.open, sched ? (document.querySelector('#d-tabs [aria-selected=true]')?.dataset.go === 'sched' ? dSched : dScripts) : undefined); }
   const so = t.closest('[data-script]'); if (so) { const fromVid = so.dataset.from === 'video', vb = dBack, vid = so.dataset.script; dBackAfterEdit = fromVid ? () => dVideo(vid, vb) : dScripts; return dScriptOpen(so.dataset.script, '', dBackAfterEdit); }

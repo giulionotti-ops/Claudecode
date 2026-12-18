@@ -1,28 +1,20 @@
-"""Styled keyframes on Cloudflare Workers AI (free plan, FLUX.2 klein 4B) - no GPU rental, no judgment.
+"""Fallback character sheets on Cloudflare Workers AI (free plan, FLUX.2 klein 4B), only for cast members the owner
+gave no sheet for (inspiration/characters/<name>.png). No keyframes, ever (owner's rule).
 
-python3 -m studio.keyframes cast videos/NNN [--force]       one cast sheet per shotlist `cast` member -> refs/cast/<slug>.png,
-                                                            sets cast[].sheet in shotlist.json
-python3 -m studio.keyframes shots videos/NNN [ids...] [--force] [--size 576x1024]
-                                                            per shot: blockout frame at the shot start (framing + camera)
-                                                            + the shot's cast sheets -> stills/<id>.png
-Who needs what: Wan 2.2 VACE needs only the cast sheets (the blockout clip drives it). HunyuanVideo 1.5 and Wan 2.2
-TI2V start from a picture, so every shot needs its keyframe. LTX-2.5: optional.
-Cost: ~100-150 of the 10,000 free neurons a day per 576x1024 frame (about 60-100 frames a day).
-The prompt is the channel's style prompt condensed (the first sentence of each section) + what the shot shows.
+python3 -m studio.castsheets cast videos/NNN [--force]   -> refs/cast/<slug>.png, sets cast[].sheet in shotlist.json
+Cost: ~60-100 of the 10,000 free neurons a day per sheet.
 """
 import base64
 import json
 import os
 import re
-import subprocess
 import sys
-import tempfile
 import urllib.error
 import urllib.request
 import uuid
 from pathlib import Path
 
-from . import channel
+from . import channel, draftfeed
 
 MODEL = "@cf/black-forest-labs/flux-2-klein-4b"
 
@@ -104,7 +96,7 @@ def cast(vdir: Path, force: bool = False) -> dict:
         if not isinstance(c, dict) or not c.get("name"):
             continue
         rel = f"refs/cast/{_slug(c['name'])}.png"
-        if (vdir / rel).exists() and c.get("sheet") and not force:
+        if draftfeed.sheet_for(vdir, c) and not force:   # the owner's sheet always wins
             continue
         p = (f"Character reference sheet on a plain white background: {c['name']}, {c.get('look', '')}. "
              f"Full body front view on the left, three-quarter view in the middle, face close-up on the right, "
@@ -119,57 +111,11 @@ def cast(vdir: Path, force: bool = False) -> dict:
     return {"made": made, "failed": failed}
 
 
-def _frame(block: Path, t: float, dest: Path) -> Path:
-    subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{t:.3f}", "-i", str(block), "-frames:v", "1", str(dest)],
-                   check=True)
-    return dest
-
-
-def shots(vdir: Path, ids: list[str] = (), force: bool = False, size: tuple[int, int] = (576, 1024)) -> dict:
-    vdir = Path(vdir)
-    sl = channel.read_json(vdir / "shotlist.json", {})
-    block = vdir / "draft" / "blockout.mp4"
-    if not block.exists():
-        return {"made": [], "failed": ["draft/blockout.mp4 missing: make the blockout first"]}
-    style = style_short(_aid_dir(vdir))
-    sheets = {c["name"]: vdir / c["sheet"] for c in sl.get("cast") or []
-              if isinstance(c, dict) and c.get("sheet") and (vdir / c["sheet"]).exists()}
-    made, failed = [], []
-    with tempfile.TemporaryDirectory() as tmp:
-        for s in sl.get("shots") or []:
-            sid = f"{int(s['id']):02d}" if str(s["id"]).isdigit() else str(s["id"])
-            if ids and sid not in ids:
-                continue
-            dest = vdir / "stills" / f"{sid}.png"
-            if dest.exists() and not force:
-                continue
-            who = [n for n in (s.get("who") or []) if n in sheets][:3]
-            frame = _frame(block, float(s["start"]) + 0.05, Path(tmp) / f"{sid}.png")
-            refs = "".join(f" {n} looks exactly like image {i + 2}." for i, n in enumerate(who))
-            p = (f"Repaint image 1 in the style below. Keep image 1's composition, camera angle, framing and where "
-                 f"every figure stands; replace the grey clay shapes with the finished scene.{refs} "
-                 f"Shot: {s.get('size', '')} {s.get('angle', '')}. {s.get('action', '')} {s.get('composition', '')} "
-                 f"Lighting: {s.get('lighting', '')}. Palette: {s.get('palette', '')}. No text. Style: {style}")
-            try:
-                flux(dest, p, *size, [frame, *(sheets[n] for n in who)])
-                made.append(str(dest.relative_to(vdir)))
-            except RuntimeError as e:
-                failed.append(f"{sid}: {e}")
-    return {"made": made, "failed": failed}
-
-
 def main(argv: list[str]) -> int:
-    if len(argv) < 2 or argv[0] not in ("cast", "shots"):
+    if len(argv) < 2 or argv[0] != "cast":
         print(__doc__)
         return 2
-    force = "--force" in argv
-    argv = [a for a in argv if a != "--force"]
-    size = (576, 1024)
-    if "--size" in argv:
-        i = argv.index("--size")
-        size = tuple(int(x) for x in argv[i + 1].split("x"))
-        del argv[i:i + 2]
-    r = cast(Path(argv[1]), force) if argv[0] == "cast" else shots(Path(argv[1]), argv[2:], force, size)
+    r = cast(Path(argv[1]), "--force" in argv)
     print(json.dumps(r, ensure_ascii=False, indent=1))
     return 0 if not r["failed"] else 1
 

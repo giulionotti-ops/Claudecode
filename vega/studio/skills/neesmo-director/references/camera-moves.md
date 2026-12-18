@@ -10,6 +10,8 @@ Pick from the emotion, never at random.
 - Dynamic moves (dolly in/out, dolly zoom, crane, whip pan, handheld, orbit, tracking, zoom) only for STRONG
   emotion: dread building, shock, panic, a chase, awe, a big decision.
 - At most about 1 shot in 3 moves; never more than two moving shots in a row, never the same move twice in a row.
+- If the channel's style prompt has a CAMERA section, that is the base look for framing and angles; you may still
+  experiment a little where the story earns it.
 - Check it: `python3 -m studio.camcheck videos/<NNN>` must say ok.
 
 ## Angles (where the camera is)

@@ -45,11 +45,12 @@ Every cinematic video goes in this order. Never skip step 1.
    dolly in, crane, pan, zoom, worm's-eye, OTS, POV...). Placeholder props and sets too. Render
    `videos/<id>/draft/blockout.mp4`.
 2. **Draft: feed everything.** `python3 -m studio.draftfeed videos/<id>` cuts the blockout clip per shot (the
-   control video), the look keyframe, the full prompt (camera + fixed cast looks + action + style look) and one
+   control video), each shot's character sheets, the full prompt (camera + fixed cast looks + action + style look) and one
    reference sheet (cast, props, places). Then the model's runner: Wan 2.2 VACE = control video + reference images;
    LTX-2.5 = `studio/pod/ltx_layout.py` (Layout-To-Render IC-LoRA); Wan VACE / Hunyuan 1.5 / TI2V = `studio/pod/comfy_run.py`
-   (ComfyUI). On RunPod run it all with ONE command: `python3 -m studio.draftrun <aid> videos/<id>` (cast sheets and,
-   for Hunyuan/TI2V, styled keyframes via `studio.keyframes` on Cloudflare free; feed; pod; film; cut; pod deleted). Never just the clay frame as a start image. Higgsfield drafts are free: always use draft mode there.
+   (ComfyUI). On RunPod run it all with ONE command: `python3 -m studio.draftrun <aid> videos/<id>` (feed; pod; film; cut;
+   pod deleted). NO keyframes, ever (owner's rule): the look comes from the owner's character sheets
+   (inspiration/characters/) and scene art (inspiration/); only a missing sheet is made (`studio.castsheets`). Never just the clay frame as a start image. Higgsfield drafts are free: always use draft mode there.
    Local or RunPod: low resolution and few steps. Cut `draft/draft.mp4` and a contact sheet
    `draft/draft_sheet.jpg`.
 3. **Owner approval** (agent setting "Approve drafts first", on by default). Yes: go to step 4. Changes: make a

@@ -539,8 +539,8 @@ def _stage_review(aid: str, vid: str, vdir: Path, st: str, bad: str = "") -> dic
         return channel.update_video(aid, vid)
     stage.waiting(vdir, st)
     media = [str(vdir / STAGE_MEDIA[st])] if st in STAGE_MEDIA else []
-    ask = {"script": f"Neesmo wrote the script for \"{title}\". ", "blockout": f"Neesmo made the blockout for \"{title}\". ",
-           "draft": f"Neesmo made the draft for \"{title}\". "}[st] + stage.NEXT_ASK[st]
+    ask = {"script": "Neesmo wrote the script.", "blockout": "Neesmo made the blockout.",   # owner: short, no title, no question
+           "draft": "Neesmo made the draft."}[st]
     v = channel.update_video(aid, vid, status="stage_review", step=st, stage_media=media, review_sent=None,
                              title=s.get("title"), hook=s.get("hook"), summary=ask)
     channel.event(aid, "stage", f"Video {vid}: the {stage.LABEL[st]} is ready for your OK", video=vid, status="stage_review", important=True)

@@ -876,7 +876,12 @@ def _pipeline_view(aid: str, root: Path, qi: dict) -> dict | None:
         except ValueError:
             pass
     return {"preview": prev, "rejected": qi.get("status") == "rejected", "order": sj["order"], "labels": [studio_stage.LABEL[x] for x in sj["order"]], "current": sj["current"], "state": sj["state"],
-            "done": sj.get("done", []), "waiting": waiting, "ask": qi.get("summary") if waiting else "", "media": media if waiting else []}
+            "done": sj.get("done", []), "waiting": waiting, "ask": _short_ask(qi.get("summary") or "") if waiting else "", "media": media if waiting else []}
+
+
+def _short_ask(t: str) -> str:
+    """Owner: the step card says only "Neesmo wrote the script." (older summaries carried the title and a question)."""
+    return t.split(' for "')[0].rstrip(". ") + "." if t.startswith("Neesmo ") and ' for "' in t else t
 
 
 class StepIn(BaseModel):

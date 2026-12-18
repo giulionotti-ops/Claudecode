@@ -3,16 +3,17 @@
 python3 -m studio.draftfeed videos/NNN [--fps 24]      (Wan 2.2 VACE films at 16 fps: --fps 16)
 Writes videos/NNN/draft/feed/:
   NN_layout.mp4   the blockout clip of that shot = the control video (camera path, character motion, placement)
-  NN_key.png      the look keyframe (stills/NN.png, else a picked reference); never the grey clay frame
   NN_ref.png      the shot's cast sheets on white (Wan VACE reference image)
   refsheet.jpg    one reference sheet on black: a panel per cast member, prop and location (consistency)
   feed.json       per shot: layout, keyframe, frames, the full prompt (cast looks + camera + action + look), seed
 The producer then runs the model's own runner on it (LTX-2.5: Layout-To-Render IC-LoRA; Wan 2.2 VACE: control
 video + reference images). Missing pieces are listed under "missing": fix them before renting a GPU.
-"warn" = optional pieces absent (a styled keyframe per shot helps the look; the draft still runs without).
+No keyframes (owner's rule): the look comes from the owner's character sheets (inspiration/characters/<name>.png)
+and scene art (inspiration/), plus the prompt.
 """
 import json
 import math
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -27,6 +28,22 @@ def _cast(sl: dict) -> list[dict]:
     return [c for c in sl.get("cast") or [] if isinstance(c, dict) and c.get("name")]
 
 
+def sheet_for(vdir: Path, c: dict) -> Path | None:
+    """The cast member's sheet: cast[].sheet, else the owner's upload in inspiration/characters/ named after them
+    (full name or first name, any case: daniel_mercer.png, Daniel.jpg)."""
+    if c.get("sheet") and (vdir / c["sheet"]).exists():
+        return vdir / c["sheet"]
+    aid_dir = vdir.parent.parent if vdir.parent.name == "videos" else None
+    d = aid_dir / "inspiration" / "characters" if aid_dir else None
+    if not d or not d.is_dir():
+        return None
+    keys = {re.sub(r"[^a-z0-9]", "", c["name"].lower()), re.sub(r"[^a-z0-9]", "", c["name"].lower().split()[0])}
+    for f in sorted(d.iterdir()):
+        if f.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp") and re.sub(r"[^a-z0-9]", "", f.stem.lower()) in keys:
+            return f
+    return None
+
+
 def _who(shot: dict, cast: list[dict]) -> list[dict]:
     names = shot.get("who")
     if isinstance(names, list):
@@ -36,17 +53,18 @@ def _who(shot: dict, cast: list[dict]) -> list[dict]:
 
 
 def _sheets(vdir: Path, aid_dir: Path | None) -> list[Path]:
-    out = sorted((vdir / "refs").glob("*/sheet.jpg")) if (vdir / "refs").is_dir() else []
-    if aid_dir and (aid_dir / "inspiration").is_dir():
+    out = []
+    if aid_dir and (aid_dir / "inspiration").is_dir():   # the owner's scene art first, then Pinterest sheets
         out += sorted(p for p in (aid_dir / "inspiration").iterdir()
                       if p.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp"))
+    out += sorted((vdir / "refs").glob("*/sheet.jpg")) if (vdir / "refs").is_dir() else []
     return out
 
 
 def refsheet(vdir: Path, cast: list[dict], extra: list[Path], dest: Path) -> Path | None:
     """Cast sheets first (largest panels carry over best), then props/locations; black background, no text."""
     from PIL import Image
-    imgs = [vdir / c["sheet"] for c in cast if c.get("sheet") and (vdir / c["sheet"]).exists()]
+    imgs = [p for p in (sheet_for(vdir, c) for c in cast) if p]
     imgs += [p for p in extra if p not in imgs]
     imgs = imgs[:6]
     if not imgs:
@@ -72,8 +90,8 @@ def castref(vdir: Path, who: list[dict], dest: Path) -> Path | None:
     from PIL import Image
     ims = []
     for c in who:
-        p = vdir / c["sheet"] if c.get("sheet") else None
-        if p and p.exists():
+        p = sheet_for(vdir, c)
+        if p:
             try:
                 ims.append(Image.open(p).convert("RGB"))
             except OSError:
@@ -158,9 +176,7 @@ def build(vdir: Path, fps: int = 24) -> dict:
             subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{float(s['start']):.3f}", "-i", str(block),
                             "-t", f"{frames / fps:.3f}", "-vf", f"fps={fps}", "-an", "-c:v", "libx264", "-crf", "18",
                             str(lay)], check=True)
-        key = next((p for p in (vdir / "stills" / f"{sid}.png", vdir / "stills" / f"{sid}.jpg") if p.exists()), None)
-        if not key:
-            warn.append(f"no look keyframe for shot {sid} (stills/{sid}.png): the model gets layout + prompt + refsheet only")
+        key = None   # owner: no keyframes, ever. Character sheets + scene art carry the look.
         who = _who(s, cast)
         ref = castref(vdir, who, feed / f"{sid}_ref.png")
         shots.append({"ref": str(ref.relative_to(vdir)) if ref else None, "id": sid, "start": s["start"], "dur": round(dur, 2), "frames": frames,
