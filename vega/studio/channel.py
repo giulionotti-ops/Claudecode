@@ -455,6 +455,11 @@ def _render_pending(aid: str) -> bool:
     return state.kickoff_done(aid) and render.pending(aid)
 
 
+def _hf_needed(aid: str) -> bool:
+    from . import render
+    return render.hf_needed(aid)
+
+
 IN_FLIGHT = ("making", "stills_review", "stage_review", "ready_for_review", "needs_owner")
 
 
@@ -472,6 +477,7 @@ def summary(aid: str) -> dict:
             "needs_approval": state.needs_approval(aid), "warmup_left": state.warmup_left(aid),
             "kickoff": (not state.kickoff_done(aid) or _render_pending(aid)) and not state.warmup_left(aid),
             "render_pending": _render_pending(aid),
+            "hf_needed": _hf_needed(aid),
             "first_video": state.kickoff_done(aid) and state.first_video_pending(aid) and not _render_pending(aid)
             and not any(v.get("status") in IN_FLIGHT for v in q),
             "first_video_next": bool(q),

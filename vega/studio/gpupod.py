@@ -228,6 +228,9 @@ def _choice(aid: str) -> dict:
 def up(aid: str) -> dict:
     """Start (or reuse) the agent's pod on its chosen card, wait for ssh, download the model. Returns the record."""
     r = _choice(aid)
+    if render.hf_needed(aid):   # never rent a card that cannot download the model
+        raise RuntimeError("LTX-2.5 needs your Hugging Face token with its terms accepted: press Fix on the red "
+                           "notice in the agent's dashboard.")
     p = _get(aid)
     if p:
         live = _pod(p["id"])

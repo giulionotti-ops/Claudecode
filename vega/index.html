@@ -952,6 +952,9 @@ window.NeesmoLoader = (function () {
   #dash .rq b { font: 900 italic 16px/1.2 "Archivo", var(--sans); } #dash .rq p { margin: 0; font-size: 13px; line-height: 1.45; color: var(--mut); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
   #dash .rq .bt { display: flex; gap: 8px; } #dash .rq .bt button { flex: 1; padding: 11px 8px; border-radius: 14px; border: 1px solid var(--edge); background: var(--gl); font-weight: 700; font-size: 14px; }
   #dash .rq .bt .ok { background: var(--a); border-color: var(--a); color: #fff; }
+  #dash .rq.hfr { border-color: #E5484D; background: color-mix(in srgb, #E5484D 16%, var(--gl2)); } #dash .rq.hfr b { color: #E5484D; }
+  #dash .rq.hfr .bt .ok { background: #E5484D; border-color: #E5484D; } #dash .rq.hfr p { -webkit-line-clamp: unset; }
+  #dash .dreq.red { border-color: #E5484D; background: color-mix(in srgb, #E5484D 16%, var(--gl2)); } #dash .dreq.red .dot { background: #E5484D; }
   #dash .rq textarea { width: 100%; box-sizing: border-box; padding: 9px 11px; border-radius: 12px; border: 1px solid var(--edge); background: var(--gl); color: var(--ink); font: 16px var(--sans); resize: vertical; }
   #dash .rq .err { color: var(--err); font-size: 12px; }
   #dash .empty { color: var(--mut); font-size: 14px; }
@@ -2574,12 +2577,14 @@ function dashRender() {
   const id = dashFor; if (!id || !$('#dash').open) return;
   const reqs = dReqs(), vids = dashVids;
   const key = JSON.stringify([id, dashDet?.id, vids.map(x => [x.id, x.updated, x.stage, x.status, x.publish_at]), reqs.map(n => n.id), dashAgent?.today?.requests, dashChan?.stats, dashChan?.first_video, dashChan?.first_video_next]);
-  const nTxt = reqs.length ? String(reqs.length) : '';
+  const hf = dashChan?.hf_needed ? 1 : 0, nAll = reqs.length + hf;   // hf: LTX-2.5 has no accepted Hugging Face token
+  const nTxt = nAll ? String(nAll) : '';
   for (const e of [$('#d-tab-n'), $('#d-rail-n')]) { e.hidden = !nTxt; e.textContent = nTxt; }
-  document.querySelectorAll('#dash [data-go=reqs]').forEach(b => { b.hidden = !reqs.length; });
-  const rb = $('#d-reqbar'); rb.hidden = !reqs.length;
-  if (reqs.length) { $('#d-reqbar-n').textContent = reqs.length; $('#d-reqbar-t').textContent = reqs.length > 1 ? `${reqs.length} things need you` : dAsk(reqs[0]); }
-  else if ($('#d-tabs [aria-selected=true]')?.dataset.go === 'reqs') dSelTab(D_PAGES[dPgIdx]);
+  document.querySelectorAll('#dash [data-go=reqs]').forEach(b => { b.hidden = !nAll; });
+  const rb = $('#d-reqbar'); rb.hidden = !nAll; rb.classList.toggle('red', !!hf);
+  if (nAll) { $('#d-reqbar-n').textContent = nAll; $('#d-reqbar-t').textContent = nAll > 1 ? `${nAll} things need you` : hf ? 'LTX-2.5 needs your Hugging Face token' : dAsk(reqs[0]); }
+  if (dashRender.hf !== hf) { const was = dashRender.hf; dashRender.hf = hf; if (was !== undefined && dSheetMode === 'reqs' && !$('#d-sheet').hidden) { if (nAll) dReqSheet(); else { $('#d-sheet').hidden = true; dSheetMode = ''; } } }
+  if (!nAll && $('#d-tabs [aria-selected=true]')?.dataset.go === 'reqs') dSelTab(D_PAGES[dPgIdx]);
   requestAnimationFrame(() => dInd($('#d-sheet').hidden || dSheetMode !== 'reqs' ? dPgIdx : $('#d-tabs [data-go=reqs]')));
   const wl = dashChan?.warmup_left || 0;
   $('#dash .dsh').classList.toggle('warm', !!wl); $('#d-warm').hidden = !wl;
@@ -2806,7 +2811,8 @@ async function dVideo(id, back) {
 let dActVid = null;
 function dReqSheet() {
   const reqs = dReqs(); dBack = null; dSheetMode = 'reqs';
-  dSheet(`<h3>Requests</h3>${reqs.length ? `<div class="rq-row">${reqs.map(n => `<article class="rq" data-n="${n.id}">
+  const hfr = dashChan?.hf_needed ? `<article class="rq hfr"><b>LTX-2.5 needs your Hugging Face token</b><p>No new videos until you add a token that accepted the LTX-2.5 terms. Takes 2 minutes.</p><div class="bt"><button type="button" class="ok" data-hf>Fix</button></div></article>` : '';
+  dSheet(`<h3>Requests</h3>${reqs.length || hfr ? `<div class="rq-row">${hfr}${reqs.map(n => `<article class="rq" data-n="${n.id}">
       ${(n.media || []).length ? `<div class="ims">${n.media.map((m, i) => { const s = `/api/approvals/${n.id}/media/${i}`; return m.video ? `<video src="${s}" controls playsinline preload="metadata"></video>` : `<img loading="lazy" alt="${esc(m.name)}" src="${s}" data-big="${s}">`; }).join('')}</div>` : ''}
       <b>${esc(dAsk(n))}</b>${n.studio?.ask === 'auto_schedule' ? '<div data-cadw></div>' : ''}
       <textarea hidden rows="2" placeholder="What should change?"></textarea><span class="err"></span>
@@ -2868,6 +2874,7 @@ $('#dash').addEventListener('click', async e => {
     await loadNotes(); await dashLoad(dashFor); return dVideo(vid, dBack);
   }
   const big = t.closest('[data-big]'); if (big) return dSheet(`<img alt="" src="${esc(big.dataset.big)}">`, true);
+  if (t.closest('[data-hf]')) return window.studioHf?.();
   const rq = t.closest('.rq');
   if (rq && t.closest('.bt button')) {
     const n = notes.find(x => x.id === +rq.dataset.n), ta = rq.querySelector('textarea'), err = rq.querySelector('.err');

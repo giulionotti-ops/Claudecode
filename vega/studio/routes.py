@@ -462,7 +462,7 @@ def render_put(aid: str, b: RenderIn):
         r = render.choose(aid, b.mode, b.model, b.gpu, b.provider)
     except ValueError as e:
         raise HTTPException(400, str(e))
-    return {"render": r, "text": render.describe(r)}
+    return {"render": r, "text": render.describe(r), "hf_needed": render.hf_needed(aid)}
 
 
 @router.get("/runpod")
@@ -479,6 +479,22 @@ def runpod_save(body: TokenIn):
     except ValueError as e:
         raise HTTPException(400, str(e))
     return {"connected": True}
+
+
+@router.get("/hf")
+def hf_get():
+    from . import render
+    return render.hf_status()
+
+
+@router.post("/hf")
+def hf_save(body: TokenIn):
+    from . import render
+    try:
+        render.save_hf_token(body.token)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return {"connected": True, "state": "ok"}
 
 
 @router.delete("/runpod")

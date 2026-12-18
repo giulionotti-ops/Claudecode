@@ -1392,7 +1392,8 @@ async function renderPick(aid, el, done, later) {
   const o = await G('/render/options').catch(() => null);
   if (!o) { el.innerHTML = '<p class="err">Could not load the options.</p><div class="btns"><button type="button" id="rp-later">Close</button></div>'; el.querySelector('#rp-later').onclick = later; return; }
   const M = id => o.models.find(m => m.id === id), save = async body => {
-    try { const r = await J(chp(aid) + '/render', body, 'PUT'); say('Filming: ' + r.text, 'vega'); done(); }
+    try { const r = await J(chp(aid) + '/render', body, 'PUT'); say('Filming: ' + r.text, 'vega');
+      if (r.hf_needed) return hfSteps(el, () => { window.dashRefresh?.(); done(); }); done(); }
     catch (x) { const e = el.querySelector('.err'); if (e) { e.textContent = x.message; e.hidden = false; } }
   };
   const g = o.gpu, sg = o.suggest, rec = sg.mode;
@@ -1456,6 +1457,34 @@ async function renderPick(aid, el, done, later) {
     };
   }
 }
+
+// ------------------------------------------------------------------ LTX-2.5: Hugging Face token
+// LTX-2.5 is gated: the owner accepts its terms with their own Hugging Face account and gives Neesmo a token.
+// Closing is fine, but no new video starts until it works; the agent's dashboard keeps a red notice with Fix.
+function hfSteps(el, close) {
+  const a = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+  el.innerHTML = `<h3>LTX-2.5: connect Hugging Face</h3>
+    <small>LTX-2.5 is free, but its makers ask you to accept their terms first. Until then Neesmo can't start new videos.</small>
+    <ol><li>Make a free account: ${a('https://huggingface.co/join', 'huggingface.co/join')}</li>
+      <li>Open ${a('https://huggingface.co/Lightricks/LTX-2.5', 'huggingface.co/Lightricks/LTX-2.5')} and press <b>Agree and access repository</b>.</li>
+      <li>Make a token: ${a('https://huggingface.co/settings/tokens/new?tokenType=read', 'huggingface.co/settings/tokens')}. Type <b>Read</b>, name it Neesmo, Create, Copy.</li>
+      <li>Paste it here.</li></ol>
+    <div class="lform"><label>Hugging Face token<input type="password" id="hf-key" autocomplete="off" spellcheck="false" placeholder="hf_..."></label></div>
+    <p class="err" hidden></p><div class="btns"><button type="button" id="hf-later">Later</button><button type="button" class="main" id="hf-save">Check</button></div>`;
+  el.querySelector('#hf-later').onclick = close;
+  el.querySelector('#hf-save').onclick = async () => {
+    const e = el.querySelector('.err'), b = el.querySelector('#hf-save'), k = el.querySelector('#hf-key');
+    e.hidden = true; b.disabled = true; b.textContent = 'Checking…';
+    try { await J('/hf', { token: k.value }); k.value = ''; say('Hugging Face connected: LTX-2.5 is ready.', 'vega'); close(); }
+    catch (x) { e.textContent = x.message; e.hidden = false; }
+    finally { b.disabled = false; b.textContent = 'Check'; }
+  };
+}
+window.studioHf = () => {
+  let d = $('#hfdlg');
+  if (!d) { document.body.insertAdjacentHTML('beforeend', '<dialog class="chd" id="hfdlg" aria-label="Connect Hugging Face"><div class="rp rpk" id="hfdlg-b"></div></dialog>'); d = $('#hfdlg'); }
+  d.showModal(); hfSteps($('#hfdlg-b'), () => { d.close(); window.dashRefresh?.(); });
+};
 
 // ------------------------------------------------------------------ Pinterest login help
 // A failed login opens a step-by-step guide. Closed, it stays one tap away (the red pin button) until a login works.

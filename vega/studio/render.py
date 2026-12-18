@@ -209,6 +209,84 @@ def forget_runpod_key() -> None:
         f.write_text("".join(l + "\n" for l in f.read_text().splitlines() if not l.strip().startswith("RUNPOD_API_KEY=")))
 
 
+# ---- Hugging Face token: LTX-2.5 is gated (the owner accepts Lightricks' terms on huggingface.co with their own
+# account). Saved in ~/.env (mode 600), never shown back. No accepted token = no new videos on LTX-2.5.
+HF_GATED = {"ltx-2.5": "https://huggingface.co/Lightricks/LTX-2.5/resolve/main/vae/ltx-2.5-audio-vae-bf16.safetensors"}
+_hf_seen: dict[str, tuple[float, str]] = {}   # token -> (checked at, "ok" | "bad" | "terms" | "offline")
+
+
+def _hf_token() -> str:
+    if os.environ.get("HF_TOKEN"):
+        return os.environ["HF_TOKEN"]
+    f = Path.home() / ".env"
+    for l in (f.read_text().splitlines() if f.exists() else []):
+        if l.strip().startswith("HF_TOKEN="):
+            return l.split("=", 1)[1].strip().strip("\"'")
+    return ""
+
+
+def hf_check(token: str, model: str = "ltx-2.5") -> str:
+    """ok = token works and the terms are accepted; bad = Hugging Face does not know the token; terms = the
+    token is fine but its account has not accepted the model's terms; offline = could not ask (do not block)."""
+    import time
+    import urllib.error
+    import urllib.request
+    if not token:
+        return "bad"
+    hit = _hf_seen.get(token)
+    if hit and time.time() - hit[0] < (600 if hit[1] == "ok" else 30):
+        return hit[1]
+
+    class _Stay(urllib.request.HTTPRedirectHandler):   # a redirect to the file store already means "allowed"
+        def redirect_request(self, *a, **k):
+            return None
+    req = urllib.request.Request(HF_GATED[model], method="GET",
+                                 headers={"Authorization": f"Bearer {token}", "Range": "bytes=0-0"})
+    try:
+        urllib.request.build_opener(_Stay).open(req, timeout=8).close()
+        res = "ok"
+    except urllib.error.HTTPError as e:
+        res = "ok" if 300 <= e.code < 400 else "bad" if e.code == 401 else "terms" if e.code == 403 else "offline"
+    except OSError:
+        res = "offline"
+    _hf_seen[token] = (time.time(), res)
+    return res
+
+
+def hf_needed(aid: str) -> bool:
+    """This agent films with a gated model and the saved token cannot download it yet."""
+    r = channel.read_json(channel.paths(aid)["style"], {}).get("render") or {}
+    if r.get("mode") not in ("local", "runpod") or r.get("model") not in HF_GATED:
+        return False
+    return hf_check(_hf_token(), r["model"]) not in ("ok", "offline")
+
+
+def hf_status() -> dict:
+    t = _hf_token()
+    return {"connected": bool(t), "state": hf_check(t) if t else "missing"}
+
+
+def save_hf_token(token: str) -> None:
+    token = token.strip()
+    if not re.fullmatch(r"hf_[A-Za-z0-9]{20,}", token):
+        raise ValueError("That is not a Hugging Face token. It starts with hf_ (step 3).")
+    _hf_seen.pop(token, None)
+    res = hf_check(token)
+    if res == "bad":
+        raise ValueError("Hugging Face does not accept this token. Copy it again (step 3).")
+    if res == "terms":
+        raise ValueError("Token works, but the LTX-2.5 terms are not accepted yet. Do step 2 with the same account, "
+                         "then press Check again.")
+    if res == "offline":
+        raise ValueError("Could not reach Hugging Face. Try again in a minute.")
+    f = Path.home() / ".env"
+    lines = [l for l in (f.read_text().splitlines() if f.exists() else []) if not l.strip().startswith("HF_TOKEN=")]
+    lines.append(f"HF_TOKEN={token}")
+    f.write_text("\n".join(lines) + "\n")
+    f.chmod(0o600)
+    os.environ["HF_TOKEN"] = token   # this process and every job it starts from now on
+
+
 def choose(aid: str, mode: str, model: str | None = None, gpu_name: str | None = None, provider: str | None = None) -> dict:
     """Save how this agent films its cinematic studio (style.json `render`) and tell the crew on the board."""
     if mode not in MODES:

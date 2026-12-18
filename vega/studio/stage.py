@@ -36,6 +36,8 @@ def start_block(aid: str, new: bool = True) -> str | None:
         return "Waiting for your story prompt: tell Neesmo what the videos are about."
     if render.pending(aid):
         return "Waiting for you to choose how the cinematic videos are rendered."
+    if new and render.hf_needed(aid):
+        return "LTX-2.5 needs your Hugging Face token: press Fix on the red notice in the agent's dashboard."
     if new and state.first_video_pending(aid):   # "Make video" gates a NEW video, not the next stage of one already going
         return "Waiting for you: write the story idea and press Make video."
     return None
