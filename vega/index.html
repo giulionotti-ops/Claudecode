@@ -1008,8 +1008,11 @@ window.NeesmoLoader = (function () {
   #dash .iv-a.l { left: 12px; } #dash .iv-a.r { right: 12px; } #dash .iv-a[disabled] { opacity: 0; pointer-events: none; }
   @media (hover: none) { #dash .iv-a { display: none; } }
   #dash .sk { display: block; border-radius: 10px; height: 14px; margin: 10px 0; background: linear-gradient(90deg, rgba(128,128,128,.13) 25%, rgba(128,128,128,.26) 50%, rgba(128,128,128,.13) 75%); background-size: 300% 100%; animation: skel 1.3s ease-in-out infinite; }
+  #dash .sk.ttl { height: 26px; width: 80%; margin: 2px 48px 10px 0; border-radius: 8px; }
+  #dash .dskel { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } #dash .dskel .sk { margin: 0; border-radius: 24px; }
+  #dash .dskel .big { grid-column: 1 / -1; height: 230px; } #dash .dskel .half { height: 125px; } #dash .dskel .vids { grid-column: 1 / -1; height: 320px; }
   #dash .sk-row { display: flex; gap: 8px; margin: 12px 0; } #dash .sk-row .sk { margin: 0; }
-  #dash .sk.pill { width: 92px; height: 38px; border-radius: 999px; } #dash .sk.chip { width: 70px; height: 26px; border-radius: 999px; }
+  #dash .sk.skp { width: 92px; height: 38px; border-radius: 999px; } #dash .sk.skc { width: 70px; height: 26px; border-radius: 999px; }
   #dash .sk.prev { width: min(220px, 60%); aspect-ratio: 9/16; height: auto; border-radius: 16px; margin-top: 12px; }
   #dash .sk.box { height: 120px; border-radius: 16px; margin-top: 16px; } #dash .sk.w30 { width: 30%; } #dash .sk.w60 { width: 60%; } #dash .sk.w80 { width: 80%; }
   @keyframes skel { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
@@ -2581,7 +2584,7 @@ async function openDash(id) {
   const ink = inkFor(AGENT_COLORS[id]); $('#d-av').style.color = ink;
   $('#d-av').textContent = (AGENT_SHORT[id] || id).trim()[0] || '?';
   $('#d-name').textContent = AGENT_SHORT[id] || id; $('#d-q').placeholder = `Ask ${AGENT_SHORT[id] || id}…`;
-  $('#d-grid').innerHTML = '<div class="t"><small>Loading…</small></div>'; $('#d-pick').innerHTML = '';
+  $('#d-grid').innerHTML = '<div class="dskel" aria-busy="true" aria-label="Loading"><i class="sk big"></i><i class="sk half"></i><i class="sk half"></i><i class="sk half"></i><i class="sk half"></i><i class="sk vids"></i></div>'; $('#d-pick').innerHTML = '';
   dVo = null; $('#d-pg-voice').innerHTML = $('#d-pg-sched').innerHTML = '';
   if (!dlg.open) { dlg.showModal(); $('#d-main').scrollTop = 0; $('#d-pager').scrollLeft = 0; dPgIdx = 0; dSelTab('top'); requestAnimationFrame(() => dInd(0, false)); }
   dashLoad(id);
@@ -2654,7 +2657,7 @@ function dashRender() {
 }
 const dSub = (html, cls) => { const el = $('#d-over'); el.className = 'dsheet sub' + (cls ? ' ' + cls : ''); $('#d-over-b').innerHTML = html; el.hidden = false; $('#d-over .dsheet-in').scrollTop = 0; };
 const dSubX = () => { $('#d-over').hidden = true; $('#d-over-b').innerHTML = ''; };
-const dSkel = t => `${dBackBtn()}<h3>${esc(t)}</h3><div aria-busy="true" aria-label="Loading"><div class="sk-row"><i class="sk pill"></i><i class="sk pill"></i><i class="sk pill"></i></div><i class="sk w30"></i><div class="sk-row"><i class="sk chip"></i><i class="sk chip"></i><i class="sk chip"></i><i class="sk chip"></i></div><i class="sk prev"></i><i class="sk box"></i><i class="sk w80"></i><i class="sk w60"></i></div>`;
+const dSkel = () => `<div aria-busy="true" aria-label="Loading"><i class="sk ttl"></i><i class="sk ttl w60"></i><div class="sk-row"><i class="sk skp"></i><i class="sk skp"></i><i class="sk skp"></i></div><i class="sk w30"></i><div class="sk-row"><i class="sk skc"></i><i class="sk skc"></i><i class="sk skc"></i><i class="sk skc"></i></div><i class="sk prev"></i><i class="sk box"></i><i class="sk w80"></i><i class="sk w60"></i></div>`;
 function dViewer(big) {   // every picture of that group, one at a time: swipe (or arrows) left / right
   const grp = big.closest('.gal, .refs, .ims, .pl, .dsheet-in'), list = [...grp.querySelectorAll('[data-big]')].map(x => x.dataset.big);
   let i = Math.max(0, list.indexOf(big.dataset.big));
@@ -2771,7 +2774,7 @@ function dScriptBody(sc) {
 async function dScriptOpen(id, flash, back) {
   dActVid = null;
   dBack = back === undefined ? dScripts : back;
-  const v = dVid(id); dSheet(dSkel(dTitle(v?.title) || 'Script'));
+  const v = dVid(id); dSheet(dSkel());
   let sc; try { sc = await (await api(`/api/agents/${encodeURIComponent(dashFor)}/scripts/${encodeURIComponent(id)}`)).json(); } catch { return dSheet(`${dBackBtn()}<h3>Script</h3><p class="sec">Could not open this script.</p>`); }
   if (sc.detail) return dSheet(`${dBackBtn()}<h3>Script</h3><p class="sec">${esc(sc.detail)}</p>`);
   const vd = sc.verdict?.decision, trial = !!dashChan?.in_trial;
@@ -2838,7 +2841,7 @@ function dPipeline(v) {   // script > blockout > draft > HD: a check, cross or s
 }
 async function dVideo(id, back) {
   dBack = back === undefined ? null : back;
-  const v0 = dVid(id); dSheet(dSkel(dTitle(v0?.title) || 'Video'));
+  const v0 = dVid(id); dSheet(dSkel());
   let v; try { v = await (await api(`/api/agents/${encodeURIComponent(dashFor)}/videos/${encodeURIComponent(id)}/detail`)).json(); } catch { v = null; }
   if (!v || v.detail) return dSheet(`${dBackBtn()}<h3>Video</h3><p class="sec">Could not open this video.</p>`);
   const [l, c] = dLabel(v), live = dLive(v), sc = v.script, up = v.upload || {}, S = v.stats;
