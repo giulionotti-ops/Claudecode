@@ -36,39 +36,28 @@ must say "yes, that is it".
 - Check: render `--stills` at each shot's middle, look at them as one contact sheet, fix every shot that does not
   read before you send the blockout.
 
-## Making a good blockout (owner's rules, 2026-12-19)
+## Making a good blockout (owner's rules)
 - **Frame = the video's format.** Shorts are 9:16 (1080x1920, test at 720x1280); compose every shot for the vertical
   frame (subject centred, headroom, no key action cut off at the sides). Only long-form is 16:9.
-- **Good models, real motion.** Stylized CC0 models (Poly Pizza, Quaternius, Kenney) and mocap-driven characters
-  (ozz-animation + Quaternius clips, raylib clay renderer in `glazier-40k/rl-test`) beat primitives. No GPU needed:
-  it renders on the CPU (software OpenGL under xvfb).
-- **No crooked poses.** Limbs bend the right way; spine, neck and head stay natural (no twisted or bent-back joints
-  from hand tweaks); feet stay planted (move the root at the walk clip's own foot speed, no skating).
-- **No clipping.** Hands and props never pass through bodies or faces; characters never go through walls, props or
-  each other; the camera is never inside a tree or wall. Check the first, middle and last frame of each shot.
-- **Actions read the real way.** Coughing = hand over the mouth for the whole cough. Drinking = bottle at the lips,
-  head tipped back. Holding a knife = handle in the fist, blade out of the thumb side.
-- **Props and sets at true size and in the right place.** Knife about 28 cm, bottle about 22 cm, held in the hand,
-  not floating beside it. Sets match the story: a community that keeps the infected out has a wall about 4-5 m tall
-  of sharpened logs with a real gate, not a garden fence.
-- **Transitions: one slow continuous move.** For a story run, the camera trucks the same way through every shot and
-  cuts while a real foreground object fills the lens (tree trunk, building corner, pillar, door frame, van, barn wall),
-  the next shot sliding out from behind the same kind of object. Vary the objects (not always a tree), give them
-  detail (bark, bricks, windows, planks), keep the wipe slow (about 1 s to cross the frame), and keep them slim: a
-  thin element close to the lens, not a fat block.
-- **Never repeat a place or a beat.** No location twice in a row (forest, then forest again), and one action stays in
-  one shot (a man turning is one shot, not two). Merge, don't split.
-- **Places at true scale.** A city is a skyline of towers (30-150 m), not a few houses; a farm has fields, fences and
-  a barn.
-- **Acting is never a loop.** Coughs come in fits of uneven hacks (hand to mouth, chest jerks on each hack);
-  scratching rakes at an uneven pace with the eyes on the arm; add a small breathing and head drift so nobody is a
-  statue. Build actions from timed events, not one repeating cycle.
-- **Fights are a struggle.** An attack is lunge, shove, hit back, get hurt, stagger (layer mocap clips such as
-  Push, Punch, Hit, Sword_Attack for swipes), with a little handheld shake.
-- **No stuck-on details.** Close-ups never show balls glued on the mannequin (eyes, wounds): paint them flat on the
-  surface or leave them out.
-- **Hints stay hints.** When the script says something is heard or half-seen, show only a sign (a tin falls, a dim
-  shape behind shelves, no monster in plain view) and cut to the character reacting.
+- **Good models, real motion.** Stylized CC0 models and mocap-driven characters beat primitives. It renders on the
+  CPU, no GPU needed.
+- **No crooked poses.** Limbs bend the right way, joints stay natural, feet stay planted (no skating).
+- **No clipping.** Bodies, hands, props, walls and the camera never pass through each other. Check the first, middle
+  and last frame of each shot.
+- **Actions read the real way.** Do each action the way a person really does it, with the right body parts in
+  contact (a hand at the mouth, an object held in the fist, not floating beside it).
+- **True size and scale.** Props, characters and places keep their real size, and a place looks like what the script
+  says it is (a city is not a village, a fortress is not a garden fence).
+- **Transitions take their time and vary.** Cuts and wipes are calm, not rushed. Don't reuse the same trick or the
+  same object every time; motivate it with something that belongs in the scene, and keep it from overpowering
+  the frame.
+- **Never repeat yourself.** No location or shot idea twice in a row, and one action belongs in one shot.
+- **Movement is alive, never a loop.** Repeated actions vary in timing and strength, and still characters breathe
+  and shift a little. Interactions between characters are a real back-and-forth (action, reaction).
+- **No stuck-on details.** Small details (eyes, wounds, marks) sit flat on the surface or are left out; nothing that
+  looks glued on.
+- **Show only what the script shows.** When something is hinted, heard or half-seen, keep it a hint and show the
+  reaction instead.
 - **Check before sending:** contact sheet of every shot plus close checks of hands, props and contact points.
 
 ## What each input means to the AI video model (owner's rule)
