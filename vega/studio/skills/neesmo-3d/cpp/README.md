@@ -51,6 +51,24 @@ must say "yes, that is it".
 - **Props and sets at true size and in the right place.** Knife about 28 cm, bottle about 22 cm, held in the hand,
   not floating beside it. Sets match the story: a community that keeps the infected out has a wall about 4-5 m tall
   of sharpened logs with a real gate, not a garden fence.
+- **Transitions: one slow continuous move.** For a story run, the camera trucks the same way through every shot and
+  cuts while a real foreground object fills the lens (tree trunk, building corner, pillar, door frame, van, barn wall),
+  the next shot sliding out from behind the same kind of object. Vary the objects (not always a tree), give them
+  detail (bark, bricks, windows, planks), keep the wipe slow (about 1 s to cross the frame), and keep them slim: a
+  thin element close to the lens, not a fat block.
+- **Never repeat a place or a beat.** No location twice in a row (forest, then forest again), and one action stays in
+  one shot (a man turning is one shot, not two). Merge, don't split.
+- **Places at true scale.** A city is a skyline of towers (30-150 m), not a few houses; a farm has fields, fences and
+  a barn.
+- **Acting is never a loop.** Coughs come in fits of uneven hacks (hand to mouth, chest jerks on each hack);
+  scratching rakes at an uneven pace with the eyes on the arm; add a small breathing and head drift so nobody is a
+  statue. Build actions from timed events, not one repeating cycle.
+- **Fights are a struggle.** An attack is lunge, shove, hit back, get hurt, stagger (layer mocap clips such as
+  Push, Punch, Hit, Sword_Attack for swipes), with a little handheld shake.
+- **No stuck-on details.** Close-ups never show balls glued on the mannequin (eyes, wounds): paint them flat on the
+  surface or leave them out.
+- **Hints stay hints.** When the script says something is heard or half-seen, show only a sign (a tin falls, a dim
+  shape behind shelves, no monster in plain view) and cut to the character reacting.
 - **Check before sending:** contact sheet of every shot plus close checks of hands, props and contact points.
 
 ## What each input means to the AI video model (owner's rule)
