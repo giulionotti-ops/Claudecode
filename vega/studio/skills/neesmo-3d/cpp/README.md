@@ -35,3 +35,28 @@ must say "yes, that is it".
 - Use the rig's pose to tell the beat (cough, crouch, reach, look back), and the camera from the shot list.
 - Check: render `--stills` at each shot's middle, look at them as one contact sheet, fix every shot that does not
   read before you send the blockout.
+
+## Making a good blockout (owner's rules, 2026-12-19)
+- **Frame = the video's format.** Shorts are 9:16 (1080x1920, test at 720x1280); compose every shot for the vertical
+  frame (subject centred, headroom, no key action cut off at the sides). Only long-form is 16:9.
+- **Good models, real motion.** Stylized CC0 models (Poly Pizza, Quaternius, Kenney) and mocap-driven characters
+  (ozz-animation + Quaternius clips, raylib clay renderer in `glazier-40k/rl-test`) beat primitives. No GPU needed:
+  it renders on the CPU (software OpenGL under xvfb).
+- **No crooked poses.** Limbs bend the right way; spine, neck and head stay natural (no twisted or bent-back joints
+  from hand tweaks); feet stay planted (move the root at the walk clip's own foot speed, no skating).
+- **No clipping.** Hands and props never pass through bodies or faces; characters never go through walls, props or
+  each other; the camera is never inside a tree or wall. Check the first, middle and last frame of each shot.
+- **Actions read the real way.** Coughing = hand over the mouth for the whole cough. Drinking = bottle at the lips,
+  head tipped back. Holding a knife = handle in the fist, blade out of the thumb side.
+- **Props and sets at true size and in the right place.** Knife about 28 cm, bottle about 22 cm, held in the hand,
+  not floating beside it. Sets match the story: a community that keeps the infected out has a wall about 4-5 m tall
+  of sharpened logs with a real gate, not a garden fence.
+- **Check before sending:** contact sheet of every shot plus close checks of hands, props and contact points.
+
+## What each input means to the AI video model (owner's rule)
+Say this with every job, so the model uses each input for its job only:
+- **Blockout = the skeleton.** Follow its camera angles and moves, story beats, timing, lighting and character
+  blocking and animation as a guide, but make the movement realistic. Do NOT copy the clay/grey look.
+- **Script = the story** (what happens and why).
+- **Character and scene sheets = consistency:** every character and place looks the same in every shot.
+- **Style prompt = the look:** design everything else (materials, light, colour, detail) in this style.

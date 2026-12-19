@@ -136,10 +136,22 @@ def negative(aid_dir: Path | None) -> str:
     return ""
 
 
+# What each input is for (owner's rule): tell the video model every time.
+ROLES = {
+    "layout": "Blockout = skeleton: follow its camera angles and moves, story beats, timing, lighting and character "
+              "blocking/animation as a guide, but make all movement realistic. Do not copy its clay look.",
+    "script": "Script = the story.",
+    "ref": "Character and scene sheets = keep every character and place consistent in every shot.",
+    "style": "Style prompt = design everything else in this style.",
+}
+GUIDE = ("Follow the layout video for camera, blocking and timing only; realistic natural motion; "
+         "characters and places match the reference sheets; final look from the style below.")
+
+
 def prompt(sl: dict, shot: dict, who: list[dict], style_look: str) -> str:
     look = sl.get("look") or {}
     look_t = "; ".join(f"{k}: {v}" for k, v in look.items()) if isinstance(look, dict) else str(look)
-    parts = [f"{shot.get('size', '')} {shot.get('angle', '')}, {shot.get('lens', '')}. Camera: {shot.get('camera', '')}.",
+    parts = [GUIDE, f"{shot.get('size', '')} {shot.get('angle', '')}, {shot.get('lens', '')}. Camera: {shot.get('camera', '')}.",
              *(f"{c['name']}: {c['look']}." for c in who if c.get("look")),
              f"Action: {shot.get('action', '')}.", f"Composition: {shot.get('composition', '')}.",
              f"Lighting: {shot.get('lighting', '')}. Palette: {shot.get('palette', '')}.",
@@ -183,7 +195,7 @@ def build(vdir: Path, fps: int = 24) -> dict:
                       "layout": str(lay.relative_to(vdir)), "keyframe": str(key.relative_to(vdir)) if key else None,
                       "cast": [c["name"] for c in who], "prompt": prompt(sl, s, who, style_look),
                       "seed": 1000 + len(shots)})
-    out = {"fps": fps, "negative": negative(aid_dir), "refsheet": str(rs.relative_to(vdir)) if rs else None, "shots": shots, "missing": missing, "warn": warn}
+    out = {"roles": ROLES, "fps": fps, "negative": negative(aid_dir), "refsheet": str(rs.relative_to(vdir)) if rs else None, "shots": shots, "missing": missing, "warn": warn}
     channel.write_json(feed / "feed.json", out)
     return out
 
