@@ -1290,6 +1290,111 @@
    "source": "lemo-opuscar"
   },
   {
+   "id": "hf-photoreal-ant",
+   "name": "Photorealism",
+   "skill": "neesmo-higgsfield",
+   "look": "Live-action photoreal footage: real lenses, real light, lifelike textures, handheld feel. Rendered with a paid AI video model (Higgsfield, Kling, Veo, Runway or any the owner has).",
+   "best_for": "nature, science, POV, survival, true stories",
+   "preview": "styles/hf-photoreal-ant.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo",
+   "needs": "paid-video",
+   "prompts": "neesmo-higgsfield/styles/photoreal-ant.md"
+  },
+  {
+   "id": "hf-arcane",
+   "name": "Arcane style",
+   "skill": "neesmo-higgsfield",
+   "look": "Painterly hybrid 2D/3D animation: hand-painted textures on 3D, angular characters, dramatic chiaroscuro light, warm and cool contrast. Rendered with a paid AI video model (Higgsfield, Kling, Veo, Runway or any the owner has).",
+   "best_for": "action, drama, fantasy and dark, intense stories",
+   "preview": "styles/hf-arcane.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo",
+   "needs": "paid-video",
+   "prompts": "neesmo-higgsfield/styles/arcane.md"
+  },
+  {
+   "id": "hf-anime-wolf",
+   "name": "Anime",
+   "skill": "neesmo-higgsfield",
+   "look": "Cinematic hand-drawn anime: crisp ink lines, cel shading, painterly backgrounds, dynamic camera. Rendered with a paid AI video model (Higgsfield, Kling, Veo, Runway or any the owner has).",
+   "best_for": "animal tales, action, adventure, fantasy",
+   "preview": "styles/hf-anime-wolf.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo",
+   "needs": "paid-video",
+   "prompts": "neesmo-higgsfield/styles/anime-wolf.md"
+  },
+  {
+   "id": "hf-ps2-cinematic",
+   "name": "PS2 Game Cinematic",
+   "skill": "neesmo-higgsfield",
+   "look": "Early-2000s in-engine cutscene: blocky characters, painted textures, one hard light, letterbox. Rendered with a paid AI video model (Higgsfield, Kling, Veo, Runway or any the owner has).",
+   "best_for": "dark fantasy, game-like quests, gothic tales",
+   "preview": "styles/hf-ps2-cinematic-v2.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo",
+   "needs": "paid-video",
+   "prompts": "neesmo-higgsfield/styles/ps2-cinematic.md"
+  },
+  {
+   "id": "hf-stylized-3d",
+   "name": "Stylized 3D",
+   "skill": "neesmo-higgsfield",
+   "look": "High-end animated short film look: angular caricature characters with long limbs and sharp features, cinematic light, realistic places. Rendered with a paid AI video model (Higgsfield, Kling, Veo, Runway or any the owner has).",
+   "best_for": "character stories, drama, slice of life, mature short films",
+   "preview": "styles/hf-stylized-3d.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo",
+   "needs": "paid-video",
+   "prompts": "neesmo-higgsfield/styles/stylized-3d.md"
+  },
+  {
+   "id": "hf-pixar",
+   "name": "Pixar style",
+   "skill": "neesmo-higgsfield",
+   "look": "Feature-film 3D animation: rounded characters with big expressive eyes, smooth buttery surfaces, warm sunlight and soft depth of field. Rendered with a paid AI video model (Higgsfield, Kling, Veo, Runway or any the owner has).",
+   "best_for": "family stories, fables, heartwarming and funny tales",
+   "preview": "styles/hf-pixar.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo",
+   "needs": "paid-video",
+   "prompts": "neesmo-higgsfield/styles/pixar.md"
+  },
+  {
+   "id": "hf-chibi-pixel",
+   "name": "Chibi animation",
+   "skill": "neesmo-higgsfield",
+   "look": "Cinematic HD pixel art: chibi heroes with big heads and big gear, retro-RPG detail, cobalt skies, golden light, pixel-cluster fire and sparks. The owner's own style rule. Rendered with a paid AI video model, local AI video models on a GPU, or RunPod.",
+   "best_for": "history battles, medieval tales, game-style adventures, funny epics",
+   "preview": "styles/hf-chibi-pixel.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo",
+   "needs": "paid-video",
+   "prompts": "neesmo-higgsfield/styles/chibi-pixel.md"
+  },
+  {
    "id": "hf-cinematic-painterly",
    "name": "Cinematic Painterly",
    "skill": "neesmo-higgsfield",
@@ -1335,36 +1440,6 @@
    "prompts": "neesmo-higgsfield/styles/rubber-hose.md"
   },
   {
-   "id": "hf-chibi-pixel",
-   "name": "Chibi animation",
-   "skill": "neesmo-higgsfield",
-   "look": "Cinematic HD pixel art: chibi heroes with big heads and big gear, retro-RPG detail, cobalt skies, golden light, pixel-cluster fire and sparks. The owner's own style rule. Rendered with a paid AI video model, local AI video models on a GPU, or RunPod.",
-   "best_for": "history battles, medieval tales, game-style adventures, funny epics",
-   "preview": "styles/hf-chibi-pixel.webp",
-   "formats": [
-    "short",
-    "long"
-   ],
-   "source": "neesmo",
-   "needs": "paid-video",
-   "prompts": "neesmo-higgsfield/styles/chibi-pixel.md"
-  },
-  {
-   "id": "hf-arcane",
-   "name": "Arcane style",
-   "skill": "neesmo-higgsfield",
-   "look": "Painterly hybrid 2D/3D animation: hand-painted textures on 3D, angular characters, dramatic chiaroscuro light, warm and cool contrast. Rendered with a paid AI video model (Higgsfield, Kling, Veo, Runway or any the owner has).",
-   "best_for": "action, drama, fantasy and dark, intense stories",
-   "preview": "styles/hf-arcane.webp",
-   "formats": [
-    "short",
-    "long"
-   ],
-   "source": "neesmo",
-   "needs": "paid-video",
-   "prompts": "neesmo-higgsfield/styles/arcane.md"
-  },
-  {
    "id": "hf-vinyl-toy",
    "name": "Vinyl Toy",
    "skill": "neesmo-higgsfield",
@@ -1378,36 +1453,6 @@
    "source": "neesmo",
    "needs": "paid-video",
    "prompts": "neesmo-higgsfield/styles/vinyl-toy.md"
-  },
-  {
-   "id": "hf-pixar",
-   "name": "Pixar style",
-   "skill": "neesmo-higgsfield",
-   "look": "Feature-film 3D animation: rounded characters with big expressive eyes, smooth buttery surfaces, warm sunlight and soft depth of field. Rendered with a paid AI video model (Higgsfield, Kling, Veo, Runway or any the owner has).",
-   "best_for": "family stories, fables, heartwarming and funny tales",
-   "preview": "styles/hf-pixar.webp",
-   "formats": [
-    "short",
-    "long"
-   ],
-   "source": "neesmo",
-   "needs": "paid-video",
-   "prompts": "neesmo-higgsfield/styles/pixar.md"
-  },
-  {
-   "id": "hf-stylized-3d",
-   "name": "Stylized 3D",
-   "skill": "neesmo-higgsfield",
-   "look": "High-end animated short film look: angular caricature characters with long limbs and sharp features, cinematic light, realistic places. Rendered with a paid AI video model (Higgsfield, Kling, Veo, Runway or any the owner has).",
-   "best_for": "character stories, drama, slice of life, mature short films",
-   "preview": "styles/hf-stylized-3d.webp",
-   "formats": [
-    "short",
-    "long"
-   ],
-   "source": "neesmo",
-   "needs": "paid-video",
-   "prompts": "neesmo-higgsfield/styles/stylized-3d.md"
   },
   {
    "id": "hf-sports-anime",
@@ -1500,21 +1545,6 @@
    "prompts": "neesmo-higgsfield/styles/ps1-low-poly.md"
   },
   {
-   "id": "hf-ps2-cinematic",
-   "name": "PS2 Game Cinematic",
-   "skill": "neesmo-higgsfield",
-   "look": "Early-2000s in-engine cutscene: blocky characters, painted textures, one hard light, letterbox. Rendered with a paid AI video model (Higgsfield, Kling, Veo, Runway or any the owner has).",
-   "best_for": "dark fantasy, game-like quests, gothic tales",
-   "preview": "styles/hf-ps2-cinematic-v2.webp",
-   "formats": [
-    "short",
-    "long"
-   ],
-   "source": "neesmo",
-   "needs": "paid-video",
-   "prompts": "neesmo-higgsfield/styles/ps2-cinematic.md"
-  },
-  {
    "id": "hf-charcoal",
    "name": "Charcoal",
    "skill": "neesmo-higgsfield",
@@ -1528,36 +1558,6 @@
    "source": "neesmo",
    "needs": "paid-video",
    "prompts": "neesmo-higgsfield/styles/charcoal.md"
-  },
-  {
-   "id": "hf-anime-wolf",
-   "name": "Anime",
-   "skill": "neesmo-higgsfield",
-   "look": "Cinematic hand-drawn anime: crisp ink lines, cel shading, painterly backgrounds, dynamic camera. Rendered with a paid AI video model (Higgsfield, Kling, Veo, Runway or any the owner has).",
-   "best_for": "animal tales, action, adventure, fantasy",
-   "preview": "styles/hf-anime-wolf.webp",
-   "formats": [
-    "short",
-    "long"
-   ],
-   "source": "neesmo",
-   "needs": "paid-video",
-   "prompts": "neesmo-higgsfield/styles/anime-wolf.md"
-  },
-  {
-   "id": "hf-photoreal-ant",
-   "name": "Photorealism",
-   "skill": "neesmo-higgsfield",
-   "look": "Live-action photoreal footage: real lenses, real light, lifelike textures, handheld feel. Rendered with a paid AI video model (Higgsfield, Kling, Veo, Runway or any the owner has).",
-   "best_for": "nature, science, POV, survival, true stories",
-   "preview": "styles/hf-photoreal-ant.webp",
-   "formats": [
-    "short",
-    "long"
-   ],
-   "source": "neesmo",
-   "needs": "paid-video",
-   "prompts": "neesmo-higgsfield/styles/photoreal-ant.md"
   }
  ]
 }
