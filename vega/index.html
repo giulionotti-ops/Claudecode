@@ -1435,22 +1435,34 @@ function voiceQueue() {
            cancel() { buf = ''; jobs.length = 0; ended = true; wake?.(); } };
 }
 function speak(text) { return voiceQueue().end(text); }   // whole text at once: the same pieces as sentences(text)
+// Cut the silence edge-tts leaves around each clip, so sentences follow each other without dead air.
+function trim(b, ctx) {
+  const d = b.getChannelData(0), on = x => Math.abs(x) > 0.01;
+  let a = d.findIndex(on), z = d.length - 1; while (z > a && !on(d[z])) z--;
+  if (a < 0) return b;
+  a = Math.max(0, a - b.sampleRate * 0.03 | 0); z = Math.min(d.length, z + b.sampleRate * 0.08 | 0);
+  const out = ctx.createBuffer(1, z - a, b.sampleRate); out.copyToChannel(d.subarray(a, z), 0); return out;
+}
+let speechLock = Promise.resolve();   // one voice at a time: a new line waits for the one before (no two voices over each other)
 async function play(jobs, isEnded, next) {
+  const prev = speechLock; let release; speechLock = new Promise(r => release = r);
+  await prev;
+  const ctx = audio(); let at = 0, started = false;
   try {
     for (let i = 0; ; i++) {
       while (i >= jobs.length && !isEnded()) await next();
       if (i >= jobs.length) break;
-      const ctx = audio(), src = ctx.createBufferSource();
-      src.buffer = await ctx.decodeAudioData(await jobs[i]);
-      src.connect(analyser); analyser.connect(ctx.destination);
+      const buf = trim(await ctx.decodeAudioData(await jobs[i]), ctx);
       if (ctx.state !== 'running') await Promise.race([ctx.resume(), new Promise(r => setTimeout(r, 800))]).catch(() => {});
       if (ctx.state !== 'running') break;   // iPhone blocks sound until the first tap: skip quietly instead of a stuck "Speaking"
-      mode = 'speaking'; setStatus('Speaking');
-      await new Promise(res => { src.onended = res; src.start(); setTimeout(res, src.buffer.duration * 1000 + 1500); });
-      analyser.disconnect();
+      if (!started) { started = true; analyser.connect(ctx.destination); mode = 'speaking'; setStatus('Speaking'); }
+      const src = ctx.createBufferSource(); src.buffer = buf; src.connect(analyser);
+      at = Math.max(at + 0.15, ctx.currentTime + 0.03);   // queued back to back, a short breath between sentences
+      src.start(at); at += buf.duration;
     }
+    if (started) await new Promise(r => setTimeout(r, Math.max(0, at - ctx.currentTime) * 1000 + 60));
   } catch (e) { setStatus('Voice: ' + e.message, true); }
-  finally { try { analyser.disconnect(); } catch {} if (mode === 'speaking') { mode = 'idle'; setStatus('Standby'); } }
+  finally { try { analyser.disconnect(); } catch {} if (mode === 'speaking') { mode = 'idle'; setStatus('Standby'); } release(); }
 }
 $('#f').onsubmit = e => { e.preventDefault(); ask($('#q').value, { typed: true }); $('#q').value = ''; };
 
@@ -2062,6 +2074,11 @@ async function welcome() {
 }
 (() => { let seen = false; try { seen = sessionStorage.getItem('neesmo-welcomed'); sessionStorage.setItem('neesmo-welcomed', '1'); } catch {}
   welLoaded.then(() => { PREFS.wel && !seen ? setTimeout(() => welcome(), 1300) : botWave(); }); })();   // no greeting: just the opening wave
+let hiddenAt = 0;   // back in the app after a while (the iPhone app is usually still open in the background): greet again
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = Date.now(); return; }
+  if (PREFS.wel && hiddenAt && Date.now() - hiddenAt > 10 * 60e3 && mode === 'idle') welcome();
+});
 // ── drag to reorder (home cards and Settings → Agents), snaps into place on drop ──
 var dragOn = false, dragEndAt = 0;  // var: loadAgents() reads dragOn before this line runs
 const dragEnded = () => performance.now() - dragEndAt < 350;

@@ -1528,7 +1528,7 @@ async def _tts(text: str, voice: str) -> bytes:
     for attempt in range(3):   # the free service now and then sends nothing back: try again
         try:
             buf = bytearray()
-            async for c in edge_tts.Communicate(text, voice).stream():
+            async for c in edge_tts.Communicate(text, voice, rate="+8%").stream():   # a touch quicker: less drawn-out
                 if c["type"] == "audio":
                     buf += c["data"]
             if buf:
