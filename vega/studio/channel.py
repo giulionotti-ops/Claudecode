@@ -324,7 +324,7 @@ def _write_claude_md(p: dict) -> None:
         "Only work that needs judgment or writing (ideas, scripts, shot lists, reviews) stays with an AI role.\n\n"
         "## Stages\n"
         "Nothing is made until kickoff is complete (story prompt, style, and for cinematic studios a render method). Each video follows\n"
-        "`videos/<id>/stage.json`: cinematic and Blender = script, blockout (three.js), draft, final; other studios = script, draft, final.\n"
+        "`videos/<id>/stage.json`: cinematic and Blender = script, blockout (C++ blockout engine), draft, final; other studios = script, draft, final.\n"
         "Only do the current stage while its `state` is `working`; the owner approves every stage in the app. The draft is the same video at\n"
         "lower quality (one playable mp4), the final is the same video at HD. Draft files stay until the final has rendered and plays; Neesmo deletes them then.\n\n"
         "## Rules for every session\n"
@@ -455,11 +455,6 @@ def _render_pending(aid: str) -> bool:
     return state.kickoff_done(aid) and render.pending(aid)
 
 
-def _hf_needed(aid: str) -> bool:
-    from . import render
-    return render.hf_needed(aid)
-
-
 IN_FLIGHT = ("making", "stills_review", "stage_review", "ready_for_review", "needs_owner")
 
 
@@ -477,7 +472,6 @@ def summary(aid: str) -> dict:
             "needs_approval": state.needs_approval(aid), "warmup_left": state.warmup_left(aid),
             "kickoff": (not state.kickoff_done(aid) or _render_pending(aid)) and not state.warmup_left(aid),
             "render_pending": _render_pending(aid),
-            "hf_needed": _hf_needed(aid),
             "first_video": state.kickoff_done(aid) and state.first_video_pending(aid) and not _render_pending(aid)
             and not any(v.get("status") in IN_FLIGHT for v in q),
             "first_video_next": bool(q),

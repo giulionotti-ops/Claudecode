@@ -156,9 +156,6 @@ def _add_session(aid: str, vid: str, role: str, sid: str) -> dict:
 def _role(aid: str, vid: str, vdir: Path, role: str, extra: str = "", brief: str | None = None,
           start: str = "haiku") -> bool:
     r = run_role(aid, role, vdir, extra, brief, start)
-    if role == "producer":
-        from . import gpupod
-        gpupod.release(aid)   # RunPod: the render job is over, delete its pod so billing stops
     _add_session(aid, vid, brief or role, r["session"])
     return r["ok"]
 
@@ -425,12 +422,12 @@ STILLS_PHASE = ("STILLS PHASE (Golden Blender): build the scene and render ONLY 
                 "yourself. Do NOT render the full video: the owner approves the stills first.")
 DRAFT_PHASE = ("DRAFT PHASE (cinematic studio, neesmo-higgsfield SKILL.md > Cinematic pipeline): 1) storytelling "
                "blockout (grey-box shots with the neesmo-3d C++ blockout engine: {v}/blockout/scene.cpp + timeline.json, rendered by python3 -m studio.cppblockout {v} --frame <the channel frame>; characters are the jointed rig() with walk/cough/crouch poses; every shot must read as its script line from its still alone; simple shapes, camera moves, timing, no textures) -> {v}/draft/blockout.mp4; 2) a cheap DRAFT "
-               "of every shot from the blockout (Higgsfield draft mode is free; local or RunPod: low resolution, few steps) "
+               "of every shot from the blockout (the AI provider's cheapest draft mode, e.g. Higgsfield draft mode) "
                "-> {v}/draft/draft.mp4; 3) a contact sheet of the key frames -> {v}/draft/draft_sheet.jpg. Look at it yourself. "
                "Do NOT upscale or make the final: the owner approves the draft first.")
 UPSCALE_PHASE = ("UPSCALE PHASE (cinematic studio): the owner approved the draft in {v}/draft/. Keep its shots, timing and "
                  "look. Make the final shots at full quality (upscale/re-render on the same route, same seeds and refs), "
-                 "add sound (models without native audio: voice, ACE-Step music and SFX after the video), then finish "
+                 "add sound (voice, plus music and SFX from the neesmo-music and sound-effects skills, unless the provider gives sound), then finish "
                  "{v}/video.mp4 with captions and {v}/poster.jpg.")
 RENDER_PHASE = ("RENDER PHASE (Golden Blender): the owner approved the stills in {v}/blender/stills_sheet.jpg. "
                 "Keep that look. Run `python3 -m studio.blenderkit render {v}`, look at {v}/blender/sheet.jpg, then "
@@ -461,12 +458,6 @@ def _render_note(aid: str) -> str:
     from . import render
     r = channel.read_json(channel.paths(aid)["style"], {}).get("render") or {}
     note = "Render route: " + render.describe(r)
-    if r.get("mode") == "runpod":
-        note += (f"\nRUNPOD GPU: `python3 -m studio.gpupod up {aid}` starts a pod on that card and downloads the model to "
-                 f"/workspace/models/{r.get('model')} (billed by the second from now). Run every GPU command with "
-                 f"`python3 -m studio.gpupod run {aid} \"<cmd>\"`, copy with `put {aid} <local> <remote>` / `get {aid} <remote> <local>`. "
-                 "Batch ALL shots in one pod session, copy results back, then `python3 -m studio.gpupod down "
-                 f"{aid}` at once. A pod unused for 5 minutes is deleted, and it is deleted when your turn ends.")
     return note
 
 
@@ -607,6 +598,10 @@ def run_stage(aid: str, vid: str, st: str, note: str = "") -> dict:
         text = DRAFT_STAGE.format(v=rel, kind=kind)
     else:
         text = BLOCKOUT_STAGE.format(v=rel)
+        if _stills_first(aid) and not _cinematic(aid):   # Golden Blender
+            text += ("\nGolden Blender: follow every rule in neesmo-blender-kit SKILL.md > 'Blockout step (owner's rules)' "
+                     "(9:16, no crooked poses, no clipping, true size, real actions, varied calm transitions, no repeats, "
+                     "no loops, nothing stuck on, only what the script shows) and check the contact sheet before sending.")
     media = STAGE_MEDIA[st]
     if note:   # a redo: keep the version the owner saw, so "go back" always works, and change only what they named
         snap = _snapshot(vdir, st)

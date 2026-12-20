@@ -46,13 +46,10 @@ Every cinematic video goes in this order. Never skip step 1.
    `videos/<id>/draft/blockout.mp4`.
 2. **Draft: feed everything.** `python3 -m studio.draftfeed videos/<id>` cuts the blockout clip per shot (the
    control video), each shot's character sheets, the full prompt (camera + fixed cast looks + action + style look) and one
-   reference sheet (cast, props, places). Then the model's runner: Wan 2.2 VACE = control video + reference images;
-   LTX-2.5 = `studio/pod/ltx_layout.py` (Layout-To-Render IC-LoRA); Wan 2.2 VACE / Wan 2.1 VACE 1.3B / Wan 2.2 Fun Control 5B = `studio/pod/comfy_run.py` (all follow the blockout + cast sheets)
-   Shots longer than one pass (~5 s) are filmed in pieces that share 9 frames (VACE keeps them as fixed frames, all joins are crossfaded), so a long shot plays as one clip. Frame = the channel's 9:16 or 16:9 (`style.json` render.aspect, picked in the render settings). Shorts run about 60 s unless the owner asks for another length.
-   (ComfyUI). On RunPod run it all with ONE command: `python3 -m studio.draftrun <aid> videos/<id>` (feed; pod; film; cut;
-   pod deleted). NO keyframes, ever (owner's rule): the look comes from the owner's character sheets
-   (inspiration/characters/) and scene art (inspiration/); only a missing sheet is made (`studio.castsheets`). Never just the clay frame as a start image. Higgsfield drafts are free: always use draft mode there.
-   Local or RunPod: low resolution and few steps. Cut `draft/draft.mp4` and a contact sheet
+   reference sheet (cast, props, places). Then film it through the owner's AI video plan (the blockout clip as the control/start video where the provider takes one, the sheets as references; AI input roles: blockout = skeleton, script = story, sheets = consistency, style prompt = look).
+   Shots longer than one provider clip are filmed in pieces and joined with a short crossfade, so a long shot plays as one clip. Frame = the channel's 9:16 or 16:9 (`style.json` render.aspect, picked in the render settings). Shorts run about 60 s unless the owner asks for another length.
+   NO keyframes, ever (owner's rule): the look comes from the owner's character sheets
+   (inspiration/characters/) and scene art (inspiration/); only a missing sheet is made (`studio.castsheets`). Never just the clay frame as a start image. Higgsfield drafts are free: always use draft mode there; other providers: their cheapest draft setting. Cut `draft/draft.mp4` and a contact sheet
    `draft/draft_sheet.jpg`.
 3. **Owner approval** (agent setting "Approve drafts first", on by default). Yes: go to step 4. Changes: make a
    new draft from the owner's note (step 2 again; step 1 too if the staging changes). Setting off: go straight on,
@@ -64,12 +61,9 @@ Every cinematic video goes in this order. Never skip step 1.
 `style.json` → `render` says how this agent films (`python3 -m studio.render show <aid>` prints it):
 
 - `provider`: the owner's AI video plan (Higgsfield, Kling, Veo, Runway...). Their CLI, MCP or API key.
-- `local`: the named model on this computer's GPU (ComfyUI or the model's own script). Install it on first use.
-- `runpod`: the named model on a RunPod pod with the chosen GPU, through `RUNPOD_API_KEY` (in ~/.env, never print
-  it). Start the pod only for the render, stop it right after: the owner pays per hour.
 
-Models without native audio (all but LTX-2.5): after the video, add the voice with the agent's chosen voice
+Cinematic studios film ONLY through the AI video plan; there is no local-GPU or rented-GPU route (an old `local`/`runpod` value counts as `provider`).
+If the provider's model has no native audio: after the video, add the voice with the agent's chosen voice
 (`style.json` voice: edge-tts, clone or ElevenLabs `voice_id`), SFX with the `sound-effects` skill and music with
-the `neesmo-music` skill, or ElevenLabs for SFX and music (few credits). When `audio_after` is true, unload the video model first; the card cannot hold both.
-Load the video model as the saved `render.plan` says: `precision`/`checkpoint` (LTX-2.5 on Blackwell: the NVFP4 distilled checkpoint), `quantization` (fp8) and `cpu_offload` when true.
+the `neesmo-music` skill, or ElevenLabs for SFX and music (few credits).
 If `render` is missing, ask the owner once (agent settings › Cinematic studio) and draft on the free route meanwhile.

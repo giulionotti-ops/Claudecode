@@ -44,6 +44,34 @@ Everything goes through `python3 -m studio.blenderkit`, which calls the kit with
 - Blender subagents: `.claude/agents/blender-video.md` (reads `.claude/blender-skills/`) and
   `.claude/agents/blender-critic.md` (cheap, read only) are in the role folder.
 
+## Blockout step (owner's rules)
+After the owner approves the script, the pipeline asks for a storytelling blockout before any stills or render.
+Build it with the neesmo-3d C++ blockout engine (`vega/studio/skills/neesmo-3d/cpp/README.md`), never three.js,
+and keep to every rule below. The owner approves the blockout before you move on.
+- **Every shot reads on its own.** Someone who sees only the still and the script line says "yes, that is it".
+  Build the subject the line names from several parts at true size; close-ups keep the whole thing in frame with
+  some context; never an empty or near-black frame. Characters are the jointed `rig()`, posed every frame.
+- **Frame = the video's format.** Shorts are 9:16 (test at 720x1280): subject centred, headroom, no key action cut
+  off at the sides. Only long-form is 16:9.
+- **Good models, real motion.** Stylized CC0 models and mocap-driven characters beat primitives.
+- **No crooked poses.** Limbs bend the right way, joints stay natural, feet stay planted (no skating).
+- **No clipping.** Bodies, hands, props, walls and the camera never pass through each other. Check the first,
+  middle and last frame of each shot.
+- **Actions read the real way.** The right body parts touch (a hand at the mouth, an object held in the fist, not
+  floating beside it).
+- **True size and scale.** Props, characters and places keep their real size, and a place looks like what the
+  script says it is (a city is not a village, a fortress is not a garden fence).
+- **Transitions take their time and vary.** Calm cuts and wipes, never the same trick or object twice; motivate them
+  with something in the scene, and keep them from overpowering the frame.
+- **Never repeat yourself.** No location or shot idea twice in a row; one action belongs in one shot.
+- **Movement is alive, never a loop.** Repeated actions vary in timing and strength, still characters breathe and
+  shift a little, and characters really react to each other.
+- **No stuck-on details.** Eyes, wounds and marks sit flat on the surface or are left out.
+- **Show only what the script shows.** A hint stays a hint: show the reaction instead.
+- **Check before sending:** a contact sheet of every shot's middle frame plus close checks of hands, props and
+  contact points. Fix every shot that fails, then send `videos/NNN/draft/blockout.mp4`.
+The approved blockout is the skeleton for the Blender scene: keep its shots, camera, timing and staging.
+
 ## Two phases (the pipeline tells you which)
 1. **STILLS PHASE**: props, assets, creature, scene.py, critic step if `inspiration/` has a target image for
    this video, then `stills`. Look at `videos/NNN/blender/stills_sheet.jpg` yourself before stopping. Do NOT

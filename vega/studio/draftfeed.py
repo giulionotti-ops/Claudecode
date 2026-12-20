@@ -1,13 +1,13 @@
 """Everything the AI video model gets for each shot, gathered by a script (owner's rule: blockout made, feed it all).
 
-python3 -m studio.draftfeed videos/NNN [--fps 24]      (Wan 2.2 VACE films at 16 fps: --fps 16)
+python3 -m studio.draftfeed videos/NNN [--fps 24]
 Writes videos/NNN/draft/feed/:
   NN_layout.mp4   the blockout clip of that shot = the control video (camera path, character motion, placement)
-  NN_ref.png      the shot's cast sheets on white (Wan VACE reference image)
+  NN_ref.png      the shot's cast sheets on white (reference image for consistency)
   refsheet.jpg    one reference sheet on black: a panel per cast member, prop and location (consistency)
   feed.json       per shot: layout, keyframe, frames, the full prompt (cast looks + camera + action + look), seed
-The producer then runs the model's own runner on it (LTX-2.5: Layout-To-Render IC-LoRA; Wan 2.2 VACE: control
-video + reference images). Missing pieces are listed under "missing": fix them before renting a GPU.
+The producer then films it through the owner's AI video plan (the layout clip as the start/control
+video, the sheets as references). Missing pieces are listed under "missing": fix them before filming.
 No keyframes (owner's rule): the look comes from the owner's character sheets (inspiration/characters/<name>.png)
 and scene art (inspiration/), plus the prompt.
 """
@@ -86,7 +86,7 @@ def refsheet(vdir: Path, cast: list[dict], extra: list[Path], dest: Path) -> Pat
 
 
 def castref(vdir: Path, who: list[dict], dest: Path) -> Path | None:
-    """The shot's cast sheets side by side on white = Wan VACE's reference image (who looks how)."""
+    """The shot's cast sheets side by side on white = the shot's reference image (who looks how)."""
     from PIL import Image
     ims = []
     for c in who:
@@ -182,7 +182,7 @@ def build(vdir: Path, fps: int = 24) -> dict:
     for s in sl.get("shots") or []:
         sid = f"{int(s['id']):02d}" if str(s["id"]).isdigit() else str(s["id"])
         dur = max(0.4, float(s["end"]) - float(s["start"]))
-        frames = 8 * math.ceil(dur * fps / 8) + 1               # LTX grid 8k+1 (Wan accepts 4k+1: 8k+1 fits both)
+        frames = math.ceil(dur * fps) + 1
         lay = feed / f"{sid}_layout.mp4"
         if block.exists():
             subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{float(s['start']):.3f}", "-i", str(block),

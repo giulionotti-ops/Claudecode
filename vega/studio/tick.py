@@ -219,11 +219,6 @@ def tick(notify, review) -> None:
             _automations(aid)
         except Exception as e:
             channel.event(aid, "error", f"Tick problem: {str(e)[:200]}")
-    try:
-        from . import gpupod
-        gpupod.sweep()   # RunPod: delete pods idle for 5 minutes or left behind
-    except Exception:
-        pass
     d = channel.read_json(state.DIR / "ig_refresh.json", {})
     if d.get("week") != dt.date.today().isocalendar()[1]:
         for aid in _channels():

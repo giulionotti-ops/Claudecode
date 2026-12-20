@@ -266,7 +266,6 @@
  "Needs a computer with a graphics card (GPU). Without one, a short takes many hours.": "Wymaga komputera z kartą graficzną (GPU). Bez niej short trwa wiele godzin.",
  "About Blender studios": "O studiach Blender",
  "Golden Blender: a black cat in a sunken city": "Golden Blender: czarny kot w zatopionym mieście",
- "With a strong enough graphics card (GPU), Neesmo films them on your computer with local AI video models. Without one, Neesmo sets up RunPod and films them for you with zero work, for a fraction of an AI plan's cost, from $0.50 an hour.": "Z mocną kartą graficzną (GPU) Neesmo nagrywa je na twoim komputerze lokalnymi modelami wideo AI. Bez niej Neesmo konfiguruje RunPod i nagrywa je za ciebie bez wysiłku, za ułamek ceny planu AI, od 0,50 $ za godzinę.",
  "Made in Neesmo, filmed with AI. Uses your AI video plan. 20 looks.": "Tworzone w Neesmo, kręcone przez AI. Korzysta z twojego planu wideo AI. 20 stylów.",
  "About Cinematic studios": "O studiach filmowych",
  "Cinematic painterly anime video studio style": "Malarski, filmowy styl wideo anime",
@@ -280,9 +279,8 @@
  "The same crew for one account: each video posts to Instagram Reels and Facebook Reels at once. Snapchat Spotlight: ready to post by hand.": "Ta sama ekipa dla jednego konta: każdy film trafia jednocześnie na Instagram Reels i Facebook Reels. Snapchat Spotlight: gotowe do ręcznej publikacji.",
  "Each video posts to Instagram and Facebook at once. Snapchat Spotlight: ready to post by hand.": "Każdy film trafia jednocześnie na Instagram i Facebook. Snapchat Spotlight: gotowe do ręcznej publikacji.",
  "Blocky 3D video studio style": "Styl wideo: 3D z klocków",
- "Don't want to pay for an AI plan? You can:": "Nie chcesz płacić za plan AI? Możesz:",
- "With a strong enough graphics card (GPU), Neesmo films them on your computer with local AI video models.": "Z mocną kartą graficzną (GPU) Neesmo nagrywa je na twoim komputerze lokalnymi modelami wideo AI.",
- "Without one, Neesmo sets up RunPod and films them for you with zero work, for a fraction of an AI plan's cost, from $0.50 an hour.": "Bez niej Neesmo konfiguruje RunPod i nagrywa je za ciebie bez wysiłku, za ułamek ceny planu AI, od 0,50 € za godzinę.",
  "Pixel Zoom video studio style: pixel-art character, then a zoom inside the body": "Styl studia wideo Pixel Zoom: postać w pixel arcie i zoom do wnętrza ciała",
- "Pixel Zoom": "Pixel Zoom"
+ "Pixel Zoom": "Pixel Zoom",
+ "Filmed with your AI video plan, like Higgsfield or another AI video provider.": "Nagrywane w ramach twojego planu wideo AI, np. Higgsfield lub innego dostawcy wideo AI.",
+ "Made in Neesmo, filmed with AI. Uses your AI video plan. 22 looks.": "Tworzone w Neesmo, kręcone przez AI. Korzysta z twojego planu wideo AI. 22 stylów."
 }

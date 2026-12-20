@@ -1386,8 +1386,7 @@ function charSheets(aid, el, done) {
 }
 
 // ------------------------------------------------------------------ cinematic studios: how to film
-// The AI video plan the owner already pays for, this computer's graphics card (a local model from the shortlist),
-// or RunPod (the owner's own account: they pick a model, then one of the suggested cards).
+// Cinematic studios film only through the AI video plan the owner already pays for (Higgsfield, Kling, Veo...).
 function renderDialog(aid) {
   let d = $('#rndlg');
   if (!d) { document.body.insertAdjacentHTML('beforeend', '<dialog class="chd" id="rndlg" aria-label="How to film"><button type="button" class="dx" aria-label="Close" style="position:absolute;top:12px;right:12px;z-index:3;width:32px;height:32px;padding:0;border-radius:50%">✕</button><div class="rp" id="rndlg-b"></div></dialog>'); d = $('#rndlg'); d.querySelector('.dx').onclick = () => d.close(); }
@@ -1396,107 +1395,24 @@ function renderDialog(aid) {
 // done = a final choice was saved. later = closed early: nothing is saved, so the picker stays open to reopen.
 async function renderPick(aid, el, done, later) {
   later = later || done; el.classList.add('rpk');
-  el.innerHTML = '<h3>How should Neesmo film this?</h3><small>Checking your computer…</small>';
+  el.innerHTML = '<h3>How should Neesmo film this?</h3><small>Loading…</small>';
   const o = await G('/render/options').catch(() => null);
   if (!o) { el.innerHTML = '<p class="err">Could not load the options.</p><div class="btns"><button type="button" id="rp-later">Close</button></div>'; el.querySelector('#rp-later').onclick = later; return; }
-  const M = id => o.models.find(m => m.id === id), save = async body => {
-    try { const r = await J(chp(aid) + '/render', { ...body, aspect: frame }, 'PUT'); say('Filming: ' + r.text, 'vega');
-      if (r.hf_needed) return hfSteps(el, () => { window.dashRefresh?.(); done(); }); done(); }
+  const save = async body => {
+    try { const r = await J(chp(aid) + '/render', { ...body, aspect: frame }, 'PUT'); say('Filming: ' + r.text, 'vega'); done(); }
     catch (x) { const e = el.querySelector('.err'); if (e) { e.textContent = x.message; e.hidden = false; } }
   };
-  const g = o.gpu, sg = o.suggest, rec = sg.mode;
   let frame = (await G(chp(aid) + '/render').catch(() => ({})))?.render?.aspect || '9:16';
   const frameRow = () => `<div class="rframe"><small>Format</small>${[['9:16', 'Vertical 9:16'], ['16:9', 'Horizontal 16:9']].map(([v, t]) => `<button type="button" class="nm${v === frame ? ' sel' : ''}" data-frame="${v}">${t}</button>`).join('')}</div>`;
-  const card = (m, t, sub) => `<button type="button" class="look" data-m="${m}"><b>${t}${m === rec || (m === 'provider' && !g) ? ' ✓' : ''}</b><small>${sub}</small></button>`;
-  el.innerHTML = `<h3>How should Neesmo film this?</h3>
-    ${g ? `<small>Your card: <b>${esc(g.name)}</b>, ${g.vram_gb} GB.</small>` : ''}
+  el.innerHTML = `<h3>Your video plan</h3>
     ${frameRow()}
-    <div class="looks">${card('provider', 'My video plan', 'Higgsfield, Kling, Veo…')}
-      ${card('local', 'This computer', g ? `Free. ${g.vram_gb} GB card.` : 'Needs 8 GB or more.')}
-      ${card('runpod', 'RunPod', 'Pay only while it films.')}</div>
+    <div class="looks">${o.providers.map(p => `<button type="button" class="look" data-p="${esc(p)}"><b>${esc(p)}</b></button>`).join('')}</div>
+    <small>Pick the AI video plan you pay for. Log in to its app or CLI on this computer first.</small>
     <p class="err" hidden></p><div class="btns"><button type="button" id="rp-later">Decide later</button></div>`;
   el.querySelector('#rp-later').onclick = later;
   el.querySelectorAll('[data-frame]').forEach(b => b.onclick = () => { frame = b.dataset.frame; el.querySelectorAll('[data-frame]').forEach(x => x.classList.toggle('sel', x === b)); });
-  el.querySelector('.looks').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; ({ provider, local, runpod })[b.dataset.m](); };
-  const back = '<button type="button" data-back>Back</button>';
-  const wireBack = () => el.querySelector('[data-back]').onclick = () => renderPick(aid, el, done, later);
-  const yn = v => v ? 'Yes' : 'No';
-  const models = (pick, fit) => `<table class="rtab"><thead><tr><th>Model</th><th>VRAM min / best</th><th>Clip</th><th>Quality</th><th>Sound</th><th>Pros</th><th>Cons</th></tr></thead><tbody>${o.models.map(m => {
-    const no = fit && fit < m.min_vram;
-    return `<tr class="${no ? 'no' : ''}"><td><button type="button" class="nm${m.id === pick ? ' sel' : ''}" data-mod="${m.id}"${no ? ' disabled' : ''}>${esc(m.name)}</button>${m.id === pick ? '<em> suggested</em>' : ''}</td><td>${m.min_vram} / ${m.rec_vram} GB</td><td>${esc(m.clip)}</td><td>${esc(m.quality)}</td><td>${yn(m.audio)}</td><td>${esc(m.pros || '')}</td><td>${esc(m.cons || '')}</td></tr>`; }).join('')}</tbody></table>`;
-  function provider() {
-    el.innerHTML = `<h3>Your video plan</h3>
-      <div class="looks">${o.providers.map(p => `<button type="button" class="look" data-p="${p}"><b>${p}</b></button>`).join('')}</div>
-      <small>Log in to its app or CLI on this computer first.</small>
-      <p class="err" hidden></p><div class="btns">${back}</div>`;
-    wireBack(); el.querySelectorAll('[data-p]').forEach(b => b.onclick = () => save({ mode: 'provider', provider: b.dataset.p }));
-  }
-  function local() {
-    if (!g || g.vram_gb < 8) { el.innerHTML = `<h3>This computer</h3><p>No GPU with 8 GB or more found.</p><div class="btns">${back}<button type="button" class="main" id="go-rp">Use RunPod</button></div>`; wireBack(); el.querySelector('#go-rp').onclick = runpod; return; }
-    el.innerHTML = `<h3>Local models</h3><small>Your card: ${g.vram_gb} GB. Click a name to pick.</small>
-      ${models(sg.model, g.vram_gb)}<p class="err" hidden></p><div class="btns">${back}</div>`;
-    wireBack(); el.querySelectorAll('[data-mod]').forEach(b => b.onclick = () => save({ mode: 'local', model: b.dataset.mod }));
-  }
-  function runpod() {
-    el.innerHTML = `<h3>RunPod: pick a model</h3><small>Click a name. Next: the GPU.</small>${models('wan-2.2-vace')}<div class="btns">${back}</div>`;
-    wireBack(); el.querySelectorAll('[data-mod]').forEach(b => b.onclick = () => runpodGpu(b.dataset.mod));
-  }
-  function runpodGpu(mid) {
-    const m = M(mid); let pick = (o.runpod_gpus[mid].find(c => c.recommended) || o.runpod_gpus[mid][0]).name;
-    const nv = mid === 'ltx-2.5' ? '<p><small>On RTX 5090 and Blackwell cards Neesmo uses the NVFP4 distilled LTX checkpoint. Larger models run quantised or with CPU offload when the card is tight.</small></p>' : '';
-    el.innerHTML = `<h3>RunPod: rent a GPU</h3><small>For ${esc(m.name)}. Click a name to pick; the recommended one is selected. Neesmo turns it on only to film, then deletes it. Billed by the second.</small>
-      <table class="rtab"><thead><tr><th>Option</th><th>GPU</th><th>VRAM</th><th>Price (Secure Cloud)</th></tr></thead><tbody>${o.runpod_gpus[mid].map(c =>
-        `<tr><td>${esc(c.tier_label)}</td><td><button type="button" class="nm${c.name === pick ? ' sel' : ''}" data-gpu="${esc(c.name)}">${esc(c.name)}</button></td><td>${c.vram_gb} GB</td><td>${esc(c.price_text)}${c.live ? ' <em>live</em>' : ''}${c.stock && c.stock !== 'high' && c.stock !== 'medium' ? ' <em>' + esc(c.stock === 'low' ? 'low stock' : c.stock) + '</em>' : ''}</td></tr>`).join('')}</tbody></table>${nv}
-      <div class="btns"><button type="button" data-back>Back</button><button type="button" class="main" id="rp-go">Use this GPU</button></div>`;
-    el.querySelector('[data-back]').onclick = runpod;
-    el.querySelectorAll('[data-gpu]').forEach(b => b.onclick = () => { pick = b.dataset.gpu; el.querySelectorAll('[data-gpu]').forEach(x => x.classList.toggle('sel', x === b)); });
-    el.querySelector('#rp-go').onclick = () => runpodKey(mid, pick);
-  }
-  async function runpodKey(mid, gpu) {
-    const have = (await G('/runpod').catch(() => ({}))).connected;
-    if (have) return save({ mode: 'runpod', model: mid, gpu });
-    el.innerHTML = `<h3>RunPod: connect</h3><ol>
-      <li>Sign up at <a href="https://www.runpod.io" target="_blank" rel="noopener">runpod.io</a>. Add $10 credit.</li>
-      <li>Account › Credentials › API Keys › Create API Key. Tick Pods read+write in Developer API and GraphQL API. Serverless: off.</li>
-      <li>Paste it here.</li></ol>
-      <div class="lform"><label>RunPod API key<input type="password" id="rp-key" autocomplete="off" spellcheck="false"></label></div>
-      <p class="err" hidden></p><div class="btns"><button type="button" data-back>Back</button><button type="button" class="main" id="rp-save">Save</button></div>`;
-    el.querySelector('[data-back]').onclick = () => runpodGpu(mid);
-    el.querySelector('#rp-save').onclick = async () => {
-      const e = el.querySelector('.err');
-      try { await J('/runpod', { token: el.querySelector('#rp-key').value }); el.querySelector('#rp-key').value = ''; save({ mode: 'runpod', model: mid, gpu }); }
-      catch (x) { e.textContent = x.message; e.hidden = false; }
-    };
-  }
+  el.querySelectorAll('[data-p]').forEach(b => b.onclick = () => save({ mode: 'provider', provider: b.dataset.p }));
 }
-
-// ------------------------------------------------------------------ LTX-2.5: Hugging Face token
-// LTX-2.5 is gated: the owner accepts its terms with their own Hugging Face account and gives Neesmo a token.
-// Closing is fine, but no new video starts until it works; the agent's dashboard keeps a red notice with Fix.
-function hfSteps(el, close) {
-  const a = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
-  el.innerHTML = `<h3>LTX-2.5: connect Hugging Face</h3>
-    <small>LTX-2.5 is free, but its makers ask you to accept their terms first. Until then Neesmo can't start new videos.</small>
-    <ol><li>Make a free account: ${a('https://huggingface.co/join', 'huggingface.co/join')}</li>
-      <li>On both pages press <b>Agree and access repository</b>: ${a('https://huggingface.co/Lightricks/LTX-2.5', 'LTX-2.5')} and ${a('https://huggingface.co/Lightricks/LTX-2.5-22b-IC-LoRA-Layout-To-Render', 'Layout-To-Render')}.</li>
-      <li>Make a token: ${a('https://huggingface.co/settings/tokens/new?tokenType=read', 'huggingface.co/settings/tokens')}. Type <b>Read</b>, name it Neesmo, Create, Copy.</li>
-      <li>Paste it here.</li></ol>
-    <div class="lform"><label>Hugging Face token<input type="password" id="hf-key" autocomplete="off" spellcheck="false" placeholder="hf_..."></label></div>
-    <p class="err" hidden></p><div class="btns"><button type="button" id="hf-later">Later</button><button type="button" class="main" id="hf-save">Check</button></div>`;
-  el.querySelector('#hf-later').onclick = close;
-  el.querySelector('#hf-save').onclick = async () => {
-    const e = el.querySelector('.err'), b = el.querySelector('#hf-save'), k = el.querySelector('#hf-key');
-    e.hidden = true; b.disabled = true; b.textContent = 'Checking…';
-    try { await J('/hf', { token: k.value }); k.value = ''; say('Hugging Face connected: LTX-2.5 is ready.', 'vega'); close(); }
-    catch (x) { e.textContent = x.message; e.hidden = false; }
-    finally { b.disabled = false; b.textContent = 'Check'; }
-  };
-}
-window.studioHf = () => {
-  let d = $('#hfdlg');
-  if (!d) { document.body.insertAdjacentHTML('beforeend', '<dialog class="chd" id="hfdlg" aria-label="Connect Hugging Face"><div class="rp rpk" id="hfdlg-b"></div></dialog>'); d = $('#hfdlg'); }
-  d.showModal(); hfSteps($('#hfdlg-b'), () => { d.close(); window.dashRefresh?.(); });
-};
 
 // ------------------------------------------------------------------ Pinterest login help
 // A failed login opens a step-by-step guide. Closed, it stays one tap away (the red pin button) until a login works.

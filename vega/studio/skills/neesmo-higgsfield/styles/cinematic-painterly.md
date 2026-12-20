@@ -152,4 +152,4 @@ Strictly preserve this artistic identity throughout the entire video. Never tran
 
 ### Model route
 
-Nano Banana Pro or Seedream 5 (stills, 6-8 painterly refs) -> Seedance 2.0 (animate, on twos). Local: Wan 2.2 Fun Control 5B or Wan 2.1 VACE 1.3B (blockout + cast sheets).
+Nano Banana Pro or Seedream 5 (stills, 6-8 painterly refs) -> Seedance 2.0 (animate, on twos).

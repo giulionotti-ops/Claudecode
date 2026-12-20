@@ -431,11 +431,9 @@ def cloudflare_forget():
     return {"connected": cloudflare.connected()}
 
 
-# ---- cinematic studios: how to film (AI video plan, this computer's GPU, or RunPod)
+# ---- cinematic studios: how to film (the owner's AI video plan only)
 class RenderIn(BaseModel):
     mode: str
-    model: str | None = None
-    gpu: str | None = None
     provider: str | None = None
     aspect: str | None = None
 
@@ -460,49 +458,10 @@ def render_put(aid: str, b: RenderIn):
     from . import render
     _channel_or_404(aid)
     try:
-        r = render.choose(aid, b.mode, b.model, b.gpu, b.provider, b.aspect)
+        r = render.choose(aid, b.mode, b.provider, b.aspect)
     except ValueError as e:
         raise HTTPException(400, str(e))
-    return {"render": r, "text": render.describe(r), "hf_needed": render.hf_needed(aid)}
-
-
-@router.get("/runpod")
-def runpod_get():
-    from . import render
-    return {"connected": render.runpod_connected()}
-
-
-@router.post("/runpod")
-def runpod_save(body: TokenIn):
-    from . import render
-    try:
-        render.save_runpod_key(body.token)
-    except ValueError as e:
-        raise HTTPException(400, str(e))
-    return {"connected": True}
-
-
-@router.get("/hf")
-def hf_get():
-    from . import render
-    return render.hf_status()
-
-
-@router.post("/hf")
-def hf_save(body: TokenIn):
-    from . import render
-    try:
-        render.save_hf_token(body.token)
-    except ValueError as e:
-        raise HTTPException(400, str(e))
-    return {"connected": True, "state": "ok"}
-
-
-@router.delete("/runpod")
-def runpod_forget():
-    from . import render
-    render.forget_runpod_key()
-    return {"connected": render.runpod_connected()}
+    return {"render": r, "text": render.describe(r)}
 
 
 @router.post("/keys/{kind}/fetch")
