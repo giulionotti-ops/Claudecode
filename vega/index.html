@@ -1432,7 +1432,7 @@ function voiceQueue() {
   };
   const played = play(jobs, () => ended, () => new Promise(r => wake = r));
   return { feed(t) { buf += t; flush(false); }, end(rest = '') { if (!ended) { buf += rest; flush(true); ended = true; wake?.(); } return played; },
-           cancel() { buf = ''; jobs.length = 0; ended = true; wake?.(); } };
+           cancel() { buf = ''; jobs.length = 0; ended = true; wake?.(); }, push: t => add(t) };   // push: a piece as is, not re-split
 }
 function speak(text) { return voiceQueue().end(text); }   // whole text at once: the same pieces as sentences(text)
 // Cut the silence edge-tts leaves around each clip, so sentences follow each other without dead air.
@@ -1910,9 +1910,9 @@ function greetWord(g) {
   if (!g || g === 'auto') return h < 5 ? w[2] : h < 12 ? w[0] : h < 18 ? w[1] : w[2];
   return w[{ hello: 3, hi: 4, hey: 5, welcome: 6 }[g] ?? 3];
 }
-const WEL_DEF = '{greeting}, {name}. {busy}';
+const WEL_DEF = '{greeting} {name}. {busy}';
 function welText(busy, src = PREFS.welText || WEL_DEF) {
-  src = src.replace(/\{(greeting(?::\w+)?)\}\{name\}/g, '{$1}, {name}').replace(/\{name\}\{/g, '{name}. {').replace(/\}\{/g, '} {');   // chips placed side by side still read as sentences
+  src = src.replace(/\{(greeting(?::\w+)?)\}\{name\}/g, '{$1} {name}').replace(/\{name\}\{/g, '{name}. {').replace(/\}\{/g, '} {');   // chips placed side by side still read as sentences
   return src.replace(/\{greeting(?::(\w+))?\}/g, (_, g) => greetWord(g)).replace(/\{name\}/g, (PREFS.welName || '').trim()).replace(/\{busy\}/g, busy)
     .replace(/,\s*(?=[.!?]|$)/g, '').replace(/\s+([.,!?])/g, '$1').replace(/\s{2,}/g, ' ').trim();
 }
@@ -2060,13 +2060,20 @@ $('#app-lang').onclick = e => menu(e.currentTarget, Object.entries(LANGS).map(([
 window.i18nReady = true; setAppLang(PREFS.appLang);
 async function welPreview() { $('#wel-name').value = PREFS.welName || ''; if (document.activeElement !== ed) edRender(); }
 $('#wel-name').oninput = () => { PREFS.welName = $('#wel-name').value; applyPrefs(); edFill(); };
-$('#wel-try').onclick = () => { try { audio().resume(); } catch {} togglePop($('#gear'), $('#pop-s'), false); welcome(); };   // unlock sound inside the tap (iPhone), then say it
+$('#wel-try').onclick = () => { try { audio().resume(); } catch {} togglePop($('#gear'), $('#pop-s'), false); welcome('try'); };   // unlock sound inside the tap (iPhone), then say it
 // The greeting: the robot waves and says it, in one multilingual voice (the name's language, then the app's)
-async function welcome() {
-  const parts = [welText(await welBusy())];
-  // make the audio first (the same pieces speak() asks for, so they come from the cache), then wave and talk together
-  const made = Promise.all(parts.flatMap(t => sentences(t)).map(s => apiJ('/api/speak', 'POST', { text: s, voice: voiceSel.value }).catch(() => {})));
-  const go = async () => { await made; botWave(); for (const t of parts) await speak(t).catch(() => {}); };
+let welAt = 0;
+async function welcome(force) {
+  if (!force && Date.now() - welAt < 60e3) return;   // never twice in a row (opening + coming back, two triggers at once)
+  welAt = Date.now();
+  const busy = await welBusy(), src = PREFS.welText || WEL_DEF, i = src.indexOf('{busy}');
+  // each language gets its own clip: one clip mixing Italian and English makes the voice stumble mid-sentence
+  const split = i > 0 && (PREFS.welLang || 'en') !== (PREFS.appLang || 'en');
+  const pieces = (split ? [src.slice(0, i), src.slice(i)] : [src]).map(t => welText(busy, t)).filter(Boolean)
+    .map(t => /[.!?…]$/.test(t) ? t : t + '.').flatMap(t => split ? [t] : sentences(t));
+  // make the audio first, then wave and talk together, the pieces queued back to back
+  const made = Promise.all(pieces.map(s => apiJ('/api/speak', 'POST', { text: s, voice: voiceSel.value }).catch(() => {})));
+  const go = async () => { await made; botWave(); const q = voiceQueue(); pieces.forEach(q.push); await q.end(); };
   try { await audio().resume(); } catch {}
   if (ac?.state === 'running') return go();
   botWave(); setStatus('Tap to hear Neesmo');   // the phone blocks sound until a tap: wave now, wave and speak on the tap
