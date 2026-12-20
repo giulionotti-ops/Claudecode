@@ -852,32 +852,39 @@ async function kickoff(id, el, d0) {
   el.querySelector('#kk-go').onclick = () => { const topic = el.querySelector('#kk-topic').value.trim(); if (!topic) return say('Write a few words first.', 'vega'); localStorage.setItem('neesmo-own-style', '1'); again('/kickoff/topic', { topic }); };
 }
 
-// change the video style later: every style, grouped like the website
+// change the video style later: every style, grouped like the website; tap one, then Save (always in view)
 const RS_GROUPS = [['blender', 'Blender studios', 'Needs a computer with a graphics card (GPU).'], ['cinematic', 'Cinematic studios', 'Filmed with your AI video plan, like Higgsfield.'],
   ['free', 'Free studios', 'Built in. Nothing extra to pay.'], ['own', 'Your own styles', ''], ['more', 'More looks', 'Made in code by the crew.']];
 async function restylePick(id, el, d0, k) {
   let d; try { d = await G(chp(id) + '/restyle/styles'); } catch (x) { el.innerHTML = `<p class="err">${esc(x.message)}</p>`; return; }
   if (!el.isConnected) return;
-  const card = s => `<button type="button" class="rs-c${s.id === d.current ? ' on' : ''}" data-id="${esc(s.id)}" title="${esc(s.look || '')}">
+  let sel = d.current;
+  const card = s => `<button type="button" class="rs-c${s.id === sel ? ' on' : ''}" data-id="${esc(s.id)}" title="${esc(s.look || '')}">
       ${s.preview ? `<img src="${esc(s.preview)}" alt="" loading="lazy">` : '<i></i>'}<span>${esc(s.name)}${s.id === d.current ? ' · now' : ''}</span></button>`;
   const sec = ([g, t, sub]) => { const L = d.styles.filter(s => s.group === g); if (!L.length) return '';
-    const body = `${sub ? `<small>${esc(sub)}</small>` : ''}<div class="rs-g">${L.map(card).join('')}</div>`;
-    return g === 'more' ? `<details class="rs-s"><summary><b>${t}</b> (${L.length})</summary>${body}</details>` : `<section class="rs-s"><h4>${t}</h4>${body}</section>`; };
-  el.innerHTML = `<style>.rs-s{margin:14px 0}.rs-s h4,.rs-s summary{margin:0 0 2px;font-size:16px}.rs-s summary{cursor:pointer}.rs-s small{display:block;opacity:.7;margin-bottom:8px}
-    .rs-g{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}.rs-c{display:flex;flex-direction:column;gap:6px;padding:6px;border-radius:12px;border:1px solid var(--edge,#ccc);background:var(--gl2,transparent);color:inherit;text-align:left;font-weight:700;font-size:13px;cursor:pointer}
-    .rs-c img,.rs-c i{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:8px;display:block;background:rgba(0,0,0,.08)}.rs-c.on{outline:2px solid var(--a,#14E2A1)}.rs-c:disabled{opacity:.5}</style>
+    return `<section class="rs-s"><h4>${t}</h4>${sub ? `<small>${esc(sub)}</small>` : ''}<div class="rs-g">${L.map(card).join('')}</div></section>`; };
+  el.innerHTML = `<style>.rs-s{margin:16px 0}#dash .rs-s h4,.rs-s h4{margin:0 0 2px;font:800 16px var(--sans);letter-spacing:0;text-transform:none;opacity:1}.rs-s small{display:block;opacity:.7;margin-bottom:8px}
+    .rs-g{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
+    #dash button.rs-c,button.rs-c{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:6px;margin:0;width:auto;height:auto;min-height:0;border-radius:10px !important;border:1px solid var(--edge,#ccc);background:var(--gl2,transparent);color:inherit;text-align:left;font:700 13px/1.25 var(--sans);cursor:pointer;box-shadow:none}
+    #dash .rs-c img,#dash .rs-c i,.rs-c img,.rs-c i{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:6px !important;box-shadow:none !important;margin:0 !important;display:block;background:rgba(0,0,0,.08)}
+    button.rs-c.on{outline:3px solid var(--a,#14E2A1);outline-offset:1px}
+    .rs-bar{position:sticky;bottom:-28px;margin:0 -24px -28px;padding:12px 24px calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:center;background:inherit;background:rgba(250,244,237,.98);border-top:1px solid var(--edge,#ddd);z-index:2}
+    html.night .rs-bar{background:rgba(34,26,21,.98)}.rs-bar button{height:46px;padding:0 20px;border-radius:23px;font:700 15px var(--sans)}.rs-bar span{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}</style>
     <h3>Change video style</h3><small>Now: ${esc(k.style || '?')}. New videos use the new style; finished ones stay as they are.</small>
     ${RS_GROUPS.map(sec).join('')}<p class="err" id="rs-err"></p>
-    <div class="btns"><button type="button" id="kk-x">Keep ${esc(k.style || 'the current style')}</button></div>`;
+    <div class="rs-bar"><span id="rs-sel"></span><button type="button" id="kk-x">Cancel</button><button type="button" class="main" id="rs-save">Save</button></div>`;
+  const name = i => d.styles.find(s => s.id === i)?.name || '';
+  const show = () => { el.querySelector('#rs-sel').textContent = sel === d.current ? `Now: ${name(sel) || k.style || ''}` : name(sel); el.querySelector('#rs-save').disabled = !sel || sel === d.current; };
+  show();
   el.querySelector('#kk-x').onclick = async () => { try { await api(`/api/studio${chp(id)}/restyle`, { method: 'DELETE' }); } catch {} kickLeave(id, el); };
-  el.querySelectorAll('.rs-c').forEach(b => b.onclick = async () => {
-    if (b.dataset.id === d.current) return el.querySelector('#kk-x').click();
-    el.querySelectorAll('.rs-c').forEach(x => x.disabled = true);
-    try { await J(chp(id) + '/restyle/pick', { style_id: b.dataset.id }); }
-    catch (x) { el.querySelector('#rs-err').textContent = x.message; el.querySelectorAll('.rs-c').forEach(x => x.disabled = false); return; }
-    say(`Video style changed to ${d.styles.find(s => s.id === b.dataset.id)?.name || 'the new style'}.`, 'vega');
-    if (b.dataset.id.startsWith('hf-')) return renderPick(id, el, () => charSheets(id, el, () => kickoff(id, el, d0)), () => kickLeave(id, el));
-    kickoff(id, el, d0); });
+  el.querySelectorAll('.rs-c').forEach(b => b.onclick = () => { sel = b.dataset.id; el.querySelectorAll('.rs-c').forEach(x => x.classList.toggle('on', x === b)); show(); });
+  el.querySelector('#rs-save').onclick = async () => {
+    const sv = el.querySelector('#rs-save'); sv.disabled = true; sv.textContent = 'Saving…';
+    try { await J(chp(id) + '/restyle/pick', { style_id: sel }); }
+    catch (x) { el.querySelector('#rs-err').textContent = x.message; sv.textContent = 'Save'; show(); return; }
+    say(`Video style changed to ${name(sel) || 'the new style'}.`, 'vega');
+    if (sel.startsWith('hf-')) return renderPick(id, el, () => charSheets(id, el, () => kickoff(id, el, d0)), () => kickLeave(id, el));
+    kickoff(id, el, d0); };
 }
 
 // ---- how often Neesmo makes videos by itself: one slider, 5/day ... 1/day, then 6/week ... 1/week (+ weekday pills)

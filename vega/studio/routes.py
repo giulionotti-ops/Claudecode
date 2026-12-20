@@ -1389,8 +1389,10 @@ def _style_group(s: dict) -> str:
     sk = s.get("skill") or ""
     if s.get("source") == "own":
         return "own"
+    if sk == "neesmo-blender-kit":
+        return "blender"   # Golden Blender only
     if sk.startswith("neesmo-blender"):
-        return "blender"
+        return "hidden"
     if sk == "neesmo-higgsfield" or s["id"].startswith("hf-"):
         return "cinematic"
     return "free" if sk else "more"
@@ -1402,7 +1404,8 @@ def restyle_styles(aid: str):
     from . import styles
     _channel_or_404(aid)
     out = [{"id": s["id"], "name": s["name"], "look": s.get("look", ""), "group": _style_group(s),
-            "preview": f"/api/studio/styles/preview/{s['id']}" if styles.preview_path(s["id"]) else None} for s in styles.catalog()]
+            "preview": f"/api/studio/styles/preview/{s['id']}" if styles.preview_path(s["id"]) else None}
+           for s in styles.catalog() if _style_group(s) != "hidden"]
     return {"current": channel.read_json(channel.paths(aid)["style"], {}).get("style_id"), "styles": out}
 
 
