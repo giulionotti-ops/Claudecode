@@ -1205,7 +1205,7 @@ const statusEl = $('#status'), logEl = $('#log'), voiceSel = $('#voice');
 let ac, analyser, level = 0, mode = 'idle', rec, chunks = [], micStream, micSrc;
 
 function setStatus(t, err) {
-  statusEl.classList.toggle('quiet', t === 'Standby');   // the speech bubble only shows when there is news
+  statusEl.classList.toggle('quiet', t === 'Standby' || t === 'Speaking');   // the speech bubble only shows when there is news (not while it talks)
   statusEl.textContent = t; statusEl.classList.toggle('err', !!err); clearTimeout(setStatus.t);
   if (t === 'Heard nothing') setStatus.t = setTimeout(() => { if (statusEl.textContent === t && mode === 'idle') setStatus('Standby'); }, 2500);
 }
@@ -1875,7 +1875,7 @@ async function loadNotices() {
 const LANGS = {
   en: { n: 'English', v: 'en-GB', f: '<rect width="30" height="20" fill="#012169"/><path d="M0 0l30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0l30 20M30 0L0 20" stroke="#C8102E" stroke-width="1.6"/><path d="M15 0v20M0 10h30" stroke="#fff" stroke-width="6"/><path d="M15 0v20M0 10h30" stroke="#C8102E" stroke-width="3.4"/>',
     g: ['Good morning', 'Good afternoon', 'Good evening', 'Hello', 'Hi', 'Hey', 'Welcome back'], auto: 'by time of day', you: 'your name',
-    b: { none: 'Add an agent in Settings to get started.', one: "Your agent's standing by.", all: n => `All ${n} agents are standing by.`, w1: a => `${a} is working.`, w2: (a, c) => `${a} and ${c} are working.`, wn: n => `${n} agents are working.`, ap1: 'One approval is waiting for you.', apn: n => `${n} approvals are waiting for you.`, off: 'Systems online.' } },
+    b: { none: 'Add an agent in Settings to get started.', one: 'Your agent is ready.', all: n => `All ${n} agents are standing by.`, w1: a => `${a} is working.`, w2: (a, c) => `${a} and ${c} are working.`, wn: n => `${n} agents are working.`, ap1: 'One approval is waiting for you.', apn: n => `${n} approvals are waiting for you.`, off: 'Systems online.' } },
   it: { n: 'Italiano', v: 'it-IT', f: '<rect width="10" height="20" fill="#009246"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#CE2B37"/>',
     g: ['Buongiorno', 'Buon pomeriggio', 'Buonasera', 'Salve', 'Ciao', 'Ehi', 'Bentornato'], auto: 'in base all’ora', you: 'il tuo nome',
     b: { none: 'Aggiungi un agente nelle Impostazioni per iniziare.', one: 'Il tuo agente è in attesa.', all: n => `Tutti i ${n} agenti sono in attesa.`, w1: a => `${a} sta lavorando.`, w2: (a, c) => `${a} e ${c} stanno lavorando.`, wn: n => `${n} agenti stanno lavorando.`, ap1: 'Una richiesta di approvazione ti aspetta.', apn: n => `${n} richieste di approvazione ti aspettano.`, off: 'Sistemi attivi.' } },
