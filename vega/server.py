@@ -1,4 +1,4 @@
-"""Neesmo: a voice assistant HUD. Claude thinks, VoiceStudio speaks and listens.
+"""Neesmo: a voice assistant HUD. Claude thinks, Microsoft neural voices (edge-tts) speak, VoiceStudio listens.
 
 Run:  uv run --with-requirements requirements.txt uvicorn server:app --port 8080
 """
@@ -18,10 +18,10 @@ import subprocess
 import sys
 import time
 
-from claude_agent_sdk import (AssistantMessage, ClaudeAgentOptions, ClaudeSDKClient, ResultMessage, TextBlock,
+from claude_agent_sdk import (AssistantMessage, ClaudeAgentOptions, ClaudeSDKClient, ResultMessage, StreamEvent, TextBlock,
                               create_sdk_mcp_server, tool)
 from fastapi import FastAPI, Header, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -40,7 +40,7 @@ from studio import stage as studio_stage, tick
 
 VS_URL = os.environ.get("VOICESTUDIO_URL", "http://localhost:3900").rstrip("/")
 VS_KEY = os.environ.get("VOICESTUDIO_API_KEY", "")
-DEFAULT_VOICE = os.environ.get("VEGA_VOICE", "expr-voice-3-m")  # KittenTTS deep male (~106 Hz)
+DEFAULT_VOICE = os.environ.get("VEGA_VOICE", "en-US-AndrewNeural")  # edge-tts neural voice (free, no key)
 MODEL = os.environ.get("VEGA_MODEL", "claude-opus-5-5")
 # Optional: run Neesmo's chat through a local OmniRoute gateway (free models) instead of the Claude login.
 # VEGA_BASE_URL=http://127.0.0.1:20128  VEGA_MODEL=neesmo-free  key read from VEGA_GATEWAY_KEY_FILE.
@@ -585,9 +585,10 @@ async def _vs(method: str, path: str, **kw) -> httpx.Response:
     return r
 
 
-KITTEN_VOICES = [("expr-voice-3-m", "Male · deep"), ("expr-voice-2-m", "Male · warm"), ("expr-voice-4-m", "Male · bright"),
-                 ("expr-voice-5-m", "Male · light"), ("expr-voice-2-f", "Female · 2"), ("expr-voice-3-f", "Female · 3"),
-                 ("expr-voice-4-f", "Female · 4"), ("expr-voice-5-f", "Female · 5")]
+VOICES = [("en-US-AndrewNeural", "Andrew · warm male"), ("en-US-BrianNeural", "Brian · casual male"),
+          ("en-US-ChristopherNeural", "Christopher · deep male"), ("en-GB-RyanNeural", "Ryan · British male"),
+          ("en-US-AvaNeural", "Ava · warm female"), ("en-US-EmmaNeural", "Emma · bright female"),
+          ("en-US-JennyNeural", "Jenny · friendly female"), ("en-GB-SoniaNeural", "Sonia · British female")]
 
 
 class ChatIn(BaseModel):
@@ -597,8 +598,9 @@ class ChatIn(BaseModel):
 
 
 class SpeakIn(BaseModel):
-    text: str
+    text: str = Field(max_length=4000)
     voice: str | None = None
+    lang: str | None = None      # e.g. "it-IT": said by a neural voice of that language instead
 
 
 @app.get("/")
@@ -1158,19 +1160,41 @@ def agent_reset(aid: str):
 
 @app.get("/api/config")
 def config():
-    return {"voice": DEFAULT_VOICE, "voicestudio": VS_URL, "model": MODEL}
+    return {"voice": DEFAULT_VOICE, "model": MODEL}
 
 
 @app.get("/api/voices")
 async def voices():
-    """The engine's real preset voices. VoiceStudio's OpenAI aliases (alloy, onyx, ...) all fall back to
-    KittenTTS's one default female voice, so they are not offered."""
-    await _vs("GET", "/v1/audio/voices")  # still checks VoiceStudio is reachable
-    return {"voices": [{"id": v, "name": n, "type": "profile"} for v, n in KITTEN_VOICES]}
+    return {"voices": [{"id": v, "name": n, "type": "profile"} for v, n in VOICES]}
 
 
 @app.post("/api/chat")
 async def chat(body: ChatIn):
+    """Streams NDJSON: {"d": text} pieces as Claude writes them (so the voice can start on the first
+    sentence), then {"reply": full text}."""
+    text = body.text.strip()
+    if not text and not body.files:
+        raise HTTPException(400, "empty message")
+
+    async def lines():
+        try:
+            async for piece in _chat(body):
+                yield json.dumps(piece) + "\n"
+        except HTTPException as e:
+            yield json.dumps({"error": e.detail}) + "\n"
+        except Exception as e:
+            yield json.dumps({"error": f"{type(e).__name__}: {e}"[:300]}) + "\n"
+    return StreamingResponse(lines(), media_type="application/x-ndjson")
+
+
+async def _quiet_disconnect(client: ClaudeSDKClient) -> None:
+    try:
+        await client.disconnect()
+    except Exception as e:
+        print(f"disconnect: {e}", flush=True)
+
+
+async def _chat(body: ChatIn):
     global _client
     text = body.text.strip()
     files = [f for f in body.files if Path(f).resolve().is_relative_to(UPLOADS.resolve()) and Path(f).is_file()]
@@ -1202,6 +1226,7 @@ async def chat(body: ChatIn):
                                "mcp__neesmo__channel_status"],
                 setting_sources=[],    # don't load this repo's plugins/hooks
                 effort="low",          # snappy replies for voice
+                include_partial_messages=True,   # text arrives word by word, so speech can start early
                 env=_gateway_env(),
             ))
             await _client.connect()
@@ -1212,16 +1237,26 @@ async def chat(body: ChatIn):
                 break
             await asyncio.sleep(0.5)
         _turn = asyncio.Queue()
-        parts = []
+        parts, finished = [], False
         try:
             await _client.query(text)
             while (m := await _turn.get()) is not None and not isinstance(m, ResultMessage):
                 if isinstance(m, AssistantMessage):
                     parts.extend(b.text for b in m.content if isinstance(b, TextBlock))
+                elif isinstance(m, StreamEvent) and not m.parent_tool_use_id:
+                    ev = m.event
+                    if ev.get("type") == "content_block_start" and ev.get("content_block", {}).get("type") == "text":
+                        yield {"d": " "}   # a new text block: keep it apart from the last one
+                    elif ev.get("type") == "content_block_delta" and ev.get("delta", {}).get("type") == "text_delta":
+                        yield {"d": ev["delta"]["text"]}
+            finished = True
         finally:
             _turn = None
-    _last_chat[0] = time.monotonic()
-    return {"reply": " ".join(parts).strip()}
+            if not finished and _client is not None:   # the phone went away mid-reply: drop the half-done turn
+                old, _client = _client, None
+                asyncio.create_task(_quiet_disconnect(old))
+            _last_chat[0] = time.monotonic()
+    yield {"reply": " ".join(parts).strip()}
 
 
 UPLOADS = auth.DIR / "uploads"
@@ -1484,21 +1519,54 @@ def notifications_clear():
     return {"removed": notes.remove()}
 
 
-_speak_gate = asyncio.Semaphore(2)   # VoiceStudio answers 429 to more than two requests at once
+_tts_cache: dict[tuple[str, str], bytes] = {}   # (voice, text) -> mp3: the greeting and repeats play at once
+_lang_voices: dict[str, str] = {}
+
+
+async def _voice_for(lang: str) -> str | None:
+    """A neural voice for a language like "it-IT" (or "it"), from edge-tts's own list."""
+    if not _lang_voices:
+        import edge_tts
+        try:
+            listed = await edge_tts.list_voices()
+        except Exception:
+            return None   # list unreachable right now: say it in the chosen voice
+        for v in sorted(listed, key=lambda v: "Multilingual" in v["ShortName"]):
+            _lang_voices.setdefault(v["Locale"], v["ShortName"]); _lang_voices.setdefault(v["Locale"][:2], v["ShortName"])
+    return _lang_voices.get(lang) or _lang_voices.get(lang[:2])
+
+
+async def _tts(text: str, voice: str) -> bytes:
+    import edge_tts
+    key = (voice, text)
+    if key in _tts_cache:
+        return _tts_cache[key]
+    for attempt in range(3):   # the free service now and then sends nothing back: try again
+        try:
+            buf = bytearray()
+            async for c in edge_tts.Communicate(text, voice).stream():
+                if c["type"] == "audio":
+                    buf += c["data"]
+            if buf:
+                break
+        except Exception as e:
+            if attempt == 2:
+                raise HTTPException(503, f"voice service: {type(e).__name__}")
+        await asyncio.sleep(0.3 * (attempt + 1))
+    else:
+        raise HTTPException(503, "voice service sent no audio")
+    if len(_tts_cache) > 300:
+        _tts_cache.pop(next(iter(_tts_cache)))
+    _tts_cache[key] = bytes(buf)
+    return _tts_cache[key]
 
 
 @app.post("/api/speak")
 async def speak(body: SpeakIn):
-    payload = {"model": "tts-1", "voice": body.voice or DEFAULT_VOICE, "input": body.text, "response_format": "wav"}
-    for wait in (0.4, 0.8, 1.6, 0):
-        try:
-            async with _speak_gate:
-                r = await _vs("POST", "/v1/audio/speech", json=payload)
-            return Response(r.content, media_type="audio/wav")
-        except HTTPException as e:
-            if e.status_code != 429 or not wait:
-                raise
-            await asyncio.sleep(wait)
+    voice = body.voice if body.voice in {v for v, _ in VOICES} else DEFAULT_VOICE
+    if body.lang and not body.lang.startswith("en"):
+        voice = await _voice_for(body.lang) or voice
+    return Response(await _tts(body.text.strip() or ".", voice), media_type="audio/mpeg")
 
 
 @app.post("/api/transcribe")

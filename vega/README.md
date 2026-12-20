@@ -1,8 +1,8 @@
 # Neesmo
 
-A voice-assistant HUD. Claude does the thinking, and [VoiceStudio](https://github.com/debpalash/VoiceStudio) speaks and listens.
+A voice-assistant HUD. Claude does the thinking, free Microsoft neural voices ([edge-tts](https://github.com/rany2/edge-tts), no key) speak, and the browser or [VoiceStudio](https://github.com/debpalash/VoiceStudio) listens.
 
-You speak, then VoiceStudio transcribes what you said and Claude (Opus 5.5) replies. VoiceStudio reads the reply aloud in the voice you picked, and the rings react to the audio.
+You speak, then VoiceStudio transcribes what you said and Claude (Opus 5.5) replies. The reply streams in and is read aloud sentence by sentence in the voice you picked, so it starts talking before the answer is finished. The rings react to the audio.
 
 
 ## Install (product bundle)
@@ -17,11 +17,11 @@ It sets up a Python venv, writes `~/.config/neesmo/neesmo.env` (login on), adds 
 and runs Neesmo as a systemd service on 127.0.0.1:8080. The skill pack list is `skills.txt`
 (licenses in `THIRD_PARTY_NOTICES.md`).
 
-## Run it (on the laptop/server where VoiceStudio runs)
+## Run it
 
 Needs: Python 3.11+, [uv](https://docs.astral.sh/uv/), and Claude Code signed in with your own Claude plan or API key (`claude` → log in). Claude usage is billed by Anthropic — it is not included with Neesmo.
 
-Optional: [VoiceStudio](https://github.com/debpalash/VoiceStudio) running, only if you want to talk to Neesmo by voice. Without it, Neesmo still answers in text and the video studio works the same.
+Optional: [VoiceStudio](https://github.com/debpalash/VoiceStudio) running, only as speech-to-text for browsers without built-in speech recognition. Neesmo's own voice needs nothing extra.
 
 ```bash
 cd vega
@@ -32,7 +32,7 @@ uv venv && uv pip install -r requirements.txt
 Open http://localhost:8080. Then:
 - Click ● to start talking and ● again to send, or hold **Space**.
 - You can also type in the box.
-- Choose a voice at the top right. It lists your saved VoiceStudio voices, and the choice is remembered.
+- Choose a voice at the top right. It lists eight neural voices, and the choice is remembered.
 
 ## Settings (environment variables)
 
@@ -40,10 +40,10 @@ Open http://localhost:8080. Then:
 |---|---|---|
 | `VOICESTUDIO_URL` | `http://localhost:3900` | Where VoiceStudio's backend runs |
 | `VOICESTUDIO_API_KEY` | *(none)* | Only if your VoiceStudio requires a key |
-| `VEGA_VOICE` | `alloy` | Default voice ID (`/v1/audio/voices`) |
+| `VEGA_VOICE` | `en-US-AndrewNeural` | Default edge-tts voice |
 | `VEGA_MODEL` | `claude-opus-5-5` | Claude model |
 
-Claude runs through the Claude Agent SDK with your Claude Code login, so no API key is needed. Every built-in tool is turned off: Vega can only talk, not touch your files. If VoiceStudio is off, Vega still answers in text.
+Claude runs through the Claude Agent SDK with your Claude Code login, so no API key is needed. Every built-in tool is turned off: Vega can only talk, not touch your files. If the voice service is down, Vega still answers in text.
 
 ## Approvals from Neesmo
 

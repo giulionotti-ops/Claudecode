@@ -1305,7 +1305,7 @@ paintIcons();
     const { voices } = await (await api('/api/voices')).json();
     voiceSel.innerHTML = '';
     for (const v of voices) voiceSel.add(new Option(`${v.name}${v.type === 'profile' ? '' : ' (alias)'}`, v.id));
-    voiceSel.value = localStorage.getItem('neesmo-voice-v2') || cfg.voice;
+    voiceSel.value = localStorage.getItem('neesmo-voice-v3') || cfg.voice;
     if (!voiceSel.value) voiceSel.selectedIndex = 0;
     $('#vs').textContent = 'voice: linked';
     return;
@@ -1316,12 +1316,13 @@ paintIcons();
     setStatus('Voice offline — text only', true);
   }
 })();
-voiceSel.onchange = () => { try { localStorage.setItem('neesmo-voice-v2', voiceSel.value); } catch {} };
+voiceSel.onchange = () => { try { localStorage.setItem('neesmo-voice-v3', voiceSel.value); } catch {} };
 
 // ── conversation ──
 async function ask(text, { typed = false } = {}) {
   text = text.trim(); if (mode === 'thinking' || (!text && !pending.length)) return;
   const files = pending.splice(0); renderAtts();
+  let q = null;
   if (!typed) openChat();   // spoken: show the conversation the same way typing does
   say(text, 'you', { files }); mode = 'thinking'; setStatus('Processing'); typing(true);
   try {
@@ -1330,10 +1331,25 @@ async function ask(text, { typed = false } = {}) {
       const fd = new FormData(); fd.append('file', f.file, f.name);
       paths.push((await (await api('/api/upload', { method: 'POST', body: fd })).json()).path);
     }
-    const { reply } = await (await apiJ('/api/chat', 'POST', { text, typed, files: paths })).json();
+    // the reply streams in: spoken questions start speaking on the first finished sentence; typed chat stays quiet
+    q = typed ? null : voiceQueue();
+    const rd = (await apiJ('/api/chat', 'POST', { text, typed, files: paths })).body.getReader(), dec = new TextDecoder();
+    let reply = null, buf = '';
+    for (;;) {
+      const { value, done } = await rd.read(); if (done) break;
+      buf += dec.decode(value, { stream: true });
+      for (let i; (i = buf.indexOf('\n')) >= 0; buf = buf.slice(i + 1)) {
+        const line = buf.slice(0, i); if (!line) continue;
+        const o = JSON.parse(line);
+        if (o.error) throw new Error(o.error);
+        if (o.d) q?.feed(o.d);
+        if (o.reply !== undefined) reply = o.reply;
+      }
+    }
+    if (reply === null) throw new Error('The reply was cut off');
     typing(false); say(reply, 'vega'); botReply = Date.now() + Math.min(6000, 1500 + reply.length * 25);
-    if (!typed) await speak(reply);   // spoken questions get a spoken answer; typed chat stays quiet
-  } catch (e) { typing(false); setStatus(e.message, true); if (chatOpen()) say('⚠ ' + e.message, 'vega', { restore: true }); }
+    if (q) await q.end();
+  } catch (e) { q?.cancel(); typing(false); setStatus(e.message, true); if (chatOpen()) say('⚠ ' + e.message, 'vega', { restore: true }); }
   finally { typing(false); if (mode !== 'idle') { mode = 'idle'; if (!statusEl.classList.contains('err')) setStatus('Standby'); } }
 }
 // ── chat screen ──
@@ -1405,14 +1421,28 @@ function sentences(text) {
   }
   return out;
 }
-async function speak(text) {
-  const tts = t => apiJ('/api/speak', 'POST', { text: t, voice: voiceSel.value }).then(r => r.arrayBuffer());
-  const jobs = sentences(text).map(tts);   // all requested at once; played in order as each one is ready
-  jobs.forEach(j => j.catch(() => {}));
+// Voice queue: each sentence is sent for voicing as soon as it is complete, and played in order.
+function voiceQueue(lang) {
+  const jobs = []; let buf = '', ended = false, wake = null;
+  const add = t => { const j = apiJ('/api/speak', 'POST', { text: t, voice: voiceSel.value, lang }).then(r => r.arrayBuffer()); j.catch(() => {}); jobs.push(j); wake?.(); };
+  const flush = all => {
+    let cut = 0; for (const m of buf.matchAll(/[.!?…]+["')\]]*\s/g)) cut = m.index + m[0].length;
+    if (all) cut = buf.length;
+    if (!cut) return;
+    sentences(buf.slice(0, cut)).forEach(add); buf = buf.slice(cut);
+  };
+  const played = play(jobs, () => ended, () => new Promise(r => wake = r));
+  return { feed(t) { buf += t; flush(false); }, end() { if (!ended) { flush(true); ended = true; wake?.(); } return played; },
+           cancel() { buf = ''; jobs.length = 0; ended = true; wake?.(); } };
+}
+function speak(text, lang) { const q = voiceQueue(lang); q.feed(text); return q.end(); }
+async function play(jobs, isEnded, next) {
   try {
-    for (const job of jobs) {
+    for (let i = 0; ; i++) {
+      while (i >= jobs.length && !isEnded()) await next();
+      if (i >= jobs.length) break;
       const ctx = audio(), src = ctx.createBufferSource();
-      src.buffer = await ctx.decodeAudioData(await job);
+      src.buffer = await ctx.decodeAudioData(await jobs[i]);
       src.connect(analyser); analyser.connect(ctx.destination);
       if (ctx.state !== 'running') await Promise.race([ctx.resume(), new Promise(r => setTimeout(r, 800))]).catch(() => {});
       if (ctx.state !== 'running') break;   // iPhone blocks sound until the first tap: skip quietly instead of a stuck "Speaking"
@@ -2019,37 +2049,25 @@ window.i18nReady = true; setAppLang(PREFS.appLang);
 async function welPreview() { $('#wel-name').value = PREFS.welName || ''; if (document.activeElement !== ed) edRender(); }
 $('#wel-name').oninput = () => { PREFS.welName = $('#wel-name').value; applyPrefs(); edFill(); };
 $('#wel-try').onclick = () => { try { audio().resume(); } catch {} togglePop($('#gear'), $('#pop-s'), false); welcome('voice'); };   // unlock sound inside the tap (iPhone), then say it
-function localVoice(lang) {
-  const vs = speechSynthesis.getVoices(), base = lang.slice(0, 2), score = v => (v.lang.replace('_', '-') === lang ? 4 : 0) + (/premium|enhanced|natural|google|neural/i.test(v.name) ? 2 : 0) + (v.localService ? 1 : 0);
-  return vs.filter(v => v.lang.toLowerCase().startsWith(base)).sort((a, b) => score(b) - score(a))[0];
-}
-async function speakLocal(text, lang) {
-  if (!('speechSynthesis' in window)) return speak(text);
-  if (!speechSynthesis.getVoices().length) await new Promise(r => { speechSynthesis.onvoiceschanged = r; setTimeout(r, 1200); });
-  const v = localVoice(lang);
-  if (!v) return speak(text);   // no voice for this language on this device: fall back to Neesmo's own voice
-  const u = new SpeechSynthesisUtterance(text); u.voice = v; u.lang = v.lang; u.rate = 1;
-  await new Promise(res => {
-    const quit = setTimeout(() => { speechSynthesis.cancel(); res(); }, 2000);   // never started (sound blocked until a tap): give up
-    u.onstart = () => { clearTimeout(quit); mode = 'speaking'; setStatus('Speaking'); };
-    u.onend = u.onerror = () => { clearTimeout(quit); res(); };
-    speechSynthesis.cancel(); speechSynthesis.speak(u);
-  });
-  if (mode === 'speaking') { mode = 'idle'; setStatus('Standby'); }
-}
 // the greeting and the name are said in the name's language; the agents' status in the app's language
 function welParts(busy) {
   const src = PREFS.welText || WEL_DEF, i = src.indexOf('{busy}'), wl = PREFS.welLang || 'en', al = PREFS.appLang || 'en';
   if (i < 0 || wl === al) return [[welText(busy), wl]];
   return [[welText(busy, src.slice(0, i)), wl], [welText(busy, src.slice(i)), al]].filter(p => p[0]);
 }
-const sayIn = (text, lang) => lang && lang !== 'en' ? speakLocal(text, (LANGS[lang] || LANGS.en).v) : speak(text);
+const sayIn = (text, lang) => speak(text, lang && lang !== 'en' ? (LANGS[lang] || LANGS.en).v : undefined);
 async function welcome(force) {
   const parts = welParts(await welBusy());
   if (PREFS.welVoice || force === 'voice') {   // spoken: just say it, no text on screen
     const go = async () => { for (const [t, l] of parts) await sayIn(t, l).catch(() => {}); };
+    for (const [t, l] of parts) for (const s of sentences(t))   // make the audio now (same pieces speak() asks for), so it plays the moment sound is allowed
+      apiJ('/api/speak', 'POST', { text: s, voice: voiceSel.value, lang: l && l !== 'en' ? (LANGS[l] || LANGS.en).v : undefined }).catch(() => {});
     try { await audio().resume(); } catch {}
-    if (ac?.state === 'running') go(); else addEventListener('pointerdown', () => { audio().resume().then(go); }, { once: true });
+    if (ac?.state === 'running') go();
+    else {   // the phone blocks sound until a tap: say so instead of staying silent
+      setStatus('Tap to hear Neesmo');
+      addEventListener('pointerdown', () => { audio().resume().then(() => { setStatus('Standby'); go(); }); }, { once: true });
+    }
     return;
   }
   // the greeting is never written on screen; it is only spoken when Say it out loud is on
