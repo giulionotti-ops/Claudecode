@@ -813,9 +813,8 @@ async function kickoff(id, el, d0) {
   if (k.done) { if (S.ch[id]) S.ch[id].kickoff = false;
     if (el.id === 'd-sheet-b') { $('#d-sheet').hidden = true; return dispatchEvent(new CustomEvent('neesmo:warmdone', { detail: id })); }   // dashboard: close the panel, refresh
     el.hidden = true; return openChd(id, true); }
-  const rsx = () => k.restyle ? `<div class="btns"><button type="button" id="kk-x">Keep ${esc(k.style || 'the current style')}</button></div>` : '';
-  const rsw = () => { const x = el.querySelector('#kk-x'); if (x) x.onclick = async () => { try { await api(`/api/studio${chp(id)}/restyle`, { method: 'DELETE' }); } catch {} kickLeave(id, el); }; };
   const yt = k.youtube, again = async (path, body) => { try { await J(chp(id) + path, body); } catch (x) { say(x.message, 'vega'); } kickoff(id, el, d0); };
+  if (k.restyle) return restylePick(id, el, d0, k);
   if (k.status === 'working') {
     el.innerHTML = `<h3>Finding styles…</h3><small>About a minute.</small>`;
     S.kickT = setTimeout(() => kickoff(id, el, d0), 3000); return;
@@ -827,8 +826,8 @@ async function kickoff(id, el, d0) {
         <b>${esc(o.name)}</b><br><small>${esc(o.look || '')}</small>
         <br><button type="button" class="main" data-i="${i}">Use</button></div>`).join('')}</div>
     <small style="display:block;margin-top:8px;opacity:.7">Pictures: <a href="/static/styles/CREDITS.md" target="_blank" rel="noopener">Lemo-Opuscar by Lemomo (CC BY 4.0)</a></small>
-      <div class="btns"><button type="button" id="kk-more">3 others</button></div>${ownBlock(k)}${rsx()}`;
-    ownWire(id, el, d0); rsw();
+      <div class="btns"><button type="button" id="kk-more">3 others</button></div>${ownBlock(k)}`;
+    ownWire(id, el, d0);
     el.querySelectorAll('.kcard .main').forEach(b => b.onclick = async () => { b.disabled = true;
       const o = k.options[+b.dataset.i];
       if (o.id.startsWith('hf-')) {   // cinematic studio: ask how to film it before the first video
@@ -845,12 +844,40 @@ async function kickoff(id, el, d0) {
     el.querySelector('#kk-more').onclick = () => again('/kickoff/more', {});
     return;
   }
-  el.innerHTML = `${k.restyle ? `<h3>Change video style</h3><small>Now: ${esc(k.style || '?')}. New videos use the new style; finished ones stay as they are.</small>` : ''}<h3>What is this ${yt ? 'channel' : 'account'} about?</h3>
+  el.innerHTML = `<h3>What is this ${yt ? 'channel' : 'account'} about?</h3>
     <textarea id="kk-topic" rows="3" style="width:100%">${esc(k.topic === 'not set yet' ? '' : k.topic)}</textarea>
     ${k.error ? `<p class="err">${esc(k.error)}</p>` : ''}
-    <div class="btns"><button type="button" class="main" id="kk-go">Next</button></div>${ownBlock(k)}${rsx()}`;
-  ownWire(id, el, d0); rsw();
+    <div class="btns"><button type="button" class="main" id="kk-go">Next</button></div>${ownBlock(k)}`;
+  ownWire(id, el, d0);
   el.querySelector('#kk-go').onclick = () => { const topic = el.querySelector('#kk-topic').value.trim(); if (!topic) return say('Write a few words first.', 'vega'); localStorage.setItem('neesmo-own-style', '1'); again('/kickoff/topic', { topic }); };
+}
+
+// change the video style later: every style, grouped like the website
+const RS_GROUPS = [['blender', 'Blender studios', 'Needs a computer with a graphics card (GPU).'], ['cinematic', 'Cinematic studios', 'Filmed with your AI video plan, like Higgsfield.'],
+  ['free', 'Free studios', 'Built in. Nothing extra to pay.'], ['own', 'Your own styles', ''], ['more', 'More looks', 'Made in code by the crew.']];
+async function restylePick(id, el, d0, k) {
+  let d; try { d = await G(chp(id) + '/restyle/styles'); } catch (x) { el.innerHTML = `<p class="err">${esc(x.message)}</p>`; return; }
+  if (!el.isConnected) return;
+  const card = s => `<button type="button" class="rs-c${s.id === d.current ? ' on' : ''}" data-id="${esc(s.id)}" title="${esc(s.look || '')}">
+      ${s.preview ? `<img src="${esc(s.preview)}" alt="" loading="lazy">` : '<i></i>'}<span>${esc(s.name)}${s.id === d.current ? ' · now' : ''}</span></button>`;
+  const sec = ([g, t, sub]) => { const L = d.styles.filter(s => s.group === g); if (!L.length) return '';
+    const body = `${sub ? `<small>${esc(sub)}</small>` : ''}<div class="rs-g">${L.map(card).join('')}</div>`;
+    return g === 'more' ? `<details class="rs-s"><summary><b>${t}</b> (${L.length})</summary>${body}</details>` : `<section class="rs-s"><h4>${t}</h4>${body}</section>`; };
+  el.innerHTML = `<style>.rs-s{margin:14px 0}.rs-s h4,.rs-s summary{margin:0 0 2px;font-size:16px}.rs-s summary{cursor:pointer}.rs-s small{display:block;opacity:.7;margin-bottom:8px}
+    .rs-g{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}.rs-c{display:flex;flex-direction:column;gap:6px;padding:6px;border-radius:12px;border:1px solid var(--edge,#ccc);background:var(--gl2,transparent);color:inherit;text-align:left;font-weight:700;font-size:13px;cursor:pointer}
+    .rs-c img,.rs-c i{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:8px;display:block;background:rgba(0,0,0,.08)}.rs-c.on{outline:2px solid var(--a,#14E2A1)}.rs-c:disabled{opacity:.5}</style>
+    <h3>Change video style</h3><small>Now: ${esc(k.style || '?')}. New videos use the new style; finished ones stay as they are.</small>
+    ${RS_GROUPS.map(sec).join('')}<p class="err" id="rs-err"></p>
+    <div class="btns"><button type="button" id="kk-x">Keep ${esc(k.style || 'the current style')}</button></div>`;
+  el.querySelector('#kk-x').onclick = async () => { try { await api(`/api/studio${chp(id)}/restyle`, { method: 'DELETE' }); } catch {} kickLeave(id, el); };
+  el.querySelectorAll('.rs-c').forEach(b => b.onclick = async () => {
+    if (b.dataset.id === d.current) return el.querySelector('#kk-x').click();
+    el.querySelectorAll('.rs-c').forEach(x => x.disabled = true);
+    try { await J(chp(id) + '/restyle/pick', { style_id: b.dataset.id }); }
+    catch (x) { el.querySelector('#rs-err').textContent = x.message; el.querySelectorAll('.rs-c').forEach(x => x.disabled = false); return; }
+    say(`Video style changed to ${d.styles.find(s => s.id === b.dataset.id)?.name || 'the new style'}.`, 'vega');
+    if (b.dataset.id.startsWith('hf-')) return renderPick(id, el, () => charSheets(id, el, () => kickoff(id, el, d0)), () => kickLeave(id, el));
+    kickoff(id, el, d0); });
 }
 
 // ---- how often Neesmo makes videos by itself: one slider, 5/day ... 1/day, then 6/week ... 1/week (+ weekday pills)

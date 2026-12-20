@@ -1385,6 +1385,51 @@ def restyle_start(aid: str):
     return _kickoff_view(aid)
 
 
+def _style_group(s: dict) -> str:
+    sk = s.get("skill") or ""
+    if s.get("source") == "own":
+        return "own"
+    if sk.startswith("neesmo-blender"):
+        return "blender"
+    if sk == "neesmo-higgsfield" or s["id"].startswith("hf-"):
+        return "cinematic"
+    return "free" if sk else "more"
+
+
+@router.get("/channels/{aid}/restyle/styles")
+def restyle_styles(aid: str):
+    """Every style, grouped like the website: Blender studios, Cinematic studios, Free studios, more looks, your own."""
+    from . import styles
+    _channel_or_404(aid)
+    out = [{"id": s["id"], "name": s["name"], "look": s.get("look", ""), "group": _style_group(s),
+            "preview": f"/api/studio/styles/preview/{s['id']}" if styles.preview_path(s["id"]) else None} for s in styles.catalog()]
+    return {"current": channel.read_json(channel.paths(aid)["style"], {}).get("style_id"), "styles": out}
+
+
+class StyleIdIn(BaseModel):
+    style_id: str
+
+
+@router.post("/channels/{aid}/restyle/pick")
+def restyle_pick(aid: str, b: StyleIdIn):
+    from . import styles
+    _channel_or_404(aid)
+    if not state.channel(aid).get("restyle"):
+        raise HTTPException(409, "Tap Change video style first.")
+    s = next((x for x in styles.catalog() if x["id"] == b.style_id), None)
+    if not s:
+        raise HTTPException(400, "That style is not in the list.")
+    tone = channel.read_json(channel.paths(aid)["style"], {}).get("voice_tone") or "natural and restrained"
+    k, old = styles.read(aid), channel.read_json(channel.paths(aid)["n"] / "strategy.json", {})
+    styles.write(aid, status="ready", options=[{"id": s["id"], "name": s["name"], "why": "Picked by the owner.", "hook": "", "tone": tone}],
+                 youtube=styles.is_youtube(aid), long=k.get("long") or old.get("long"), short=k.get("short") or old.get("short"))
+    try:
+        styles.pick(aid, 0)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return _kickoff_view(aid)
+
+
 @router.delete("/channels/{aid}/restyle")
 def restyle_cancel(aid: str):
     _channel_or_404(aid)

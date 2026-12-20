@@ -1109,6 +1109,8 @@ window.NeesmoLoader = (function () {
     #dash .fgr { grid-template-columns: repeat(4, 1fr); gap: 6px; }
     #dash .dtabs { left: 0; padding: 0 12px; gap: 8px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
     #dash .seg { flex: 1; min-width: 0; } #dash .seg button { flex: 1; min-width: 0; padding: 10px 0; font-size: 12px; } #dash .seg button { padding-right: 8px; } #dash .seg b { position: absolute; top: 2px; right: -2px; margin: 0; min-width: 16px; padding: 0 4px; font-size: 10px; line-height: 16px; } #dash .dtabs { padding: 0 10px; gap: 8px; } #dash .seg { background: var(--gl2); } #dash #d-chatbtn { width: 46px; height: 46px; flex: none; }
+    #dash .seg { flex: 0 1 auto; } #dash .seg button { flex: 0 0 auto; padding: 10px 14px !important; }   /* tabs only as wide as their words */
+    html #dash #d-chatbtn { width: auto !important; padding: 0 16px 0 13px; gap: 7px; } #dash #d-chatbtn span { display: inline; }
     #dash .rq-row { grid-template-columns: 1fr; }
   }
   /* finish-setup bar, rail, picker tables */
@@ -1129,6 +1131,7 @@ window.NeesmoLoader = (function () {
   /* chat back button */
   #r-back { flex: none; min-width: 40px; min-height: 40px; padding: 4px 8px; font-size: 20px; line-height: 1; }
   @media (prefers-reduced-motion: reduce) { #dash .dmain { scroll-behavior: auto; } }
+  @media (max-width: 359px) { html #dash #d-chatbtn { width: 46px !important; padding: 0; } #dash #d-chatbtn span { display: none; } #dash .seg button { padding: 10px 10px !important; } }
 </style>
 <dialog id="dash" aria-label="Agent dashboard"><div class="dsh">
   <nav class="drail" aria-label="Dashboard sections">
