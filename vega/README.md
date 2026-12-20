@@ -32,7 +32,7 @@ uv venv && uv pip install -r requirements.txt
 Open http://localhost:8080. Then:
 - Click ● to start talking and ● again to send, or hold **Space**.
 - You can also type in the box.
-- Choose a voice at the top right. It lists eight neural voices, and the choice is remembered.
+- Choose a voice at the top right. It lists five multilingual neural voices (each speaks Italian, English and more in the same voice), and the choice is remembered.
 
 ## Settings (environment variables)
 
@@ -40,7 +40,7 @@ Open http://localhost:8080. Then:
 |---|---|---|
 | `VOICESTUDIO_URL` | `http://localhost:3900` | Where VoiceStudio's backend runs |
 | `VOICESTUDIO_API_KEY` | *(none)* | Only if your VoiceStudio requires a key |
-| `VEGA_VOICE` | `en-US-AndrewNeural` | Default edge-tts voice |
+| `VEGA_VOICE` | `en-US-AndrewMultilingualNeural` | Default edge-tts voice |
 | `VEGA_MODEL` | `claude-opus-5-5` | Claude model |
 
 Claude runs through the Claude Agent SDK with your Claude Code login, so no API key is needed. Every built-in tool is turned off: Vega can only talk, not touch your files. If the voice service is down, Vega still answers in text.

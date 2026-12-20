@@ -646,7 +646,6 @@ window.NeesmoLoader = (function () {
       <div class="row"><i class="ri" data-i="wave"></i><div class="rl"><label id="l-wel">Greet me when Neesmo opens</label></div><button type="button" class="tog" role="switch" id="t-wel" aria-labelledby="l-wel"></button></div>
       <div class="row"><i class="ri" data-i="user"></i><label for="wel-name" class="rl">Your name</label><div class="namebox"><input id="wel-name" class="tin" maxlength="30" placeholder="optional" autocomplete="given-name"><button type="button" id="wel-lang" class="flagbtn" aria-haspopup="menu" aria-label="Language"></button></div></div>
       <div class="row col"><div class="rh"><i class="ri" data-i="chat"></i><span class="rl" id="l-weltext">Message</span></div><div id="wel-ed" class="tin" contenteditable="true" role="textbox" aria-labelledby="l-weltext" spellcheck="false"></div><div class="wel-add"><small>Add</small><button type="button" data-add="greeting">+ Greeting</button><button type="button" data-add="name">+ Name</button><button type="button" data-add="busy">+ Agents now</button></div></div>
-      <div class="row"><i class="ri" data-i="speaker"></i><div class="rl"><label id="l-welv">Say it out loud</label><small class="sub">Speaks on your first tap if sound is blocked.</small></div><button type="button" class="tog" role="switch" id="t-welv" aria-labelledby="l-welv"></button></div>
       <div class="row" id="wel-row"><i class="ri" data-i="play"></i><span class="rl">Hear the greeting</span><button type="button" id="wel-try" class="ib"><i data-i="play"></i>Try it</button></div>
     </div>
     <h3>Voice</h3>
@@ -1258,11 +1257,11 @@ function audio() {
 
 // ── appearance settings (this device only) ──
 const THEMES = { robot: ['#EF8746', '239,135,70', '#2F8F5B'] };
-let PREFS = { theme: 'robot', bg: 'beige', fs: '14px', mark: true, calm: false, wel: true, welName: '', welText: '{greeting}, {name}. {busy}', welVoice: false, welLang: 'en', appLang: 'en', agLay: 'pages', apHint: true };
+let PREFS = { theme: 'robot', bg: 'beige', fs: '14px', mark: true, calm: false, wel: true, welName: '', welText: '{greeting}, {name}. {busy}', welLang: 'en', appLang: 'en', agLay: 'pages', apHint: true };
 try { Object.assign(PREFS, JSON.parse(localStorage.getItem('neesmo-prefs') || '{}')); } catch {}
 PREFS.theme = 'robot';
 // The greeting (on/off, name, message, spoken) is kept on the server, so every device greets the same way.
-const WEL_KEYS = ['wel', 'welName', 'welText', 'welVoice', 'welLang', 'appLang'];
+const WEL_KEYS = ['wel', 'welName', 'welText', 'welLang', 'appLang'];
 let welSent = null;
 const welNow = () => JSON.stringify(Object.fromEntries(WEL_KEYS.map(k => [k, PREFS[k]])));
 function syncWelcome() {
@@ -1277,7 +1276,7 @@ function applyPrefs() {
   const [hex, rgb, c2] = THEMES.robot, root = document.documentElement;
   root.style.setProperty('--rgb', rgb); root.style.setProperty('--c2', c2); root.style.setProperty('--fs', PREFS.fs);
   root.classList.toggle('no-mark', !PREFS.mark); root.classList.toggle('calm', !!PREFS.calm); root.classList.toggle('night', PREFS.bg === 'night'); root.classList.add('robot');
-  for (const [k, id] of [['mark', '#t-mark'], ['calm', '#t-calm'], ['wel', '#t-wel'], ['welVoice', '#t-welv'], ['apHint', '#t-aph']]) $(id).setAttribute('aria-checked', String(!!PREFS[k]));
+  for (const [k, id] of [['mark', '#t-mark'], ['calm', '#t-calm'], ['wel', '#t-wel'], ['apHint', '#t-aph']]) $(id).setAttribute('aria-checked', String(!!PREFS[k]));
   for (const b of document.querySelectorAll('#fsize [data-fs]')) b.setAttribute('aria-checked', String(b.dataset.fs === PREFS.fs));
   for (const b of document.querySelectorAll('#aglay [data-lay]')) b.setAttribute('aria-checked', String(b.dataset.lay === (PREFS.agLay || 'pages')));
   for (const b of document.querySelectorAll('.sw-bg')) b.setAttribute('aria-checked', String(b.dataset.bg === (PREFS.bg || 'beige')));
@@ -1290,7 +1289,7 @@ function applyPrefs() {
 $('#aglay').onclick = e => { const b = e.target.closest('[data-lay]'); if (b) { PREFS.agLay = b.dataset.lay; agPage = 0; applyPrefs(); loadAgents(); } };
 $('#fsize').onclick = e => { const b = e.target.closest('[data-fs]'); if (b) { PREFS.fs = b.dataset.fs; applyPrefs(); } };
 for (const b of document.querySelectorAll('.sw-bg')) b.onclick = () => { PREFS.bg = b.dataset.bg; applyPrefs(); };
-for (const [k, id] of [['mark', '#t-mark'], ['calm', '#t-calm'], ['wel', '#t-wel'], ['welVoice', '#t-welv'], ['apHint', '#t-aph']]) $(id).onclick = () => { PREFS[k] = !PREFS[k]; applyPrefs(); };
+for (const [k, id] of [['mark', '#t-mark'], ['calm', '#t-calm'], ['wel', '#t-wel'], ['apHint', '#t-aph']]) $(id).onclick = () => { PREFS[k] = !PREFS[k]; applyPrefs(); };
 applyPrefs();
 // ── line icons: <i data-i="name"> gets an inline SVG ──
 const ICONS = { "eye":"<path d=\"M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "clock":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>", "inbox":"<path d=\"M3 13l3-8h12l3 8v6H3zM3 13h5l1 3h6l1-3h5\"/>", "coin":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M14.8 9.2c-.5-.8-1.5-1.2-2.8-1.2-1.7 0-2.8.8-2.8 2s1.2 1.6 2.8 2 2.8.8 2.8 2-1.1 2-2.8 2c-1.3 0-2.3-.4-2.8-1.2M12 6v2M12 16v2\"/>", "pen":"<path d=\"M4 20l1-4L16 5l3 3L8 19zM14 7l3 3\"/>", "film":"<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4\"/>", "check":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8 12.5l2.7 2.7L16 9.5\"/>", "chart":"<path d=\"M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3\"/>","home": "<path d=\"M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z\"/>", "palette": "<path d=\"M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-1.2-1-1.6-1-2.7 0-.9.7-1.7 1.7-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z\"/><circle cx=\"7.5\" cy=\"11\" r=\"1.2\"/><circle cx=\"10.5\" cy=\"7.2\" r=\"1.2\"/><circle cx=\"15\" cy=\"7.5\" r=\"1.2\"/>", "users": "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5\"/><path d=\"M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .7 3.2 2.5 3.6 5.2\"/>", "cpu": "<rect x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"2.5\"/><path d=\"M10 10h4v4h-4zM9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4\"/>", "wave": "<path d=\"M7 12V6.5a1.5 1.5 0 0 1 3 0V11M10 10.5V4.5a1.5 1.5 0 0 1 3 0v6M13 10V5.5a1.5 1.5 0 0 1 3 0V12M16 9.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-12.6 4.2L3.8 14.6a1.6 1.6 0 0 1 2.4-2L7 13.5\"/>", "user": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c1-4.2 4.2-6.5 8-6.5s7 2.3 8 6.5\"/>", "chat": "<path d=\"M4 5h16v11H9l-5 4z\"/>", "speaker": "<path d=\"M4 9.5h4l5-4v13l-5-4H4z\"/><path d=\"M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11\"/>", "play": "<path d=\"M7 4.5v15l12-7.5z\"/>", "mic": "<rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21\"/>", "info": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 11v5.5M12 7.6v.1\"/>", "shield": "<path d=\"M12 3l8 3v6c0 4.5-3.3 8-8 9-4.7-1-8-4.5-8-9V6z\"/><path d=\"M8.5 12l2.5 2.5 4.5-5\"/>", "type": "<path d=\"M5 7V5h14v2M12 5v14M9 19h6\"/>", "wind": "<path d=\"M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h7\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "puzzle": "<path d=\"M10 4a2 2 0 0 1 4 0v2h4v4h-2a2 2 0 0 0 0 4h2v4h-4v-2a2 2 0 0 0-4 0v2H6v-4h2a2 2 0 0 0 0-4H6V6h4z\"/>", "spark": "<path d=\"M12 3l1.9 5.6L19.5 10.5 13.9 12.4 12 18l-1.9-5.6L4.5 10.5l5.6-1.9z\"/><path d=\"M19 16v4M17 18h4\"/>", "chev": "<path d=\"M9 6l6 6-6 6\"/>", "back": "<path d=\"M15 6l-6 6 6 6\"/>", "logout": "<path d=\"M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10\"/>", "key": "<circle cx=\"8\" cy=\"15\" r=\"4\"/><path d=\"M11 12l8-8M16 7l2.5 2.5M14 9l2 2\"/>", "book": "<path d=\"M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5\"/>", "globe": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3c2.5 2.7 3.7 5.7 3.7 9s-1.2 6.3-3.7 9c-2.5-2.7-3.7-5.7-3.7-9S9.5 5.7 12 3z\"/>", "scroll": "<path d=\"M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6M9 12h6M9 16h4\"/>", "bell": "<path d=\"M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0\"/>", "refresh": "<path d=\"M20 11a8 8 0 0 0-14.5-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.5 4.5L20 16M20 20v-4h-4\"/>", "download": "<path d=\"M12 4v11M7 10l5 5 5-5M5 20h14\"/>", "tag": "<path d=\"M3 12V4h8l10 10-8 8z\"/><circle cx=\"7.5\" cy=\"8.5\" r=\"1.3\"/>", "phone": "<rect x=\"7\" y=\"2.5\" width=\"10\" height=\"19\" rx=\"2.5\"/><path d=\"M11 18.5h2\"/>"};
@@ -1422,9 +1421,9 @@ function sentences(text) {
   return out;
 }
 // Voice queue: each sentence is sent for voicing as soon as it is complete, and played in order.
-function voiceQueue(lang) {
+function voiceQueue() {
   const jobs = []; let buf = '', ended = false, wake = null;
-  const add = t => { const j = apiJ('/api/speak', 'POST', { text: t, voice: voiceSel.value, lang }).then(r => r.arrayBuffer()); j.catch(() => {}); jobs.push(j); wake?.(); };
+  const add = t => { const j = apiJ('/api/speak', 'POST', { text: t, voice: voiceSel.value }).then(r => r.arrayBuffer()); j.catch(() => {}); jobs.push(j); wake?.(); };
   const flush = all => {
     let cut = 0; for (const m of buf.matchAll(/[.!?…]+["')\]]*\s/g)) cut = m.index + m[0].length;
     if (all) cut = buf.length;
@@ -1432,10 +1431,10 @@ function voiceQueue(lang) {
     sentences(buf.slice(0, cut)).forEach(add); buf = buf.slice(cut);
   };
   const played = play(jobs, () => ended, () => new Promise(r => wake = r));
-  return { feed(t) { buf += t; flush(false); }, end() { if (!ended) { flush(true); ended = true; wake?.(); } return played; },
+  return { feed(t) { buf += t; flush(false); }, end(rest = '') { if (!ended) { buf += rest; flush(true); ended = true; wake?.(); } return played; },
            cancel() { buf = ''; jobs.length = 0; ended = true; wake?.(); } };
 }
-function speak(text, lang) { const q = voiceQueue(lang); q.feed(text); return q.end(); }
+function speak(text) { return voiceQueue().end(text); }   // whole text at once: the same pieces as sentences(text)
 async function play(jobs, isEnded, next) {
   try {
     for (let i = 0; ; i++) {
@@ -1901,6 +1900,7 @@ function greetWord(g) {
 }
 const WEL_DEF = '{greeting}, {name}. {busy}';
 function welText(busy, src = PREFS.welText || WEL_DEF) {
+  src = src.replace(/\{(greeting(?::\w+)?)\}\{name\}/g, '{$1}, {name}').replace(/\{name\}\{/g, '{name}. {').replace(/\}\{/g, '} {');   // chips placed side by side still read as sentences
   return src.replace(/\{greeting(?::(\w+))?\}/g, (_, g) => greetWord(g)).replace(/\{name\}/g, (PREFS.welName || '').trim()).replace(/\{busy\}/g, busy)
     .replace(/,\s*(?=[.!?]|$)/g, '').replace(/\s+([.,!?])/g, '$1').replace(/\s{2,}/g, ' ').trim();
 }
@@ -2048,32 +2048,20 @@ $('#app-lang').onclick = e => menu(e.currentTarget, Object.entries(LANGS).map(([
 window.i18nReady = true; setAppLang(PREFS.appLang);
 async function welPreview() { $('#wel-name').value = PREFS.welName || ''; if (document.activeElement !== ed) edRender(); }
 $('#wel-name').oninput = () => { PREFS.welName = $('#wel-name').value; applyPrefs(); edFill(); };
-$('#wel-try').onclick = () => { try { audio().resume(); } catch {} togglePop($('#gear'), $('#pop-s'), false); welcome('voice'); };   // unlock sound inside the tap (iPhone), then say it
-// the greeting and the name are said in the name's language; the agents' status in the app's language
-function welParts(busy) {
-  const src = PREFS.welText || WEL_DEF, i = src.indexOf('{busy}'), wl = PREFS.welLang || 'en', al = PREFS.appLang || 'en';
-  if (i < 0 || wl === al) return [[welText(busy), wl]];
-  return [[welText(busy, src.slice(0, i)), wl], [welText(busy, src.slice(i)), al]].filter(p => p[0]);
-}
-const sayIn = (text, lang) => speak(text, lang && lang !== 'en' ? (LANGS[lang] || LANGS.en).v : undefined);
-async function welcome(force) {
-  const parts = welParts(await welBusy());
-  if (PREFS.welVoice || force === 'voice') {   // spoken: just say it, no text on screen
-    const go = async () => { for (const [t, l] of parts) await sayIn(t, l).catch(() => {}); };
-    for (const [t, l] of parts) for (const s of sentences(t))   // make the audio now (same pieces speak() asks for), so it plays the moment sound is allowed
-      apiJ('/api/speak', 'POST', { text: s, voice: voiceSel.value, lang: l && l !== 'en' ? (LANGS[l] || LANGS.en).v : undefined }).catch(() => {});
-    try { await audio().resume(); } catch {}
-    if (ac?.state === 'running') go();
-    else {   // the phone blocks sound until a tap: say so instead of staying silent
-      setStatus('Tap to hear Neesmo');
-      addEventListener('pointerdown', () => { audio().resume().then(() => { setStatus('Standby'); go(); }); }, { once: true });
-    }
-    return;
-  }
-  // the greeting is never written on screen; it is only spoken when Say it out loud is on
+$('#wel-try').onclick = () => { try { audio().resume(); } catch {} togglePop($('#gear'), $('#pop-s'), false); welcome(); };   // unlock sound inside the tap (iPhone), then say it
+// The greeting: the robot waves and says it, in one multilingual voice (the name's language, then the app's)
+async function welcome() {
+  const parts = [welText(await welBusy())];
+  // make the audio first (the same pieces speak() asks for, so they come from the cache), then wave and talk together
+  const made = Promise.all(parts.flatMap(t => sentences(t)).map(s => apiJ('/api/speak', 'POST', { text: s, voice: voiceSel.value }).catch(() => {})));
+  const go = async () => { await made; botWave(); for (const t of parts) await speak(t).catch(() => {}); };
+  try { await audio().resume(); } catch {}
+  if (ac?.state === 'running') return go();
+  botWave(); setStatus('Tap to hear Neesmo');   // the phone blocks sound until a tap: wave now, wave and speak on the tap
+  addEventListener('pointerdown', () => { audio().resume().then(() => { setStatus('Standby'); go(); }); }, { once: true });
 }
 (() => { let seen = false; try { seen = sessionStorage.getItem('neesmo-welcomed'); sessionStorage.setItem('neesmo-welcomed', '1'); } catch {}
-  welLoaded.then(() => { if (PREFS.wel && !seen) setTimeout(() => welcome(), 1300); }); })();
+  welLoaded.then(() => { PREFS.wel && !seen ? setTimeout(() => welcome(), 1300) : botWave(); }); })();   // no greeting: just the opening wave
 // ── drag to reorder (home cards and Settings → Agents), snaps into place on drop ──
 var dragOn = false, dragEndAt = 0;  // var: loadAgents() reads dragOn before this line runs
 const dragEnded = () => performance.now() - dragEndAt < 350;
@@ -2397,7 +2385,7 @@ const botCv = $('#bot canvas'), botCx = botCv.getContext('2d'), botImgs = {};
 const off = () => Object.assign(document.createElement('canvas'), { width: 560, height: 625 });
 const bufA = off(), bufB = off(), bufP = off();
 for (const n of ['still', 'reading', 'approve', 'listening', 'working', 'wave']) (botImgs[n] = new Image()).src = `/static/robot/${n}.webp`;
-botImgs.wave.decode().then(() => { if (!botAct) { botAct = 'wave'; botActT = Date.now() + BOT.wave * 1000; } }).catch(() => {});   // opening: wave once, then back to idle
+function botWave() { botImgs.wave.decode().then(() => { botAct = 'wave'; botActT = Date.now() + BOT.wave * 1000; }).catch(() => {}); }   // opening and greeting: wave once, then back to idle
 let botPending = 0, botAsked = 0, botReply = 0, botAct = '', botActT = 0, botBlink = Date.now() + 3000;
 let botCur = '', botFrom = 0;   // current mood and when the crossfade into it began
 const bufT = [off(), off()];

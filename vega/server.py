@@ -40,7 +40,7 @@ from studio import stage as studio_stage, tick
 
 VS_URL = os.environ.get("VOICESTUDIO_URL", "http://localhost:3900").rstrip("/")
 VS_KEY = os.environ.get("VOICESTUDIO_API_KEY", "")
-DEFAULT_VOICE = os.environ.get("VEGA_VOICE", "en-US-AndrewNeural")  # edge-tts neural voice (free, no key)
+DEFAULT_VOICE = os.environ.get("VEGA_VOICE", "en-US-AndrewMultilingualNeural")  # edge-tts neural voice (free, no key)
 MODEL = os.environ.get("VEGA_MODEL", "claude-opus-5-5")
 # Optional: run Neesmo's chat through a local OmniRoute gateway (free models) instead of the Claude login.
 # VEGA_BASE_URL=http://127.0.0.1:20128  VEGA_MODEL=neesmo-free  key read from VEGA_GATEWAY_KEY_FILE.
@@ -585,10 +585,10 @@ async def _vs(method: str, path: str, **kw) -> httpx.Response:
     return r
 
 
-VOICES = [("en-US-AndrewNeural", "Andrew · warm male"), ("en-US-BrianNeural", "Brian · casual male"),
-          ("en-US-ChristopherNeural", "Christopher · deep male"), ("en-GB-RyanNeural", "Ryan · British male"),
-          ("en-US-AvaNeural", "Ava · warm female"), ("en-US-EmmaNeural", "Emma · bright female"),
-          ("en-US-JennyNeural", "Jenny · friendly female"), ("en-GB-SoniaNeural", "Sonia · British female")]
+# Multilingual voices: one voice speaks every language in the same timbre (an Italian greeting, then English status)
+VOICES = [("en-US-AndrewMultilingualNeural", "Andrew · warm male"), ("en-US-BrianMultilingualNeural", "Brian · casual male"),
+          ("en-AU-WilliamMultilingualNeural", "William · friendly male"), ("en-US-AvaMultilingualNeural", "Ava · warm female"),
+          ("en-US-EmmaMultilingualNeural", "Emma · bright female")]
 
 
 class ChatIn(BaseModel):
@@ -600,7 +600,6 @@ class ChatIn(BaseModel):
 class SpeakIn(BaseModel):
     text: str = Field(max_length=4000)
     voice: str | None = None
-    lang: str | None = None      # e.g. "it-IT": said by a neural voice of that language instead
 
 
 @app.get("/")
@@ -655,7 +654,6 @@ class WelcomeIn(BaseModel):
     wel: bool = True
     welName: str = Field("", max_length=30)
     welText: str = Field("", max_length=160)
-    welVoice: bool = False
     welLang: str = Field("en", max_length=5)
     appLang: str = Field("en", max_length=5)
 
@@ -1520,20 +1518,6 @@ def notifications_clear():
 
 
 _tts_cache: dict[tuple[str, str], bytes] = {}   # (voice, text) -> mp3: the greeting and repeats play at once
-_lang_voices: dict[str, str] = {}
-
-
-async def _voice_for(lang: str) -> str | None:
-    """A neural voice for a language like "it-IT" (or "it"), from edge-tts's own list."""
-    if not _lang_voices:
-        import edge_tts
-        try:
-            listed = await edge_tts.list_voices()
-        except Exception:
-            return None   # list unreachable right now: say it in the chosen voice
-        for v in sorted(listed, key=lambda v: "Multilingual" in v["ShortName"]):
-            _lang_voices.setdefault(v["Locale"], v["ShortName"]); _lang_voices.setdefault(v["Locale"][:2], v["ShortName"])
-    return _lang_voices.get(lang) or _lang_voices.get(lang[:2])
 
 
 async def _tts(text: str, voice: str) -> bytes:
@@ -1564,8 +1548,6 @@ async def _tts(text: str, voice: str) -> bytes:
 @app.post("/api/speak")
 async def speak(body: SpeakIn):
     voice = body.voice if body.voice in {v for v, _ in VOICES} else DEFAULT_VOICE
-    if body.lang and not body.lang.startswith("en"):
-        voice = await _voice_for(body.lang) or voice
     return Response(await _tts(body.text.strip() or ".", voice), media_type="audio/mpeg")
 
 
