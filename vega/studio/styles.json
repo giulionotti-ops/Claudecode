@@ -1350,19 +1350,19 @@
    "prompts": "neesmo-higgsfield/styles/chibi-pixel.md"
   },
   {
-   "id": "hf-thick-line",
-   "name": "Thick-Line Graphic",
+   "id": "hf-arcane",
+   "name": "Arcane style",
    "skill": "neesmo-higgsfield",
-   "look": "Bold poster comic: huge tapered ink lines, solid black masses, two or three acid colours, smear motion. Rendered with a paid AI video model (Higgsfield, Kling, Veo, Runway or any the owner has).",
-   "best_for": "action, post-apocalypse, edgy stories",
-   "preview": "styles/hf-thick-line.webp",
+   "look": "Painterly hybrid 2D/3D animation: hand-painted textures on 3D, angular characters, dramatic chiaroscuro light, warm and cool contrast. Rendered with a paid AI video model (Higgsfield, Kling, Veo, Runway or any the owner has).",
+   "best_for": "action, drama, fantasy and dark, intense stories",
+   "preview": "styles/hf-arcane.webp",
    "formats": [
     "short",
     "long"
    ],
    "source": "neesmo",
    "needs": "paid-video",
-   "prompts": "neesmo-higgsfield/styles/thick-line.md"
+   "prompts": "neesmo-higgsfield/styles/arcane.md"
   },
   {
    "id": "hf-vinyl-toy",
@@ -1380,38 +1380,38 @@
    "prompts": "neesmo-higgsfield/styles/vinyl-toy.md"
   },
   {
-   "id": "hf-ligne-claire",
-   "name": "Ligne Claire",
+   "id": "hf-pixar",
+   "name": "Pixar style",
    "skill": "neesmo-higgsfield",
-   "look": "European clear-line comic: one even line weight, flat bright colours, precise architecture, sunny coasts. Rendered with a paid AI video model (Higgsfield, Kling, Veo, Runway or any the owner has).",
-   "best_for": "travel, history, mysteries, adventure",
-   "preview": "styles/hf-ligne-claire.webp",
+   "look": "Feature-film 3D animation: rounded characters with big expressive eyes, smooth buttery surfaces, warm sunlight and soft depth of field. Rendered with a paid AI video model (Higgsfield, Kling, Veo, Runway or any the owner has).",
+   "best_for": "family stories, fables, heartwarming and funny tales",
+   "preview": "styles/hf-pixar.webp",
    "formats": [
     "short",
     "long"
    ],
    "source": "neesmo",
    "needs": "paid-video",
-   "prompts": "neesmo-higgsfield/styles/ligne-claire.md"
+   "prompts": "neesmo-higgsfield/styles/pixar.md"
   },
   {
-   "id": "hf-cyberpunk-cel",
-   "name": "Cyberpunk Cel",
+   "id": "hf-stylized-3d",
+   "name": "Stylized 3D",
    "skill": "neesmo-higgsfield",
-   "look": "1990s anime cel over painted backgrounds: rainy neon city at night, magenta and cyan signs, steam and grain. Rendered with a paid AI video model (Higgsfield, Kling, Veo, Runway or any the owner has).",
-   "best_for": "sci-fi, tech, future cities, night stories",
-   "preview": "styles/hf-cyberpunk-cel.webp",
+   "look": "High-end animated short film look: angular caricature characters with long limbs and sharp features, cinematic light, realistic places. Rendered with a paid AI video model (Higgsfield, Kling, Veo, Runway or any the owner has).",
+   "best_for": "character stories, drama, slice of life, mature short films",
+   "preview": "styles/hf-stylized-3d.webp",
    "formats": [
     "short",
     "long"
    ],
    "source": "neesmo",
    "needs": "paid-video",
-   "prompts": "neesmo-higgsfield/styles/cyberpunk-cel.md"
+   "prompts": "neesmo-higgsfield/styles/stylized-3d.md"
   },
   {
    "id": "hf-sports-anime",
-   "name": "Chunky Sports Anime",
+   "name": "80s Anime",
    "skill": "neesmo-higgsfield",
    "look": "Modern sports-anime key frame: heavy powerful bodies, hot rim light, speed lines, saturated sky. Rendered with a paid AI video model (Higgsfield, Kling, Veo, Runway or any the owner has).",
    "best_for": "sport, challenges, hero journeys, motivation",
@@ -1513,66 +1513,6 @@
    "source": "neesmo",
    "needs": "paid-video",
    "prompts": "neesmo-higgsfield/styles/ps2-cinematic.md"
-  },
-  {
-   "id": "hf-vaporwave-chrome",
-   "name": "Vaporwave Chrome",
-   "skill": "neesmo-higgsfield",
-   "look": "Early-90s chrome and neon: striped sunset sun, wire grid, palm trees, VHS glow. Rendered with a paid AI video model (Higgsfield, Kling, Veo, Runway or any the owner has).",
-   "best_for": "music, nostalgia, 80s-90s culture, night drives",
-   "preview": "styles/hf-vaporwave-chrome.webp",
-   "formats": [
-    "short",
-    "long"
-   ],
-   "source": "neesmo",
-   "needs": "paid-video",
-   "prompts": "neesmo-higgsfield/styles/vaporwave-chrome.md"
-  },
-  {
-   "id": "hf-y2k-glossy",
-   "name": "Y2K Glossy",
-   "skill": "neesmo-higgsfield",
-   "look": "Millennium bubble style: wet glossy iridescent surfaces, pastel lilac sky, holographic shine. Rendered with a paid AI video model (Higgsfield, Kling, Veo, Runway or any the owner has).",
-   "best_for": "lifestyle, music, dreamy or cute topics",
-   "preview": "styles/hf-y2k-glossy.webp",
-   "formats": [
-    "short",
-    "long"
-   ],
-   "source": "neesmo",
-   "needs": "paid-video",
-   "prompts": "neesmo-higgsfield/styles/y2k-glossy.md"
-  },
-  {
-   "id": "hf-matte-clay-3d",
-   "name": "Matte Clay 3D",
-   "skill": "neesmo-higgsfield",
-   "look": "Soft matte clay 3D render: rounded shapes, pastel chalky colours, soft light and big gentle shadows. Rendered with a paid AI video model (Higgsfield, Kling, Veo, Runway or any the owner has).",
-   "best_for": "calm explainers, kids, gentle adventures",
-   "preview": "styles/hf-matte-clay-3d.webp",
-   "formats": [
-    "short",
-    "long"
-   ],
-   "source": "neesmo",
-   "needs": "paid-video",
-   "prompts": "neesmo-higgsfield/styles/matte-clay-3d.md"
-  },
-  {
-   "id": "hf-grease-pencil",
-   "name": "Grease Pencil",
-   "skill": "neesmo-higgsfield",
-   "look": "Rough animator pencil drawing: red and blue construction lines, loose hatching, paper texture, boiling lines. Rendered with a paid AI video model (Higgsfield, Kling, Veo, Runway or any the owner has).",
-   "best_for": "dreamy stories, behind-the-scenes, sketchy journeys",
-   "preview": "styles/hf-grease-pencil.webp",
-   "formats": [
-    "short",
-    "long"
-   ],
-   "source": "neesmo",
-   "needs": "paid-video",
-   "prompts": "neesmo-higgsfield/styles/grease-pencil.md"
   },
   {
    "id": "hf-charcoal",
