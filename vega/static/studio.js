@@ -859,24 +859,38 @@ async function restylePick(id, el, d0, k) {
   let d; try { d = await G(chp(id) + '/restyle/styles'); } catch (x) { el.innerHTML = `<p class="err">${esc(x.message)}</p>`; return; }
   if (!el.isConnected) return;
   let sel = d.current;
-  const card = s => `<button type="button" class="rs-c${s.id === sel ? ' on' : ''}" data-id="${esc(s.id)}" title="${esc(s.look || '')}">
-      ${s.preview ? `<img src="${esc(s.preview)}" alt="" loading="lazy">` : '<i></i>'}<span>${esc(s.name)}${s.id === d.current ? ' · now' : ''}</span></button>`;
+  const card = s => `<button type="button" class="rs-c${s.slides ? ' rs-big' : ''}${s.id === sel ? ' on' : ''}" data-id="${esc(s.id)}" title="${esc(s.look || '')}">
+      ${s.slides ? `<div class="rs-car">${s.slides.map((u, i) => `<img src="${esc(u)}" alt=""${i ? ' loading="lazy"' : ' class="on"'}>`).join('')}<b class="rs-nv rs-pv">‹</b><b class="rs-nv rs-nx">›</b></div>`
+        : s.preview ? `<img src="${esc(s.preview)}" alt="" loading="lazy">` : '<i></i>'}<span>${esc(s.name)}${s.id === d.current ? ' · now' : ''}</span></button>`;
   const sec = ([g, t, sub]) => { const L = d.styles.filter(s => s.group === g); if (!L.length) return '';
     return `<section class="rs-s"><h4>${t}</h4>${sub ? `<small>${esc(sub)}</small>` : ''}<div class="rs-g">${L.map(card).join('')}</div></section>`; };
   el.innerHTML = `<style>.rs-s{margin:16px 0}#dash .rs-s h4,.rs-s h4{margin:0 0 2px;font:800 16px var(--sans);letter-spacing:0;text-transform:none;opacity:1}.rs-s small{display:block;opacity:.7;margin-bottom:8px}
     .rs-g{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
     #dash button.rs-c,button.rs-c{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:6px;margin:0;width:auto;height:auto;min-height:0;border-radius:10px !important;border:1px solid var(--edge,#ccc);background:var(--gl2,transparent);color:inherit;text-align:left;font:700 13px/1.25 var(--sans);cursor:pointer;box-shadow:none}
-    #dash .rs-c img,#dash .rs-c i,.rs-c img,.rs-c i{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:6px !important;box-shadow:none !important;margin:0 !important;display:block;background:rgba(0,0,0,.08)}
+    #dash .rs-c img,#dash .rs-c i,.rs-c img,.rs-c i{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:center;border-radius:6px !important;box-shadow:none !important;margin:0 !important;display:block;background:rgba(0,0,0,.08)}
+    #dash button.rs-c.rs-big,button.rs-c.rs-big{grid-column:1/-1;font-size:16px}
+    .rs-car{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:6px}
+    #dash .rs-car img,.rs-car img{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;opacity:0;transition:opacity .8s}
+    #dash .rs-car img.on,.rs-car img.on{opacity:1}
+    .rs-nv{position:absolute;top:50%;width:36px;height:36px;margin-top:-18px;border-radius:50%;background:rgba(10,30,24,.55);color:#fff;display:grid;place-items:center;font:700 22px/1 var(--sans)}
+    .rs-pv{left:8px}.rs-nx{right:8px}
     button.rs-c.on{outline:3px solid var(--a,#14E2A1);outline-offset:1px}
     .rs-bar{position:sticky;bottom:-28px;margin:0 -24px -28px;padding:12px 24px calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:center;background:inherit;background:rgba(250,244,237,.98);border-top:1px solid var(--edge,#ddd);z-index:2}
     html.night .rs-bar{background:rgba(34,26,21,.98)}.rs-bar button{height:46px;padding:0 20px;border-radius:23px;font:700 15px var(--sans)}.rs-bar span{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}</style>
-    <h3>Change video style</h3><small>Now: ${esc(k.style || '?')}. New videos use the new style; finished ones stay as they are.</small>
+    <h3>Change video style</h3><small>Now: ${esc(d.styles.find(s => s.id === d.current)?.name || k.style || '?')}. New videos use the new style; finished ones stay as they are.</small>
     ${RS_GROUPS.map(sec).join('')}<p class="err" id="rs-err"></p>
     <div class="rs-bar"><span id="rs-sel"></span><button type="button" id="kk-x">Cancel</button><button type="button" class="main" id="rs-save">Save</button></div>`;
   const name = i => d.styles.find(s => s.id === i)?.name || '';
   const show = () => { el.querySelector('#rs-sel').textContent = sel === d.current ? `Now: ${name(sel) || k.style || ''}` : name(sel); el.querySelector('#rs-save').disabled = !sel || sel === d.current; };
   show();
   el.querySelector('#kk-x').onclick = async () => { try { await api(`/api/studio${chp(id)}/restyle`, { method: 'DELETE' }); } catch {} kickLeave(id, el); };
+  el.querySelectorAll('.rs-car').forEach(c => {   // Golden Blender: the website's slides, auto-advance, arrows
+    const im = [...c.querySelectorAll('img')]; let i = 0;
+    const go = n => { im[i].classList.remove('on'); i = (n + im.length) % im.length; im[i].classList.add('on'); };
+    const t = setInterval(() => { if (!c.isConnected) return clearInterval(t); go(i + 1); }, 3500);
+    c.querySelector('.rs-pv').onclick = e => { e.stopPropagation(); go(i - 1); };
+    c.querySelector('.rs-nx').onclick = e => { e.stopPropagation(); go(i + 1); };
+  });
   el.querySelectorAll('.rs-c').forEach(b => b.onclick = () => { sel = b.dataset.id; el.querySelectorAll('.rs-c').forEach(x => x.classList.toggle('on', x === b)); show(); });
   el.querySelector('#rs-save').onclick = async () => {
     const sv = el.querySelector('#rs-save'); sv.disabled = true; sv.textContent = 'Saving…';

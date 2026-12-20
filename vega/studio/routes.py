@@ -1385,10 +1385,16 @@ def restyle_start(aid: str):
     return _kickoff_view(aid)
 
 
+_HIDDEN_STYLES = {"real-3d"}   # owner removed these from the app list
+GB_SLIDES = ["01", "02", "03", "04-hd", "05", "06-hd", "07-hd", "08-hd", "09-hd"]   # same as the website
+
+
 def _style_group(s: dict) -> str:
     sk = s.get("skill") or ""
     if s.get("source") == "own":
         return "own"
+    if s["id"] in _HIDDEN_STYLES:
+        return "hidden"
     if sk == "neesmo-blender-kit":
         return "blender"   # Golden Blender only
     if sk.startswith("neesmo-blender"):
@@ -1406,6 +1412,9 @@ def restyle_styles(aid: str):
     out = [{"id": s["id"], "name": s["name"], "look": s.get("look", ""), "group": _style_group(s),
             "preview": f"/api/studio/styles/preview/{s['id']}" if styles.preview_path(s["id"]) else None}
            for s in styles.catalog() if _style_group(s) != "hidden"]
+    for o in out:
+        if o["group"] == "blender":
+            o["slides"] = [f"/static/styles/blender-gold/{n}.webp" for n in GB_SLIDES]
     return {"current": channel.read_json(channel.paths(aid)["style"], {}).get("style_id"), "styles": out}
 
 
