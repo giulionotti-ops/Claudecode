@@ -158,7 +158,7 @@ def with_tag(aid: str, v: dict) -> dict:
 
 
 # set per agent by the wizard (absent on older agents, which then use the global values)
-CHANNEL_EXTRA = ("platforms", "job", "look", "voice", "warmup_start", "warmup_done", "kickoff_done", "yt_seo", "first_video_started", "owner_starts", "owner_go")
+CHANNEL_EXTRA = ("platforms", "job", "look", "voice", "warmup_start", "warmup_done", "kickoff_done", "yt_seo", "first_video_started", "owner_starts", "owner_go", "restyle")
 
 
 def channel(aid: str) -> dict:

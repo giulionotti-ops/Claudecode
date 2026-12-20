@@ -470,7 +470,7 @@ def summary(aid: str) -> dict:
     return {"id": aid, "settings": c, "counts": counts, "running": running, "videos": q[-12:],
             "last_poster": last and last.get("poster"), "in_trial": state.in_trial(aid),
             "needs_approval": state.needs_approval(aid), "warmup_left": state.warmup_left(aid),
-            "kickoff": (not state.kickoff_done(aid) or _render_pending(aid)) and not state.warmup_left(aid),
+            "kickoff": (not state.kickoff_done(aid) or _render_pending(aid) or bool(c.get("restyle"))) and not state.warmup_left(aid),
             "render_pending": _render_pending(aid),
             "first_video": state.kickoff_done(aid) and state.first_video_pending(aid) and not _render_pending(aid)
             and not any(v.get("status") in IN_FLIGHT for v in q),

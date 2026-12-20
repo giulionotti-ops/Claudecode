@@ -1268,9 +1268,16 @@ def _kickoff_view(aid: str) -> dict:
              "video": bool(styles.preview_path(o["id"]) and styles.preview_path(o["id"]).suffix == ".mp4"),
              "look": next((s["look"] for s in styles.catalog() if s["id"] == o["id"]), "")} for o in k.get("options") or []]
     from . import render
-    return {"done": state.kickoff_done(aid), "render_pending": render.pending(aid), "warmup_done": state.warmup_done(aid), "topic": styles.topic_of(aid), "status": status,
+    restyle = bool(state.channel(aid).get("restyle"))
+    return {"done": state.kickoff_done(aid) and not restyle, "restyle": restyle, "style": _style_name(aid), "render_pending": render.pending(aid), "warmup_done": state.warmup_done(aid), "topic": styles.topic_of(aid), "status": status,
             "error": k.get("error"), "options": opts, "youtube": styles.is_youtube(aid), "long": k.get("long"), "short": k.get("short"),
             "own": _own_view()}
+
+
+def _style_name(aid: str) -> str:
+    from . import channel
+    st = channel.read_json(channel.paths(aid)["style"], {})
+    return st.get("style_name") or st.get("style_id") or ""
 
 
 def _own_view() -> list[dict]:
@@ -1304,7 +1311,7 @@ def _start_suggest(aid: str, others: bool, topic: str | None = None) -> bool:
 
 def _kickoff_open(aid: str) -> None:
     _channel_or_404(aid)
-    if state.kickoff_done(aid):
+    if state.kickoff_done(aid) and not state.channel(aid).get("restyle"):
         raise HTTPException(409, "Kickoff is already done.")
     if not state.warmup_done(aid):
         raise HTTPException(409, "Finish the 10-day warm-up first.")
@@ -1361,6 +1368,27 @@ def kickoff_own(aid: str, b: OwnPickIn):
         styles.pick_own(aid, b.style_id)
     except ValueError as e:
         raise HTTPException(400, str(e))
+    return _kickoff_view(aid)
+
+
+@router.post("/channels/{aid}/restyle")
+def restyle_start(aid: str):
+    """Change the video style later (Settings > Channel): the style picker opens again; videos keep the old look until a new one is picked."""
+    from . import styles
+    _channel_or_404(aid)
+    if not state.kickoff_done(aid):
+        raise HTTPException(409, "Pick the first style first.")
+    k = styles.read(aid)
+    if k.get("status") != "working":
+        styles.write(aid, status="idle", options=[], previous=[], error=None)
+    state.save_channel(aid, restyle=True)
+    return _kickoff_view(aid)
+
+
+@router.delete("/channels/{aid}/restyle")
+def restyle_cancel(aid: str):
+    _channel_or_404(aid)
+    state.save_channel(aid, restyle=False)
     return _kickoff_view(aid)
 
 

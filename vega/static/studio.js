@@ -813,6 +813,8 @@ async function kickoff(id, el, d0) {
   if (k.done) { if (S.ch[id]) S.ch[id].kickoff = false;
     if (el.id === 'd-sheet-b') { $('#d-sheet').hidden = true; return dispatchEvent(new CustomEvent('neesmo:warmdone', { detail: id })); }   // dashboard: close the panel, refresh
     el.hidden = true; return openChd(id, true); }
+  const rsx = () => k.restyle ? `<div class="btns"><button type="button" id="kk-x">Keep ${esc(k.style || 'the current style')}</button></div>` : '';
+  const rsw = () => { const x = el.querySelector('#kk-x'); if (x) x.onclick = async () => { try { await api(`/api/studio${chp(id)}/restyle`, { method: 'DELETE' }); } catch {} kickLeave(id, el); }; };
   const yt = k.youtube, again = async (path, body) => { try { await J(chp(id) + path, body); } catch (x) { say(x.message, 'vega'); } kickoff(id, el, d0); };
   if (k.status === 'working') {
     el.innerHTML = `<h3>Finding styles…</h3><small>About a minute.</small>`;
@@ -825,8 +827,8 @@ async function kickoff(id, el, d0) {
         <b>${esc(o.name)}</b><br><small>${esc(o.look || '')}</small>
         <br><button type="button" class="main" data-i="${i}">Use</button></div>`).join('')}</div>
     <small style="display:block;margin-top:8px;opacity:.7">Pictures: <a href="/static/styles/CREDITS.md" target="_blank" rel="noopener">Lemo-Opuscar by Lemomo (CC BY 4.0)</a></small>
-      <div class="btns"><button type="button" id="kk-more">3 others</button></div>${ownBlock(k)}`;
-    ownWire(id, el, d0);
+      <div class="btns"><button type="button" id="kk-more">3 others</button></div>${ownBlock(k)}${rsx()}`;
+    ownWire(id, el, d0); rsw();
     el.querySelectorAll('.kcard .main').forEach(b => b.onclick = async () => { b.disabled = true;
       const o = k.options[+b.dataset.i];
       if (o.id.startsWith('hf-')) {   // cinematic studio: ask how to film it before the first video
@@ -843,11 +845,11 @@ async function kickoff(id, el, d0) {
     el.querySelector('#kk-more').onclick = () => again('/kickoff/more', {});
     return;
   }
-  el.innerHTML = `<h3>What is this ${yt ? 'channel' : 'account'} about?</h3>
+  el.innerHTML = `${k.restyle ? `<h3>Change video style</h3><small>Now: ${esc(k.style || '?')}. New videos use the new style; finished ones stay as they are.</small>` : ''}<h3>What is this ${yt ? 'channel' : 'account'} about?</h3>
     <textarea id="kk-topic" rows="3" style="width:100%">${esc(k.topic === 'not set yet' ? '' : k.topic)}</textarea>
     ${k.error ? `<p class="err">${esc(k.error)}</p>` : ''}
-    <div class="btns"><button type="button" class="main" id="kk-go">Next</button></div>${ownBlock(k)}`;
-  ownWire(id, el, d0);
+    <div class="btns"><button type="button" class="main" id="kk-go">Next</button></div>${ownBlock(k)}${rsx()}`;
+  ownWire(id, el, d0); rsw();
   el.querySelector('#kk-go').onclick = () => { const topic = el.querySelector('#kk-topic').value.trim(); if (!topic) return say('Write a few words first.', 'vega'); localStorage.setItem('neesmo-own-style', '1'); again('/kickoff/topic', { topic }); };
 }
 
@@ -1100,6 +1102,7 @@ $('#ag-form .agtab[data-agtab="plugins"]').insertAdjacentHTML('afterend', `<div 
   <div class="row"><div><label id="l-mw">Add 'Made with Neesmo' to video descriptions</label></div><button type="button" class="tog" role="switch" id="c-mw" aria-labelledby="l-mw"></button></div>
   <div class="row"><div><label id="l-man">Automatically post</label><small class="sub" id="man-note"></small></div><button type="button" class="tog" role="switch" id="c-man" aria-labelledby="l-man"></button></div>
   <div class="row" id="c-warm-row" hidden><div><label>Warm-up</label><small class="sub" id="c-warm-st"></small></div><button type="button" id="c-warm">Done</button><style>#c-warm,#c-warm:hover,#c-warm.done{background:#14E2A1 !important;border-color:#14E2A1 !important;color:#05261b !important;font-weight:600}#c-warm.done{opacity:1;cursor:default}</style></div>
+  <div class="row" id="c-sty-row"><div><label>Video style</label><small class="sub" id="c-sty-s"></small></div><button type="button" id="c-sty">Change</button></div>
   <div id="c-cine" hidden><h3 class="c-h">Cinematic studio</h3>
     <div class="row"><div><label id="l-rnd">How it is filmed<i class="fok" id="c-rnd-ok" hidden aria-label="set"></i></label><small class="sub" id="c-rnd-s"></small></div><button type="button" id="c-rnd">Change</button></div>
     <div class="row"><div><label id="l-drf">Approve drafts first</label></div><button type="button" class="tog" role="switch" id="c-drf" aria-labelledby="l-drf"></button></div></div>
@@ -1166,6 +1169,11 @@ openAgentEditor = i => {
       else { b.textContent = 'Open'; b.style.cssText = ''; } }).catch(() => {});
     tog($('#c-man'), !s.manual_post); manNote();
     tog($('#c-drf'), s.draft_approval !== false);
+    $('#c-sty-s').textContent = ''; G(chp(a.id) + '/kickoff').then(k => { $('#c-sty-row').hidden = !k.done && !k.restyle; $('#c-sty-s').textContent = k.style || ''; }).catch(() => {});
+    $('#c-sty').onclick = async () => {
+      try { await J(chp(a.id) + '/restyle', {}); } catch (x) { $('#c-err').textContent = x.message; return; }
+      $('#ag').close(); delete S.ch[a.id];
+      if ($('#dash').open) window.studioKickoff(a.id); else openChd(a.id); };
     G(chp(a.id) + '/render').then(r => { $('#c-cine').hidden = !r.cinematic; $('#c-rnd-s').textContent = String(r.text || '').split(';')[0].replace(/\.$/, ''); $('#c-rnd-ok').hidden = !r.render;
       $('#c-rnd').onclick = () => renderDialog(a.id); }).catch(() => { $('#c-cine').hidden = true; });
     platRows(a.id, d);
