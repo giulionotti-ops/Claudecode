@@ -893,7 +893,7 @@ class StepIn(BaseModel):
 
 @app.post("/api/agents/{aid}/videos/{vid}/delete")
 async def video_delete(aid: str, vid: str):
-    """Remove a rejected video from the lists. Its folder is moved to videos/.trash, never hard-deleted."""
+    """Remove a rejected video from the lists. Its folder is moved to videos/.trash; the tick empties it after 7 days."""
     import shutil, time as _t
     a = _agent_or_404(aid)
     if not studio_channel.is_channel(a):
@@ -926,6 +926,7 @@ async def video_reactivate(aid: str, vid: str):
     if not v.get("dir"):
         raise HTTPException(409, "This video has no folder.")
     vdir = Path(v["dir"])
+    dash_scripts.restore(vdir)   # videos rejected before this fix had their script moved to .deleted/
     sj = studio_stage.read(vdir) or studio_stage.init(aid, vdir)
     last = (sj.get("history") or [{}])[-1]
     st = last.get("stage") if last.get("stage") in sj["order"] and "before kickoff" not in (last.get("note") or "") else "script"
@@ -1052,6 +1053,7 @@ def script_rewrite(aid: str, vid: str, body: RewriteIn):
     from studio import pipeline as studio_pipeline
     studio_pipeline.stop(aid, vid, "is being rewritten")   # drop the step in progress; it is redone from the new script
     vdir = Path(v["dir"])
+    dash_scripts.restore(vdir)   # videos rejected before this fix had their script moved to .deleted/
     sj = studio_stage.read(vdir) or studio_stage.init(aid, vdir)
     hist = sj.get("history", []) + [{"stage": sj.get("current"), "decision": "rewrite", "note": note,
                                      "at": studio_stage._now()}]
@@ -1075,7 +1077,9 @@ def script_delete(aid: str, vid: str):
     if studio_channel.is_channel(a):
         from studio import pipeline as studio_pipeline
         studio_pipeline.stop(aid, vid)  # else the agent rewrites script.json after the delete
-    dash_scripts.remove(f)
+        dash_scripts.set_verdict(f.parent, "reject")   # owner: a rejected video keeps showing its script (and can come back)
+    else:
+        dash_scripts.remove(f)
     dash._cache.pop(aid, None)
     if studio_channel.is_channel(a):
         studio_channel.remember_script(aid, vid, "deleted by the owner", v["title"][:80])

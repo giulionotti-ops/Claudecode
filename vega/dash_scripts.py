@@ -193,3 +193,12 @@ def remove(f: Path) -> None:
         p = f.parent / name
         if p.is_file():
             shutil.move(str(p), str(trash / name))
+
+
+def restore(d: Path) -> None:
+    """Put back script files an older delete moved into .deleted/ (the owner's reject verdict stays behind)."""
+    trash = d / ".deleted"
+    for name in ("script.json", "script.md", "film_script.json", "film_script.md", "script_review.json"):
+        p = trash / name
+        if p.is_file() and not (d / name).exists():
+            shutil.move(str(p), str(d / name))

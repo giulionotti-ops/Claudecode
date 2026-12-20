@@ -219,6 +219,11 @@ def tick(notify, review) -> None:
             _automations(aid)
         except Exception as e:
             channel.event(aid, "error", f"Tick problem: {str(e)[:200]}")
+    for aid in _channels():
+        try:
+            _empty_trash(aid)
+        except Exception:
+            pass
     d = channel.read_json(state.DIR / "ig_refresh.json", {})
     if d.get("week") != dt.date.today().isocalendar()[1]:
         for aid in _channels():
@@ -229,6 +234,23 @@ def tick(notify, review) -> None:
             except Exception:
                 pass
         channel.write_json(state.DIR / "ig_refresh.json", {"week": dt.date.today().isocalendar()[1]})
+
+
+TRASH_DAYS = 7
+
+
+def _empty_trash(aid: str) -> None:
+    """Owner: a deleted video stays in videos/.trash for a week, then it is gone for good.
+    Folders are named <video>-<unix time of the delete>."""
+    import shutil, time
+    t = channel.paths(aid)["videos"] / ".trash"
+    if not t.is_dir():
+        return
+    cut = time.time() - TRASH_DAYS * 86400
+    for d in t.iterdir():
+        stamp = d.name.rsplit("-", 1)[-1]
+        if d.is_dir() and not d.is_symlink() and stamp.isdigit() and int(stamp) < cut:
+            shutil.rmtree(d, ignore_errors=True)
 
 
 def _warm(aid: str, notify) -> bool:
