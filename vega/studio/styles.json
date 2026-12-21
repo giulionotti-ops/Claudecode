@@ -143,19 +143,6 @@
    "source": "neesmo"
   },
   {
-   "id": "block-craft",
-   "name": "Block craft",
-   "skill": "neesmo-block-craft",
-   "look": "Cinematic block-game world: everything built from 16-pixel blocks, player-model characters with layered armour skins, warm fire and torch light against cold moonlight shafts through haze, bloom and depth of field.",
-   "best_for": "medieval, samurai and knight tales, survival and adventure, mysteries, game-flavoured stories",
-   "preview": "styles/block-craft.webp",
-   "formats": [
-    "short",
-    "long"
-   ],
-   "source": "neesmo"
-  },
-  {
    "id": "tarot-card",
    "name": "Tarot card",
    "skill": "neesmo-tarot-card",
@@ -241,6 +228,19 @@
    "preview": "styles/off-trend.webp",
    "formats": [
     "short"
+   ],
+   "source": "neesmo"
+  },
+  {
+   "id": "block-craft",
+   "name": "Block craft",
+   "skill": "neesmo-block-craft",
+   "look": "Cinematic block-game world: everything built from 16-pixel blocks, player-model characters with layered armour skins, warm fire and torch light against cold moonlight shafts through haze, bloom and depth of field.",
+   "best_for": "medieval, samurai and knight tales, survival and adventure, mysteries, game-flavoured stories",
+   "preview": "styles/block-craft.webp",
+   "formats": [
+    "short",
+    "long"
    ],
    "source": "neesmo"
   },
