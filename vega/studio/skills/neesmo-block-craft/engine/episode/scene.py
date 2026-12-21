@@ -162,32 +162,9 @@ tbox('Treasure',body,(0,0,10.6/16),(14,14,.4),glowm,{'top':(0,0,1,1)})
 seam=tbox('Seam',body,(0,-.5-.2/16,11/16),(13,.3,.25),glowm,{'front':(0,0,1,1)})
 cl=light((CH[0],CH[1]-.15,1.35),(.05,.72,1),0,.3,'Chest light');sl=light((CH[0],CH[1]-.75,.75),(.05,.72,1),0,.08,'Seam light')
 keyl=light((-.6,-1.6,3.3),(1,.62,.34),55,1.6,(0,1.5,1.3),'Warm key');fill=light((2.6,-1.0,2.4),(1,.5,.25),22,1.2,(0,1.5,1.4),'Warm fill')
-# ---------------- player model ----------------
-P=.9375/16
-PARTS={'head':(0,0,8,8,8),'hat':(32,0,8,8,8),'body':(16,16,8,12,4),'jacket':(16,32,8,12,4),'rarm':(40,16,4,12,4),'rsleeve':(40,32,4,12,4),
- 'larm':(32,48,4,12,4),'lsleeve':(48,48,4,12,4),'rleg':(0,16,4,12,4),'rpants':(0,32,4,12,4),'lleg':(16,48,4,12,4),'lpants':(0,48,4,12,4)}
-def uvrects(u,v,w,h,d):
- return {'top':(u+d,v,w,d),'bottom':(u+d+w,v,w,d),'right':(u,v+d,d,h),'front':(u+d,v+d,w,h),'left':(u+d+w,v+d,d,h),'back':(u+2*d+w,v+d,w,h)}
-def skinbox(name,par,part,center,inflate,m,slim=False):
- u,v,w,h,d=PARTS[part]
- if slim and 'arm' in part or slim and 'sleeve' in part:w=3
- r=uvrects(u,v,w,h,d)
- o=tbox(name,par,tuple(c*P for c in center),(w+2*inflate,d+2*inflate,h+2*inflate),m,r,pxsize=P,tex=64);return o
-def player(name,skin,slim=False):
- base=texmat(skin,'skins/'+skin+'.png',rough=.7);over=texmat(skin+' overlay','skins/'+skin+'.png',alpha=True,rough=.7)
- root=obj(name);torso=obj(name+' torso',None,root,(0,0,12*P))
- skinbox('Body',torso,'body',(0,0,6),0,base);skinbox('Jacket',torso,'jacket',(0,0,6),.25,over)
- head=obj(name+' head',None,torso,(0,0,12*P))
- skinbox('Head',head,'head',(0,0,4),0,base);skinbox('Hat',head,'hat',(0,0,4),.5,over)
- aw=3 if slim else 4;arms=[]
- for s,a,sl in [(-1,'rarm','rsleeve'),(1,'larm','lsleeve')]:
-  arm=obj(name+' arm',None,torso,(s*(4+aw/2)*P,0,10*P))
-  skinbox('Arm',arm,a,(0,0,-4),0,base,slim);skinbox('Sleeve',arm,sl,(0,0,-4),.25,over,slim);arms.append(arm)
- legs=[]
- for s,l,pn in [(-1,'rleg','rpants'),(1,'lleg','lpants')]:
-  leg=obj(name+' leg',None,root,(s*2*P,0,12*P))
-  skinbox('Leg',leg,l,(0,0,-6),0,base);skinbox('Pants',leg,pn,(0,0,-6),.25,over);legs.append(leg)
- return dict(root=root,torso=torso,head=head,arms=arms,legs=legs)
+# ---------------- player model (shared bendable rig: engine/parts.py [2]) ----------------
+PF='scene_parts.py' if os.path.exists('scene_parts.py') else os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','parts.py')
+exec(open(PF).read().split('#---')[2])
 A=player('Aldric','Aldric');TO=player('Tomas','Tomas')
 soldiers=[player('Soldier'+str(i),'Soldier') for i in range(3)]
 # soldiers carry torches in the right hand
@@ -227,8 +204,8 @@ def animate(f,t):
  else:
   p=V((AP[0],AP[1],0));yaw=curve(t,(3.7,1.0),(20.4,1.0),(20.75,2.1),(24.0,2.1),(24.4,1.0))
  R['root'].location=p;R['root'].rotation_euler.z=yaw
- sw=amp*sin(pi*ph)
- R['legs'][0].rotation_euler.x=sw;R['legs'][1].rotation_euler.x=-sw
+ sw=amp*sin(pi*ph);drop=walkpose(R,pi*ph,amp/.62,arms=False);R['root'].location.z=drop
+ for E in R['elbows']:E.rotation_euler.x=-.25*amp/.62-.1
  reach=curve(t,(1.55,0),(1.75,1),(2.2,1),(2.45,0))
  g=talking(0,t);gest=curve(t,(0,0),(7.3,0),(7.5,.5),(8.4,.4),(8.7,0),(13.3,0),(13.55,.7),(14.5,.55),(14.8,0),(24.4,0),(24.6,.8),(25.4,.6),(25.8,0))
  R['arms'][0].rotation_euler=(-sw*.8-1.35*reach-.2*startle(t),.05,0)
@@ -246,7 +223,8 @@ def animate(f,t):
  close=curve(t,(24.6,0),(24.95,1.35),(25.6,1.2),(26.1,0))
  R['arms'][1].rotation_euler=(-1.0*gest-close-.2*startle(t),.2*gest,0)
  R['arms'][0].rotation_euler=(-close*.6-.2*startle(t),.05,0)
- for L in R['legs']:L.rotation_euler.x=0
+ for L in R['legs']+R['knees']:L.rotation_euler.x=0
+ for E in R['elbows']:E.rotation_euler.x=-.1-.5*close
  look=curve(t,(0,-.5),(3.6,-.5),(4.0,-.65),(10.6,-.65),(10.9,-.1),(13.0,-.1),(13.3,-.65),(20.4,-.65),(20.7,-.6),(24.0,-.6),(24.4,-.65),(24.7,0),(26.0,0),(26.3,-.65))
  pitch=curve(t,(0,-.05),(10.6,-.05),(10.9,.5),(13.0,.5),(13.3,-.05),(20.4,-.05),(20.7,-.12),(24,-.12),(24.6,.45),(25.9,.45),(26.3,-.05),(28,.3))
  R['head'].rotation_euler=(pitch+.06*g*sin(t*17+1),0,look)
@@ -258,18 +236,17 @@ def animate(f,t):
   moving=0<u<1;ph=(t-t0)/.42
   S['root'].location=V((x,y,0));S['root'].rotation_euler.z=-pi/2 if i or t<t1 else curve(t,(t1,-pi/2),(t1+.25,-pi))
   sw=.62*sin(pi*ph) if moving else 0
-  S['legs'][0].rotation_euler.x=sw;S['legs'][1].rotation_euler.x=-sw
+  S['root'].location.z=walkpose(S,pi*ph,1 if moving else 0,arms=False)
   knock=sum(max(0,1-abs(t-k+.08)/.1) for k in KNOCKS) if i==0 else 0
+  S['elbows'][1].rotation_euler.x=-.15-.6*knock
   S['arms'][0].rotation_euler=(-1.05-.03*sin(pi*ph),0,0)
   S['arms'][1].rotation_euler=(sw*.8-1.2*knock,0,0)
   S['head'].rotation_euler=(0,0,.25*sin(t*.9+i) if i else 0)
   S['light'].data.energy=(45*(1+.12*sin(t*19+i)+.07*sin(t*43+i))) if t0-.5<t<t1+12 else 0
-  for o in (S['root'],S['legs'][0],S['legs'][1],S['arms'][0],S['arms'][1],S['head']):key(o,'location' if o is S['root'] else 'rotation_euler',f)
+  for o in [S['root'],S['head']]+S['legs']+S['knees']+S['arms']+S['elbows']:key(o,'location' if o is S['root'] else 'rotation_euler',f)
   key(S['root'],'rotation_euler',f);key(S['light'].data,'energy',f)
  for R in (A,TO):
-  for o in [R['root']]:key(o,'location',f);key(o,'rotation_euler',f)
-  for o in R['arms']+R['legs']+[R['head'],R['torso']]:key(o,'rotation_euler',f)
-  key(R['torso'],'location',f)
+  keyrig(R,f)
 def startle(t):return curve(t,(0,0),(20.3,0),(20.5,1),(23.9,.6),(24.5,0))
 def shot(t):
  return next(a for end,a in [

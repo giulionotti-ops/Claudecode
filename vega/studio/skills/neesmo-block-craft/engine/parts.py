@@ -61,28 +61,77 @@ def tbox(name,par,pos,size,m,rects,pxsize=1/16,tex=16):
  me.materials.append(m);return obj(name,me,par,pos)
 
 #---
+# player model, bendable: arms and legs are two 6 px segments. Knees pivot on the front edge (bend = +x),
+# elbows on the back edge (bend = -x), so joints never open a gap. Optional animated face: faces/<skin>/<expr>.png
+# (16x16, transparent, drawn over a plain-skin face) -> one plane per expression, show one per frame with setface().
+import os
+from math import sin,cos,acos,pi
 P=.9375/16
 PARTS={'head':(0,0,8,8,8),'hat':(32,0,8,8,8),'body':(16,16,8,12,4),'jacket':(16,32,8,12,4),'rarm':(40,16,4,12,4),'rsleeve':(40,32,4,12,4),
  'larm':(32,48,4,12,4),'lsleeve':(48,48,4,12,4),'rleg':(0,16,4,12,4),'rpants':(0,32,4,12,4),'lleg':(16,48,4,12,4),'lpants':(0,48,4,12,4)}
-def uvrects(u,v,w,h,d):
- return {'top':(u+d,v,w,d),'bottom':(u+d+w,v,w,d),'right':(u,v+d,d,h),'front':(u+d,v+d,w,h),'left':(u+d+w,v+d,d,h),'back':(u+2*d+w,v+d,w,h)}
+def uvrects(u,v,w,h,d,r0=0,rh=None):
+ rh=rh or h
+ return {'top':(u+d,v,w,d),'bottom':(u+d+w,v,w,d),'right':(u,v+d+r0,d,rh),'front':(u+d,v+d+r0,w,rh),'left':(u+d+w,v+d+r0,d,rh),'back':(u+2*d+w,v+d+r0,w,rh)}
 def skinbox(name,par,part,center,inflate,m,slim=False):
  u,v,w,h,d=PARTS[part]
- if slim and 'arm' in part or slim and 'sleeve' in part:w=3
- r=uvrects(u,v,w,h,d)
- o=tbox(name,par,tuple(c*P for c in center),(w+2*inflate,d+2*inflate,h+2*inflate),m,r,pxsize=P,tex=64);return o
+ if slim and ('arm' in part or 'sleeve' in part):w=3
+ return tbox(name,par,tuple(c*P for c in center),(w+2*inflate,d+2*inflate,h+2*inflate),m,uvrects(u,v,w,h,d),pxsize=P,tex=64)
+def segbox(name,par,part,center,inf,m,seg,slim=False):
+ u,v,w,h,d=PARTS[part]
+ if slim and ('arm' in part or 'sleeve' in part):w=3
+ r=uvrects(u,v,w,h,d,0 if seg==0 else 6,6)
+ if seg==0:r.pop('bottom')
+ else:r['top']=(u+d,v+d+6,w,1)
+ return tbox(name,par,tuple(c*P for c in center),(w+2*inf,d+2*inf,6+2*inf),m,r,pxsize=P,tex=64)
+def bendlimb(name,par,pos,bp,op,mb,mo,top,piv,slim=False):
+ up=obj(name,None,par,pos)
+ segbox(name+' up',up,bp,(0,0,top-3),0,mb,0,slim);segbox(name+' up o',up,op,(0,0,top-3),.25,mo,0,slim)
+ lo=obj(name+' joint',None,up,(0,piv*P,(top-6)*P))
+ segbox(name+' lo',lo,bp,(0,-piv,-3),0,mb,1,slim);segbox(name+' lo o',lo,op,(0,-piv,-3),.25,mo,1,slim)
+ return up,lo
 def player(name,skin,slim=False):
+ """root, torso, head, arms (upper arms), elbows, legs (thighs), knees, hands (grip empties on the forearms), faces"""
  base=texmat(skin,'skins/'+skin+'.png',rough=.7);over=texmat(skin+' overlay','skins/'+skin+'.png',alpha=True,rough=.7)
  root=obj(name);torso=obj(name+' torso',None,root,(0,0,12*P))
  skinbox('Body',torso,'body',(0,0,6),0,base);skinbox('Jacket',torso,'jacket',(0,0,6),.25,over)
  head=obj(name+' head',None,torso,(0,0,12*P))
  skinbox('Head',head,'head',(0,0,4),0,base);skinbox('Hat',head,'hat',(0,0,4),.5,over)
- aw=3 if slim else 4;arms=[]
- for s,a,sl in [(-1,'rarm','rsleeve'),(1,'larm','lsleeve')]:
-  arm=obj(name+' arm',None,torso,(s*(4+aw/2)*P,0,10*P))
-  skinbox('Arm',arm,a,(0,0,-4),0,base,slim);skinbox('Sleeve',arm,sl,(0,0,-4),.25,over,slim);arms.append(arm)
- legs=[]
- for s,l,pn in [(-1,'rleg','rpants'),(1,'lleg','lpants')]:
-  leg=obj(name+' leg',None,root,(s*2*P,0,12*P))
-  skinbox('Leg',leg,l,(0,0,-6),0,base);skinbox('Pants',leg,pn,(0,0,-6),.25,over);legs.append(leg)
- return dict(root=root,torso=torso,head=head,arms=arms,legs=legs)
+ aw=3 if slim else 4;arms=[];elbows=[];hands=[]
+ for s,a,sl in[(-1,'rarm','rsleeve'),(1,'larm','lsleeve')]:
+  up,lo=bendlimb(name+' arm'+str(s),torso,(s*(4+aw/2)*P,0,10*P),a,sl,base,over,2,2,slim)
+  arms.append(up);elbows.append(lo);hands.append(obj(name+' hand'+str(s),None,lo,(0,-2*P,-5.2*P)))
+ legs=[];knees=[]
+ for s,l,pn in[(-1,'rleg','rpants'),(1,'lleg','lpants')]:
+  up,lo=bendlimb(name+' leg'+str(s),root,(s*2*P,0,12*P),l,pn,base,over,0,-2);legs.append(up);knees.append(lo)
+ faces={};fd=os.path.join('faces',skin)
+ if os.path.isdir(fd):
+  for f in sorted(os.listdir(fd)):
+   if f.endswith('.png'):
+    n=f[:-4];faces[n]=tbox(name+' face '+n,head,(0,-4*P-.0012,4*P),(8,.01,8),texmat(skin+' face '+n,os.path.join(fd,f),alpha=True,rough=.6),{'front':(0,0,16,16)},pxsize=P,tex=16)
+ R=dict(root=root,torso=torso,head=head,arms=arms,elbows=elbows,legs=legs,knees=knees,hands=hands,faces=faces)
+ if faces:setface(R,'neutral' if 'neutral' in faces else next(iter(faces)),None)
+ return R
+def setface(R,n,f):
+ """show expression n, hide the rest; f = frame to key (None = just set)"""
+ for k,o in R['faces'].items():
+  o.hide_render=(k!=n)
+  if f is not None:o.keyframe_insert('hide_render',frame=f)
+RHUBARB={'A':'talk_closed','B':'talk_mid','C':'talk_open','D':'talk_wide','E':'talk_o','F':'talk_o','G':'talk_mid','H':'talk_open','X':'talk_closed'}
+def walkpose(R,ph,amp,arm_amp=.45,arms=True):
+ """walk cycle at phase ph (one cycle = two steps = 2*pi), amp 0..1: thigh swing, swing-knee bend, arm swing with soft elbows.
+ Returns the hip drop (m, <=0) to add to root z so the stance foot stays on the floor."""
+ sw=sin(ph)
+ for i,sg in enumerate((-1,1)):
+  q=ph+(0 if i==0 else pi)
+  R['legs'][i].rotation_euler.x=sg*.5*sw*amp
+  R['knees'][i].rotation_euler.x=(.05+.85*max(0,cos(q))**1.5)*amp
+  if arms:
+   R['arms'][i].rotation_euler.x=-sg*arm_amp*sw*amp
+   R['elbows'][i].rotation_euler.x=-(.2+.15*max(0,-sg*sw))*amp
+ return -12*P*(1-cos(.5*sw*amp))
+def crouch(H):
+ """two-bone leg IK, hip height H (m), foot under the hip -> (thigh x, knee x)"""
+ a=acos(max(-1,min(1,H/(12*P))));return -a,2*a
+def keyrig(R,f):
+ for o in R['arms']+R['elbows']+R['legs']+R['knees']+[R['head'],R['torso'],R['root']]:key(o,'rotation_euler',f)
+ key(R['root'],'location',f);key(R['torso'],'location',f)

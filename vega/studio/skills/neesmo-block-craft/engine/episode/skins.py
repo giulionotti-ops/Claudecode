@@ -1,5 +1,6 @@
 # Original 64x64 player skins (standard layout, classic 4px arms) for the Preceptory episode.
 from PIL import Image
+import os;os.makedirs("skins",exist_ok=True)
 import random
 R=random.Random(7)
 def hx(c):return tuple(int(c[i:i+2],16) for i in (0,2,4))
