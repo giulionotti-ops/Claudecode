@@ -235,7 +235,7 @@
    "id": "block-craft",
    "name": "Block craft",
    "skill": "neesmo-block-craft",
-   "look": "Cinematic block-game world: everything built from 16-pixel blocks, player-model characters with layered armour skins, warm fire and torch light against cold moonlight shafts through haze, bloom and depth of field.",
+   "look": "Cinematic block-game world: everything built from 16-pixel blocks, player-model characters with layered armour skins, bendable knees and elbows and animated pixel faces, warm fire and torch light against cold moonlight shafts through haze, bloom and depth of field.",
    "best_for": "medieval, samurai and knight tales, survival and adventure, mysteries, game-flavoured stories",
    "preview": "styles/block-craft.webp",
    "formats": [
