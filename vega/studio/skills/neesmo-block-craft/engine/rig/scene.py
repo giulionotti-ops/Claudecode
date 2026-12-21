@@ -12,47 +12,14 @@ PF='scene_parts.py' if os.path.exists('scene_parts.py') else os.path.join(os.pat
 src=open(PF).read().split('#---');exec(src[0])
 W={};T={}
 exec('def tbox'+src[1].split('def tbox',1)[1])
-P=.9375/16
-PARTS={'head':(0,0,8,8,8),'hat':(32,0,8,8,8),'body':(16,16,8,12,4),'jacket':(16,32,8,12,4),'rarm':(40,16,4,12,4),'rsleeve':(40,32,4,12,4),
- 'larm':(32,48,4,12,4),'lsleeve':(48,48,4,12,4),'rleg':(0,16,4,12,4),'rpants':(0,32,4,12,4),'lleg':(16,48,4,12,4),'lpants':(0,48,4,12,4)}
-def uvrects(u,v,w,h,d,r0=0,rh=None):
- rh=rh or h
- return {'top':(u+d,v,w,d),'bottom':(u+d+w,v,w,d),'right':(u,v+d+r0,d,rh),'front':(u+d,v+d+r0,w,rh),'left':(u+d+w,v+d+r0,d,rh),'back':(u+2*d+w,v+d+r0,w,rh)}
-def segbox(name,par,part,center,inf,m,seg):
- u,v,w,h,d=PARTS[part];r=uvrects(u,v,w,h,d,0 if seg==0 else 6,6)
- if seg==0:r.pop('bottom')
- else:r['top']=(u+d,v+d+6,w,1)
- return tbox(name,par,tuple(c*P for c in center),(w+2*inf,d+2*inf,6+2*inf),m,r,pxsize=P,tex=64)
-def bendlimb(name,par,pos,base_part,over_part,mb,mo,top_off,pivot_y):
- """two segments of 6 px; joint pivot at front (knee, pivot_y=-2) or back (elbow, +2) edge"""
- up=obj(name,None,par,pos)
- segbox(name+' up',up,base_part,(0,0,top_off-3),0,mb,0);segbox(name+' up o',up,over_part,(0,0,top_off-3),.25,mo,0)
- lo=obj(name+' joint',None,up,(0,pivot_y*P,(top_off-6)*P))
- segbox(name+' lo',lo,base_part,(0,-pivot_y,-3),0,mb,1);segbox(name+' lo o',lo,over_part,(0,-pivot_y,-3),.25,mo,1)
- return up,lo
-def skinbox(name,par,part,center,inflate,m):
- u,v,w,h,d=PARTS[part]
- return tbox(name,par,tuple(c*P for c in center),(w+2*inflate,d+2*inflate,h+2*inflate),m,uvrects(u,v,w,h,d),pxsize=P,tex=64)
-base=texmat('wren','skins/wren.png',rough=.7);over=texmat('wren o','skins/wren.png',alpha=True,rough=.7)
+exec(src[2])  # shared bendable player: PARTS, segbox, bendlimb, player, setface, walkpose, crouch, keyrig
 leather=colmat('Leather',(.07,.035,.018,1),rough=.6);gold=colmat('Gold',(.75,.5,.15,1),rough=.35)
-root=obj('Wren');torso=obj('torso',None,root,(0,0,12*P))
-skinbox('Body',torso,'body',(0,0,6),0,base);skinbox('Jacket',torso,'jacket',(0,0,6),.25,over)
-head=obj('head',None,torso,(0,0,12*P))
-skinbox('Head',head,'head',(0,0,4),0,base);skinbox('Hat',head,'hat',(0,0,4),.5,over)
-# face expressions: one plane per expression just in front of the face, only one renders per frame
-EX=[f[:-4] for f in sorted(os.listdir('faces')) if f.endswith('.png') and 'sheet' not in f]
-FACE={}
-for n in EX:
- o=tbox('Face '+n,head,(0,-4*P-.0012,4*P),(8,.01,8),texmat('face '+n,'faces/'+n+'.png',alpha=True,rough=.6),{'front':(0,0,16,16)},pxsize=P,tex=16)
- FACE[n]=o
+R=player('Wren','wren')  # skins/wren.png + faces/wren/*.png
+root,torso,head=R['root'],R['torso'],R['head'];FACE=R['faces'];EX=list(FACE)
 # 3D extras: belt pouch, left pauldron
 tbox('Pouch',torso,(-3.2*P,-2.6*P,2.6*P),(2.4,1.6,2.4),leather,{'side':(0,0,1,1)})
 tbox('Pouch flap',torso,(-3.2*P,-3.45*P,3.4*P),(2.6,.3,1.1),colmat('Flap',(.26,.14,.07,1)),{'side':(0,0,1,1)})
-arms=[];legs=[]
-for s,a,sl in[(-1,'rarm','rsleeve'),(1,'larm','lsleeve')]:
- arms.append(bendlimb('arm'+str(s),torso,(s*6*P,0,10*P),a,sl,base,over,2,2))
-for s,l,pn in[(-1,'rleg','rpants'),(1,'lleg','lpants')]:
- legs.append(bendlimb('leg'+str(s),root,(s*2*P,0,12*P),l,pn,base,over,0,-2))
+arms=list(zip(R['arms'],R['elbows']));legs=list(zip(R['legs'],R['knees']))
 tbox('Pauldron',arms[1][0],(.3*P,0,2.2*P),(5.2,5.2,1.6),leather,{'side':(0,0,1,1)})
 tbox('Pauldron rim',arms[1][0],(.3*P,0,1.2*P),(5.6,5.6,.6),gold,{'side':(0,0,1,1)})
 # sword: sprite extruded 1 px, blade along +z, grip centre at origin

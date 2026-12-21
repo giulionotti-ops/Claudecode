@@ -2,7 +2,7 @@
 # Copy this pattern per character: base head front stays plain skin (no eyes/mouth); faces/<expr>.png carry the features.
 from PIL import Image
 import random,itertools,json,os
-os.makedirs("skins",exist_ok=True);os.makedirs("faces",exist_ok=True)
+os.makedirs("skins",exist_ok=True);os.makedirs("faces/wren",exist_ok=True)
 R=random.Random(5)
 def hx(c):return tuple(int(c[i:i+2],16) for i in (0,2,4))
 def faces(u,v,w,h,d):
@@ -135,7 +135,7 @@ EXPR={'neutral':('open',(0,0),'mid','closed'),'blink':('closed',(0,0),'mid','clo
  'proud':('open',(-1,0),'up','smile'),'sad':('open',(0,1),'sad','sad')}
 sheet=Image.new('RGBA',(16*len(EXPR),16),hx(SK)+(255,))
 for i,(n,a) in enumerate(EXPR.items()):
- im=face(*a);im.save('faces/'+n+'.png');sheet.alpha_composite(im,(16*i,0))
+ im=face(*a);im.save('faces/wren/'+n+'.png');sheet.alpha_composite(im,(16*i,0))
 sheet.resize((sheet.width*10,160),Image.NEAREST).save('faces/sheet_x10.png')
 json.dump({},open('faces/.ok','w'))
 # ---- sword sprite 16 tall: blade up (y=0 tip), grip at bottom ----
