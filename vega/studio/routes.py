@@ -1386,7 +1386,7 @@ def restyle_start(aid: str):
 
 
 _HIDDEN_STYLES = {"real-3d"}   # owner removed these from the app list
-GB_SLIDES = ["01", "02", "03", "04-hd", "05", "06-hd", "07-hd", "08-hd", "09-hd"]   # same as the website
+GB_SLIDES = ["01-hd", "02", "03", "04-hd", "05", "06-hd", "07-hd", "08-hd", "09-hd"]   # same as the website
 
 
 def _style_group(s: dict) -> str:
