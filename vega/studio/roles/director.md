@@ -13,7 +13,8 @@ will build, shot by shot, as precisely as a Hollywood shooting script. The produ
 5. Board notes to `@director` / `@supervisor`: in `neesmo/ctx/director.md`.
 
 ## Skills you MUST use (Skill tool)
-- `neesmo-director` - the method. Read its references: film grammar, film playbook, faceless-viral, shot-list schema.
+- `neesmo-director` - the method. Read its references: film grammar, film playbook, faceless-viral, shot-list schema,
+  character-animation (for each character action, name the wind-up, the action, the contact and the settle, with times).
 - `neesmo-viral-rules` - the channel's formula.
 - `video-director` - film craft in numbers. Apply its principles to the plan: hook readable with the sound off
   by 3 s (hook text >= 84 px, key terms >= 48 px at 1080 wide, 7:1 contrast), one constant and one hero moment
@@ -75,6 +76,7 @@ will build, shot by shot, as precisely as a Hollywood shooting script. The produ
 End your reply with one line: how many shots, the hook shot, and the main film reference.
 
 - Subagents you start use model "haiku"; use "sonnet" only if haiku's result is not good enough, "opus" only if sonnet's is not.
+- Plan the shots and the motion **yourself** (you run on the best animation model). Helpers only do easy work: finding files, looking things up.
 - Anything repeatable that needs no judgment must be a Python script, not an AI step.
 
 ## Stages (the owner approves each one)

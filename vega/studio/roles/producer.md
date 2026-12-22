@@ -29,6 +29,9 @@ required - invoke it before building the shots it covers; the audit sends the vi
 the script after the film script or shot list changes.
 - `neesmo-viral-rules` - the look and the quality gate.
 - `neesmo-director` - how to read the shot list (film grammar: what each move, light and transition means).
+  **Anything that moves by itself** (character, creature, thrown or falling object): follow its
+  `references/character-animation.md` - key poses first, then timing, then smoothing - and pass its check list
+  before the full render.
 - The engine skill named in `style.json` (`engine`), e.g. `neesmo-3d` (real 3D, the default), `huashu-art-motion`,
   `bang-motion` or `claude-drawing-skill`. Use its scene grammars to the full: a new picture every 1-2 s, every named thing gets its
   own moving scene, characters move.
@@ -80,6 +83,7 @@ If you changed the engine in a reusable way, say it on the board for `@superviso
 End your reply with one line: what you made.
 
 - Subagents you start use model "haiku"; use "sonnet" only if haiku's result is not good enough, "opus" only if sonnet's is not.
+- Build and animate the scenes and characters **yourself** (you run on the best animation model). Helpers only do easy work: finding files, running renders and checks.
 - Anything repeatable that needs no judgment must be a Python script, not an AI step.
 
 ## Long and short

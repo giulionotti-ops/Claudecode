@@ -26,7 +26,7 @@ import time
 import uuid
 from pathlib import Path
 
-from . import audit, channel, director_learn, eleven, filmscript, gate, shotlist, skillpick, stage, state
+from . import audit, channel, director_learn, eleven, filmscript, gate, models, shotlist, skillpick, stage, state
 
 TIMEOUT = {"marketer": 25 * 60, "producer": 110 * 60, "supervisor": 12 * 60, "director": 20 * 60, "analyst": 15 * 60}
 LABEL = {**channel.ROLE_LABEL, "director": "Directing"}
@@ -40,19 +40,11 @@ TOOLS = "Bash Read Write Edit Glob Grep Skill Agent WebSearch WebFetch TodoWrite
 CHANGE_WORDS = re.compile(r"\b(title|hook|script|topic|words?|say|line|caption text|description|facts?|story)\b", re.I)
 
 
-LADDER = ("haiku", "sonnet", "opus")     # cheapest first; a failed run climbs one step
-
-
-def _model(start: str = "haiku") -> str:
-    """The model for a run: env NEESMO_ROLE_MODEL overrides everything, else `start`."""
-    return os.environ.get("NEESMO_ROLE_MODEL", start)
-
-
 def run_role(aid: str, role: str, vdir: Path | None, extra: str = "", brief: str | None = None,
-             start: str = "haiku") -> dict:
-    """Run `role` on `start` (haiku by default); if it fails, retry once on sonnet, then once on opus.
-    Returns {ok, session, cost, text, model}. NEESMO_ROLE_MODEL pins one model (no ladder)."""
-    steps = [_model(start)] if "NEESMO_ROLE_MODEL" in os.environ else list(LADDER[LADDER.index(start):])
+             start: str | None = None) -> dict:
+    """Run `role` on `start` (default: models.START for its brief, else haiku); a failed run climbs to the next model.
+    Returns {ok, session, cost, text, model}."""
+    steps = models.steps(start or models.START.get(brief or role, "haiku"))
     total = 0.0
     for model in steps:
         res = _run_once(aid, role, vdir, extra, brief, model)
@@ -154,7 +146,7 @@ def _add_session(aid: str, vid: str, role: str, sid: str) -> dict:
 
 
 def _role(aid: str, vid: str, vdir: Path, role: str, extra: str = "", brief: str | None = None,
-          start: str = "haiku") -> bool:
+          start: str | None = None) -> bool:
     r = run_role(aid, role, vdir, extra, brief, start)
     _add_session(aid, vid, brief or role, r["session"])
     return r["ok"]
@@ -286,7 +278,7 @@ def _fix_rounds(aid: str, vid: str, vdir: Path, verdict: dict) -> dict:
     while not verdict.get("ok") and rounds < max_rounds:
         rounds += 1
         channel.update_video(aid, vid, rounds=rounds)
-        fix_model = "sonnet" if rounds == 1 else "opus"     # fix round 1 on sonnet, round 2+ on opus
+        fix_model = "sonnet" if rounds == 1 else "opus"     # script fixes; director and producer stay on the video model
         issues = verdict.get("issues") or []
         by_role: dict[str, list[str]] = {}
         for i in issues:
@@ -299,11 +291,10 @@ def _fix_rounds(aid: str, vid: str, vdir: Path, verdict: dict) -> dict:
         if "director" in by_role or ("marketer" in by_role and (vdir / "shotlist.json").exists()):
             _role(aid, vid, vdir, "supervisor", "FIX ROUND: update shotlist.json (the script may have changed), keep the "
                   "shots that still fit, use the neesmo-director skill, and run the check again:\n- "
-                  + "\n- ".join(by_role.get("director", ["match the new script"])), brief="director", start=fix_model)
+                  + "\n- ".join(by_role.get("director", ["match the new script"])), brief="director")
         if "producer" in by_role or "marketer" in by_role or "director" in by_role:
             _role(aid, vid, vdir, "producer", "FIX ROUND. Re-render with these fixes, keep the rest:\n- "
-                  + "\n- ".join(by_role.get("producer", ["The script changed; update voice, scenes and captions."])),
-                  start=fix_model)
+                  + "\n- ".join(by_role.get("producer", ["The script changed; update voice, scenes and captions."])))
         verdict = _check(aid, vid, vdir)
     return verdict
 
@@ -504,7 +495,8 @@ def stills(aid: str, vid: str, answer: str, note: str = "") -> dict:
     channel.event(aid, "stills", f"Video {vid}: you approved the stills; rendering the full video", video=vid)
     rel = str(vdir.relative_to(state.channel_dir(aid)))
     phase = UPSCALE_PHASE.format(v=rel) + "\n" + _render_note(aid) if _cinematic(aid) else RENDER_PHASE.format(v=rel)
-    _role(aid, vid, vdir, "producer", phase + (f"\nOwner's note: {note}" if note else ""))
+    _role(aid, vid, vdir, "producer", phase + (f"\nOwner's note: {note}" if note else ""),
+          start=None if note else "sonnet")   # the look is approved: a re-render is the easy part, a change is not
     verdict = _check(aid, vid, vdir)
     verdict = _fix_rounds(aid, vid, vdir, verdict)
     return _finish(aid, vid, vdir, verdict)
@@ -582,7 +574,8 @@ def run_stage(aid: str, vid: str, st: str, note: str = "") -> dict:
     _pick_skills(aid, vdir)
     if st == "final":
         (vdir / "draft.json").unlink(missing_ok=True)   # the producer must not render in draft mode; the draft FILES stay until the final works
-        _role(aid, vid, vdir, "producer", FINAL_STAGE.format(v=rel) + "\n" + _render_note(aid) + n)
+        _role(aid, vid, vdir, "producer", FINAL_STAGE.format(v=rel) + "\n" + _render_note(aid) + n,
+              start=None if note else "sonnet")   # the draft is approved: same video in HD, a change is video work
         verdict = _fix_rounds(aid, vid, vdir, _check(aid, vid, vdir))
         out = _finish(aid, vid, vdir, verdict)
         if out.get("status") in ("ready_for_review", "approved") and stage.playable(vdir / "video.mp4"):

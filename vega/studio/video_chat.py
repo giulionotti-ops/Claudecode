@@ -18,13 +18,12 @@ import time
 import uuid
 from pathlib import Path
 
-from . import audit, channel, state
+from . import audit, channel, models, state
 
 WINDOW = int(os.environ.get("NEESMO_CTX_WINDOW", "200000"))     # tokens in the model's context window
 STEPS = (40, 60)                                                 # compact once at each of these %
 COMPACT_IDLE_S = int(os.environ.get("NEESMO_COMPACT_IDLE_S", "45"))
 TURN_TIMEOUT = 60 * 60
-LADDER = ("haiku", "sonnet", "opus")
 TOOLS = "Bash Read Write Edit Glob Grep Skill Agent WebSearch WebFetch TodoWrite"
 
 _locks: dict[str, threading.Lock] = {}
@@ -165,14 +164,14 @@ def _turn_run(aid: str, vid: str, text: str) -> None:
         c = load(aid, vid)
         cwd = channel.role_dir(aid, "editor")
         sid = c["session"] or str(uuid.uuid4())
-        # start on haiku; if the last turn on this chat did not succeed, start one step higher.
-        # A turn that errors is retried on the next model up (haiku -> sonnet -> opus).
+        # picture changes start on the video model, post text (title, tags...) on haiku; a turn that errors is
+        # retried on the next model, and if the last turn on this chat failed we start one step higher.
         last = next((m for m in reversed(c["messages"]) if m["role"] == "neesmo" and "model" in m), None)
-        step = min(LADDER.index(last["model"]) + 1, 2) if last and last.get("error") else 0
-        pinned = os.environ.get("NEESMO_ROLE_MODEL")
-        models = [pinned] if pinned else list(LADDER[step:])
+        tries = models.steps(models.chat_start(text))
+        if last and last.get("error") and last["model"] in tries:
+            tries = tries[tries.index(last["model"]) + 1:] or tries[-1:]
         started = bool(c["session"])
-        for model in models:
+        for model in tries:
             args = ["-p", text, "--model", model, "--allowedTools", TOOLS,
                     "--permission-mode", "acceptEdits", "--append-system-prompt", _brief(aid, vid),
                     "--settings", json.dumps({"enabledPlugins": channel.ROLE_PLUGINS["editor"]})]
