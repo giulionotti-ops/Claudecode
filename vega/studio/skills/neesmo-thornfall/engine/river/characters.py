@@ -1,11 +1,11 @@
 """THE CHARACTER LIBRARY: every ready Thornfall character, drawn the same way in a river scene.
 
- python characters.py              -> cast.jpg (everyone in the river), orcs.jpg (the three orcs walking)
+ python characters.py              -> cast.jpg (the main cast in the river), people.jpg (the dressed people), bases.jpg (the plain bodies), orcs.jpg (the three orcs walking)
 In a shot (your copy of forest.py):
   import characters as L
   L.put('orc_fur','walk',t,[x,y,z],f)      # f = facing. Draws him and hands him to the renderer (calls done() itself)
   loc = start + f*L.speed('orc_fur','walk')*t      # feet do not slide
-Actions: 'stand' for all; 'walk' for all but the children; 'run' for the orcs; any Quaternius clip name for Rowan and the orcs.
+Actions: 'stand' for all; 'walk' for all but the children; 'run' for the orcs; and the people; any Quaternius clip name for Rowan, the orcs and the people.
 """
 import forest as _f
 from forest import *
@@ -17,18 +17,28 @@ CAST={                                   # name: (metres to the top, who)
  'rowan_armor':(2.3,'Rowan in spiked horned armour with fur; sword=True puts the slab greatsword in his hand'),
  'girl':(1.2,'girl in a linen dress and apron, braid'),
  'boy':(1.25,'boy in a tunic with a belt'),
+ 'man':(1.85,'man, plain body, no clothes: a base to dress'),
+ 'woman':(1.71,'woman, plain body: a base to dress'),
+ 'vera':(1.91,'Vera, tall woman, plain body: a base to dress'),
+ 'man_dressed':(1.85,'the man in tunic, belt, trousers and boots; no face or hair'),
+ 'woman_dressed':(1.71,'the woman, same clothes'),
+ 'vera_dressed':(1.91,'Vera, same clothes, red tunic'),
+ 'teen_girl':(1.45,'teen girl, same clothes'),
+ 'teen_boy':(1.54,'teen boy, same clothes'),
  'orc_warrior':(2.25,'orc warrior'),
  'orc_fur':(2.28,'orc warrior in fur'),
  'orc_spiked':(2.26,'orc warrior in spiked armour'),
 }
+PEOPLE=('man','woman','vera','man_dressed','woman_dressed','vera_dressed','teen_girl','teen_boy')
 _mod=lru_cache(None)(importlib.import_module)
 def _orc(name):return _mod('orcs').load(name[4:])
 def _body(name):
+ if name in PEOPLE:return _mod('people').load(name)
  if name.startswith('orc_'):return _orc(name)
  return _mod('rowan').BODY
 def _pose(name,action,c,t):
  """bone matrices. c = phase in cycles, t = seconds"""
- o=_orc(name) if name.startswith('orc_') else _mod(name)
+ o=_body(name) if name.startswith('orc_') or name in PEOPLE else _mod(name)
  if action=='stand':return o.stand(t)
  if action=='walk':return o.walk(c)
  if action=='run':
@@ -79,6 +89,9 @@ def put(name,action,t,loc,f,sword=False,phase=0.,**k):
  if name.startswith('orc_'):
   o=_orc(name);v=o.skin(W)[0][o.F];n=np.cross(v[:,1]-v[:,0],v[:,2]-v[:,0]);n/=np.linalg.norm(n,axis=1)[:,None]+1e-12
   _soup(v.reshape(-1,3),np.repeat(n,3,0),_paint(name),loc,f);return _done(True)
+ if name in PEOPLE:
+  o=_body(name);v=o.skin(W)[0][o.F];n=np.cross(v[:,1]-v[:,0],v[:,2]-v[:,0]);n/=np.linalg.norm(n,axis=1)[:,None]+1e-12
+  _soup(v.reshape(-1,3),np.repeat(n,3,0),np.repeat(o.paint,3,0),loc,f);return _done(True)
  if name=='rowan':
   v,n,c_,_=_mod('rowan').parts(W);_soup(v,n,c_,loc,f);return _done(True)
  v,n,c_,kind=_mod('rowan_armor').dress(W,'hand' if sword else None);m=(kind==1)|(kind==4)     # steel and gold shine, fur and cloth do not
@@ -88,10 +101,22 @@ def cast_picture():
  F=unit(arr([.12,0,1.]))
  for name,x,z in (('orc_warrior',-2.45,1.),('orc_fur',-1.45,.55),('orc_spiked',-.45,.9),('rowan_armor',.6,.6),('rowan',1.5,.7),('knight',2.3,1.),('girl',.1,2.),('boy',1.1,2.)):put(name,'stand',1.,[x,ground(x,z),z],F)
  fireflies(1.);done(matte=True);return shoot(1.,[.0,1.6,7.4],[-.05,1.08,.8],1.08)
+def people_picture(t=1.):
+ F=unit(arr([.12,0,1.]))
+ for name,x,z in (('vera_dressed',-1.5,.8),('man_dressed',-.65,.7),('woman_dressed',.15,.8),('teen_boy',.9,.9),('teen_girl',1.6,1.)):put(name,'stand',t,[x,ground(x,z),z],F)
+ fireflies(t);done(matte=True);return shoot(t,[.0,1.4,6.6],[-.05,.95,.8],1.2)
+def bases_picture(t=1.):
+ F=unit(arr([.12,0,1.]))
+ for name,x,z in (('rowan',-1.45,.7),('man',-.4,.8),('vera',.55,.8),('woman',1.4,.9)):put(name,'stand',t,[x,ground(x,z),z],F)
+ fireflies(t);done(matte=True);return shoot(t,[.0,1.5,6.9],[-.05,1.05,.8],1.15)
+def people_walk(t=1.):
+ f=unit(arr([-1,0,.55]))
+ for name,x,z,p in (('vera_dressed',-1.7,.9,0.),('man_dressed',-.8,.2,.3),('teen_girl',.0,.9,.55),('woman_dressed',.8,.1,.8),('teen_boy',1.7,.7,.15)):put(name,'walk',t,[x,ground(x,z),z],f,phase=p)
+ fireflies(t);done(matte=True);return shoot(t,[-1.2,1.3,6.2],[.0,.95,.4],1.2)
 def orcs_picture(t=1.):
  f=unit(arr([-1,0,.55]))
  for name,x,z,p in (('orc_warrior',-1.35,.75,0.),('orc_spiked',.2,-.1,.4),('orc_fur',1.75,.55,.7)):put(name,'walk',t,[x,ground(x,z),z],f,phase=p)
  fireflies(t);done(matte=True);return shoot(t,[-1.5,1.35,6.2],[.1,1.12,.2],1.12)
 if __name__=='__main__':
- for n in CAST:print(n,'walk %.2f m/s'%speed(n),*(['run %.2f m/s'%speed(n,'run')] if n.startswith('orc_') else []),flush=True)
- cast_picture().save('cast.jpg',quality=95);orcs_picture().save('orcs.jpg',quality=95)
+ for n in CAST:print(n,'walk %.2f m/s'%speed(n),*(['run %.2f m/s'%speed(n,'run')] if n.startswith('orc_') or n in PEOPLE else []),flush=True)
+ cast_picture().save('cast.jpg',quality=95);orcs_picture().save('orcs.jpg',quality=95);people_picture().save('people.jpg',quality=95);bases_picture().save('bases.jpg',quality=95)
