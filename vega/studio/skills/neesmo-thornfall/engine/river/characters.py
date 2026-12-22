@@ -1,0 +1,97 @@
+"""THE CHARACTER LIBRARY: every ready Thornfall character, drawn the same way in a river scene.
+
+ python characters.py              -> cast.jpg (everyone in the river), orcs.jpg (the three orcs walking)
+In a shot (your copy of forest.py):
+  import characters as L
+  L.put('orc_fur','walk',t,[x,y,z],f)      # f = facing. Draws him and hands him to the renderer (calls done() itself)
+  loc = start + f*L.speed('orc_fur','walk')*t      # feet do not slide
+Actions: 'stand' for all; 'walk' for all but the children; 'run' for the orcs; any Quaternius clip name for Rowan and the orcs.
+"""
+import forest as _f
+from forest import *
+from functools import lru_cache
+import importlib
+CAST={                                   # name: (metres to the top, who)
+ 'knight':(1.9,'plate, torn tabard, cape, sheathed sword, second helmet on his belt'),
+ 'rowan':(2.24,'Rowan, plain body, no clothes: a base to dress'),
+ 'rowan_armor':(2.3,'Rowan in spiked horned armour with fur; sword=True puts the slab greatsword in his hand'),
+ 'girl':(1.2,'girl in a linen dress and apron, braid'),
+ 'boy':(1.25,'boy in a tunic with a belt'),
+ 'orc_warrior':(2.25,'orc warrior'),
+ 'orc_fur':(2.28,'orc warrior in fur'),
+ 'orc_spiked':(2.26,'orc warrior in spiked armour'),
+}
+_mod=lru_cache(None)(importlib.import_module)
+def _orc(name):return _mod('orcs').load(name[4:])
+def _body(name):
+ if name.startswith('orc_'):return _orc(name)
+ return _mod('rowan').BODY
+def _pose(name,action,c,t):
+ """bone matrices. c = phase in cycles, t = seconds"""
+ o=_orc(name) if name.startswith('orc_') else _mod(name)
+ if action=='stand':return o.stand(t)
+ if action=='walk':return o.walk(c)
+ if action=='run':
+  if not name.startswith('orc_'):action='Sprint_Loop'
+  else:
+   W=o.run(c);W[:,1,3]-=min(0,o.skin(W)[0][:,1].min());return W      # keeps the hop, never sinks
+ return o.floor(_body(name).retarget(action,t%_mod('qchar').lib_for(action).length(action)))
+def _length(name,action):
+ if name.startswith('orc_') and action=='run':
+  o=_orc(name);return max(float(o.read(q['input']).max()) for q in o.g['animations'][0]['samplers'])
+ clip={'walk':'Walk_Loop','run':'Sprint_Loop'}.get(action,action);return _mod('qchar').lib_for(clip).length(clip)
+@lru_cache(None)
+def speed(name,action='walk'):
+ """metres per second, measured from the foot that is on the ground"""
+ if action not in('walk','run') or name in('girl','boy'):return 0.
+ T=_length('rowan','walk')
+ if name=='knight':return _mod('knight').STRIDE/T
+ b=_body(name);T=_length(name,action);n=60;v=[]
+ P=[_pose(name,action,i/n,i/n*T) for i in range(n)]
+ for s in 'lr':
+  z=arr([W[b.ix('ball_'+s)][:3,3] for W in P]);low=z[:,1]<z[:,1].min()+.02
+  v+=[(z[i,2]-z[(i+1)%n,2])*n/T for i in range(n) if low[i] and low[(i+1)%n]]
+ return float(np.median(v))
+@lru_cache(None)
+def _paint(name):
+ """one flat colour per facet, averaged from the orc's texture: the painted-facet look of the style"""
+ o=_orc(name);u=o.uv[o.F];h,w=o.cmap.shape[:2];C=0
+ B=[(1/3,1/3,1/3),(.6,.2,.2),(.2,.6,.2),(.2,.2,.6),(.46,.46,.08),(.46,.08,.46),(.08,.46,.46)]
+ for q in B:
+  p=np.einsum('k,nkj->nj',arr(q),u);C=C+o.cmap[(p[:,1]%1*h).astype(int)%h,(p[:,0]%1*w).astype(int)%w]**2.2
+ return np.repeat(np.minimum(1.7*C/len(B),.9),3,0)      # a little lighter, or they drown in the shade
+def _soup(v,n,c,loc,f):
+ R=np.stack([np.cross(Y,f),Y,f],1);v=v@R.T+loc;mesh(v,n@R.T,np.arange(len(v)).reshape(-1,3),c)
+def _done(matte):faces.append((arr([0,-9.,0]),arr([.001,-9,0]),arr([0,-9.001,0]),(0,0,0)));done(matte=matte)
+def put(name,action,t,loc,f,sword=False,phase=0.,**k):
+ """draw one character at time t. loc = the ground under him, f = facing (level). k goes to knight.draw / girl / boy"""
+ if name not in CAST:raise KeyError(f'{name}: choose from {", ".join(CAST)}')
+ loc=arr(loc,float);f=unit(arr([f[0],0,f[2]],float))
+ if name in('girl','boy'):
+  if action!='stand':raise ValueError(name+" only has 'stand' (with hands that reach: rh=, lh=)")
+  getattr(_mod('kid' if name=='girl' else 'boy'),name)(loc,f,t=t+phase,breath=sin(t*4.2),**k);return done(matte=True)
+ if name=='knight':
+  K=_mod('knight')
+  if action not in('walk','stand'):raise ValueError("knight: 'walk' or 'stand'; for kneel and sit see knight.py")
+  K.draw(K.walk(t/_length('rowan','walk')+phase) if action=='walk' else K.stand(t),loc,f,t,**k);return done()
+ c=t/_length(name,action)+phase if action in('walk','run') else 0.
+ W=_pose(name,action,c,t+phase)
+ if name.startswith('orc_'):
+  o=_orc(name);v=o.skin(W)[0][o.F];n=np.cross(v[:,1]-v[:,0],v[:,2]-v[:,0]);n/=np.linalg.norm(n,axis=1)[:,None]+1e-12
+  _soup(v.reshape(-1,3),np.repeat(n,3,0),_paint(name),loc,f);return _done(True)
+ if name=='rowan':
+  v,n,c_,_=_mod('rowan').parts(W);_soup(v,n,c_,loc,f);return _done(True)
+ v,n,c_,kind=_mod('rowan_armor').dress(W,'hand' if sword else None);m=(kind==1)|(kind==4)     # steel and gold shine, fur and cloth do not
+ for q,matte in((m,False),(~m,True)):_soup(v[q],n[q],c_[q],loc,f);_done(matte)
+ground=lambda x,z:max(-.126,land(x,z))
+def cast_picture():
+ F=unit(arr([.12,0,1.]))
+ for name,x,z in (('orc_warrior',-2.45,1.),('orc_fur',-1.45,.55),('orc_spiked',-.45,.9),('rowan_armor',.6,.6),('rowan',1.5,.7),('knight',2.3,1.),('girl',.1,2.),('boy',1.1,2.)):put(name,'stand',1.,[x,ground(x,z),z],F)
+ fireflies(1.);done(matte=True);return shoot(1.,[.0,1.6,7.4],[-.05,1.08,.8],1.08)
+def orcs_picture(t=1.):
+ f=unit(arr([-1,0,.55]))
+ for name,x,z,p in (('orc_warrior',-1.35,.75,0.),('orc_spiked',.2,-.1,.4),('orc_fur',1.75,.55,.7)):put(name,'walk',t,[x,ground(x,z),z],f,phase=p)
+ fireflies(t);done(matte=True);return shoot(t,[-1.5,1.35,6.2],[.1,1.12,.2],1.12)
+if __name__=='__main__':
+ for n in CAST:print(n,'walk %.2f m/s'%speed(n),*(['run %.2f m/s'%speed(n,'run')] if n.startswith('orc_') else []),flush=True)
+ cast_picture().save('cast.jpg',quality=95);orcs_picture().save('orcs.jpg',quality=95)
