@@ -1,0 +1,14 @@
+# Script quality gate
+- Hook: does the first image create a question or feeling?
+- Character: can we infer desire and fear from behavior? Does the character make meaningful choices?
+- Causality: does each beat cause or complicate the next?
+- Exposition: remove narration that merely repeats the picture; retain essential lore.
+- Emotion: is there a change in emotional state, not just a change in location?
+- Specificity: replace generic cinematic adjectives with observable actions, framing and sound.
+- Subtext: avoid characters stating every emotion or motivation.
+- Setup/payoff: recurring details earn their return; no unearned twist.
+- Pacing: check spoken word budget, pauses, physical actions, contiguous timecodes totaling 30 seconds.
+- Continuity: clothing, props, geography, time of day, screen direction, final/first frame, voice.
+- Visual lock: exact approved style, correct reference priorities, no accidental style drift.
+- Ending: unresolved choice is clear, meaningful and consistent with canon.
+- Cost: reuse references, avoid needless shots and regenerations; do titles and consistent audio in post where practical.

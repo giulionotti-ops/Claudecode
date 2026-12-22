@@ -1,0 +1,76 @@
+---
+name: neesmo-thornfall
+description: "Thornfall style: matte faceted low-poly 3D fantasy (flat-shaded facets, vertex colours, no textures). Two looks: soft studio light, and the cinematic river look (emerald forest, light shafts, mirror water). Comes with a ready cast (knight, Rowan plain and in spiked fur-and-iron armour, girl, boy) moving on the Quaternius animation libraries, plus a story-writing workflow. Includes picture-to-creature: give it one picture of a creature or character and it builds an accurate, rigged 3D model in matte faceted low-poly (flat-shaded facets, vertex colours, no textures), then animates it in short 3D story clips. CPU only, no Blender, no paid AI. Use for fantasy creatures, monsters, mascots, critters, dragons, knights and armour, moody forest tales and cute or quirky character stories."
+---
+
+# Thornfall
+
+One Neesmo style with two tools:
+- **Picture-to-creature** (`engine/`): one picture becomes a rigged creature, soft studio light.
+- **River look** (`engine/river/`): cinematic forest films with a ready cast. See "River look" below.
+
+Pick the river look for stories with people, knights, a place and a mood. Pick picture-to-creature for a single creature or mascot. A creature made there can also walk into a river scene: load its GLB and draw it with `mesh(v,n,faces,colours)`.
+
+From **one picture** to an accurate, rigged, animated 3D creature. The look is matte faceted low-poly: every facet flat-shaded, colour painted per vertex (stripes, blushes, bands), no textures, soft studio light.
+Everything is code: Python (numpy, Pillow) builds the mesh and rig, Node renders. No Blender, no GPU, no paid or AI image/video services.
+
+`examples/` shows the bar: `morel_story.mp4` (5 s story test) and `morel_story.json` (its shot). The engine's three examples (`engine/examples/Reed`, `Morel`, `Ashwing`) are the modelling quality to match.
+
+## Picture-to-creature (part of Thornfall)
+Work in `engine/` (copy it to the job folder first). Read `engine/STUDIO.md` and follow it exactly: it is the full modelling method.
+1. Pick the closest template: **Reed** tall dressed bipeds, **Morel** short chunky bipeds with big heads or hats, straps and back-worn props, **Ashwing** tails, wings, quadrupeds.
+2. `python studio.py new <Name> <Template>` then copy the picture to `work/<Name>/reference.png` (never shipped).
+3. Rewrite `work/<Name>/model.py` for the new design: landmarks in picture pixels (x right, y down, z toward viewer), tube paths for body and limbs, lathe/oval/quad parts, vertex colours, about 18-30k triangles, bones at real pivots, props parented to the gripping hand.
+4. `python studio.py review <Name>` and really look at `work/<Name>/review.png` (5 views + the picture). Fix the biggest differences (silhouette, proportions, colour breaks, expression), review again. Repeat until it matches.
+5. Test bends in `pose.json` (`[joint, deg, axis]`; axis 0 = XY, 1 = YZ, 2 = ZX).
+
+The picture is only a reference. If it is someone else's artwork, make an inspired original (own name, own details), credit the artist in the notes and never ship their image.
+
+## Animate (story clips)
+`node engine/tools/animate.js <creature.glb> shot.json | ffmpeg -f rawvideo -pix_fmt rgba -s 540x960 -r 24 -i - -c:v libx264 -pix_fmt yuv420p -crf 18 out.mp4`
+- `shot.json`: `{w,h,fps,seconds,ss,widthM,bg:[top,bottom],keys:[{t,yaw,zoom,lift,pose:[[joint,deg,axis],..]}],loops:[[joint,amp,axis,period,phase],..]}`.
+- Keys ease with smoothstep; joints missing from a key go back to rest. `loops` add life on top (breathing on Chest, wobble on hats, ears, tails).
+- Framing is fixed from the rest pose; set `widthM` (metres) for wide props or wings so nothing leaves the frame. Keep `zoom` at 1.15 or less.
+- 5 s at 540x960 renders in about 30 s on CPU.
+
+## River look (cinematic forest, people, knights)
+Folder `engine/river/`, copy it to the job folder first. CPU only (Mesa llvmpipe), about 1-3 s per 1440x600 frame.
+Setup: `python -m venv .venv && .venv/bin/pip install -r requirements.txt`. Linux needs `libegl1 libegl-mesa0 libgl1-mesa-dri ffmpeg`.
+
+| File | What |
+|---|---|
+| `forest.py` | the set and renderer: stream, trees, grass, shafts, mirror water, ripples, bloom. `python forest.py` = 3 stills, `full` = 6 s demo |
+| `knight.py` | the knight: plate, torn tabard, cape, sheathed sword, second helmet on his belt. `walk`, `stand`, or an authored `kneel`/`sit` |
+| `rowan.py`, `rowan_armor.py` | Rowan plain, or in spiked horned armour with fur and a slab greatsword (`dress(W, sword='hand')`; `glb` exports a rigged file). They render in the grey studio (`studio.py`) |
+| `kid.py`, `kid2.py`, `boy.py`, `kids.py` | girl 1.2 m and boy 1.25 m, hands that reach and hold; `kids.py` shows both |
+| `qchar.py` | loads a 65-joint body and retargets any Quaternius clip: `Character(path).retarget('Walk_Loop', t)` |
+| `writing/` | story workflow and checklist. Read `writing/SKILL.md` before writing any story |
+
+What it looks like: `examples/river_knight.webp`, `knight.webp`, `rowan_armor.webp`, `kids.webp`.
+
+How to make a film:
+1. Write it with `writing/SKILL.md`, check it with `writing/CHECKLIST.md`, then split it into shots of 2-8 s.
+2. One copy of `forest.py` per shot. Block in metres, Y up, water at y=0. Change the camera path and the characters, keep the light, shafts and water as they are.
+3. Each frame: draw the metal characters, `done()`; draw skin, cloth and props, `done(matte=True)`; then `shoot(t, eye, target, zoom, rings)`.
+4. Render first, contact, middle and last frame, look at them big, fix, then render the shot. Cut on action.
+5. Encode: `ffmpeg -framerate 24 -i frames/f%03d.jpg -i audio.wav -vf "format=yuv420p,hqdn3d=3:2:2:2,scale=1200:500:flags=lanczos" -c:v libx264 -crf 15 -c:a aac out.mp4`. For 9:16 crop around the character or change the frame size in `woods2.py` and `shoot`.
+
+Lessons that cost us time:
+- **Motion**: Quaternius clips first, hand-made keys only for contacts (kneel, reach, hold). Move the body exactly `STRIDE` metres per walk cycle or the feet slide. Ripples come from the real boot contacts.
+- **Bodies**: keep natural proportions, build armour onto the body, never stretch the body to fit armour. Kids are a teen body made smaller, with a bigger head and shorter neck.
+- **Armour**: check elbows and shoulders from four sides in walk, stand and kneel. Keep scarf and fur clear of the helmet. Slits and spikes sit on the helmet's centre line.
+- **Sword**: sheathed on the hip, the flat of the blade lies against the leg. In the hand, the cutting edge points down or forward, never up.
+- **Props**: one of each. If he takes the helmet off his belt, do not draw it on the belt too (`spare=False`).
+- **Arms**: blend hand targets with a smooth 0-1 weight, never switch them on in one frame, or the arm twitches.
+- **Between clips**: last frame of one and first frame of the next must match in pose, side, props and light.
+- **Sitting**: give him a real seat; the cape lies on it (`capefloor` = seat height).
+- The gold edge on Rowan's armour is light, not paint.
+
+Do not redesign the ready characters in place. Copy the file for a variation, and give a new story its own cast.
+Bodies and motion come from Quaternius (CC0, `QUATERNIUS-LICENSE.txt`, `ual/License.txt`).
+
+## Rules
+- Every style test is a 5 s little story with a beginning, middle and end (e.g. idle -> hears a noise and looks -> reaches for the sword -> ready stance), with the character moving the whole time.
+- Characters stay proportionate; poses must not break the mesh (check frames for gaps and arms through the body).
+- Every story gets its own original cast; no copies of existing characters or franchises.
+- Deliver the GLB plus editable `model.py`, `pose.json` and notes; verify ZIPs.

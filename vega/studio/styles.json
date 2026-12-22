@@ -15,7 +15,7 @@
   },
   {
    "id": "cel-cartoon",
-   "name": "Cel cartoon",
+   "name": "Cartoon caricature",
    "skill": "neesmo-cel-cartoon",
    "look": "Old hand-inked cartoon cel, drawn in code: bold outlines, flat colours, a cast of characters.",
    "best_for": "stories with characters: fables, legends, folk tales, funny or dark tales",
@@ -107,7 +107,7 @@
    "id": "sticker-man-low-poly",
    "name": "Sticker Man Low Poly",
    "skill": "neesmo-sticker-man-low-poly",
-   "look": "3D low-poly world (faceted mountains, pines, grass, water, block clouds) with flat cartoon sticker characters, moving camera, game-style HUD, punch captions and a vote at the end so viewers choose the next part.",
+   "look": "3D low-poly world (faceted mountains, pines, grass, water, block clouds) and Polyfork low-poly props and buildings, with flat cartoon sticker characters, moving camera, game-style HUD, punch captions and a vote at the end so viewers choose the next part.",
    "best_for": "interactive story series, choose-what-happens-next reels, creature, fantasy, survival and game-like adventures",
    "preview": "styles/sticker-man-low-poly.webp",
    "formats": [
@@ -228,6 +228,19 @@
    "preview": "styles/off-trend.webp",
    "formats": [
     "short"
+   ],
+   "source": "neesmo"
+  },
+  {
+   "id": "block-craft",
+   "name": "Block craft",
+   "skill": "neesmo-block-craft",
+   "look": "Cinematic block-game world: everything built from 16-pixel blocks, player-model characters with layered armour skins, bendable knees and elbows and animated pixel faces, warm fire and torch light against cold moonlight shafts through haze, bloom and depth of field.",
+   "best_for": "medieval, samurai and knight tales, survival and adventure, mysteries, game-flavoured stories",
+   "preview": "styles/block-craft.webp",
+   "formats": [
+    "short",
+    "long"
    ],
    "source": "neesmo"
   },
@@ -1290,6 +1303,111 @@
    "source": "lemo-opuscar"
   },
   {
+   "id": "hf-photoreal-ant",
+   "name": "Photorealism",
+   "skill": "neesmo-higgsfield",
+   "look": "Live-action photoreal footage: real lenses, real light, lifelike textures, handheld feel. Rendered with a paid AI video model (Higgsfield, Kling, Veo, Runway or any the owner has).",
+   "best_for": "nature, science, POV, survival, true stories",
+   "preview": "styles/hf-photoreal-ant.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo",
+   "needs": "paid-video",
+   "prompts": "neesmo-higgsfield/styles/photoreal-ant.md"
+  },
+  {
+   "id": "hf-arcane",
+   "name": "Arcane style",
+   "skill": "neesmo-higgsfield",
+   "look": "Painterly hybrid 2D/3D animation: hand-painted textures on 3D, angular characters, dramatic chiaroscuro light, warm and cool contrast. Rendered with a paid AI video model (Higgsfield, Kling, Veo, Runway or any the owner has).",
+   "best_for": "action, drama, fantasy and dark, intense stories",
+   "preview": "styles/hf-arcane.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo",
+   "needs": "paid-video",
+   "prompts": "neesmo-higgsfield/styles/arcane.md"
+  },
+  {
+   "id": "hf-anime-wolf",
+   "name": "Anime",
+   "skill": "neesmo-higgsfield",
+   "look": "Cinematic hand-drawn anime: crisp ink lines, cel shading, painterly backgrounds, dynamic camera. Rendered with a paid AI video model (Higgsfield, Kling, Veo, Runway or any the owner has).",
+   "best_for": "animal tales, action, adventure, fantasy",
+   "preview": "styles/hf-anime-wolf.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo",
+   "needs": "paid-video",
+   "prompts": "neesmo-higgsfield/styles/anime-wolf.md"
+  },
+  {
+   "id": "hf-ps2-cinematic",
+   "name": "PS2 Game Cinematic",
+   "skill": "neesmo-higgsfield",
+   "look": "Early-2000s in-engine cutscene: blocky characters, painted textures, one hard light, letterbox. Rendered with a paid AI video model (Higgsfield, Kling, Veo, Runway or any the owner has).",
+   "best_for": "dark fantasy, game-like quests, gothic tales",
+   "preview": "styles/hf-ps2-cinematic-v2.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo",
+   "needs": "paid-video",
+   "prompts": "neesmo-higgsfield/styles/ps2-cinematic.md"
+  },
+  {
+   "id": "hf-stylized-3d",
+   "name": "Stylized 3D",
+   "skill": "neesmo-higgsfield",
+   "look": "High-end animated short film look: angular caricature characters with long limbs and sharp features, cinematic light, realistic places. Rendered with a paid AI video model (Higgsfield, Kling, Veo, Runway or any the owner has).",
+   "best_for": "character stories, drama, slice of life, mature short films",
+   "preview": "styles/hf-stylized-3d.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo",
+   "needs": "paid-video",
+   "prompts": "neesmo-higgsfield/styles/stylized-3d.md"
+  },
+  {
+   "id": "hf-pixar",
+   "name": "Pixar style",
+   "skill": "neesmo-higgsfield",
+   "look": "Feature-film 3D animation: rounded characters with big expressive eyes, smooth buttery surfaces, warm sunlight and soft depth of field. Rendered with a paid AI video model (Higgsfield, Kling, Veo, Runway or any the owner has).",
+   "best_for": "family stories, fables, heartwarming and funny tales",
+   "preview": "styles/hf-pixar.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo",
+   "needs": "paid-video",
+   "prompts": "neesmo-higgsfield/styles/pixar.md"
+  },
+  {
+   "id": "hf-chibi-pixel",
+   "name": "Chibi animation",
+   "skill": "neesmo-higgsfield",
+   "look": "Cinematic HD pixel art: chibi heroes with big heads and big gear, retro-RPG detail, cobalt skies, golden light, pixel-cluster fire and sparks. The owner's own style rule. Rendered with a paid AI video model, local AI video models on a GPU, or RunPod.",
+   "best_for": "history battles, medieval tales, game-style adventures, funny epics",
+   "preview": "styles/hf-chibi-pixel.webp",
+   "formats": [
+    "short",
+    "long"
+   ],
+   "source": "neesmo",
+   "needs": "paid-video",
+   "prompts": "neesmo-higgsfield/styles/chibi-pixel.md"
+  },
+  {
    "id": "hf-cinematic-painterly",
    "name": "Cinematic Painterly",
    "skill": "neesmo-higgsfield",
@@ -1335,36 +1453,6 @@
    "prompts": "neesmo-higgsfield/styles/rubber-hose.md"
   },
   {
-   "id": "hf-chibi-pixel",
-   "name": "Chibi animation",
-   "skill": "neesmo-higgsfield",
-   "look": "Cinematic HD pixel art: chibi heroes with big heads and big gear, retro-RPG detail, cobalt skies, golden light, pixel-cluster fire and sparks. The owner's own style rule. Rendered with a paid AI video model, local AI video models on a GPU, or RunPod.",
-   "best_for": "history battles, medieval tales, game-style adventures, funny epics",
-   "preview": "styles/hf-chibi-pixel.webp",
-   "formats": [
-    "short",
-    "long"
-   ],
-   "source": "neesmo",
-   "needs": "paid-video",
-   "prompts": "neesmo-higgsfield/styles/chibi-pixel.md"
-  },
-  {
-   "id": "hf-thick-line",
-   "name": "Thick-Line Graphic",
-   "skill": "neesmo-higgsfield",
-   "look": "Bold poster comic: huge tapered ink lines, solid black masses, two or three acid colours, smear motion. Rendered with a paid AI video model (Higgsfield, Kling, Veo, Runway or any the owner has).",
-   "best_for": "action, post-apocalypse, edgy stories",
-   "preview": "styles/hf-thick-line.webp",
-   "formats": [
-    "short",
-    "long"
-   ],
-   "source": "neesmo",
-   "needs": "paid-video",
-   "prompts": "neesmo-higgsfield/styles/thick-line.md"
-  },
-  {
    "id": "hf-vinyl-toy",
    "name": "Vinyl Toy",
    "skill": "neesmo-higgsfield",
@@ -1380,38 +1468,8 @@
    "prompts": "neesmo-higgsfield/styles/vinyl-toy.md"
   },
   {
-   "id": "hf-ligne-claire",
-   "name": "Ligne Claire",
-   "skill": "neesmo-higgsfield",
-   "look": "European clear-line comic: one even line weight, flat bright colours, precise architecture, sunny coasts. Rendered with a paid AI video model (Higgsfield, Kling, Veo, Runway or any the owner has).",
-   "best_for": "travel, history, mysteries, adventure",
-   "preview": "styles/hf-ligne-claire.webp",
-   "formats": [
-    "short",
-    "long"
-   ],
-   "source": "neesmo",
-   "needs": "paid-video",
-   "prompts": "neesmo-higgsfield/styles/ligne-claire.md"
-  },
-  {
-   "id": "hf-cyberpunk-cel",
-   "name": "Cyberpunk Cel",
-   "skill": "neesmo-higgsfield",
-   "look": "1990s anime cel over painted backgrounds: rainy neon city at night, magenta and cyan signs, steam and grain. Rendered with a paid AI video model (Higgsfield, Kling, Veo, Runway or any the owner has).",
-   "best_for": "sci-fi, tech, future cities, night stories",
-   "preview": "styles/hf-cyberpunk-cel.webp",
-   "formats": [
-    "short",
-    "long"
-   ],
-   "source": "neesmo",
-   "needs": "paid-video",
-   "prompts": "neesmo-higgsfield/styles/cyberpunk-cel.md"
-  },
-  {
    "id": "hf-sports-anime",
-   "name": "Chunky Sports Anime",
+   "name": "80s Anime",
    "skill": "neesmo-higgsfield",
    "look": "Modern sports-anime key frame: heavy powerful bodies, hot rim light, speed lines, saturated sky. Rendered with a paid AI video model (Higgsfield, Kling, Veo, Runway or any the owner has).",
    "best_for": "sport, challenges, hero journeys, motivation",
@@ -1500,81 +1558,6 @@
    "prompts": "neesmo-higgsfield/styles/ps1-low-poly.md"
   },
   {
-   "id": "hf-ps2-cinematic",
-   "name": "PS2 Game Cinematic",
-   "skill": "neesmo-higgsfield",
-   "look": "Early-2000s in-engine cutscene: blocky characters, painted textures, one hard light, letterbox. Rendered with a paid AI video model (Higgsfield, Kling, Veo, Runway or any the owner has).",
-   "best_for": "dark fantasy, game-like quests, gothic tales",
-   "preview": "styles/hf-ps2-cinematic-v2.webp",
-   "formats": [
-    "short",
-    "long"
-   ],
-   "source": "neesmo",
-   "needs": "paid-video",
-   "prompts": "neesmo-higgsfield/styles/ps2-cinematic.md"
-  },
-  {
-   "id": "hf-vaporwave-chrome",
-   "name": "Vaporwave Chrome",
-   "skill": "neesmo-higgsfield",
-   "look": "Early-90s chrome and neon: striped sunset sun, wire grid, palm trees, VHS glow. Rendered with a paid AI video model (Higgsfield, Kling, Veo, Runway or any the owner has).",
-   "best_for": "music, nostalgia, 80s-90s culture, night drives",
-   "preview": "styles/hf-vaporwave-chrome.webp",
-   "formats": [
-    "short",
-    "long"
-   ],
-   "source": "neesmo",
-   "needs": "paid-video",
-   "prompts": "neesmo-higgsfield/styles/vaporwave-chrome.md"
-  },
-  {
-   "id": "hf-y2k-glossy",
-   "name": "Y2K Glossy",
-   "skill": "neesmo-higgsfield",
-   "look": "Millennium bubble style: wet glossy iridescent surfaces, pastel lilac sky, holographic shine. Rendered with a paid AI video model (Higgsfield, Kling, Veo, Runway or any the owner has).",
-   "best_for": "lifestyle, music, dreamy or cute topics",
-   "preview": "styles/hf-y2k-glossy.webp",
-   "formats": [
-    "short",
-    "long"
-   ],
-   "source": "neesmo",
-   "needs": "paid-video",
-   "prompts": "neesmo-higgsfield/styles/y2k-glossy.md"
-  },
-  {
-   "id": "hf-matte-clay-3d",
-   "name": "Matte Clay 3D",
-   "skill": "neesmo-higgsfield",
-   "look": "Soft matte clay 3D render: rounded shapes, pastel chalky colours, soft light and big gentle shadows. Rendered with a paid AI video model (Higgsfield, Kling, Veo, Runway or any the owner has).",
-   "best_for": "calm explainers, kids, gentle adventures",
-   "preview": "styles/hf-matte-clay-3d.webp",
-   "formats": [
-    "short",
-    "long"
-   ],
-   "source": "neesmo",
-   "needs": "paid-video",
-   "prompts": "neesmo-higgsfield/styles/matte-clay-3d.md"
-  },
-  {
-   "id": "hf-grease-pencil",
-   "name": "Grease Pencil",
-   "skill": "neesmo-higgsfield",
-   "look": "Rough animator pencil drawing: red and blue construction lines, loose hatching, paper texture, boiling lines. Rendered with a paid AI video model (Higgsfield, Kling, Veo, Runway or any the owner has).",
-   "best_for": "dreamy stories, behind-the-scenes, sketchy journeys",
-   "preview": "styles/hf-grease-pencil.webp",
-   "formats": [
-    "short",
-    "long"
-   ],
-   "source": "neesmo",
-   "needs": "paid-video",
-   "prompts": "neesmo-higgsfield/styles/grease-pencil.md"
-  },
-  {
    "id": "hf-charcoal",
    "name": "Charcoal",
    "skill": "neesmo-higgsfield",
@@ -1590,34 +1573,17 @@
    "prompts": "neesmo-higgsfield/styles/charcoal.md"
   },
   {
-   "id": "hf-anime-wolf",
-   "name": "Anime",
-   "skill": "neesmo-higgsfield",
-   "look": "Cinematic hand-drawn anime: crisp ink lines, cel shading, painterly backgrounds, dynamic camera. Rendered with a paid AI video model (Higgsfield, Kling, Veo, Runway or any the owner has).",
-   "best_for": "animal tales, action, adventure, fantasy",
-   "preview": "styles/hf-anime-wolf.webp",
+   "id": "thornfall",
+   "name": "Thornfall",
+   "skill": "neesmo-thornfall",
+   "look": "Thornfall: matte faceted low-poly 3D fantasy. Flat-shaded facets, colours painted per vertex, no textures, soft storybook light or a cinematic river forest with light shafts and mirror water. Ready cast (knight, Rowan plain or armoured, girl, boy) with real walk and idle motion. Includes picture-to-creature: one picture becomes an accurate rigged 3D creature, then it is animated. All code, CPU only.",
+   "best_for": "fantasy creatures, monsters, mascots, critters, dragons, knights and armour, moody forest tales, cute or quirky character stories",
+   "preview": "styles/thornfall.webp",
    "formats": [
     "short",
     "long"
    ],
-   "source": "neesmo",
-   "needs": "paid-video",
-   "prompts": "neesmo-higgsfield/styles/anime-wolf.md"
-  },
-  {
-   "id": "hf-photoreal-ant",
-   "name": "Photorealism",
-   "skill": "neesmo-higgsfield",
-   "look": "Live-action photoreal footage: real lenses, real light, lifelike textures, handheld feel. Rendered with a paid AI video model (Higgsfield, Kling, Veo, Runway or any the owner has).",
-   "best_for": "nature, science, POV, survival, true stories",
-   "preview": "styles/hf-photoreal-ant.webp",
-   "formats": [
-    "short",
-    "long"
-   ],
-   "source": "neesmo",
-   "needs": "paid-video",
-   "prompts": "neesmo-higgsfield/styles/photoreal-ant.md"
+   "source": "neesmo"
   }
  ]
 }

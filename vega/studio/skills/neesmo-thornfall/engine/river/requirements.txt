@@ -1,0 +1,7 @@
+glcontext==3.3.0
+moderngl==5.13.0
+numpy==2.3.5
+pillow==13.0.0
+scipy==1.17.0
+trimesh==5.2.5
+shapely
