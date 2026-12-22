@@ -1,0 +1,4 @@
+# Reed • Thornfall frog mystic
+Reed.glb is a Y-up, +Z facing skinned mesh with vertex colors, about 1.85 m tall excluding the staff. The staff joint is parented to Hand.L. The illustrated pose is the bind pose. No animation clips or textures are required. The skirt is bound to the hips, so large leg swings can clip through it. The back and partially hidden staff ornament are interpretations. This is a separate character asset for a glTF viewer or engine. The Ashwing HTML editor is dragon-specific.
+
+To regenerate in this directory with Python 3 and NumPy, run python model.py and python validate.py Reed.glb. To render the diagnostic views, run bash check.sh with Node.js and ImageMagick installed. The last test uses joint rotations to check skinning. The framed preview shows three views of the rest pose.

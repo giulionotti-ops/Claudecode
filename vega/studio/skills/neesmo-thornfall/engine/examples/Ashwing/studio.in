@@ -1,0 +1,94 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Thornfall • Creature Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#e3e3da;background:#151b20;font:14px system-ui}header,footer,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{padding:18px 4%;border-bottom:1px solid #41464a;letter-spacing:2px}b,h3{color:#e7bc81}main{display:grid;grid-template-columns:1fr 306px}section{align-self:center;min-width:0}aside{background:#1e262d;padding:15px 23px}canvas{width:100%;touch-action:none;cursor:grab}h3{font-size:11px;letter-spacing:2px;text-transform:uppercase}label{display:block;color:#cad1d4;margin:8px 0}output{float:right;color:#e7bc81}input[type=range]{width:100%;accent-color:#e7bc81;display:block}button,.pick{cursor:pointer;background:#323d46;border:none;border-radius:5px;color:white;padding:9px 13px;font:inherit}button:hover{background:#54616c}.primary{background:#e7bc81;color:#151b20;font-weight:bold}footer{justify-content:center;padding:12px}small{color:#aab7bf;line-height:1.55}input[type=color]{vertical-align:middle;border:0;background:none;width:36px} @media(max-width:820px){main{display:block}header{font-size:11px}section{position:sticky;top:0;background:#151b20;z-index:2}footer{gap:4px;padding:4px}button{padding:6px 9px}}
+</style>
+<header><b>✦ THORNFALL</b> / CREATURE STUDIO <small>01 &nbsp; ASHWING</small><button class=primary style="margin-left:auto" onclick="save()">Export GLB</button></header>
+<main><section><canvas id=c width=1100 height=830></canvas><footer><button onclick="view(0)">Side</button><button onclick="view(90)">Front</button><button onclick="view(-90)">Rear</button><button onclick="view(59)">¾</button><button onclick="rig=!rig;draw()">Skeleton</button><button onclick="reset()">Reset</button></footer><footer><small>Drag to orbit · Scroll to zoom · 49 joints · CPU preview</small></footer></section>
+<aside><h3>Dragon proportions</h3><div id=shape></div>
+<div class=row>Scales <input type=color id=tint value="#303343"> Web <input type=color id=web value="#505c70"></div>
+<h3>Fit from reference</h3><label class=pick>Load four-view sheet<input type=file accept="image/*" hidden id=file></label><small id=note>White background, front at top left and left-facing profile at top right. Fits span and overall length. Check sliders after import.</small>
+<h3>Pose check · preview only</h3><div id=pose></div><small>GLB exports the customized rest mesh, colors and skin. Pose tests stay in the viewer.</small></aside></main>
+<script>
+const bytes=Uint8Array.from(atob('DATAHERE'),x=>x.charCodeAt(0)),dv=new DataView(bytes.buffer),size=dv.getUint32(12,true),g=JSON.parse(new TextDecoder().decode(bytes.slice(20,20+size))),off=28+size;
+function arr(i){let a=g.bufferViews[i],T=i===3?Uint8Array:Float32Array;return new T(bytes.buffer,off+a.byteOffset,a.byteLength/T.BYTES_PER_ELEMENT)}
+const [P,N,C,J,W,M]=[0,1,2,3,4,5].map(arr),p=P.slice(),col=C.slice(),m=M.slice(),n=49,par=Array(n).fill(-1),names=g.nodes.map((o,i)=>{for(let j of o.children||[])par[j]=i;return o.name}),ctx=c.getContext('2d'),w=c.width,h=c.height,depth=new Float32Array(w*h),S={},d=Math.PI/180
+let queued=false;let az=0,el=0,zoom=1,rig=false
+function slider(group,name,min,max,value){let l=document.createElement('label');l.innerHTML=name+'<output></output><input type=range min="'+min+'" max="'+max+'" value="'+value+'">';group.append(l);let a=l.lastChild;a.oninput=()=>{S[name]=+a.value;l.firstChild.nextSibling.textContent=a.value+(group===shape?'%':'°');schedule()};a.oninput()}
+for(let k of ['Wingspan','Tail length','Head size','Build'])slider(shape,k,55,155,100)
+for(let k of ['Jaw','Left wing','Right wing','Tail bend'])slider(pose,k,k==='Jaw'?0:-45,k==='Jaw'?32:45,0)
+function schedule(){if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;draw()})}}
+function view(a){az=a;el=0;zoom=1;draw()}
+function reset(){document.querySelectorAll('input[type=range]').forEach(x=>{x.value=shape.contains(x)?100:0;x.oninput()});web.value='#505c70';tint.value='#303343';rig=false;view(59)}
+function rgb(hex){return hex.match(/\w\w/g).map(x=>(parseInt(x,16)/255)**2.2)}
+tint.oninput=web.oninput=()=>draw()
+const base=rgb('303343'),mem=rgb('505c70'),orig=Array.from({length:n},(_,i)=>[-m[16*i+12],-m[16*i+13],-m[16*i+14]])
+function deform(){
+ let shade=rgb(tint.value),film=rgb(web.value),width=S.Build/100
+ let scale=names.map((k,i)=>{let a=S['Head size']/100
+ if(/Skull|Jaw/.test(k))return [a,a,a,...orig[names.indexOf('Skull')]]
+ if(k.startsWith('Tail'))return [S['Tail length']/100,1,width,.72,0,0]
+ if(/Wing|Elbow|Wrist|Ray/.test(k))return [1,1,S.Wingspan/100,0,0,0]
+ return [1,1,width,0,0,0]})
+ let bones=orig.map((v,i)=>v.map((x,j)=>{let a=scale[i],y=(x-a[j+3])*a[j]+a[j+3];M[i*16+12+j]=-y;return y}))
+ let lo=[Infinity,Infinity,Infinity],hi=lo.map(x=>-x)
+ for(let i=0,k=0;i<P.length;i+=3,k+=4){
+ let isWeb=Math.abs(col[i]-mem[0])<.0001,skin=col[i+2]>col[i]&&col[i]<.17
+ for(let j=0;j<3;j++){
+ let a=scale[J[k]],b=scale[J[k+1]],x=p[i+j]
+ P[i+j]=W[k]*((x-a[j+3])*a[j]+a[j+3])+W[k+1]*((x-b[j+3])*b[j]+b[j+3])
+ lo[j]=Math.min(lo[j],P[i+j]);hi[j]=Math.max(hi[j],P[i+j])
+ C[i+j]=isWeb?film[j]:skin?Math.min(1,col[i+j]*shade[j]/base[j]):col[i+j]
+ }}
+ bones.forEach((v,i)=>g.nodes[i].translation=v.map((x,j)=>x-(par[i]<0?0:bones[par[i]][j])))
+ Object.assign(g.accessors[0],{min:lo,max:hi})
+ for(let i=0;i<P.length;i+=9){let a=P[i+3]-P[i],b=P[i+4]-P[i+1],e=P[i+5]-P[i+2],x=P[i+6]-P[i],y=P[i+7]-P[i+1],z=P[i+8]-P[i+2],u=b*z-e*y,v=e*x-a*z,r=a*y-b*x,l=Math.hypot(u,v,r)||1
+ for(let j=i;j<i+9;j+=3){N[j]=u/l;N[j+1]=v/l;N[j+2]=r/l}}
+ return bones
+}
+function draw(){
+ let bones=deform(),A=Math.cos(az*d),B=Math.sin(az*d),E=Math.sin(el*d),F=Math.cos(el*d),s=zoom*Math.min(144,145-27*Math.abs(Math.sin(2*az*d)))
+ let moves=[];bones.forEach((v,i)=>{let k=names[i],a=0,q=0,r=0,o=v
+ if(k==='Jaw')a=S.Jaw*d
+ if(/Wing|Elbow|Wrist|Ray/.test(k)){let left=k.includes('L');q=(left?S['Left wing']:-S['Right wing'])*d;o=bones[names.indexOf(left?'WingL':'WingR')]}
+ if(k.startsWith('Tail')){r=S['Tail bend']*d*(+k.slice(4)+1)/12;o=v}
+ let u=Math.cos(a),v1=Math.sin(a),l=Math.cos(q),t=Math.sin(q),f=Math.cos(r),g=Math.sin(r)
+ let dest=k.startsWith('Tail')?moves[par[i]](...o):o; moves.push((x,y,z)=>{x-=o[0];y-=o[1];z-=o[2];return [dest[0]+u*f*x-v1*y-g*z,dest[1]+v1*x+u*l*y-t*z,dest[2]+g*x+t*y+l*f*z]})})
+ let proj=(x,y,z)=>{x-=1.04;y-=2.45;let a=x*A+z*B,b=z*A-x*B;return [w/2+s*a,h/2-s*(y*F-b*E),b*F+y*E]}
+ ctx.fillStyle='#151b20';ctx.fillRect(0,0,w,h)
+ let grad=ctx.createRadialGradient(w/2,h*.46,0,w/2,h*.46,560);grad.addColorStop(0,'#67727d');grad.addColorStop(1,'#151b20');ctx.fillStyle=grad;ctx.fillRect(0,0,w,h)
+ ctx.fillStyle='#10151b66';ctx.beginPath();ctx.ellipse(...proj(-.2,0,0).slice(0,2),s*1.6,s*.13,0,0,7);ctx.fill()
+ let img=ctx.getImageData(0,0,w,h),D=img.data;depth.fill(-Infinity)
+ let Q=new Float32Array(P.length)
+ for(let i=0,k=0;i<P.length;i+=3,k+=4){
+ let x=P[i],y=P[i+1],z=P[i+2],a=moves[J[k]](x,y,z)
+ if(W[k+1]){let b=moves[J[k+1]](x,y,z);for(let j=0;j<3;j++)a[j]+=W[k+1]*(b[j]-a[j])}
+ Q.set(proj(...a),i)}
+ for(let i=0;i<Q.length;i+=9){
+ let x=Q[i],y=Q[i+1],z=Q[i+2],b=Q[i+3],e=Q[i+4],l=Q[i+5]-z,f=Q[i+6],g=Q[i+7],r=Q[i+8]-z,U=b-x,V=e-y,H=f-x,K=g-y,det=U*K-V*H
+ if(Math.abs(det)<.001)continue
+ let nx=s*(V*r-l*K)/det,ny=s*(l*H-U*r)/det,len=Math.hypot(nx,ny,1)
+ let light=.44+1.6*Math.max(0,(-.46*nx-.79*ny+.41)/len)+.54*Math.max(0,(nx-.5*ny)/len)
+ let color=[0,1,2].map(j=>Math.min(255,255*Math.pow(light*(C[i+j]+C[i+3+j]+C[i+6+j])/3,1/2.2)+10*(1-1/len)))
+ let xmax=Math.min(w-1,Math.max(x,b,f)),ymax=Math.min(h-1,Math.max(y,e,g)),xmin=Math.max(0,Math.ceil(Math.min(x,b,f)))
+ for(let Y=Math.max(0,Math.ceil(Math.min(y,e,g)));Y<=ymax;Y++)for(let X=xmin;X<=xmax;X++){
+ let a=((X-x)*K-(Y-y)*H)/det,b1=((Y-y)*U-(X-x)*V)/det
+ if(a<-.00001||b1<-.00001||a+b1>1.00001)continue
+ let k=Y*w+X,Z=z+a*l+b1*r;if(depth[k]>=Z)continue
+ depth[k]=Z;D[k*4]=color[0];D[k*4+1]=color[1];D[k*4+2]=color[2]
+ }}
+ ctx.putImageData(img,0,0)
+ if(rig){let pts=bones.map((v,i)=>proj(...moves[i](...v)));ctx.strokeStyle='#ffcf80';ctx.fillStyle='#fff4c9';ctx.lineWidth=2;pts.forEach(([x,y],i)=>{if(i){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(...pts[par[i]].slice(0,2));ctx.stroke()}ctx.beginPath();ctx.arc(x,y,4,0,7);ctx.fill()})}
+}
+let last;c.onpointerdown=e=>{last=e;c.setPointerCapture(e.pointerId)};c.onpointerup=c.onpointercancel=()=>last=null
+c.onpointermove=e=>{if(last){az+=(e.clientX-last.clientX)*.5;el=Math.max(-89,Math.min(89,el+(e.clientY-last.clientY)*.4));last=e;draw()}}
+c.onwheel=e=>{e.preventDefault();zoom=Math.max(.5,Math.min(4,zoom*Math.exp(-e.deltaY*.001)));draw()}
+function pack(){deform();let json=new TextEncoder().encode(JSON.stringify(g)),sz=(json.length+3)&~3,out=new Uint8Array(28+sz+bytes.length-off)
+ new Uint32Array(out.buffer,0,5).set([0x46546c67,2,out.length,sz,0x4e4f534a]);out.fill(32,20,20+sz);out.set(json,20);out.set(bytes.slice(off-8),20+sz);return out}
+function save(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([pack()],{type:'model/gltf-binary'}));a.download='Ashwing-custom.glb';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+file.onchange=async()=>{let img=await createImageBitmap(file.files[0]),t=document.createElement('canvas');t.width=1000;t.height=500;let q=t.getContext('2d');q.fillStyle='white';q.fillRect(0,0,1000,500);q.drawImage(img,0,0,1000,1000)
+function ratio(x){let data=q.getImageData(x,0,500,500).data,l=500,r=0,u=500,b=0
+for(let i=0;i<250000;i++)if(data[i*4]<180&&data[i*4+3]>100){let X=i%500,Y=i/500|0;l=Math.min(l,X);r=Math.max(r,X);u=Math.min(u,Y);b=Math.max(b,Y)}
+return (r-l)/(b-u)}
+let a=ratio(0),b=ratio(500);if(!(a>.2&&b>.3)){note.textContent='Cannot isolate both silhouettes.';return}
+let controls=shape.querySelectorAll('input');controls[0].value=100*a/1.075;controls[1].value=100*(b*484-260)/357;controls[0].oninput();controls[1].oninput();note.textContent='Silhouettes fitted. Check span and tail against your sheet.'}
+</script>
