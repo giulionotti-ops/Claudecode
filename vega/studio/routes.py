@@ -21,7 +21,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 import agents
-from . import channel, install, pipeline, state, stats, tick, update, video_chat
+from . import channel, install, pipeline, stage, state, stats, tick, update, video_chat
 
 router = APIRouter(prefix="/api/studio")
 PUSH_KINDS = {"review", "approval", "important", "auto_schedule"}
@@ -431,12 +431,11 @@ def cloudflare_forget():
     return {"connected": cloudflare.connected()}
 
 
-# ---- cinematic studios: how to film (AI video plan, this computer's GPU, or RunPod)
+# ---- cinematic studios: how to film (the owner's AI video plan only)
 class RenderIn(BaseModel):
     mode: str
-    model: str | None = None
-    gpu: str | None = None
     provider: str | None = None
+    aspect: str | None = None
 
 
 @router.get("/render/options")
@@ -459,33 +458,10 @@ def render_put(aid: str, b: RenderIn):
     from . import render
     _channel_or_404(aid)
     try:
-        r = render.choose(aid, b.mode, b.model, b.gpu, b.provider)
+        r = render.choose(aid, b.mode, b.provider, b.aspect)
     except ValueError as e:
         raise HTTPException(400, str(e))
     return {"render": r, "text": render.describe(r)}
-
-
-@router.get("/runpod")
-def runpod_get():
-    from . import render
-    return {"connected": render.runpod_connected()}
-
-
-@router.post("/runpod")
-def runpod_save(body: TokenIn):
-    from . import render
-    try:
-        render.save_runpod_key(body.token)
-    except ValueError as e:
-        raise HTTPException(400, str(e))
-    return {"connected": True}
-
-
-@router.delete("/runpod")
-def runpod_forget():
-    from . import render
-    render.forget_runpod_key()
-    return {"connected": render.runpod_connected()}
 
 
 @router.post("/keys/{kind}/fetch")
@@ -592,14 +568,36 @@ class SeoIn(BaseModel):
     keywords: list[str] = []
     description: str = ""
     tags: list[str] = []
+    done: bool = False
+
+
+class SeoIdea(BaseModel):
+    idea: str
 
 
 @router.get("/channels/{aid}/ytseo")
-async def ytseo_get(aid: str):
+async def ytseo_get(aid: str, peek: bool = False):
     _channel_or_404(aid)
-    from . import youtube, ytseo
+    from . import youtube, ytseo, styles
+    if peek:
+        return {**(ytseo.get(aid) or {}), "done": bool((ytseo.get(aid) or {}).get("saved"))}
     s = await asyncio.to_thread(ytseo.ensure, aid)
-    return {**s, "connected": youtube.connected(aid)}
+    return {**s, "idea": styles.topic_of(aid), "connected": youtube.connected(aid)}
+
+
+@router.post("/channels/{aid}/ytseo/idea")
+async def ytseo_idea(aid: str, b: SeoIdea):
+    """Change the channel idea (brief) and write fresh suggestions from it."""
+    _channel_or_404(aid)
+    from . import youtube, ytseo, styles, channel
+    idea = b.idea.strip()
+    if not idea:
+        raise HTTPException(400, "Write the channel idea first.")
+    await asyncio.to_thread(styles.set_topic, aid, idea)
+    name = channel.paths(aid)["brief"].read_text().splitlines()[0].lstrip("# ").strip() or aid
+    s = await asyncio.to_thread(ytseo.suggest, name, styles.topic_of(aid))
+    s = ytseo.save(aid, s, saved=None)
+    return {**s, "idea": styles.topic_of(aid), "connected": youtube.connected(aid)}
 
 
 @router.post("/channels/{aid}/ytseo")
@@ -607,7 +605,7 @@ async def ytseo_save(aid: str, b: SeoIn, apply: bool = False):
     """Save the owner's edits; with apply=1 also write the keywords onto the connected channel."""
     _channel_or_404(aid)
     from . import youtube, ytseo
-    s = ytseo.save(aid, b.model_dump())
+    s = ytseo.save(aid, b.model_dump(exclude={"done"}), saved=dt.datetime.now().isoformat(timespec="minutes"))
     if apply:
         if not youtube.connected(aid):
             raise HTTPException(409, "Connect this agent's YouTube channel first.")
@@ -812,7 +810,16 @@ async def channels_create(b: ChannelIn):
 def channel_get(aid: str):
     _channel_or_404(aid)
     out = channel.summary(aid)
-    out["stats"] = channel.read_json(channel.paths(aid)["stats"], {}).get("totals")
+    sj = channel.read_json(channel.paths(aid)["stats"], {})
+    out["stats"] = sj.get("totals")
+    if out["stats"]:   # views and subs per platform, for the card's YouTube / Instagram lines
+        per: dict = {}
+        for r in sj.get("videos", []):
+            for plat, n in (r.get("platforms") or {}).items():
+                t = per.setdefault(plat, {"views": 0, "subs": 0})
+                t["views"] += n.get("views") or 0
+                t["subs"] += n.get("subs") or 0
+        out["stats"] = {**out["stats"], "platforms": per}
     out["busy"] = pipeline.busy(aid)
     costs = channel.paths(aid)["n"] / "costs.jsonl"
     total = 0.0
@@ -990,6 +997,96 @@ def video_get(aid: str, vid: str):
             "chat": video_chat.view(aid, vid)}
 
 
+VS = os.environ.get("VOICESTUDIO_URL", "http://127.0.0.1:3900")
+
+
+def _vs_voices() -> list[dict] | None:
+    """Voice Studio's saved voices (not the OpenAI-name aliases, they all sound the same). None = not running."""
+    import urllib.request
+    try:
+        with urllib.request.urlopen(VS + "/v1/audio/voices", timeout=3) as r:
+            vs = json.loads(r.read()).get("voices", [])
+    except Exception:
+        return None
+    return [{"id": v["id"], "name": v.get("name") or v["id"]} for v in vs if v.get("type") != "openai_alias" and v.get("id")]
+
+
+@router.get("/channels/{aid}/voices")
+def voices_list(aid: str):
+    """The Voice tab: the voice in use, ElevenLabs voices (if a key is connected) and Voice Studio voices."""
+    _channel_or_404(aid)
+    from . import eleven
+    st = channel.read_json(channel.paths(aid)["style"], {})
+    mode = st.get("voice") or ""
+    cur = {"mode": "elevenlabs" if mode == "elevenlabs" else "clone" if mode == "clone" else "none" if mode == "none"
+           else "voicestudio", "id": st.get("voice_id") or "", "name": st.get("voice_name") or ""}
+    el = {"connected": bool(eleven.key()), "voices": []}
+    if el["connected"]:
+        try:
+            el["voices"] = [{k: v[k] for k in ("id", "name", "desc", "preview", "lang", "kind", "use_case")} for v in eleven.voices()]
+        except ValueError as e:
+            el["error"] = str(e)
+    return {"current": cur, "elevenlabs": el, "voicestudio": {"up": (vv := _vs_voices()) is not None, "voices": vv or []},
+            "cloned": bool(st.get("voice_ref"))}
+
+
+@router.get("/voicestudio/sample/{vid}")
+def voicestudio_sample(vid: str):
+    """A short sample line in one Voice Studio voice (made once, then kept)."""
+    import urllib.request
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", vid):
+        raise HTTPException(400, "Bad voice.")
+    f = state.CONF / "voicestudio-samples" / f"{vid}.wav"
+    if not f.is_file():
+        body = json.dumps({"model": "tts-1", "voice": vid, "input": "Here is how your next video could sound.",
+                           "response_format": "wav"}).encode()
+        req = urllib.request.Request(VS + "/v1/audio/speech", data=body, headers={"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                data = r.read()
+        except Exception:
+            raise HTTPException(503, "Voice Studio is not running.")
+        if data[:4] != b"RIFF":
+            raise HTTPException(502, "Voice Studio sent no audio.")
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(data)
+    return FileResponse(f, media_type="audio/wav")
+
+
+@router.post("/channels/{aid}/voice")
+async def voice_set(aid: str, mode: str = Form(...), voice_id: str = Form(""), voice_name: str = Form(""),
+                    file: UploadFile | None = None):
+    """The owner picked a voice in the Voice tab: an ElevenLabs voice, a Voice Studio voice, or their own recording."""
+    _channel_or_404(aid)
+    p = channel.paths(aid)
+    st = channel.read_json(p["style"], {})
+    name = voice_name.strip()[:80]
+    if mode == "elevenlabs" or mode == "voicestudio":
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", voice_id):
+            raise HTTPException(400, "Pick a voice.")
+        st.update(voice=mode, voice_id=voice_id, voice_name=name, voice_pick="done")
+        what = f"the {'ElevenLabs' if mode == 'elevenlabs' else 'Voice Studio'} voice {name} (voice_id {voice_id})"
+    elif mode == "clone":
+        if file is None or not (file.content_type or "").startswith("audio/"):
+            raise HTTPException(400, "Please upload an audio file.")
+        data = await file.read(25_000_001)
+        if len(data) > 25_000_000:
+            raise HTTPException(400, "That file is over 25 MB. Send a shorter recording.")
+        ext = re.sub(r"[^a-z0-9]", "", Path(file.filename or "").suffix.lower())[:5] or "wav"
+        vd = p["n"] / "voice"
+        vd.mkdir(parents=True, exist_ok=True)
+        (vd / f"voice_ref.{ext}").write_bytes(data)
+        st.update(voice="clone", voice_ref=f"neesmo/voice/voice_ref.{ext}", voice_id="", voice_name="Your voice", voice_pick="done")
+        what = "their own cloned voice (Voice Studio, new recording in neesmo/voice/; make a fresh profile from it)"
+        name = "Your voice"
+    else:
+        raise HTTPException(400, "Unknown voice type.")
+    channel.write_json(p["style"], st)
+    channel.board_post(aid, "owner", f"@producer The owner picked {what}. Use it for every video from now on.")
+    channel.event(aid, "voice", f"Voice picked: {name}. Every next video uses it.")
+    return voices_list(aid)
+
+
 class VoicePickIn(BaseModel):
     voice_id: str
 
@@ -1064,6 +1161,7 @@ def video_posted(aid: str, vid: str, b: PostedIn):
 
 class ChannelSettingsIn(BaseModel):
     videos_per_day: int | None = None
+    cadence: dict | None = None
     post_times: list[str] | None = None
     timezone: str | None = None
     format: str | None = None
@@ -1082,6 +1180,19 @@ def channel_settings(aid: str, b: ChannelSettingsIn):
         ch["post_times"] = sorted({t for t in ch["post_times"] if re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", t)})[:6] or ["13:30"]
     if "videos_per_day" in ch:
         ch["videos_per_day"] = max(1, min(4, ch["videos_per_day"]))
+    if "cadence" in ch:
+        cd = ch["cadence"]
+        try:
+            per, n = cd["per"], int(cd["n"])
+            days = sorted({int(d) for d in cd.get("days") or []})
+        except (KeyError, TypeError, ValueError):
+            raise HTTPException(400, "Bad cadence.")
+        if per == "day" and 1 <= n <= 5:
+            ch["cadence"], ch["videos_per_day"] = {"per": "day", "n": n, "days": list(range(7))}, min(n, 4)
+        elif per == "week" and 1 <= n <= 6 and len(days) == n and all(0 <= d <= 6 for d in days):
+            ch["cadence"], ch["videos_per_day"] = {"per": "week", "n": n, "days": days}, 1
+        else:
+            raise HTTPException(400, "Pick 5 to 1 a day, or 6 to 1 a week with that many days.")
     if ch.get("timezone"):
         try:
             from zoneinfo import ZoneInfo
@@ -1126,8 +1237,9 @@ def channel_make(aid: str):
     _channel_or_404(aid)
     if not state.warmup_done(aid):
         raise HTTPException(409, "Finish the 10-day warm-up first.")
-    if not state.kickoff_done(aid):
-        raise HTTPException(409, "Tell Neesmo what the channel is about and pick a style first.")
+    block = stage.start_block(aid)   # GATE: story prompt + style + render method before any video
+    if block:
+        raise HTTPException(409, block)
     if pipeline.busy(aid):
         return {"ok": False, "msg": "Already making a video."}
     channel.event(aid, "start", "You asked for a new video")
@@ -1155,9 +1267,17 @@ def _kickoff_view(aid: str) -> dict:
     opts = [{**o, "preview": f"/api/studio/styles/preview/{o['id']}" if styles.preview_path(o["id"]) else None,
              "video": bool(styles.preview_path(o["id"]) and styles.preview_path(o["id"]).suffix == ".mp4"),
              "look": next((s["look"] for s in styles.catalog() if s["id"] == o["id"]), "")} for o in k.get("options") or []]
-    return {"done": state.kickoff_done(aid), "warmup_done": state.warmup_done(aid), "topic": styles.topic_of(aid), "status": status,
+    from . import render
+    restyle = bool(state.channel(aid).get("restyle"))
+    return {"done": state.kickoff_done(aid) and not restyle, "restyle": restyle, "style": _style_name(aid), "render_pending": render.pending(aid), "warmup_done": state.warmup_done(aid), "topic": styles.topic_of(aid), "status": status,
             "error": k.get("error"), "options": opts, "youtube": styles.is_youtube(aid), "long": k.get("long"), "short": k.get("short"),
             "own": _own_view()}
+
+
+def _style_name(aid: str) -> str:
+    from . import channel
+    st = channel.read_json(channel.paths(aid)["style"], {})
+    return st.get("style_name") or st.get("style_id") or ""
 
 
 def _own_view() -> list[dict]:
@@ -1191,7 +1311,7 @@ def _start_suggest(aid: str, others: bool, topic: str | None = None) -> bool:
 
 def _kickoff_open(aid: str) -> None:
     _channel_or_404(aid)
-    if state.kickoff_done(aid):
+    if state.kickoff_done(aid) and not state.channel(aid).get("restyle"):
         raise HTTPException(409, "Kickoff is already done.")
     if not state.warmup_done(aid):
         raise HTTPException(409, "Finish the 10-day warm-up first.")
@@ -1248,6 +1368,84 @@ def kickoff_own(aid: str, b: OwnPickIn):
         styles.pick_own(aid, b.style_id)
     except ValueError as e:
         raise HTTPException(400, str(e))
+    return _kickoff_view(aid)
+
+
+@router.post("/channels/{aid}/restyle")
+def restyle_start(aid: str):
+    """Change the video style later (Settings > Channel): the style picker opens again; videos keep the old look until a new one is picked."""
+    from . import styles
+    _channel_or_404(aid)
+    if not state.kickoff_done(aid):
+        raise HTTPException(409, "Pick the first style first.")
+    k = styles.read(aid)
+    if k.get("status") != "working":
+        styles.write(aid, status="idle", options=[], previous=[], error=None)
+    state.save_channel(aid, restyle=True)
+    return _kickoff_view(aid)
+
+
+_HIDDEN_STYLES = {"real-3d"}   # owner removed these from the app list
+GB_SLIDES = ["01-hd", "02", "03", "04-hd", "05", "06-hd", "07-hd", "08-hd", "09-hd"]   # same as the website
+
+
+def _style_group(s: dict) -> str:
+    sk = s.get("skill") or ""
+    if s.get("source") == "own":
+        return "own"
+    if s["id"] in _HIDDEN_STYLES:
+        return "hidden"
+    if sk == "neesmo-blender-kit":
+        return "blender"   # Golden Blender only
+    if sk.startswith("neesmo-blender"):
+        return "hidden"
+    if sk == "neesmo-higgsfield" or s["id"].startswith("hf-"):
+        return "cinematic"
+    return "free" if sk else "more"
+
+
+@router.get("/channels/{aid}/restyle/styles")
+def restyle_styles(aid: str):
+    """Every style, grouped like the website: Blender studios, Cinematic studios, Free studios, more looks, your own."""
+    from . import styles
+    _channel_or_404(aid)
+    out = [{"id": s["id"], "name": s["name"], "look": s.get("look", ""), "group": _style_group(s),
+            "preview": f"/api/studio/styles/preview/{s['id']}" if styles.preview_path(s["id"]) else None}
+           for s in styles.catalog() if _style_group(s) != "hidden"]
+    for o in out:
+        if o["group"] == "blender":
+            o["slides"] = [f"/static/styles/blender-gold/{n}.webp" for n in GB_SLIDES]
+    return {"current": channel.read_json(channel.paths(aid)["style"], {}).get("style_id"), "styles": out}
+
+
+class StyleIdIn(BaseModel):
+    style_id: str
+
+
+@router.post("/channels/{aid}/restyle/pick")
+def restyle_pick(aid: str, b: StyleIdIn):
+    from . import styles
+    _channel_or_404(aid)
+    if not state.channel(aid).get("restyle"):
+        raise HTTPException(409, "Tap Change video style first.")
+    s = next((x for x in styles.catalog() if x["id"] == b.style_id), None)
+    if not s:
+        raise HTTPException(400, "That style is not in the list.")
+    tone = channel.read_json(channel.paths(aid)["style"], {}).get("voice_tone") or "natural and restrained"
+    k, old = styles.read(aid), channel.read_json(channel.paths(aid)["n"] / "strategy.json", {})
+    styles.write(aid, status="ready", options=[{"id": s["id"], "name": s["name"], "why": "Picked by the owner.", "hook": "", "tone": tone}],
+                 youtube=styles.is_youtube(aid), long=k.get("long") or old.get("long"), short=k.get("short") or old.get("short"))
+    try:
+        styles.pick(aid, 0)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return _kickoff_view(aid)
+
+
+@router.delete("/channels/{aid}/restyle")
+def restyle_cancel(aid: str):
+    _channel_or_404(aid)
+    state.save_channel(aid, restyle=False)
     return _kickoff_view(aid)
 
 
@@ -1325,6 +1523,113 @@ async def channel_inspiration(aid: str, file: UploadFile):
     channel.event(aid, "inspiration", f"New inspiration: {name}")
     channel.board_post(aid, "owner", f"@marketer @producer new inspiration image: inspiration/{dest.name}")
     return {"ok": True}
+
+
+# ---------------------------------------------------------------- first video + references (owner's story idea and files)
+
+class FirstIn(BaseModel):
+    story: str
+
+
+def _refs_video(aid: str, vid: str | None) -> dict | None:
+    q = [v for v in channel.queue(aid) if v.get("status") != "rejected"]
+    return next((v for v in q if v["id"] == vid), None) if vid else (q[-1] if q else None)
+
+
+def _refs_locked(aid: str, vid: str | None = None) -> bool:
+    """References can change until the owner approves the draft render; after that they are read-only."""
+    v = _refs_video(aid, vid)
+    st = v and stage.read(channel.paths(aid)["videos"] / v["id"])
+    return bool(st and "draft" in (st.get("done") or []))
+
+
+def _refs_view(aid: str, vid: str | None = None) -> dict:
+    d = channel.paths(aid)["inspiration"]
+    files = [f for f in sorted(d.iterdir()) if f.is_file() and not f.name.startswith(".")] if d.is_dir() else []
+    return {"locked": _refs_locked(aid, vid), "files": [{"name": f.name, "size": f.stat().st_size,
+            "kind": "image" if f.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp", ".gif") else "video" if f.suffix.lower() in (".mp4", ".mov", ".webm") else "file",
+            "url": f"/api/studio/channels/{aid}/refs/file/{f.name}"} for f in files]}
+
+
+@router.get("/channels/{aid}/first-video")
+def first_video_get(aid: str):
+    _channel_or_404(aid)
+    from . import styles
+    t = styles.topic_of(aid)
+    return {"pending": state.first_video_pending(aid), "next": bool(channel.queue(aid)), "story": "" if t == "not set yet" else t, **_refs_view(aid)}
+
+
+@router.post("/channels/{aid}/first-video")
+def first_video_start(aid: str, b: FirstIn):
+    """The owner's "Make video" (any time nothing is in progress): save the story idea as the channel topic, open the gate, start the first video."""
+    from . import styles
+    _channel_or_404(aid)
+    if any(v.get("status") in channel.IN_FLIGHT for v in channel.queue(aid)):
+        raise HTTPException(409, "A video is still in progress.")
+    story = b.story.strip()
+    if not story:
+        raise HTTPException(400, "Write a few words about the story first.")
+    styles.set_topic(aid, story)
+    was = bool(state.channel(aid).get("owner_go"))
+    state.save_channel(aid, owner_go=True)
+    block = stage.start_block(aid)
+    if block:
+        state.save_channel(aid, owner_go=was)
+        raise HTTPException(409, block)
+    channel.event(aid, "start", "You started a new video", important=True)
+    channel.board_post(aid, "owner", f"@all New video go. Story idea: {styles.topic_of(aid)[:300]}. References are in inspiration/.")
+    tick.spawn("make", aid)
+    return {"ok": True}
+
+
+def _ref_name(raw: str) -> str:
+    return re.sub(r"[^\w.\-]", "_", Path(raw or "file").name)[-80:] or "file"
+
+
+@router.get("/channels/{aid}/refs")
+def refs_get(aid: str, video: str | None = None):
+    _channel_or_404(aid)
+    return _refs_view(aid, video)
+
+
+@router.post("/channels/{aid}/refs")
+async def refs_add(aid: str, file: UploadFile, video: str | None = None):
+    _channel_or_404(aid)
+    if _refs_locked(aid, video):
+        raise HTTPException(409, "The draft is approved, so references are locked.")
+    data = await file.read((100 << 20) + 1)
+    if len(data) > 100 << 20:
+        raise HTTPException(413, "Max 100 MB.")
+    name = f"{dt.datetime.now():%Y%m%d-%H%M%S}-{_ref_name(file.filename)}"
+    d = channel.paths(aid)["inspiration"]
+    d.mkdir(parents=True, exist_ok=True)
+    (d / name).write_bytes(data)
+    channel.event(aid, "inspiration", f"New reference: {name}")
+    channel.board_post(aid, "owner", f"@director @producer @marketer new reference from the owner: inspiration/{name}. Use it for the video.")
+    return _refs_view(aid, video)
+
+
+@router.delete("/channels/{aid}/refs/{name}")
+def refs_del(aid: str, name: str, video: str | None = None):
+    _channel_or_404(aid)
+    if _refs_locked(aid, video):
+        raise HTTPException(409, "The draft is approved, so references are locked.")
+    f = channel.paths(aid)["inspiration"] / _ref_name(name)
+    if not f.is_file() or f.name != name:
+        raise HTTPException(404, "no such file")
+    f.unlink()
+    channel.event(aid, "inspiration", f"Reference removed: {name}")
+    channel.board_post(aid, "owner", f"@director @producer reference removed by the owner, do not use it: inspiration/{name}.")
+    return _refs_view(aid, video)
+
+
+@router.get("/channels/{aid}/refs/file/{name}")
+def refs_file(aid: str, name: str):
+    _channel_or_404(aid)
+    f = channel.paths(aid)["inspiration"] / _ref_name(name)
+    if not f.is_file() or f.name != name:
+        raise HTTPException(404, "no such file")
+    return FileResponse(f)
 
 
 @router.get("/channels/{aid}/media")
@@ -1423,12 +1728,17 @@ def _review_sync(aid: str, v: dict) -> None:
     trial = state.in_trial(aid)
     media = [m for m in (v.get("video"), v.get("poster")) if m and Path(m).is_file()]
     title = f"{a['name']}: approve this video?" if v.get("status") == "ready_for_review" else f"{a['name']}: this video needs your eye"
+    if v.get("status") == "stage_review":   # one pipeline stage: plain words + the draft/blockout video to watch
+        media = [m for m in (v.get("stage_media") or []) if m and Path(m).is_file()]
+        title = f"{a['name']}: approve the {stage.LABEL.get(v.get('step'), 'step')}?"
     if v.get("status") == "stills_review":   # Golden Blender: stills before the full render
         media = [m for m in (v.get("stills"),) if m and Path(m).is_file()]
         title = f"{a['name']}: approve this draft?" if "/draft/" in str(v.get("stills")) else f"{a['name']}: approve these stills?"
     details = "\n".join(x for x in (v.get("summary"), f"Title: {v.get('title')}", v.get("description"),
                                     f"Pinned comment: {v['pinned']}" if v.get("pinned") else None,
                                     "Trial week: every video waits for your OK." if trial else None) if x)
+    import notes
+    notes.cancel_video(aid, v["id"])   # one open ask per video: older asks for it are stale
     asyncio.run_coroutine_threadsafe(_notify(
         title, v.get("title") or f"Video {v['id']}", kind="review", status="pending", agent=aid, agent_name=a["name"],
         details=details[:4000], studio={"agent": aid, "video": v["id"]},
