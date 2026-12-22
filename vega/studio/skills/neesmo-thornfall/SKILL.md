@@ -1,6 +1,6 @@
 ---
 name: neesmo-thornfall
-description: "Thornfall style: matte faceted low-poly 3D fantasy (flat-shaded facets, vertex colours, no textures). Two looks: soft studio light, and the cinematic river look (emerald forest, light shafts, mirror water). Comes with a ready cast (knight, Rowan plain and in spiked fur-and-iron armour, girl, boy) moving on the Quaternius animation libraries, plus a story-writing workflow. Includes picture-to-creature: give it one picture of a creature or character and it builds an accurate, rigged 3D model in matte faceted low-poly (flat-shaded facets, vertex colours, no textures), then animates it in short 3D story clips. CPU only, no Blender, no paid AI. Use for fantasy creatures, monsters, mascots, critters, dragons, knights and armour, moody forest tales and cute or quirky character stories."
+description: "Thornfall style: matte faceted low-poly 3D fantasy (flat-shaded facets, vertex colours, no textures). Two looks: soft studio light, and the cinematic river look (emerald forest, light shafts, mirror water). Comes with a character library (knight, Rowan plain and in spiked fur-and-iron armour, three orc warriors, girl, boy) moving on the Quaternius animation libraries, plus a story-writing workflow. Includes picture-to-creature: give it one picture of a creature or character and it builds an accurate, rigged 3D model in matte faceted low-poly (flat-shaded facets, vertex colours, no textures), then animates it in short 3D story clips. CPU only, no Blender, no paid AI. Use for fantasy creatures, monsters, mascots, critters, dragons, knights, orcs and armour, moody forest tales and cute or quirky character stories."
 ---
 
 # Thornfall
@@ -40,13 +40,30 @@ Setup: `python -m venv .venv && .venv/bin/pip install -r requirements.txt`. Linu
 | File | What |
 |---|---|
 | `forest.py` | the set and renderer: stream, trees, grass, shafts, mirror water, ripples, bloom. `python forest.py` = 3 stills, `full` = 6 s demo |
+| `characters.py` | **the character library: start here.** Draws any ready character with one call (see below) |
+| `orcs.py` | the three orc warriors (`cast/Orc-Warrior*.glb`), coloured, eyes at 2.05 m |
 | `knight.py` | the knight: plate, torn tabard, cape, sheathed sword, second helmet on his belt. `walk`, `stand`, or an authored `kneel`/`sit` |
 | `rowan.py`, `rowan_armor.py` | Rowan plain, or in spiked horned armour with fur and a slab greatsword (`dress(W, sword='hand')`; `glb` exports a rigged file). They render in the grey studio (`studio.py`) |
 | `kid.py`, `kid2.py`, `boy.py`, `kids.py` | girl 1.2 m and boy 1.25 m, hands that reach and hold; `kids.py` shows both |
 | `qchar.py` | loads a 65-joint body and retargets any Quaternius clip: `Character(path).retarget('Walk_Loop', t)` |
 | `writing/` | story workflow and checklist. Read `writing/SKILL.md` before writing any story |
 
-What it looks like: `examples/river_knight.webp`, `knight.webp`, `rowan_armor.webp`, `kids.webp`.
+### Character library
+`import characters as L`, then `L.put(name, action, t, [x, y, z], facing)`; it draws him and calls `done()` itself. `L.speed(name, action)` gives metres per second, so feet do not slide. `python characters.py` renders everyone.
+
+| Name | Who | Height | Actions |
+|---|---|---|---|
+| `knight` | plate, torn tabard, cape, second helmet | 1.9 m | stand, walk (kneel, sit in `knight.py`) |
+| `rowan` | plain body, a base to dress. Never show him undressed in a film | 2.24 m | stand, walk, run, any Quaternius clip |
+| `rowan_armor` | spiked horned armour with fur; `sword=True` = greatsword in hand | 2.3 m | stand, walk, run, any Quaternius clip |
+| `orc_warrior` | wolf-head belt, red shoulder cloth, long hair | 2.25 m | stand, walk, run, any Quaternius clip |
+| `orc_fur` | white fur collar, ponytail | 2.28 m | same |
+| `orc_spiked` | spiked shoulder, skull belt, short hair | 2.26 m | same |
+| `girl`, `boy` | village children, hands that reach (`rh=`, `lh=`) | 1.2, 1.25 m | stand |
+
+Clip examples: `Sword_Attack`, `Idle_Loop`; list them with `qchar.libs()[0].clips`. The orcs' hair, skirts and cloth follow the body, they have no swing of their own. They carry no weapon.
+
+What it looks like: `examples/cast.webp` (everyone), `orcs.webp`, `river_knight.webp`, `knight.webp`, `rowan_armor.webp`, `kids.webp`.
 
 How to make a film:
 1. Write it with `writing/SKILL.md`, check it with `writing/CHECKLIST.md`, then split it into shots of 2-8 s.
@@ -67,7 +84,7 @@ Lessons that cost us time:
 - The gold edge on Rowan's armour is light, not paint.
 
 Do not redesign the ready characters in place. Copy the file for a variation, and give a new story its own cast.
-Bodies and motion come from Quaternius (CC0, `QUATERNIUS-LICENSE.txt`, `ual/License.txt`).
+Bodies and motion come from Quaternius (CC0, `QUATERNIUS-LICENSE.txt`, `ual/License.txt`). The three orcs are Neesmo's own models, made with Meshy: put "Orc models made with Meshy (CC BY 4.0)" in the video description when they appear.
 
 ## Rules
 - Every style test is a 5 s little story with a beginning, middle and end (e.g. idle -> hears a noise and looks -> reaches for the sword -> ready stance), with the character moving the whole time.
