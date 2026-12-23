@@ -17,12 +17,12 @@ def swing_(a,b):
 def frame_(d,n):d=_u(d);n=_u(n-(n@d)*d);return np.stack([d,n,np.cross(d,n)],1)
 WING={'L':('spine_06','spine_12','spine_11',('spine_27','spine_26','spine_25'),('spine_30','spine_29','spine_28'),('spine_32','spine_31'),('spine_34','spine_33')),
       'R':('spine_05','spine_08','spine_07',('spine_17','spine_16','spine_15'),('spine_20','spine_19','spine_18'),('spine_22','spine_21'),('spine_24','spine_23'))}
-NECK=('neck_01','neck1','neck2','neck_04');TAIL=('tail_01','tail_02','tail1','tail2','tail_05','tail4','tail_07')
+NECK=tuple('neck_%02d'%i for i in range(1,11));TAIL=('tail_01','tail_02','tail1','tail2','tail_05','tail4','tail_07')          # a snake's neck: ten joints, then `head`
 class Dragon(C.Creature):
  stride=STRIDE;CYCLE=CYCLE
  def __init__(s,path=os.path.join(HERE,'cast','Dragon.glb'),height=5.):
   super().__init__(path,height);n=len(s.names);s.i={x:i for i,x in enumerate(s.names)};s.par=[max((j for j in s.above[i] if j!=i),key=lambda j:len(s.above[j]),default=-1) for i in range(n)]
-  s.order=sorted(range(n),key=lambda i:len(s.above[i]));s.p=s.pivot;s.U=s.v[:,1].max()/.75;s.sole={}     # U: metres per unit of the original file
+  s.order=sorted(range(n),key=lambda i:len(s.above[i]));s.p=s.pivot;s.U=s.v[:,1].max()/.75;s.sole={};c=s.c.reshape(-1,3,3).mean(1);m=c.max(1,keepdims=True);s.pale=c*np.where(m>.40,(.40+.40*(m-.40))/m,1.)     # U: metres per unit of the original file; pale: the white belly held back so it does not glow
  def _sole(s,k):
   """points under the paw, seen from the foot joint"""
   if k not in s.sole:
@@ -58,7 +58,9 @@ class Dragon(C.Creature):
    q=s.par[j]
    if j in wr:wing(wr[j]);continue
    if j in lg:legs(lg[j]);continue
-   a=at(q,j) if q>=0 else s.p[j]+arr(move,float);r=(G[q][0] if q>=0 else np.eye(3))@R.get(s.names[j],np.eye(3));put(j,r,a)
+   a=at(q,j) if q>=0 else s.p[j]+arr(move,float);r=(G[q][0] if q>=0 else np.eye(3))@R.get(s.names[j],np.eye(3))
+   if s.names[j]=='head' and 'look' in R:r=R['look']                        # the head keeps its own direction, whatever the neck does
+   put(j,r,a)
   M=np.zeros((len(G),3,4))
   for j,(r,t) in enumerate(G):M[j,:,:3]=r;M[j,:,3]=t
   # toes hang on the paw; front toes are children of the wrist in this rig
@@ -72,11 +74,16 @@ class Dragon(C.Creature):
  def show(s,M,loc=(0,0,0),f=(0,0,1.)):
   f=_u(arr([f[0],0,f[2]],float));v=s.corners(M);v=v[:,:1]*np.cross(Y,f)+v[:,1:2]*Y+v[:,2:]*f+arr(loc,float)
   q=v.reshape(-1,3,3);n=np.cross(q[:,1]-q[:,0],q[:,2]-q[:,0]);n/=np.linalg.norm(n,axis=1)[:,None]+1e-12
-  mesh(v,np.repeat(n,3,0),np.arange(len(v)).reshape(-1,3),np.repeat(s.c.reshape(-1,3,3).mean(1),3,0))
+  mesh(v,np.repeat(n,3,0),np.arange(len(v)).reshape(-1,3),np.repeat(s.pale,3,0))
  def rest(s):return {k:(s.p[s.i['%sFoot.%s'%tuple(k.split('.'))]].copy(),0.,0.) for k in ('rear.L','rear.R','front.L','front.R')}
- def _line(s,R,t,neck=(0,0),sway=3.,tail=5.,per=4.,lift=0.):
-  """neck and tail as one wave that runs outwards"""
-  for i,n in enumerate(NECK):R[n]=E(neck[0]/4+.8*sin(2*pi*(t/per-.08*i)),neck[1]/4+sway/4*sin(2*pi*(t/(per*1.7)-.06*i)))
+ def _line(s,R,t,neck=(0,0),snake=(3.5,3.5),tail=5.,per=4.,lift=0.,arch=0.,look=None):
+  """neck and tail as one wave that runs outwards, like a snake. neck: lean of the whole neck (nose down, to his left) in degrees;
+  snake: height of the wave per joint (up-down, side to side); arch: + = a deeper S; look: (x,y,z) where the head points, it stays steady while the neck winds"""
+  m=len(NECK)
+  for i,n in enumerate(NECK):
+   u=i/(m-1.);e=.45+.55*sin(pi*min(1,u*1.25+.1));w=2*pi*(t/per-.06*i)                 # the wave starts small at the shoulders
+   R[n]=E(neck[0]/m+snake[0]*e*sin(2*w+.6)*.55+arch/m*cos(pi*u)*2,neck[1]/m+snake[1]*e*sin(w))
+  if look is not None:R['look']=E(*look)
   for i,n in enumerate(TAIL):R[n]=E(lift/7+.7*sin(2*pi*(t/per-.1*i)),tail/3*sin(2*pi*(t/per-.11*i)))
   return R
  def _wingrest(s,R,a,b=0.):
@@ -84,7 +91,7 @@ class Dragon(C.Creature):
    r,el,w,f1,f2,_,_=WING[sd];R[r]=E(0,0,sg*a);R[w]=E(b);R[f1[0]]=E(0,0,-sg*a*.6)
   return R
  def stand(s,t):
-  b=sin(2*pi*t/3.6);R=s._line({},t,(2,0),14,7,5.2,2.5);R['spine_03']=E(-.6*b);R['chest']=E(.5*b);R['head']=E(1.5*sin(2*pi*t/4.4));s._wingrest(R,1.6*b+1.,.8*b);return s.solve(R,(0,-.035+.018*b,0),s.rest())
+  b=sin(2*pi*t/3.6);turn=16*sin(2*pi*t/8.6)+5*sin(2*pi*t/5.3+1);R=s._line({},t,(1.5*b,1.5*turn),(3.4,6.5),7,5.2,2.5,10,(2+2*sin(2*pi*t/6.1),1.25*turn-3*sin(2*pi*t/5.2),2.5*sin(2*pi*t/8.6+.7)));R['spine_03']=E(-.6*b);R['chest']=E(.5*b);s._wingrest(R,1.6*b+1.,.8*b);return s.solve(R,(0,-.035+.018*b,0),s.rest())
  def walk(s,c):
   U=s.U;F={}
   for k,ph in (('rear.L',0),('front.L',.25),('rear.R',.5),('front.R',.75)):
@@ -94,9 +101,8 @@ class Dragon(C.Creature):
    else:
     a=(u-DUTY)/(1-DUTY);z=-L+2*L*ez(a);y=(.052 if rear else .058)*U*sin(pi*a)**1.1+.01*U*(1-a)**2;shin=(27*(1-a)-7*a if rear else 24*(1-a)-4*a)+34*sin(pi*a);paw=14*(1-a)**2+44*sin(pi*a*.92)*(1-a*.55)
    F[k]=(p+arr([0,y,z+(.0 if rear else -.004*U)]),shin,paw)
-  w=2*pi*c;R=s._line({},c*CYCLE,(9,0),0,9,CYCLE*2,6)
-  for i,n in enumerate(NECK):R[n]=R[n]@E(1.1*sin(2*w-.5*i),-.9*sin(w+.8))
-  R['hips']=E(1.*sin(2*w+1.),2.2*sin(w+.5),1.8*sin(w-1.2));R['spine2']=E(0,-1.8*sin(w+.4),-1.2*sin(w-1.2));R['spine_03']=E(-.8*sin(2*w+1),-1.8*sin(w+.2),-.8*sin(w-1.));R['chest']=E(0,-1.*sin(w),.9*sin(w+.6));R['head']=E(-6-1.6*sin(2*w-2.2),1.2*sin(w+.8))
+  w=2*pi*c;R=s._line({},c*CYCLE,(16,0),(3.2,6.8),9,CYCLE,12,-6,(5+1.6*sin(2*w-2.2),2*sin(w+.8),1.5*sin(w-.6)))
+  R['hips']=E(1.*sin(2*w+1.),2.2*sin(w+.5),1.8*sin(w-1.2));R['spine2']=E(0,-1.8*sin(w+.4),-1.2*sin(w-1.2));R['spine_03']=E(-.8*sin(2*w+1),-1.8*sin(w+.2),-.8*sin(w-1.));R['chest']=E(0,-1.*sin(w),.9*sin(w+.6))
   s._wingrest(R,3+1.6*sin(2*w-.9),1.2*sin(2*w-1.6));return s.solve(R,(0,(-.0215+.0035*cos(2*w+.6))*U,-.004*U),F)
  def fly(s,t):
   """wing beat on the spot; the way through the air is up to the scene"""
@@ -107,8 +113,8 @@ class Dragon(C.Creature):
    th[0]*=.8;fold=up*26
    def d(el,back):b=radians(back);e=radians(el);return arr([sg*cos(b)*cos(e),cos(b)*sin(e),-sin(b)])
    e=radians(th[1]);n=arr([-sg*sin(e),cos(e),.10*(1 if up else -.6)]);W[sd]=(d(th[0]+up*12,14+fold*.7),d(th[1]-up*10,-12+fold*.4),d(th[2]-up*14,72+fold*.45),d(th[3]-up*20,22+fold),n)
-  bob=-a*.05*U+.0*U;R=s._line({},t,(0,0),5,6,3.4,16);R['hips']=E(12+2*a);R['spine_03']=E(-1.5*a);R['chest']=E(2*a);R['head']=E(-8+2*a)
-  for n,x in zip(NECK,(38,20,-8,-46)):R[n]=R[n]@E(x)
+  bob=-a*.05*U+.0*U;R=s._line({},t,(0,0),(2.4,4.2),6,2*FLAP,16,0,(6-2*a,3*sin(2*pi*t/5.),0));R['hips']=E(12+2*a);R['spine_03']=E(-1.5*a);R['chest']=E(2*a)
+  for n,x in zip(NECK,(15,15,13,10,5,-2,-8,-12,-14,-14)):R[n]=R[n]@E(x-1.2*a)       # stretched out in front, nodding against the beat
   F={}
   for k in s.rest():
    rear=k[0]=='r';h=s.p[s.i[('rearUpr.' if rear else 'frontUpr.')+k[-1]]];o=1 if k[-1]=='L' else -1;sw=2*sin(2*pi*(t/FLAP-.2+(.06*o)))
