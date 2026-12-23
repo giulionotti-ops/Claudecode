@@ -53,6 +53,7 @@ for j in range(50):
  x=r(-13,13);z=r(-19,-11);ring([x,0,z],[r(1,3),r(2,6),2],(.084,.19,.133),7,.27,j)
 ground=lambda x,z:max(-.126,land(x,z))      # what feet stand on: the bank, or the stream bed
 scene=stage()
+import light;light.land=land;light.dry=lambda x,z:(1.,arr([.60,.47,.33])) if abs(z)<.62 else (.35,arr([.50,.45,.30]))      # for effects.py: dusty path, grass
 box(0,-.013,-6,32,.026,26,(.1,.2,.3));water=stage(water=True)
 if __name__=='__main__':
  import knight as K

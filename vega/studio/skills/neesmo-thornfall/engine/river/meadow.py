@@ -31,6 +31,7 @@ def build(grass=(.27,.33,.13),flowers=((1,.80,.25),(.93,.90,.82),(.74,.34,.42)),
  for i in range(16):                                               # far hills
   x=-44+i*5.8;ring([x,r(-1.5,0),-38-6*(i%2)],[r(6,9),r(6,11),6],arr([.22,.34,.26])*r(.85,1.15),7,.35,i)
 build();stage()
+import light;light.land=ground;light.dry=lambda x,z:(.35,arr([.50,.45,.30]))      # for effects.py: grass holds the dust down
 if __name__=='__main__':
  import characters as L
  if len(sys.argv)>1:look(sys.argv[1])

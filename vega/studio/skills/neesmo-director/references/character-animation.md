@@ -78,3 +78,7 @@ Render the action small, then a contact sheet of one frame every 0.1 s through i
 - After push-off the heel kicks up behind, then the knee drives through. Arms pump opposite the legs.
 - If the legs will not straighten, the hips are too low or the stride too short. Measure the knee angle through the whole cycle; do not judge by eye only, armour hides it.
 - Check hands close up from three sides in every held pose. Orc warriors: the finger bones are misnamed. `Index` bones are the thumb, `Thumb` bones are the little finger.
+
+## The ground answers
+
+Every step, landing and hit shows where it touched, from the exact contact frame: splash and waves in water, dust and pebbles on dry ground, little on grass. Size follows the weight and speed of the hit. Drops fall back in an arc; dust spreads low, slows down and fades over 1-2 s. Thornfall: `effects.py`.

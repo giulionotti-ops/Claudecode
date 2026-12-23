@@ -244,11 +244,14 @@ def look(name='forest',**k):
   if 'sunMat' in p:p['sunMat'].write(M)
 look('forest')
 _set=[];_actor=[]
+land=dry=None      # the ground of the loaded set, for effects.py: land(x,z)=height, dry(x,z)=(how dusty, colour)
 def stage(water=False,add=False,backdrop=False):
  """bake everything drawn so far as the still set. water=True: as the water surface (y=0).
  backdrop=True: a studio floor that melts into the sky colours and only catches shadow"""
  b=bake();k=2 if water else 4 if backdrop else 0
+ global land,dry
  if not add:_set[:]=[x for x in _set if water and x[0]!=2]     # a new set also takes away the old water
+ if not(add or water):land=dry=None                             # and its ground; the set gives its own right after stage()
  _set.append((k,b));_set.sort(key=lambda x:x[0]);return b
 def done(matte=False):
  """hand everything drawn so far to the renderer. Metal gets the armour shine; matte=True for skin, cloth and props.

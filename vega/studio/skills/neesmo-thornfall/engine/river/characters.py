@@ -74,7 +74,7 @@ def _soup(v,n,c,loc,f):
  R=np.stack([np.cross(Y,f),Y,f],1);v=v@R.T+loc;mesh(v,n@R.T,np.arange(len(v)).reshape(-1,3),c)
 def _ground(x,z):
  """height of the ground in the set that is loaded"""
- for m in ('forest','meadow'):
+ for m in ('road','forest','meadow'):
   if m in sys.modules:return sys.modules[m].ground(x,z)
  return 0.
 ground=_ground
