@@ -32,10 +32,10 @@ _COMMON='''#version 330
 uniform float time,zoom,leaves,open,river,top,reach,mist,shafts,expo,vig,bar;uniform vec3 eye,right,up,front,sun,gold,amb,fill,mistcol,centre;uniform vec2 proj,res;uniform mat3 sunMat;
 #define PASS %d
 '''
-_VS='''uniform int moving;in vec3 p,n,c;out vec3 P,N,C;invariant gl_Position;
+_VS='''uniform int moving,actor;in vec3 p,n,c;out vec3 P,N,C;invariant gl_Position;
 void main(){
 vec3 q=p;
-if(moving==0&&c.g>1.08*c.r&&c.b<2.*c.g){ // only leaves and grass sway, never the blue cord
+if(actor==0&&moving==0&&c.g>1.08*c.r&&c.b<2.*c.g){ // only leaves and grass of the set sway, never a character in green
  float w=sin(p.x*1.6+p.z-time*3.)+.5*sin(p.z*4.+time*5.);
  q.x+=w*(p.y>2.? .065:.045)*clamp((c.b-.015)*15.,0.,1.);}
 #if PASS==1
@@ -256,7 +256,7 @@ def stage(water=False,add=False,backdrop=False):
 def done(matte=False):
  """hand everything drawn so far to the renderer. Metal gets the armour shine; matte=True for skin, cloth and props.
  Call it once per group, e.g. knight then done(), child then done(matte=True)"""
- _actor.append((0 if matte else 1,bake()))
+ _actor.append((5 if matte else 1,bake()))
 _soft=[]
 def soft(v,n,alpha,c,sheet=False):
  """see-through facets (dust, spray): v,n,c per corner, alpha 0-1 per corner. sheet=True: flat water, not a round puff. Drawn last, far to near"""
@@ -268,7 +268,8 @@ def fireflies(t):
   p=arr([6*sin(j*77+t*.098),1.52+1.49*sin(j*3.23+t*.49),3.7*cos(j*22.3)]);faces.append((p,p+X*.012,p+Y*.014,(4,1,0)))
 def _draw(p,L):
  for k,o in L:
-  if 'moving' in p:p['moving'].value=k
+  if 'moving' in p:p['moving'].value=k%5                       # 5 = matte actor: shaded like the set (0), never swayed
+  if 'actor' in p:p['actor'].value=int(k==5)
   o.render(p)
 def _full(p,fb):fb.use();_quad[p.glo].render()
 def shoot(t,eye,target,zoom=1.,rings=()):

@@ -27,7 +27,8 @@ Work in `engine/` (copy it to the job folder first). Read `engine/STUDIO.md` and
 The picture is only a reference. If it is someone else's artwork, make an inspired original (own name, own details), credit the artist in the notes and never ship their image.
 
 ## Animate (story clips)
-`python engine/river/clip.py <creature.glb> shot.json out.mp4` (`out.jpg 2` = one frame at 2 s: look at that first). Same light and Python setup as the river look below.
+**`python engine/river/make.py clip <creature.glb> shot.json out.mp4` does every step**: loose parts and feet check, preview sheet, render, file check, contact strip. Look at the sheet and the strip, it cannot judge them. It stops when a part floats free: fix that in `model.py` (a strap must run all the way round, a sword needs straps to the body), `--force` only for parts meant to fly.
+Single steps: `make.py check | sheet | compare | strip` (help at the top of the file). One frame only: `clip.py <creature.glb> shot.json out.jpg 2`. Same light and Python setup as the river look below.
 - `shot.json`: `{w,h,fps,seconds,widthM,bg:[top,bottom],set,look,height,keys:[{t,yaw,zoom,lift,pose:[[joint,deg,axis],..]}],loops:[[joint,amp,axis,period,phase],..]}`.
 - `set`: `studio` (default: a seamless backdrop in the `bg` colours) or `meadow`. `look`: `meadow`, `dusk`, `night`, `winter`. `height`: metres, default 1.8.
 - Keys ease with smoothstep; joints missing from a key go back to rest. `loops` add life on top (breathing on Chest, wobble on hats, ears, tails).
@@ -51,6 +52,7 @@ Setup: `python -m venv .venv && .venv/bin/pip install -r requirements.txt`. Linu
 | `meadow.py` | open field with trees and hills, no water: the set to copy for a new place |
 | `road.py` | dusty forest road, 3 m wide along X, no water: runs, rides, chases, dry landings |
 | `effects.py` | **splashes, waves, dust and pebbles** at every step, landing and hit (see below) |
+| `make.py` | **the steps around a clip, one command each**: `clip`, `check`, `sheet` (also for ready characters: `sheet knight out.jpg walk`), `compare`, `strip` |
 | `clip.py` | creatures from picture-to-creature: story clips, or in your own scene |
 | `forest.py` | the river set: stream, trees, grass. `python forest.py` = 3 stills, `full` = 6 s demo |
 | `characters.py` | **the character library: start here.** Draws any ready character with one call (see below) |
