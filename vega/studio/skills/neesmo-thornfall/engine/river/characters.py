@@ -19,6 +19,8 @@ CAST={                                   # name: (metres to the top, who)
  'man':(1.85,'man, plain body, no clothes: a base to dress'),
  'woman':(1.71,'woman, plain body: a base to dress'),
  'vera':(1.91,'Vera, tall woman, plain body: a base to dress'),
+ 'fat_man':(1.9,'big heavy man, round belly, thick arms and legs, plain body: a base to dress'),
+ 'fat_woman':(1.9,'big full-figured woman in heels, plain body: a base to dress'),
  'man_dressed':(1.85,'the man in tunic, belt, trousers and boots; no face or hair'),
  'woman_dressed':(1.71,'the woman, same clothes'),
  'vera_dressed':(1.91,'Vera, same clothes, red tunic'),
@@ -32,7 +34,7 @@ CAST={                                   # name: (metres to the top, who)
  'reed':(2.05,'frog wanderer: long legs, wrapped arms, skirt of leaves, glowing staff'),
  'dragon':(5.,'blue-grey dragon, 7.7 m long, wings'),
 }
-PEOPLE=('man','woman','vera','man_dressed','woman_dressed','vera_dressed','teen_girl','teen_boy')
+PEOPLE=('man','woman','vera','fat_man','fat_woman','man_dressed','woman_dressed','vera_dressed','teen_girl','teen_boy')
 KNIGHTS=('knight','red_knight')
 BEASTS=dict(morel=('creatures','Morel'),reed=('creatures','Reed'),dragon=('dragon','Dragon'))      # own bones and own moves
 _mod=lru_cache(None)(importlib.import_module)
@@ -127,15 +129,15 @@ def put(name,action,t,loc,f,sword=False,phase=0.,**k):
 def cast_picture(more=(),w=3400,h=1080):
  """everybody but the dragon (too big, see creatures_picture) in one row in the meadow. more = extra [name, draw(loc,f)] to stand beside the knight"""
  from meadow import ground
- row=['orc_spiked','orc_warrior','orc_fur','rowan_armor','knight','red_knight',*more,'reed','morel','teen_girl','teen_boy','rowan','vera','man','woman']
- gap=dict(orc_spiked=1.35,orc_warrior=1.35,orc_fur=1.3,rowan_armor=1.3,knight=1.05,red_knight=1.2,reed=1.05,morel=1.3,teen_girl=.72,teen_boy=.8,rowan=1.1,vera=.85,man=.9,woman=.8)
+ row=['orc_spiked','orc_warrior','orc_fur','rowan_armor','knight','red_knight',*more,'reed','morel','teen_girl','teen_boy','rowan','vera','man','woman','fat_man','fat_woman']
+ gap=dict(orc_spiked=1.35,orc_warrior=1.35,orc_fur=1.3,rowan_armor=1.3,knight=1.05,red_knight=1.2,reed=1.05,morel=1.3,teen_girl=.72,teen_boy=.8,rowan=1.1,vera=.85,man=.9,woman=.8,fat_man=1.35,fat_woman=1.)
  W=[gap[n] if isinstance(n,str) else 1.1 for n in row];x=-sum(W)/2
  size(w,h);look('meadow',reach=9.,shafts=0.,mist=.012)
  for n,g in zip(row,W):
   x+=g/2;p=[x,ground(x,0.),0.];f=unit(arr([-.05*x,0,1.]))
   put(n,'stand',1.,p,f) if isinstance(n,str) else n[1](arr(p),f)
   x+=g/2
- d=sum(W)/2+.25;return shoot(1.,[0,1.5,d*4.008*h/w*2.2],[0,1.13,0],2.2)
+ d=sum(W)/2+.25;return shoot(1.,[0,1.5,d*4.008*h/w*2.2],[0,1.13,0],2.2).crop((0,0,w,int(h*.91)))   # the row is wider than the meadow is deep: cut the edge of the set
 def creatures_picture(t=1.):
  from meadow import ground
  size(1800,1000);look('meadow',reach=9.,shafts=0.);f=unit(arr([-.75,0,1.]))
@@ -149,8 +151,8 @@ def people_picture(t=1.):
 def bases_picture(t=1.):
  from forest import ground
  F=unit(arr([.12,0,1.]))
- for name,x,z in (('rowan',-1.45,.7),('man',-.4,.8),('vera',.55,.8),('woman',1.4,.9)):put(name,'stand',t,[x,ground(x,z),z],F)
- fireflies(t);done(matte=True);return shoot(t,[.0,1.5,6.9],[-.05,1.05,.8],1.15)
+ for name,x,z in (('rowan',-2.3,.6),('man',-1.3,.8),('fat_man',-.15,.6),('fat_woman',.95,.7),('vera',1.75,.8),('woman',2.5,.9)):put(name,'stand',t,[x,ground(x,z),z],F)
+ fireflies(t);done(matte=True);return shoot(t,[.0,1.5,9.4],[.05,1.05,.8],1.35)
 def people_walk(t=1.):
  from forest import ground
  f=unit(arr([-1,0,.55]))
