@@ -48,10 +48,10 @@ def soup():
 class Batch:
  """triangles on the graphics side; every render pass reads the same buffer"""
  def __init__(s,data):s.buf=ctx.buffer(data.tobytes());s.vertices=len(data);s.va={}
- def render(s,p):
+ def array(s,p):
   if p.glo not in s.va:
    u=[(n,'3f') if n in p else (None,'12x') for n in 'pnc'];s.va[p.glo]=ctx.vertex_array(p,[(s.buf,' '.join(f for _,f in u),*[n for n,_ in u if n])])
-  s.va[p.glo].render(vertices=s.vertices)
+ def render(s,p):s.array(p);s.va[p.glo].render(vertices=s.vertices)
  def release(s):
   for v in s.va.values():v.release()
   s.buf.release()

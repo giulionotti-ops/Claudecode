@@ -135,8 +135,9 @@ for(int i=0;i<12;i++){float r=sqrt((float(i)+.5)/12.)*.011*sc,a=a0+2.39996*float
  float z=textureLod(depthRaw,q.xy+r*vec2(cos(a),sin(a)),0.).r;if(z<q.z-.0004){bd+=z;bn+=1.;}}
 if(bn<.5)return texture(depthTex,q-vec3(0,0,.00013));
 float w=clamp((q.z-bd/bn)*.375,.0007,.011)*sc,s=0.;
-for(int i=0;i<24;i++){float r=sqrt((float(i)+.5)/24.)*w,a=a0+2.39996*float(i);
- s+=texture(depthTex,vec3(q.xy+r*vec2(cos(a),sin(a)),q.z-.00013-r*.10));}
+for(int i=23;i>=0;i--){float r=sqrt((float(i)+.5)/24.)*w,a=a0+2.39996*float(i);
+ s+=texture(depthTex,vec3(q.xy+r*vec2(cos(a),sin(a)),q.z-.00013-r*.10));
+ if(i==15&&(s<.001||s>8.999))return s/9.;} // the outer ring all dark or all lit: so is the rest
 return s/24.;
 #endif
 }
@@ -260,7 +261,7 @@ add*=exp(-mist*max(0.,d-3.));
 col=mix(col,mistcol,1.-exp(-mist*max(0.,d-3.)));
 #if PASS==2
 if(shafts>0.){float far=min(d,10.),j0=.5+.84*(fract(dot(gl_FragCoord.xy,vec2(.75487766,.56984029)))-.5);
- for(int j=0;j<40;j++)fog+=canopy(eye+ray*(far*(float(j)+j0)/40.));fog*=far*.002555*shafts;}
+ for(int j=0;j<14;j++)fog+=canopy(eye+ray*(far*(float(j)+j0)/14.));fog*=far*.0073*shafts;} // a small rippled picture: 14 steps do
 #endif
 col+=gold*fog;
 if(C.r>2.)col=C.g>.6?vec3(1.7,1.5,.83):vec3(1.6,.58,.055);
@@ -280,12 +281,28 @@ if(moving==3&&K<2){col=min(col,vec3(1.1));alpha=pow(clamp(alpha,0.,1.),1.4);} //
 color=vec4(dot(col,vec3(1))<1e4?clamp(col,0.,60.):vec3(0),clamp(alpha,0.,1.)); // one broken pixel would spread through the bloom
 }'''
 _QUAD='#version 330\nin vec2 a;void main(){gl_Position=vec4(a,0,1);}'
+class Tiles(Batch):
+ """a big still set, sorted into 2 m tiles so each pass skips what it cannot see. Leaves and grass come last: they sway, their shadows are drawn every frame"""
+ def __init__(s,d):
+  q=d.reshape(-1,3,9);v=q[:,:,:3].astype(float);c=q[:,0,6:9].astype(float);k=np.floor(c/8);c-=k*8;sway=np.where(k[:,0]+k[:,2]>0,k[:,1]>15,(c[:,1]>1.07*c[:,0])&(c[:,2]<2.01*c[:,1]))
+  m=np.floor(v.mean(1)/2.).astype(int);key=np.c_[m[:,1],m[:,2],m[:,0],sway];o=np.lexsort(key.T);key=key[o];v=v[o]
+  a=np.r_[0,np.flatnonzero((key[1:]!=key[:-1]).any(1))+1];s.a=a;s.n=np.diff(np.r_[a,len(o)]);s.sway=key[a,3]>0
+  lo=np.minimum.reduceat(v.min(1),a)-.15;hi=np.maximum.reduceat(v.max(1),a)+.15;s.box=np.stack([np.where([i&1,i&2,i&4],hi,lo) for i in range(8)],1);super().__init__(q[o].reshape(-1,9))
+ def render(s,p,see=None,only=None):
+  s.array(p)
+  k=np.ones(len(s.a),bool) if see is None else see(s.box)
+  if only is not None:k&=s.sway==only
+  i=np.flatnonzero(k)
+  if not len(i):return
+  g=np.split(i,np.flatnonzero(np.diff(i)>1)+1)                                              # neighbours in one go
+  for x in g:s.va[p.glo].render(vertices=int(s.n[x].sum())*3,first=int(s.a[x[0]])*3)
 def _prog(k,fs):
  p=ctx.program(vertex_shader=_COMMON%k+_VS,fragment_shader=fs);return p
-_pS=_prog(1,'#version 330\nvoid main(){}');_pZ=_prog(3,'#version 330\nvoid main(){}');_pM=_prog(0,_COMMON%0+_FS);_pR=_prog(2,_COMMON%2+_FS)
+_pS=_prog(1,'#version 330\nvoid main(){}');_pZ=_prog(3,'#version 330\nvoid main(){}');_pM=_prog(0,_COMMON%0+_FS);_pR=_prog(2,_COMMON%2+_FS);_pV=_prog(2,'#version 330\nvoid main(){}')
 _pL,_pB,_pK,_pD,_pU,_pE=[ctx.program(vertex_shader=_QUAD,fragment_shader=f) for f in (_LOW,_BLUR,_SKY,_DOWN,_UP,_END)]
-_qb=ctx.buffer(arr([-1,-1,3,-1,-1,3],'f4').tobytes());_quad={p.glo:ctx.vertex_array(p,[(_qb,'2f','a')]) for p in (_pL,_pB,_pK,_pD,_pU,_pE)}
-_ALL=(_pS,_pZ,_pM,_pR,_pL,_pB,_pK,_pD,_pU,_pE)
+_pC=ctx.program(vertex_shader=_QUAD,fragment_shader='#version 330\nuniform sampler2D src;void main(){gl_FragDepth=texelFetch(src,ivec2(gl_FragCoord.xy),0).r;}')
+_qb=ctx.buffer(arr([-1,-1,3,-1,-1,3],'f4').tobytes());_quad={p.glo:ctx.vertex_array(p,[(_qb,'2f','a')]) for p in (_pL,_pB,_pK,_pD,_pU,_pE,_pC)}
+_ALL=(_pS,_pZ,_pM,_pR,_pV,_pL,_pB,_pK,_pD,_pU,_pE,_pC)
 def setu(name,v,progs=_ALL):
  for p in progs:
   if name in p:p[name].value=v
@@ -296,12 +313,14 @@ def _noise():
  t=ctx.texture((512,512),4,np.uint8(np.clip(128+43*np.stack([g,octave((.8,14)),octave(4),octave(22)],-1),0,255)).tobytes());t.build_mipmaps();return t
 _grain=_noise()
 _sun=ctx.depth_texture((1024,1024));_sun.repeat_x=_sun.repeat_y=False;_sunfb=ctx.framebuffer(depth_attachment=_sun)
+_still=ctx.depth_texture((1024,1024));_still.compare_func='';_stillfb=ctx.framebuffer(depth_attachment=_still);_stillkey=None      # shadows of what never moves, kept between frames
 _raw=ctx.sampler(compare_func='',texture=_sun);_raw.repeat_x=_raw.repeat_y=False
 _mir=ctx.texture((448,252),3);_mir.repeat_x=_mir.repeat_y=False;_mirfb=ctx.framebuffer([_mir],ctx.depth_renderbuffer(_mir.size))
 for _n,_i in (('depthTex',0),('low',1),('grainMap',2),('mirrorMap',3),('depthRaw',4),('zMap',5),('src',6),('glowMap',7)):setu(_n,_i)
-_B={}
+_B={};DRAFT=os.environ.get('TF_DRAFT','0') not in('','0')
 def size(w=1440,h=600):
  """picture size in pixels, even numbers. zoom keeps its meaning for the height of the picture"""
+ if DRAFT:w,h=[max(2,int(x)//4*2) for x in (w,h)]
  for k in _B.values():
   for x in k if isinstance(k,list) else [k]:
    if hasattr(x,'release'):x.release()
@@ -324,6 +343,7 @@ def look(name='forest',**k):
   if n not in('sky',):setu(n,tuple(map(float,v)) if isinstance(v,(tuple,list,np.ndarray)) else float(v))
  setu('sky0',tuple(L['sky'][0]));setu('sky1',tuple(L['sky'][1]))
  s=unit(arr(L['sun'],float));x=unit(np.cross([0,1,0],s));M=arr([x/L['reach'],np.cross(s,x)/L['reach'],-s/40]).T.astype('f').tobytes()
+ global _sunkey;_sunkey=M
  for p in _ALL:
   if 'sunMat' in p:p['sunMat'].write(M)
 look('forest')
@@ -358,7 +378,7 @@ land=dry=None      # the ground of the loaded set, for effects.py: land(x,z)=hei
 def stage(water=False,add=False,backdrop=False):
  """bake everything drawn so far as the still set. water=True: as the water surface (y=0).
  backdrop=True: a studio floor that melts into the sky colours and only catches shadow"""
- b=bake();k=2 if water else 4 if backdrop else 0
+ d=soup();b=Tiles(d) if len(d)>30000 else Batch(d);k=2 if water else 4 if backdrop else 0
  global land,dry
  if not add:_set[:]=[x for x in _set if water and x[0]!=2]     # a new set also takes away the old water
  if not(add or water):_lamps[:]=[(2,*x[1:]) if x[0]==1 else x for x in _lamps if x[0]!=2]
@@ -378,11 +398,26 @@ def _veil(v):
 def fireflies(t):
  for j in range(220):
   p=arr([6*sin(j*77+t*.098),1.52+1.49*sin(j*3.23+t*.49),3.7*cos(j*22.3)]);faces.append((p,p+X*.012,p+Y*.014,(4,1,0)))
-def _draw(p,L):
+def _draw(p,L,see=None,only=None):
  for k,o in L:
   if 'moving' in p:p['moving'].value=k%5                       # 5 = matte actor: shaded like the set (0), never swayed
   if 'actor' in p:p['actor'].value=int(k==5)
-  o.render(p)
+  o.render(p,see,only) if isinstance(o,Tiles) else o.render(p)
+def _view(eye,r,u,f,zoom,mirror=False):
+ """which boxes can be in the picture"""
+ px,py=[float(x)*zoom for x in _pM['proj'].value]
+ def see(b):
+  v=(b*[1,-1,1]+[0,.01,0] if mirror else b)-eye;d=v@f;x=v@r*px;y=v@u*py;k=~((d<0).all(1)|(x>d).all(1)|(x<-d).all(1)|(y>d).all(1)|(y<-d).all(1));return k&(b[:,:,1].max(1)>.016) if mirror else k
+ return see
+def _shadows(solid):
+ global _stillkey
+ big=[x for x in solid if isinstance(x[1],Tiles)]
+ if big:
+  k=(tuple(id(x[1]) for x in big),_sunkey,LOOK['top'],LOOK['centre'])
+  if k!=_stillkey:_stillfb.use();_stillfb.clear(depth=1.);_draw(_pS,big,only=False);_stillkey=k
+  _sunfb.use();ctx.depth_func='1';_still.use(6);_quad[_pC.glo].render();ctx.depth_func='<';_draw(_pS,big,only=True)
+ else:_sunfb.use();_sunfb.clear(depth=1.)
+ _draw(_pS,[x for x in solid if not isinstance(x[1],Tiles)])
 def _full(p,fb):fb.use();_quad[p.glo].render()
 def shoot(t,eye,target,zoom=1.,rings=()):
  """rings: boot contacts (x,z,time,strength) already in the past; the last 12 are shown as ripples. Strength above 1 = tall wide waves and foam"""
@@ -399,11 +434,11 @@ def shoot(t,eye,target,zoom=1.,rings=()):
  fog=None
  if _soft:q=np.concatenate(_soft);_soft.clear();m=(q[:,0:3]+q[:,9:12]+q[:,18:21])/3-eye;fog=Batch(q[np.argsort(-(m@f))].reshape(-1,9))
  _grain.use(2);ctx.enable_only(moderngl.DEPTH_TEST);ctx.depth_func='<'
- _sunfb.use();_sunfb.clear(depth=1.);_draw(_pS,solid)
- _B['zfb'].use();_B['zfb'].clear(depth=1.);_draw(_pZ,solid)
+ _shadows(solid);see=_view(eye,r,u,f,zoom)
+ _B['zfb'].use();_B['zfb'].clear(depth=1.);_draw(_pZ,solid,see)
  _sun.use(0);_raw.use(4)
  if wet:                                                     # the mirror picture in the water
-  _mirfb.use();_mirfb.clear(*LOOK['sky'][1]);ctx.enable_direct(0x3000);setu('res',tuple(map(float,_mir.size)),(_pR,));_draw(_pR,solid)
+  _mirfb.use();_mirfb.clear(*LOOK['sky'][1]);ctx.enable_direct(0x3000);setu('res',tuple(map(float,_mir.size)),(_pR,));low=_view(eye,r,u,f,zoom,True);_draw(_pV,solid,low);ctx.depth_func='<=';_draw(_pR,solid,low);ctx.depth_func='<'
   if fog:_veil(lambda:_draw(_pR,[(3,fog)]))
   ctx.disable_direct(0x3000)
  ctx.disable(moderngl.DEPTH_TEST);ctx.clear_samplers(5,6);_B['z'].use(5);_full(_pL,_B['afb'])
@@ -411,7 +446,7 @@ def shoot(t,eye,target,zoom=1.,rings=()):
  ctx.enable(moderngl.DEPTH_TEST)
  if wet:_B['zfb'].use();_draw(_pZ,wet)
  ctx.disable(moderngl.DEPTH_TEST);_full(_pK,_B['fb']);ctx.enable(moderngl.DEPTH_TEST)
- ctx.depth_func='<=';_mir.use(3);_B['fb'].use();_draw(_pM,solid+wet)      # every pixel is painted once: depth is already known
+ ctx.depth_func='<=';_mir.use(3);_B['fb'].use();_draw(_pM,solid+wet,see)      # every pixel is painted once: depth is already known
  if fog:_veil(lambda:_draw(_pM,[(3,fog)]));fog.release()
  ctx.depth_func='<'
  for _,a in _actor:a.release()
@@ -423,23 +458,34 @@ def shoot(t,eye,target,zoom=1.,rings=()):
  ctx.disable(moderngl.BLEND);_B['c'].use(6);G[0].use(7);_full(_pE,_B['ofb'])
  return Image.frombytes('RGB',(w,h),_B['ofb'].read(components=3)).transpose(Image.Transpose.FLIP_TOP_BOTTOM)
 def film(frame,seconds,out='frames',fps=FPS,start=0.,jobs=None):
- """render frame(t) for a whole shot into out/f000.jpg ... The script starts itself a few times, every copy takes its share of the frames"""
- n=int(round(seconds*fps));part=os.environ.get('TF_PART');os.makedirs(out,exist_ok=True)
- def go(i):frame(start+i/fps).save(f'{out}/f{i:03d}.jpg',quality=96)
- if part:
-  a,b=map(int,part.split('/'))
-  for i in range(a,n,b):go(i)
-  sys.exit()
+ """render frame(t) for a whole shot into out/f000.jpg ... The script starts itself a few times, all copies share the frames.
+ TF_DRAFT=1 python script.py = quick look: half size, every second picture, same length"""
+ n=int(round(seconds*fps));part=os.environ.get('TF_PART');step=2 if DRAFT else 1;os.makedirs(out,exist_ok=True)
+ def go(i):
+  q=frame(start+i/fps)
+  for k in range(i,min(i+step,n)):q.save(f'{out}/f{k:03d}.jpg',quality=96)      # a draft shows every picture twice: same length, half the work
+ def work():
+  for i in range(0,n,step):                                       # each copy takes the next free frame, a slow one holds nobody up
+   try:os.close(os.open(f'{out}/{i:03d}.taken',os.O_CREAT|os.O_EXCL))
+   except FileExistsError:continue
+   go(i)
+ if part:work();sys.exit()
  cpu=os.cpu_count() or 2
  try:free=int([l for l in open('/proc/meminfo') if l.startswith('MemAvailable')][0].split()[1])/1e6
  except Exception:free=4.
- jobs=jobs or max(1,min(cpu-1,int(free/.9)))                  # a copy needs up to 0.9 GB
- if jobs==1 or n<12:
-  for i in range(n):go(i)
+ jobs=jobs or max(1,min(cpu,1+int(free/.7)))                      # a copy needs about 0.5 GB
+ if jobs==1 or n<12*step:
+  for i in range(0,n,step):go(i)
   return
  for f in os.listdir(out):
-  if f[:1]=='f' and f.endswith('.jpg'):os.remove(os.path.join(out,f))
- s=_time.time();P=[subprocess.Popen([sys.executable]+sys.argv,env=dict(os.environ,TF_PART=f'{i}/{jobs}',LP_NUM_THREADS=str(max(1,round(cpu/jobs))))) for i in range(jobs)]
- bad=[p.wait() for p in P];miss=[i for i in range(n) if not os.path.exists(f'{out}/f{i:03d}.jpg')]
+  if f[:1]=='f' and f.endswith('.jpg') or f.endswith('.taken'):os.remove(os.path.join(out,f))
+ s=_time.time();P=[subprocess.Popen([sys.executable]+sys.argv,env=dict(os.environ,TF_PART=f'{i}/{jobs}',LP_NUM_THREADS=str(max(1,round(cpu/jobs)))),preexec_fn=lambda:os.nice(10)) for i in range(1,jobs)]
+ try:work();bad=[p.wait() for p in P]                             # this one is ready already: it starts while the others still load
+ finally:
+  for p in P:
+   if p.poll() is None:p.kill();p.wait()
+  for f in os.listdir(out):
+   if f.endswith('.taken'):os.remove(os.path.join(out,f))
+ miss=[i for i in range(n) if not os.path.exists(f'{out}/f{i:03d}.jpg')]
  if any(bad) or miss:raise RuntimeError(f'film: {len(miss)} frames missing, exit codes {bad}')
  print('%d frames in %.0f s, %.2f s per frame, %d jobs'%(n,_time.time()-s,(_time.time()-s)/n,jobs),flush=True)

@@ -42,7 +42,7 @@ Folder `engine/river/`, copy it to the job folder first. CPU only (Mesa llvmpipe
 - `look('night')` picks the light: `forest`, `meadow`, `dusk`, `night`, `winter`, `cave`, `studio`; change single values with `look('dusk', mist=.02)`.
 - New place: copy `meadow.py` or `ruins.py`, build the ground and props, `stage()`, then `look(...)`. Water at y=0: draw its surface, `stage(water=True)`.
 - `size(w, h)` sets the picture size, e.g. `size(1080, 1920)` for 9:16.
-- `film(frame, seconds, 'frames')` renders a shot on all cores at once. Always use it for a shot, never your own loop over the frames. Keep it at the end of the script, under `if __name__=='__main__':`.
+- `film(frame, seconds, 'frames')` renders a shot on all cores at once. Always use it for a shot, never your own loop over the frames. Keep it at the end of the script, under `if __name__=='__main__':`. Check motion first with `TF_DRAFT=1 python shot.py`: half size, every second picture, same length. Delete the draft frames, then render without it.
 - **Surfaces**: `pbr(colour, rough, metal)` wherever a colour goes: steel `.35,1`, polished wood `.4`, cloth `.95`. Leaves and grass: `sway=True`. Plain colours stay matte as before.
 - **Things that shine**: `glow(colour, strength)` for the thing itself, plus `lamp(pos, colour, strength, flicker=)` for the light it throws. `stay=True` = part of the set, without it = this frame only (a staff, a torch in a hand). The 8 most important lamps count per frame; they throw no shadow, only the sun does.
 - **Weather and grade** are values of the look: `wet=.8` (rain, puddles), `snow=.8` (snow lies on everything that faces up), `bump` (surface relief), `bloom`, `contrast`, `sat`, `temp`, `shadows`, `lights`. Small steps: contrast 1.05, not 1.3.
