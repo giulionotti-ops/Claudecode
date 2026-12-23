@@ -49,6 +49,8 @@ Setup: `python -m venv .venv && .venv/bin/pip install -r requirements.txt`. Linu
 |---|---|
 | `light.py` | **the renderer**: `look`, `size`, `stage`, `done`, `shoot`, `film` |
 | `meadow.py` | open field with trees and hills, no water: the set to copy for a new place |
+| `road.py` | dusty forest road, 3 m wide along X, no water: runs, rides, chases, dry landings |
+| `effects.py` | **splashes, waves, dust and pebbles** at every step, landing and hit (see below) |
 | `clip.py` | creatures from picture-to-creature: story clips, or in your own scene |
 | `forest.py` | the river set: stream, trees, grass. `python forest.py` = 3 stills, `full` = 6 s demo |
 | `characters.py` | **the character library: start here.** Draws any ready character with one call (see below) |
@@ -81,6 +83,13 @@ Setup: `python -m venv .venv && .venv/bin/pip install -r requirements.txt`. Linu
 Clip examples: `Sword_Attack`, `Idle_Loop`; list them with `qchar.libs()[0].clips`. The orcs' hair, skirts and cloth follow the body, they have no swing of their own. They carry no weapon. The people have no face or hair: add your own for a main character. When a knee comes up high (sprint, low lunge) it pushes past the tunic; the trousers are under it.
 
 What it looks like: `examples/cast.webp` (everybody in one row), `people.webp`, `bases.webp`, `orcs.webp`, `river_knight.webp`, `knight.webp`, `rowan_armor.webp`, `kids.webp`.
+
+**Splashes and dust are always on.** Whatever touches the ground answers: water splashes and makes waves, dry ground gives dust and pebbles, grass a little dust. The effects find out by themselves what is under the foot.
+- Character: `L.put(n,'run',t,where(t),f); R=E.steps(n,'run',t,where(0),f,where=where)`, then `shoot(t,eye,target,zoom,R)`. Works for walk, run and leap, strength follows the speed. `dust=1.6` for a very dry road.
+- Anything else that hits (sword, rock, body): `R+=E.hit(t, t0, [x,y,z], strength, f)`, t0 = moment of contact, strength 0.3 step, 1 heavy, 2.4 orc landing.
+- Always give the returned rings to `shoot`, or the water has a splash but no waves.
+- Film dust from the front or side, 4-7 m away. From the far side, grass hides it.
+- New set: after `stage()` set `light.land=ground` and `light.dry=lambda x,z:(how dusty 0-2, colour)`, see the end of `meadow.py`.
 
 How to make a film:
 1. Write it with `writing/SKILL.md`, check it with `writing/CHECKLIST.md`, then split it into shots of 2-8 s.
