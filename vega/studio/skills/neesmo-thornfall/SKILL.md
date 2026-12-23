@@ -130,6 +130,8 @@ How to make a film:
 - A human always starts from the adult `man` or `woman`, resized to the wanted height, unless the user asks for another model.
 - If the user brings armour or clothes, keep their look and only fit them to that body.
 - **Every character, human or creature, gets the detail level of the orcs. Always.** Small facets, each in its own painted tone, light worn edges, dark grooves, overlapping plates or scales, layered straps and clothes, folds, rivets, stitches, stains. No big smooth plates in one flat colour, no plastic shine. Put a close-up next to an orc close-up before you call it done. Nothing floats free.
+- **Never make a character too dark.** Metal, cloth and skin sit in readable mid to light tones; dark belongs only in grooves, gaps and shadows. Rust and dirt are a trace unless the user asks for more. Check him against the darkest background he will stand on, from the shadow side too.
+- **Upright by default.** The library walk and idle clips lean the chest 15-20 degrees forward; under armour that reads as a hunch. Look from the side and turn the spine back.
 - Necks, tails and other long parts get a chain of joints (8 or more), never one stiff bone.
 
 Lessons that cost us time:
