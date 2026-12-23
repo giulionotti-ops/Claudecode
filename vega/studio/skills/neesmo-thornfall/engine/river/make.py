@@ -56,7 +56,7 @@ def sheet(what,out,extra=None):
  else:
   import characters as K
   if what not in K.CAST:sys.exit('no such character: %s. Ready ones: %s'%(what,', '.join(K.CAST)))
-  act=extra or 'walk';act='stand' if what in('girl','boy') else act;H=K.CAST[what][0];wide=dict(dragon=1.45).get(what,1.)            # room for wings
+  act=extra or 'walk';act='stand' if what in('girl','boy') else act;H=K.CAST[what][0];wide=dict(dragon=1.45,red_knight=1.3).get(what,1.)            # room for wings and a raised blade
   for i,(a,ac) in enumerate([(x,y) for y in('stand',act) for x in(0,45,90,180)]):
    G.size(w*3//2//2*2,h*3//2//2*2);G.look('studio',reach=H*1.4*wide,centre=(0,H/2,0));R=60.;low=(.17,.18,.19);K.faces.clear()
    G.faces.extend([(arr([-R,0.,-R]),arr([-R,0,R]),arr([R,0,-R]),low),(arr([R,0,-R]),arr([-R,0,R]),arr([R,0,R]),low)]);G.stage(backdrop=True);u=radians(a)
