@@ -47,6 +47,20 @@ Folder `engine/river/`, copy it to the job folder first. CPU only (Mesa llvmpipe
 - **Things that shine**: `glow(colour, strength)` for the thing itself, plus `lamp(pos, colour, strength, flicker=)` for the light it throws. `stay=True` = part of the set, without it = this frame only (a staff, a torch in a hand). The 8 most important lamps count per frame; they throw no shadow, only the sun does.
 - **Weather and grade** are values of the look: `wet=.8` (rain, puddles), `snow=.8` (snow lies on everything that faces up), `bump` (surface relief), `bloom`, `contrast`, `sat`, `temp`, `shadows`, `lights`. Small steps: contrast 1.05, not 1.3.
 - `soft(...)` draws see-through dust and spray, rings with strength above 1 are heavy splashes.
+
+**Every scene uses all of these. Always, not only when asked.** Tick the list before the full render; leave one out only when the place makes it impossible (no water indoors: use a puddle, a bowl or wet stone).
+1. Noise displacement: ground, rocks and cliffs from `build.py` (`terrain`, `rock`, `cliff`), `bump` in the look
+2. Procedural modelling: the set grown from noise and a seed (`build.py`), spread with `scatter`
+3. PBR materials: `pbr()` on steel, wood, stone, cloth and leather
+4. Shadow mapping: sun shadows on (`shadows`), contact shade under every foot and prop
+5. Emissive light: at least one `glow()` with its `lamp()` (lantern, fire, mushroom, crystal, staff, window)
+6. Particles: one or two kinds from `particles.py` that suit the place and weather
+7. Colour grade and bloom: from the look, small steps
+8. Water that mirrors and moves: `stage(water=True)`, ripples and splashes at real contacts
+9. Steps and hits from `effects.py`: splashes, waves, dust, pebbles
+10. Light shafts and mist, light through leaves
+11. Instanced foliage that sways: grass, ferns, bushes, trees (`sway=True`)
+
 Setup: `python -m venv .venv && .venv/bin/pip install -r requirements.txt`. Linux needs `libegl1 libegl-mesa0 libgl1-mesa-dri ffmpeg`.
 
 | File | What |
@@ -81,7 +95,7 @@ Setup: `python -m venv .venv && .venv/bin/pip install -r requirements.txt`. Linu
 | `knight` | plate, torn tabard, cape, second helmet | 1.9 m | stand, walk (kneel, sit in `knight.py`) |
 | `morel` | mushroom wanderer, mossy cap, green tunic, sword on his back | 1.24 m | stand, walk |
 | `reed` | frog wanderer with a glowing staff | 2.05 m | stand, walk |
-| `dragon` | blue-grey winged dragon, 7.7 m long. His jaw does not open | 5 m | stand, walk, fly (wing beat on the spot: move `loc` yourself) |
+| `dragon` | blue-grey winged dragon, 7.7 m long. His neck bends like a snake: ten joints `neck_01`..`neck_10`, then `head`; `_line(snake=, look=)` in `dragon.py` winds it and keeps the head steady. His jaw does not open | 5 m | stand, walk, fly (wing beat on the spot: move `loc` yourself) |
 | `rowan` | plain body, a base to dress. Never show him undressed in a film | 2.24 m | stand, walk, run, any Quaternius clip |
 | `rowan_armor` | spiked horned armour with fur; `sword=True` = greatsword in hand | 2.3 m | stand, walk, run, any Quaternius clip |
 | `orc_warrior` | wolf-head belt, red shoulder cloth, long hair | 2.25 m | stand, walk, run, leap, any Quaternius clip |
@@ -115,7 +129,8 @@ How to make a film:
 **New characters**
 - A human always starts from the adult `man` or `woman`, resized to the wanted height, unless the user asks for another model.
 - If the user brings armour or clothes, keep their look and only fit them to that body.
-- A creature needs the detail level of the orcs and of `morel`, `reed`: layered clothes, straps, folds, painted wear, nothing floating free.
+- **Every character, human or creature, gets the detail level of the orcs. Always.** Small facets, each in its own painted tone, light worn edges, dark grooves, overlapping plates or scales, layered straps and clothes, folds, rivets, stitches, stains. No big smooth plates in one flat colour, no plastic shine. Put a close-up next to an orc close-up before you call it done. Nothing floats free.
+- Necks, tails and other long parts get a chain of joints (8 or more), never one stiff bone.
 
 Lessons that cost us time:
 - **Running**: use `L.put(name, 'run', ...)` and move him `L.speed(name, 'run')` metres per second. Never `Sprint_Loop` by itself: its knees stay bent and the body does not bounce.
