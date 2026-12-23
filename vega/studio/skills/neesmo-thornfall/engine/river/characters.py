@@ -69,7 +69,8 @@ def _paint(name):
  B=[(1/3,1/3,1/3),(.6,.2,.2),(.2,.6,.2),(.2,.2,.6),(.46,.46,.08),(.46,.08,.46),(.08,.46,.46)]
  for q in B:
   p=np.einsum('k,nkj->nj',arr(q),u);C=C+o.cmap[(p[:,1]%1*h).astype(int)%h,(p[:,0]%1*w).astype(int)%w]**2.2
- return np.repeat(np.minimum(1.7*C/len(B),.9),3,0)      # a little lighter, or they drown in the shade
+ C=C/len(B);l=C@arr([.21,.72,.07])[:,None]+1e-4       # dark leather, fur and hair are lifted most, or they turn black in the full light
+ return np.repeat(np.minimum(C*1.27*l**-.32,.8),3,0)
 def _soup(v,n,c,loc,f):
  R=np.stack([np.cross(Y,f),Y,f],1);v=v@R.T+loc;mesh(v,n@R.T,np.arange(len(v)).reshape(-1,3),c)
 def _ground(x,z):
