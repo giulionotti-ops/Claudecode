@@ -38,11 +38,14 @@ Single steps: `make.py check | sheet | compare | strip` (help at the top of the 
 
 ## River look (cinematic forest, people, knights)
 Folder `engine/river/`, copy it to the job folder first. CPU only (Mesa llvmpipe), about 1 s per 1440x600 frame with a character on 6 cores.
-**One renderer for every scene: `light.py`.** Soft shadows, contact shade, light through leaves and grass, a warm edge on skin, light nets on the water, ACES colour. Never write another renderer and do not add a second colour grade on top.
+**One renderer for every scene: `light.py`.** Soft shadows, contact shade, light through leaves and grass, a warm edge on skin, light nets on the water, glow with bloom, lamps, colour grade. Never write another renderer and never grade the picture afterwards: the grade is part of `look`.
 - `look('night')` picks the light: `forest`, `meadow`, `dusk`, `night`, `winter`, `cave`, `studio`; change single values with `look('dusk', mist=.02)`.
-- New place: copy `meadow.py`, build the ground and props, `stage()`, then `look(...)`. Water at y=0: draw its surface, `stage(water=True)`.
+- New place: copy `meadow.py` or `ruins.py`, build the ground and props, `stage()`, then `look(...)`. Water at y=0: draw its surface, `stage(water=True)`.
 - `size(w, h)` sets the picture size, e.g. `size(1080, 1920)` for 9:16.
 - `film(frame, seconds, 'frames')` renders a shot on all cores at once. Always use it for a shot, never your own loop over the frames. Keep it at the end of the script, under `if __name__=='__main__':`.
+- **Surfaces**: `pbr(colour, rough, metal)` wherever a colour goes: steel `.35,1`, polished wood `.4`, cloth `.95`. Leaves and grass: `sway=True`. Plain colours stay matte as before.
+- **Things that shine**: `glow(colour, strength)` for the thing itself, plus `lamp(pos, colour, strength, flicker=)` for the light it throws. `stay=True` = part of the set, without it = this frame only (a staff, a torch in a hand). The 8 most important lamps count per frame; they throw no shadow, only the sun does.
+- **Weather and grade** are values of the look: `wet=.8` (rain, puddles), `snow=.8` (snow lies on everything that faces up), `bump` (surface relief), `bloom`, `contrast`, `sat`, `temp`, `shadows`, `lights`. Small steps: contrast 1.05, not 1.3.
 - `soft(...)` draws see-through dust and spray, rings with strength above 1 are heavy splashes.
 Setup: `python -m venv .venv && .venv/bin/pip install -r requirements.txt`. Linux needs `libegl1 libegl-mesa0 libgl1-mesa-dri ffmpeg`.
 
@@ -50,6 +53,9 @@ Setup: `python -m venv .venv && .venv/bin/pip install -r requirements.txt`. Linu
 |---|---|
 | `light.py` | **the renderer**: `look`, `size`, `stage`, `done`, `shoot`, `film` |
 | `meadow.py` | open field with trees and hills, no water: the set to copy for a new place |
+| `build.py` | **pieces grown from noise and a seed**: `terrain` `hills` `rock` `cliff` `tree` (pine, oak, birch, dead) `bush` `grass` `fern` `log` `mushroom` `crystal` `wall` `column` `arch` `slabs` `steps` `lantern` `torch` `firewood`, and `scatter` to spread them. `python build.py` shows them. Use these for new places before modelling by hand |
+| `particles.py` | **weather, fire, air**: `snow` `rain` `leaves` `pollen` `fireflies` `embers` `fire` `campfire` `smoke` `steam` `mist`. Call each frame before `shoot` |
+| `ruins.py` | night ruins with campfire, lanterns and glowing mushrooms: the example for all of these. `python ruins.py rain` (also night, dusk, winter) |
 | `road.py` | dusty forest road, 3 m wide along X, no water: runs, rides, chases, dry landings |
 | `effects.py` | **splashes, waves, dust and pebbles** at every step, landing and hit (see below) |
 | `make.py` | **the steps around a clip, one command each**: `clip`, `check`, `sheet` (also for ready characters: `sheet knight out.jpg walk`), `compare`, `strip` |
@@ -88,7 +94,7 @@ Setup: `python -m venv .venv && .venv/bin/pip install -r requirements.txt`. Linu
 
 Clip examples: `Sword_Attack`, `Idle_Loop`; list them with `qchar.libs()[0].clips`. The orcs' hair, skirts and cloth follow the body, they have no swing of their own. They carry no weapon. The people have no face or hair: add your own for a main character. When a knee comes up high (sprint, low lunge) it pushes past the tunic; the trousers are under it.
 
-What it looks like: `examples/cast.webp` (everybody but the dragon in one row), `creatures.webp` (dragon, Morel, Reed), `people.webp`, `bases.webp`, `orcs.webp`, `river_knight.webp`, `knight.webp`, `rowan_armor.webp`, `kids.webp`.
+What it looks like: `examples/ruins.webp` (night, rain, snow, dusk), `build.webp` (the ready pieces), `cast.webp` (everybody but the dragon in one row), `creatures.webp` (dragon, Morel, Reed), `people.webp`, `bases.webp`, `orcs.webp`, `river_knight.webp`, `knight.webp`, `rowan_armor.webp`, `kids.webp`.
 
 **Splashes and dust are always on.** Whatever touches the ground answers: water splashes and makes waves, dry ground gives dust and pebbles, grass a little dust. The effects find out by themselves what is under the foot.
 - Character: `L.put(n,'run',t,where(t),f); R=E.steps(n,'run',t,where(0),f,where=where)`, then `shoot(t,eye,target,zoom,R)`. Works for walk, run and leap, strength follows the speed. `dust=1.6` for a very dry road.
