@@ -5,7 +5,7 @@ In a shot (your copy of forest.py):
   import characters as L
   L.put('orc_fur','walk',t,[x,y,z],f)      # f = facing. Draws him and hands him to the renderer (calls done() itself)
   loc = start + f*L.speed('orc_fur','walk')*t      # feet do not slide
-Actions: 'stand' for all; 'walk' for all but the children; 'run' for the orcs; and the people; any Quaternius clip name for Rowan, the orcs and the people.
+Actions: 'stand' for all; 'walk' for all but the children; 'run' for Rowan, the orcs and the people (motion.py); 'leap' for orc_warrior (leap.py); any Quaternius clip name for Rowan, the orcs and the people.
 """
 import forest as _f
 from forest import *
@@ -41,22 +41,23 @@ def _pose(name,action,c,t):
  o=_body(name) if name.startswith('orc_') or name in PEOPLE else _mod(name)
  if action=='stand':return o.stand(t)
  if action=='walk':return o.walk(c)
- if action=='run':
-  if not name.startswith('orc_'):action='Sprint_Loop'
-  else:
-   W=o.run(c);W[:,1,3]-=min(0,o.skin(W)[0][:,1].min());return W      # keeps the hop, never sinks
+ if action=='leap':
+  if name!='orc_warrior':raise ValueError("'leap' is only made for orc_warrior")
+  return _mod('leap').matrices(t)
+ if action=='run':return o.run(c) if name=='rowan_armor' else _mod('motion').run(_body(name),c)      # motion.py: straight legs, push-off, bounce
  return o.floor(_body(name).retarget(action,t%_mod('qchar').lib_for(action).length(action)))
 def _length(name,action):
- if name.startswith('orc_') and action=='run':
-  o=_orc(name);return max(float(o.read(q['input']).max()) for q in o.g['animations'][0]['samplers'])
- clip={'walk':'Walk_Loop','run':'Sprint_Loop'}.get(action,action);return _mod('qchar').lib_for(clip).length(clip)
+ if action=='run':return _mod('motion').period(_body(name))
+ clip={'walk':'Walk_Loop'}.get(action,action);return _mod('qchar').lib_for(clip).length(clip)
 @lru_cache(None)
 def speed(name,action='walk'):
  """metres per second, measured from the foot that is on the ground"""
  if action not in('walk','run') or name in('girl','boy'):return 0.
  T=_length('rowan','walk')
  if name=='knight':return _mod('knight').STRIDE/T
- b=_body(name);T=_length(name,action);n=60;v=[]
+ b=_body(name)
+ if action=='run':return _mod('motion').speed(b)
+ T=_length(name,action);n=60;v=[]
  P=[_pose(name,action,i/n,i/n*T) for i in range(n)]
  for s in 'lr':
   z=arr([W[b.ix('ball_'+s)][:3,3] for W in P]);low=z[:,1]<z[:,1].min()+.02
@@ -118,5 +119,5 @@ def orcs_picture(t=1.):
  for name,x,z,p in (('orc_warrior',-1.35,.75,0.),('orc_spiked',.2,-.1,.4),('orc_fur',1.75,.55,.7)):put(name,'walk',t,[x,ground(x,z),z],f,phase=p)
  fireflies(t);done(matte=True);return shoot(t,[-1.5,1.35,6.2],[.1,1.12,.2],1.12)
 if __name__=='__main__':
- for n in CAST:print(n,'walk %.2f m/s'%speed(n),*(['run %.2f m/s'%speed(n,'run')] if n.startswith('orc_') or n in PEOPLE else []),flush=True)
+ for n in CAST:print(n,'walk %.2f m/s'%speed(n),*(['run %.2f m/s'%speed(n,'run')] if n.startswith(('orc_','rowan')) or n in PEOPLE else []),flush=True)
  cast_picture().save('cast.jpg',quality=95);orcs_picture().save('orcs.jpg',quality=95);people_picture().save('people.jpg',quality=95);bases_picture().save('bases.jpg',quality=95)

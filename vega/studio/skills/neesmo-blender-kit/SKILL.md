@@ -23,6 +23,7 @@ Everything goes through `python3 -m studio.blenderkit`, which calls the kit with
 | Hard-surface prop (Sculta) | write `~/.config/neesmo/studio/blender/props/<name>.sculta`, then `python3 -m studio.blenderkit kit prop <name>` (`kit prop --spec` = language) |
 | Plants, rocks, trees: every library + Poly Haven | `python3 -m studio.blenderkit kit asset find <word>`, `... kit asset get <id> --dir videos/NNN/blender/assets` |
 | Rig a creature (Blender's Rigify, auto weights) | `python3 -m studio.blenderkit kit rig <name>` (the scene script can also rig inline: guardian.py `--rig rigify`, the default; `--rig hand` = old rig) |
+| Move a person (run, jump, own poses) on the Rigify rig | `tools/biped.py`: in the scene script `b = biped.Biped(rig, mesh)`, `b.run(f0, f1, ...)`, `b.jump(f0, ...)`, `b.pose(...); b.key(f)` |
 | Critic step (only with an owner target image) | `python3 -m studio.blenderkit kit critic <still> --target <image> --round N`, then the `blender-critic` subagent; max 3 rounds |
 | Draft stills of the key moments + sheet | `python3 -m studio.blenderkit stills videos/NNN` |
 | Full picture in the channel size + contact sheet | `python3 -m studio.blenderkit render videos/NNN` |
@@ -41,8 +42,40 @@ Everything goes through `python3 -m studio.blenderkit`, which calls the kit with
   generate models with AI (Hunyuan3D, Meshy, etc.): the owner found them messy.
 - Creatures: **rigging is Rigify (owner rule, do not swap it)**. Rig in the scene through Rigify (guardian.py does: `tools/rigify_rig.py`, animate the controls `neck`, `head`,
   `jaw`, `chest`, `tail.001..004`; a landmarks JSON fits it to the mesh), hand rig as fallback; animate blocking first (`--blocking`), then spline.
+- **Movement: read `neesmo-director/references/character-animation.md` before any shot where someone moves.** People run and jump with
+  `tools/biped.py` (Rigify controls): leg nearly straight just before landing and at push-off, body bounce, planted feet, wind-up, true jump arc.
+  Move him at `b.speed`. Dust, sound and shake go on the `land` frame that `b.jump` returns. Look at the hands close up. Rig people with `--kind human`
+  and exact joints: `biped.py --prepare` makes the landmarks from a Quaternius-style skeleton.
 - Blender subagents: `.claude/agents/blender-video.md` (reads `.claude/blender-skills/`) and
   `.claude/agents/blender-critic.md` (cheap, read only) are in the role folder.
+
+## Blockout step (owner's rules)
+After the owner approves the script, the pipeline asks for a storytelling blockout before any stills or render.
+Build it with the neesmo-3d C++ blockout engine (`vega/studio/skills/neesmo-3d/cpp/README.md`), never three.js,
+and keep to every rule below. The owner approves the blockout before you move on.
+- **Every shot reads on its own.** Someone who sees only the still and the script line says "yes, that is it".
+  Build the subject the line names from several parts at true size; close-ups keep the whole thing in frame with
+  some context; never an empty or near-black frame. Characters are the jointed `rig()`, posed every frame.
+- **Frame = the video's format.** Shorts are 9:16 (test at 720x1280): subject centred, headroom, no key action cut
+  off at the sides. Only long-form is 16:9.
+- **Good models, real motion.** Stylized CC0 models and mocap-driven characters beat primitives.
+- **No crooked poses.** Limbs bend the right way, joints stay natural, feet stay planted (no skating).
+- **No clipping.** Bodies, hands, props, walls and the camera never pass through each other. Check the first,
+  middle and last frame of each shot.
+- **Actions read the real way.** The right body parts touch (a hand at the mouth, an object held in the fist, not
+  floating beside it).
+- **True size and scale.** Props, characters and places keep their real size, and a place looks like what the
+  script says it is (a city is not a village, a fortress is not a garden fence).
+- **Transitions take their time and vary.** Calm cuts and wipes, never the same trick or object twice; motivate them
+  with something in the scene, and keep them from overpowering the frame.
+- **Never repeat yourself.** No location or shot idea twice in a row; one action belongs in one shot.
+- **Movement is alive, never a loop.** Repeated actions vary in timing and strength, still characters breathe and
+  shift a little, and characters really react to each other.
+- **No stuck-on details.** Eyes, wounds and marks sit flat on the surface or are left out.
+- **Show only what the script shows.** A hint stays a hint: show the reaction instead.
+- **Check before sending:** a contact sheet of every shot's middle frame plus close checks of hands, props and
+  contact points. Fix every shot that fails, then send `videos/NNN/draft/blockout.mp4`.
+The approved blockout is the skeleton for the Blender scene: keep its shots, camera, timing and staging.
 
 ## Two phases (the pipeline tells you which)
 1. **STILLS PHASE**: props, assets, creature, scene.py, critic step if `inspiration/` has a target image for

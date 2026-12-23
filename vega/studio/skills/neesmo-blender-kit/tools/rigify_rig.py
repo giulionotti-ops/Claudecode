@@ -20,6 +20,7 @@ Landmarks file (JSON, all in the creature's frame, metres):
   {"fit": {"leg_spread": 0.28},                      # leg x-position as a fraction of the mesh width
    "bones": {"upper_arm.L": [[x,y,z],[x,y,z]], ...}, # head and tail of a metarig bone
    "delete": ["Breast.C"],                            # more bones to drop
+                                                      # ("face*" drops that bone and all bones under it)
    "extra": [{"name": "brow.L", "head": [..], "tail": [..], "parent": "spine.006", "type": "basic.super_copy"}]}
 """
 import json, math, os, sys
@@ -109,7 +110,12 @@ def slim_and_landmarks(arm, lm, kind):
     else:
         drop = []                                     # the human metarig is left whole: it is already a body rig
         keep_jaw = True
-    drop += lm.get("delete", [])
+    for n in lm.get("delete", []):
+        if n.endswith("*"):                           # "face*" = that bone and everything under it
+            top = eb.get(n[:-1])
+            drop += [top.name] + [c.name for c in top.children_recursive] if top else []
+        else:
+            drop.append(n)
     # reparent the children of what goes (to the nearest kept ancestor) before deleting
     drop_set = set(drop)
     for b in eb:

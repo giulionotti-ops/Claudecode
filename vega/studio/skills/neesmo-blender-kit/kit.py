@@ -267,7 +267,9 @@ Pick models from free libraries (`kit asset find` searches Poly Haven and your A
 for characters and animals download from Quaternius, Poly Pizza or Kenney (CC0) into a library folder,
 or Sketchfab with a checked licence) or use the models the user gives you. Do not generate creatures with AI.
 Rig it with Rigify (`kit.py rig <name>`, or inline as `{kit}/scenes/guardian.py` does). Animate blocking first: key poses only,
-render them with `--blocking`, look, then spline. Never pay for a service: ask the user first.
+render them with `--blocking`, look, then spline. People: rig with `--kind human` and run, jump and pose them with
+`{kit}/tools/biped.py` (read its first lines): leg nearly straight just before landing and at push-off, body bounce,
+planted feet, wind-up before every big move. Never pay for a service: ask the user first.
 """
 
 
