@@ -56,11 +56,11 @@ def sheet(what,out,extra=None):
  else:
   import characters as K
   if what not in K.CAST:sys.exit('no such character: %s. Ready ones: %s'%(what,', '.join(K.CAST)))
-  act=extra or 'walk';act='stand' if what in('girl','boy') else act;H=K.CAST[what][0]
+  act=extra or 'walk';act='stand' if what in('girl','boy') else act;H=K.CAST[what][0];wide=dict(dragon=1.45,red_knight=1.3).get(what,1.)            # room for wings and a raised blade
   for i,(a,ac) in enumerate([(x,y) for y in('stand',act) for x in(0,45,90,180)]):
-   G.size(w*3//2//2*2,h*3//2//2*2);G.look('studio',reach=H*1.4,centre=(0,H/2,0));R=60.;low=(.17,.18,.19);K.faces.clear()
+   G.size(w*3//2//2*2,h*3//2//2*2);G.look('studio',reach=H*1.4*wide,centre=(0,H/2,0));R=60.;low=(.17,.18,.19);K.faces.clear()
    G.faces.extend([(arr([-R,0.,-R]),arr([-R,0,R]),arr([R,0,-R]),low),(arr([R,0,-R]),arr([-R,0,R]),arr([R,0,R]),low)]);G.stage(backdrop=True);u=radians(a)
-   K.put(what,ac,.3+.25*i if ac!='stand' else 1.,[0,0,0],Z*cos(u)+X*sin(u));d=2.004*H*1.35;W.paste(G.shoot(1.,[0,H*.5+.1*d,d],[0,H*.5,0]).resize((w,h),Image.Resampling.LANCZOS),(i%4*w,i//4*h));D.text((i%4*w+12,i//4*h+10),f'{ac} {a}',fill='white',font_size=22)
+   K.put(what,ac,.3+.25*i if ac!='stand' else 1.,[0,0,0],Z*cos(u)+X*sin(u));d=2.004*H*1.35*wide;W.paste(G.shoot(1.,[0,H*.5+.1*d,d],[0,H*.5,0]).resize((w,h),Image.Resampling.LANCZOS),(i%4*w,i//4*h));D.text((i%4*w+12,i//4*h+10),f'{ac} {a}',fill='white',font_size=22)
  W.save(out,quality=92);print('look at',out)
 def info(f):
  j=json.loads(subprocess.run(['ffprobe','-v','error','-count_packets','-show_entries','stream=codec_type,width,height,nb_read_packets,r_frame_rate:format=duration','-of','json',f],check=True,capture_output=True,text=True).stdout)

@@ -99,12 +99,19 @@ HZ=48
 def _balls(name,action,c,t):
  """both balls of the feet in his own space: x left, y up, z ahead"""
  W=L._pose(name,action,c,t)
- if name=='knight':return arr([W['feet'][s][3] for s in 'lr'])
+ if name in L.KNIGHTS:return arr([W['feet'][s][3] for s in 'lr'])*getattr(L._mod(name),'SCALE',1.)
  b=L._body(name);return arr([W[b.ix('ball_'+s)][:3,3] for s in 'lr'])
 @lru_cache(None)
 def contacts(name,action):
  """(time, foot 0/1, 'land' or 'push', x, z, strength) in one cycle of walk or run, or in the whole move"""
- cyc=action in('walk','run');T=L._length('rowan','walk') if name=='knight' else L._mod('leap').END if action=='leap' else L._length(name,action)
+ if name in L.BEASTS:                                        # their walks are written by hand: every foot knows when it lands and leaves
+  if action!='walk':return [],1.
+  b=L.beast(name);T=b.CYCLE;ev=[];big=min(1.5,(L.CAST[name][0]/2.1)**1.5)
+  for i,(j,ph,duty,sole) in enumerate(b.steps()):
+   for u,kind,s in ((ph+.03,'land',.34),(ph+duty,'push',.14)):
+    M=b.walk(u%1.);p=(M[j,:,:3]@sole+M[j,:,3])*b.k;ev.append((u%1.*T,i,kind,p[0],p[2],s*big))
+  return sorted(ev),T
+ cyc=action in('walk','run');T=L._length(name,action) if name in L.KNIGHTS else L._mod('leap').END if action=='leap' else L._length(name,action)
  n=max(24,int(round(T*HZ)));Q=arr([_balls(name,action,i/n if cyc else 0.,i/n*T) for i in range(n)]);y=Q[:,:,1]-Q[:,:,1].min(0);dt=T/n;ev=[];big=L.CAST[name][0]/2.1
  for k in (0,1):
   up=y[-1,k]>.045 if cyc else False
