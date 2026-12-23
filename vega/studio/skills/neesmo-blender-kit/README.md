@@ -63,6 +63,9 @@ another rigger, and never generate models with AI (owner rules).
 - `tools/walk_test.py` (cheap rig test, Workbench, no ground or set, the lion alone on a plain background):
   `blender -b --factory-startup -P tools/walk_test.py -- --blend assets/X_rigified.blend --out DIR [--stills]`
   writes `rig-walk-test.mp4` (540x960 walk, planted feet), `texture-fit.jpg` (front/side/back/3-4) and posed stills.
+- `tools/biped.py` (people): `Biped(rig, mesh)` with `run`, `jump` and `pose` on the Rigify controls; hips and stride are fitted to the leg
+  length of each character (`tools/gait.py`, the same run as Thornfall). `--prepare hero.glb --out assets/hero.blend` takes the exact joints from a
+  UE-style skeleton (Quaternius), then `kit.py rig hero --kind human`. `--blend X_rigified.blend --out DIR` = test clip, sheet, knee and foot numbers.
 - Rigify needs no GPU. No GPU here, so Eevee renders are slow (minutes per frame).
 
 ## Critic step

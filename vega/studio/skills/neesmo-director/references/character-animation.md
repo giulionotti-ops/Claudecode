@@ -70,3 +70,11 @@ Render the action small, then a contact sheet of one frame every 0.1 s through i
 - [ ] hips follow one smooth path: no pops, no stop in mid-air
 - [ ] arms, head and loose parts arrive after the hips, not together
 - [ ] after the action the body settles; it does not freeze
+
+## Running (owner's notes, 2026-12-23)
+
+- The leg straightens just BEFORE the foot lands (knee about 10-15° bent), gives after landing (about 50°), then pushes off nearly straight behind him. That push is what sends him forward. A run with knees always bent looks wrong.
+- The body goes up and down slightly, twice per cycle: lowest while the foot carries the weight, highest in the air. About 6 cm in total for a 2 m character.
+- After push-off the heel kicks up behind, then the knee drives through. Arms pump opposite the legs.
+- If the legs will not straighten, the hips are too low or the stride too short. Measure the knee angle through the whole cycle; do not judge by eye only, armour hides it.
+- Check hands close up from three sides in every held pose. Orc warriors: the finger bones are misnamed. `Index` bones are the thumb, `Thumb` bones are the little finger.

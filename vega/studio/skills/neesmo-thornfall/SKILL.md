@@ -48,6 +48,8 @@ Setup: `python -m venv .venv && .venv/bin/pip install -r requirements.txt`. Linu
 | `rowan.py`, `rowan_armor.py` | Rowan plain, or in spiked horned armour with fur and a slab greatsword (`dress(W, sword='hand')`; `glb` exports a rigged file). They render in the grey studio (`studio.py`) |
 | `kid.py`, `kid2.py`, `boy.py`, `kids.py` | girl 1.2 m and boy 1.25 m, hands that reach and hold; `kids.py` shows both |
 | `qchar.py` | loads a 65-joint body and retargets any Quaternius clip: `Character(path).retarget('Walk_Loop', t)` |
+| `motion.py`, `gait.py` | **the run** for every body (straight leg just before landing and at push-off, body bounce, no foot slide), leg solver, `orc_hand` (open, loose, fist). `python motion.py` prints knee, slide and floor numbers |
+| `leap.py` | orc warrior: run, jump, fist into the ground, gets up (6.6 s). The example to copy for any big move |
 | `writing/` | story workflow and checklist. Read `writing/SKILL.md` before writing any story |
 
 ### Character library
@@ -58,7 +60,7 @@ Setup: `python -m venv .venv && .venv/bin/pip install -r requirements.txt`. Linu
 | `knight` | plate, torn tabard, cape, second helmet | 1.9 m | stand, walk (kneel, sit in `knight.py`) |
 | `rowan` | plain body, a base to dress. Never show him undressed in a film | 2.24 m | stand, walk, run, any Quaternius clip |
 | `rowan_armor` | spiked horned armour with fur; `sword=True` = greatsword in hand | 2.3 m | stand, walk, run, any Quaternius clip |
-| `orc_warrior` | wolf-head belt, red shoulder cloth, long hair | 2.25 m | stand, walk, run, any Quaternius clip |
+| `orc_warrior` | wolf-head belt, red shoulder cloth, long hair | 2.25 m | stand, walk, run, leap, any Quaternius clip |
 | `orc_fur` | white fur collar, ponytail | 2.28 m | same |
 | `orc_spiked` | spiked shoulder, skull belt, short hair | 2.26 m | same |
 | `man`, `woman`, `vera` | plain bodies without face or hair, a base to dress. Never show them undressed in a film | 1.85, 1.71, 1.91 m | stand, walk, run, any Quaternius clip |
@@ -77,7 +79,12 @@ How to make a film:
 4. Render first, contact, middle and last frame, look at them big, fix, then render the shot. Cut on action.
 5. Encode: `ffmpeg -framerate 24 -i frames/f%03d.jpg -i audio.wav -vf "format=yuv420p,hqdn3d=3:2:2:2,scale=1200:500:flags=lanczos" -c:v libx264 -crf 15 -c:a aac out.mp4`. For 9:16 crop around the character or change the frame size in `woods2.py` and `shoot`.
 
+**Before any action shot read `neesmo-director/references/character-animation.md`** (wind-up, timing, jump arcs, hits, overlap, running) and go through its checklist.
+
 Lessons that cost us time:
+- **Running**: use `L.put(name, 'run', ...)` and move him `L.speed(name, 'run')` metres per second. Never `Sprint_Loop` by itself: its knees stay bent and the body does not bounce.
+- **Leap**: `L.put('orc_warrior', 'leap', t, start, facing)`, `start` stays the same, he travels 11.6 m himself. The first call takes about half a minute (hair and cloth). Beats are in `leap.py`: dust, sound and shake on `L` and `HIT`.
+- **Orc hands**: `Index` bones are the thumb, `Thumb` bones the little finger. Close hands with `motion.orc_hand`, look at them from three sides.
 - **Motion**: Quaternius clips first, hand-made keys only for contacts (kneel, reach, hold). Move the body exactly `STRIDE` metres per walk cycle or the feet slide. Ripples come from the real boot contacts.
 - **Bodies**: keep natural proportions, build armour onto the body, never stretch the body to fit armour. Kids are a teen body made smaller, with a bigger head and shorter neck.
 - **Armour**: check elbows and shoulders from four sides in walk, stand and kneel. Keep scarf and fur clear of the helmet. Slits and spikes sit on the helmet's centre line.

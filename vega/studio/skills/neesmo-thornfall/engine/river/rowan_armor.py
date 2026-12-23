@@ -82,6 +82,17 @@ def walk(c):
  L=libs()[0].length('Walk_Loop');W=_bulk(BODY.retarget('Walk_Loop',(c%1.)*L),8)
  for s in 'lr':fist(W,s)
  return floor(W)
+def run(c):
+ """the run of motion.py. The boots are thicker than the feet: he is lifted by the same amount all the time, so the bounce stays"""
+ import motion
+ def pose(c):
+  W=_bulk(motion.run(BODY,c),8)
+  for s in 'lr':fist(W,s)
+  return W
+ global _lift
+ if _lift is None:_lift=max(pose(i/24)[ix('pelvis'),1,3]-floor(pose(i/24))[ix('pelvis'),1,3] for i in range(24))
+ W=pose(c);W[:,1,3]-=min(0.,_lift);return W
+_lift=None
 from qchar import libs
 def _frame(P,st,az,**k):return st.shot(*P[:3],P[3],az,**k)
 def sheet(path='rowan_armor.jpg'):

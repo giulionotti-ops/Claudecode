@@ -23,6 +23,7 @@ Everything goes through `python3 -m studio.blenderkit`, which calls the kit with
 | Hard-surface prop (Sculta) | write `~/.config/neesmo/studio/blender/props/<name>.sculta`, then `python3 -m studio.blenderkit kit prop <name>` (`kit prop --spec` = language) |
 | Plants, rocks, trees: every library + Poly Haven | `python3 -m studio.blenderkit kit asset find <word>`, `... kit asset get <id> --dir videos/NNN/blender/assets` |
 | Rig a creature (Blender's Rigify, auto weights) | `python3 -m studio.blenderkit kit rig <name>` (the scene script can also rig inline: guardian.py `--rig rigify`, the default; `--rig hand` = old rig) |
+| Move a person (run, jump, own poses) on the Rigify rig | `tools/biped.py`: in the scene script `b = biped.Biped(rig, mesh)`, `b.run(f0, f1, ...)`, `b.jump(f0, ...)`, `b.pose(...); b.key(f)` |
 | Critic step (only with an owner target image) | `python3 -m studio.blenderkit kit critic <still> --target <image> --round N`, then the `blender-critic` subagent; max 3 rounds |
 | Draft stills of the key moments + sheet | `python3 -m studio.blenderkit stills videos/NNN` |
 | Full picture in the channel size + contact sheet | `python3 -m studio.blenderkit render videos/NNN` |
@@ -41,6 +42,10 @@ Everything goes through `python3 -m studio.blenderkit`, which calls the kit with
   generate models with AI (Hunyuan3D, Meshy, etc.): the owner found them messy.
 - Creatures: **rigging is Rigify (owner rule, do not swap it)**. Rig in the scene through Rigify (guardian.py does: `tools/rigify_rig.py`, animate the controls `neck`, `head`,
   `jaw`, `chest`, `tail.001..004`; a landmarks JSON fits it to the mesh), hand rig as fallback; animate blocking first (`--blocking`), then spline.
+- **Movement: read `neesmo-director/references/character-animation.md` before any shot where someone moves.** People run and jump with
+  `tools/biped.py` (Rigify controls): leg nearly straight just before landing and at push-off, body bounce, planted feet, wind-up, true jump arc.
+  Move him at `b.speed`. Dust, sound and shake go on the `land` frame that `b.jump` returns. Look at the hands close up. Rig people with `--kind human`
+  and exact joints: `biped.py --prepare` makes the landmarks from a Quaternius-style skeleton.
 - Blender subagents: `.claude/agents/blender-video.md` (reads `.claude/blender-skills/`) and
   `.claude/agents/blender-critic.md` (cheap, read only) are in the role folder.
 

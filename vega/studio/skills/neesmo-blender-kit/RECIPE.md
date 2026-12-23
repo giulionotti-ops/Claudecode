@@ -45,7 +45,8 @@ shot for about 1.5 s, cuts to grey and builds it back up.
    user's own and Poly Haven (CC0) alike: search them all, take the best fit; placed as collection
    instances. **Hard-surface props come from Sculta** (`kit.py prop`). Code builds the architecture.
 12. **Creatures:** owner's model or a free library model → Rigify (`kit.py rig`, never swapped) → **blocking first** (key poses, stepped,
-   grey: `--blocking`), look, then spline.
+   grey: `--blocking`), look, then spline. People run and jump with `tools/biped.py`: straight leg before landing and at push-off,
+   body bounce, planted feet, wind-up before every big move.
 13. **Critic before the user** (`CRITIC.md`): draft stills are compared with the user's target image
    (`kit.py critic`), up to 3 rounds; RECIPE rules win over the target.
 14. **Story clips** (like `guardian`) build the same stages behind the scenes and show only the result,
