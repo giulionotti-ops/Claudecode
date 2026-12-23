@@ -22,19 +22,27 @@ class Library:
   s.cache={};s.rest=s.world(s.local('A_TPose',0))
  def length(s,clip):
   a=s.clips[clip];return max(float(s.read(a['samplers'][c['sampler']]['input']).max()) for c in a['channels'])
+ def _keys(s,clip):
+  """the clip's channels, unpacked once and kept in memory"""
+  if clip not in s.cache:
+   a=s.clips[clip];rot=[];mov=[]
+   for c in a['channels']:
+    sp=a['samplers'][c['sampler']];T,V=s.read(sp['input'])[:,0].copy(),s.read(sp['output']).astype(float);n=c['target']['node'];p=c['target']['path']
+    if p=='rotation':rot.append((n,T,V/np.linalg.norm(V,axis=1)[:,None]))
+    elif p=='translation':mov.append((n,T,V))
+   s.cache[clip]=rot,mov
+  return s.cache[clip]
  def local(s,clip,t):
-  L={i:dict(t=np.array(n.get('translation',[0,0,0]),float),r=np.array(n.get('rotation',[0,0,0,1]),float)) for i,n in enumerate(s.g['nodes'])}
-  a=s.clips[clip]
-  for c in a['channels']:
-   sp=a['samplers'][c['sampler']];key=(clip,c['sampler'])
-   if key not in s.cache:s.cache[key]=(s.read(sp['input'])[:,0].copy(),s.read(sp['output']).copy())
-   T,V=s.cache[key];n=c['target']['node'];p=c['target']['path'];tt=np.clip(t,T[0],T[-1])
-   if p=='rotation':L[n]['r']=V[0] if len(T)<2 else Slerp(T,R.from_quat(V))(tt).as_quat()
-   elif p=='translation':L[n]['t']=np.array([np.interp(tt,T,V[:,k]) for k in range(3)])
-  out={}
-  for i,d in L.items():
-   M=np.eye(4);M[:3,:3]=R.from_quat(d['r']).as_matrix();M[:3,3]=d['t'];out[i]=M
-  return out
+  N=s.g['nodes'];q=np.array([n.get('rotation',[0,0,0,1]) for n in N],float);M=np.zeros((len(N),4,4));M[:,3,3]=1;M[:,:3,3]=[n.get('translation',[0,0,0]) for n in N]
+  rot,mov=s._keys(clip)
+  if rot:                                                        # shortest way round between the two keys, every joint at once
+   A,B,w=[],[],[]
+   for _,T,V in rot:
+    tt=min(max(t,T[0]),T[-1]);k=min(max(int(np.searchsorted(T,tt,'right'))-1,0),max(len(T)-2,0));A.append(V[k]);B.append(V[min(k+1,len(V)-1)]);w.append((tt-T[k])/(T[k+1]-T[k]) if len(T)>1 else 0.)
+   A,B,w=np.array(A),np.array(B),np.array(w,float)[:,None];d=(A*B).sum(1)[:,None];B=np.where(d<0,-B,B);d=np.minimum(abs(d),1.);h=np.arccos(d);z=np.sin(h);near=z<1e-6;z=np.where(near,1.,z)
+   q[[n for n,_,_ in rot]]=np.where(near,A*(1-w)+B*w,(np.sin((1-w)*h)*A+np.sin(w*h)*B)/z)
+  for n,T,V in mov:tt=min(max(t,T[0]),T[-1]);M[n,:3,3]=[np.interp(tt,T,V[:,k]) for k in range(3)]
+  M[:,:3,:3]=R.from_quat(q).as_matrix();return dict(enumerate(M))
  def world(s,L):
   W={}
   def w(i):
