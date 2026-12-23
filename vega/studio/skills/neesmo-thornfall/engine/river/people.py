@@ -1,4 +1,4 @@
-"""THE PEOPLE. Plain bodies to dress, like Rowan: man, woman, vera. In shirt, tunic, belt, trousers and boots: man_dressed, woman_dressed, vera_dressed,
+"""THE PEOPLE. Plain bodies to dress, like Rowan: man, woman, vera, fat_man, fat_woman. In shirt, tunic, belt, trousers and boots: man_dressed, woman_dressed, vera_dressed,
 teen_girl, teen_boy. The teens only exist dressed. Never show a plain body in a film.
 Faceless and without hair, like the line-up: a base for your own people. Change COLOURS, or copy this file and add hair and props.
 
@@ -8,23 +8,25 @@ In a river scene use characters.py: put('vera','walk',...).
 import os
 import numpy as np
 from scipy.spatial import cKDTree,ConvexHull
+from scipy.spatial.transform import Rotation as Rot
 from qchar import Character,libs
 HERE=os.path.dirname(os.path.abspath(__file__))
-FILES=dict(man='Adult-Man.glb',woman='Adult-Woman.glb',vera='Vera.glb',teen_girl='Teen-Girl.glb',teen_boy='Teen-Boy.glb')
-HEIGHT=dict(man=1.85,woman=1.713,vera=1.905,teen_girl=1.45,teen_boy=1.54)      # metres, feet to top of the head
+FILES=dict(man='Adult-Man.glb',woman='Adult-Woman.glb',vera='Vera.glb',teen_girl='Teen-Girl.glb',teen_boy='Teen-Boy.glb',fat_man='Fat-Man.glb',fat_woman='Fat-Woman.glb')
+HEIGHT=dict(man=1.85,woman=1.713,vera=1.905,teen_girl=1.45,teen_boy=1.54,fat_man=1.90,fat_woman=1.90)      # metres, feet to top of the head
 SKIN=(.80,.53,.38);BOOT=(.13,.085,.055);BELT=(.24,.14,.07);BONE=(.62,.52,.33)
 COLOURS=dict(                                # shirt, trousers
  man=((.17,.29,.50),(.20,.17,.15)),woman=((.10,.40,.36),(.22,.18,.16)),vera=((.56,.10,.12),(.13,.14,.18)),
  teen_girl=((.13,.44,.38),(.24,.19,.15)),teen_boy=((.22,.34,.54),(.23,.18,.14)))
-PLAIN=('man','woman','vera');CLAY=(.60,.55,.50)
+OPEN=dict(fat_man=3,fat_woman=9)               # degrees the arms stay away from a wide body
+PLAIN=('man','woman','vera','fat_man','fat_woman');CLAY=(.60,.55,.50)
 K=18                                         # corners of every band
 class Person(Character):
  def __init__(s,name):
-  full=name;name=name.replace('_dressed','')
+  full=s.who=name;name=name.replace('_dressed','')
   super().__init__(os.path.join(HERE,'cast',FILES[name]))
   lo=s.V[:,1].min();k=HEIGHT[name]/np.ptp(s.V[:,1]);s.V=(s.V-[0,lo,0])*k;s.T[:,:3,3]=(s.T[:,:3,3]-[0,lo,0])*k;s.ibm=np.linalg.inv(s.T)
   s.offs=np.array([np.linalg.inv(s.T[q])@s.T[i] if q>=0 else s.T[i] for i,q in enumerate(s.parent)]);s.H=HEIGHT[name]
-  if name=='vera':s.fit_apose()              # her arms hang in the bind pose, the others stand in a T
+  if name in('vera','fat_man','fat_woman'):s.fit_apose()              # her arms hang in the bind pose, the others stand in a T
   if full in PLAIN:s.paint=np.tile(np.array(CLAY),(len(s.F),1));return
   s.dom=np.array(s.names)[s.J[np.arange(len(s.J)),s.W.argmax(1)]];s.waist=.60*s.H;s.shin=.15*s.H
   shirt,trous=[np.array(c,float) for c in COLOURS[name]]
@@ -108,6 +110,13 @@ class Person(Character):
  def cuff(s,mask,o,ax,h,gap,col,bone):
   u,v=s.frame(ax);r,_=s.section(mask,o,ax,h*.6,gap);p=[o+ax*e+np.outer(np.cos(s.A)*r*g,u)+np.outer(np.sin(s.A)*r*g,v) for e,g in ((-h/2,.9),(-h/2,1),(h/2,1),(h/2,.9))]
   s.loops(p,col,lambda q,i:[(s.ix(bone),np.ones(len(q)))])
+ def retarget(s,clip,t):
+  W=super().retarget(clip,t);a=OPEN.get(s.who,0)
+  if a:
+   for sd,g in(('l',1),('r',-1)):
+    i=s.ix('upperarm_'+sd);d=W[s.ix('lowerarm_'+sd)][:3,3]-W[i][:3,3];down=max(0.,-d[1]/np.linalg.norm(d))      # only while the arm hangs
+    s.rotate(W,i,Rot.from_euler('z',g*a*down,degrees=True).as_matrix())
+  return W
  def floor(s,W):W=W.copy();W[:,1,3]-=s.skin(W)[0][:,1].min();return W
  def stand(s,t=0.):return s.floor(s.retarget('Idle_Loop',t%libs()[0].length('Idle_Loop')))
  def walk(s,c):return s.floor(s.retarget('Walk_Loop',(c%1.)*libs()[0].length('Walk_Loop')))

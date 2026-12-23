@@ -104,6 +104,7 @@ Setup: `python -m venv .venv && .venv/bin/pip install -r requirements.txt`. Linu
 | `orc_fur` | white fur collar, ponytail | 2.28 m | same |
 | `orc_spiked` | spiked shoulder, skull belt, short hair | 2.26 m | same |
 | `man`, `woman`, `vera` | plain bodies without face or hair, a base to dress. Never show them undressed in a film | 1.85, 1.71, 1.91 m | stand, walk, run, any Quaternius clip |
+| `fat_man`, `fat_woman` | the same kind of plain body, heavy: a big round-bellied man, a big full-figured woman in heels. Never show them undressed in a film | 1.9, 1.9 m | stand, walk, run, any Quaternius clip |
 | `man_dressed`, `woman_dressed`, `vera_dressed` | the same three in tunic, belt, trousers and boots | same | same |
 | `teen_girl`, `teen_boy` | teens, always dressed the same way | 1.45, 1.54 m | same |
 | `girl`, `boy` | village children, hands that reach (`rh=`, `lh=`) | 1.2, 1.25 m | stand |
