@@ -145,14 +145,12 @@ def cross(sgn,back):
   if back:a=pi-a
   p,n=onshell(a,y,5);pts.append(p);nr.append(n);bb.append(tb(y))
  return pts,nr,bb
-for sgn in (1,-1):
- for back in (0,1):
-  pts,nr,bb=cross(sgn,back);ribbon(pts,nr,10,3,bb,strap,strapdk)
- # over the shoulder
- sp=[];sn=[]
- for t in np.linspace(0,1,9):
-  a=sgn*(.7+(pi-1.4)*t);p,n=onshell(a,1146-8*sin(pi*t),5+8*sin(pi*t));sp.append(p);sn.append(n+A([0,-1.2*sin(pi*t),0]))
- ribbon(sp,sn,10,3,chest,strap,strapdk)
+for sgn in (1,-1):  # one unbroken strap: belt, chest, over the shoulder, back, belt
+ P,NR,BB=cross(sgn,0);sp,sn=[],[]
+ for t in np.linspace(0,1,17)[1:-1]:
+  a=sgn*(.7+(pi-1.4)*t);p,n=onshell(a,1160-50*sin(pi*t),6);sp.append(p);sn.append(n+A([0,-.7*sin(pi*t),0]))
+ q,m,bb=cross(sgn,1)
+ ribbon(P+sp+q[::-1],NR+sn+m[::-1],10,3,BB+[chest]*len(sp)+bb[::-1],strap,strapdk)
 for (a,y),c in [((-.42,1165),silver),((.05,1232),silver)]:  # buckle and ring where the straps cross
  p,n=onshell(a,y,8)
  pts=[p+[13*cos(t),15*sin(t),0] for t in np.linspace(0,2*pi,17)];line(pts,chest,c,3.2,6)
@@ -188,8 +186,8 @@ for s,name in [(-1,'R'),(1,'L')]:
  U=A([X+s*150,1192,0]);E=A([X+s*196,1330,6]);Wr=A([X+s*206,1532,14])
  ua=bone('UpperArm.'+name,U,chest);fa=bone('Forearm.'+name,E,ua);hd=bone('Hand.'+name,Wr,fa)
  # sleeve
- tube([(*U+[-s*15,-25,0],56,60),(*U+[s*10,30,0],60,62),(*U*.25+E*.75,58,60),(*E+[0,-8,0],56,58)],[blend(chest,ua,.7),ua,ua,ua],teal,20,axis=(0,0,1))
- tube([(*E+[0,-14,0],57,59),(*E+[0,-2,0],58,60)],ua,tealdk,20)
+ tube([(*U+[-s*62,-44,0],24,30),(*U+[-s*42,-38,0],44,50),(*U+[-s*15,-25,0],56,60),(*U+[s*10,30,0],60,62),(*U*.25+E*.75,58,60),(*E+[0,-8,0],51,54)],[chest,blend(chest,ua,.4),blend(chest,ua,.7),ua,ua,ua],teal,20,axis=(0,0,1))
+ tube([(*E+[0,-14,0],54,57),(*E+[0,0,0],52,55)],ua,tealdk,20)
  # forearm swelling toward the wrist, bandaged
  tube([(*E+[0,-10,0],38,38),(*E*.5+Wr*.5,48,46),(*Wr,40,38)],[blend(ua,fa,.7),fa,blend(fa,hd,.4)],skin,16)
  wraps(E+[0,8,0],Wr+[0,-4,0],42,53,fa,11)
@@ -207,8 +205,8 @@ for s,name in [(-1,'R'),(1,'L')]:
  for k in range(3):oval((x+s*(-24+24*k)*.8,1682,58),(14,8,12),ft,skindk,8)  # toe nubs
 
 # ---------------- greatsword on the back (rigid on its own joint)
-sw=bone('Sword',(X,1230,-160),chest)
-Hc=A([830,1172,-170]);tipP=A([40,1332,-170]);d=unit(tipP-Hc);perp=A([-d[1],d[0],0])
+sw=bone('Sword',(X,1230,-140),chest)
+Hc=A([830,1172,-146]);tipP=A([40,1332,-146]);d=unit(tipP-Hc);perp=A([-d[1],d[0],0])
 L=np.linalg.norm(tipP-Hc)
 bl=lambda u,w,t:(*(Hc+d*u*L),w,t)
 tube([bl(.0,40,8),bl(.1,42,8),bl(.6,40,8),bl(.82,38,7),bl(.88,34,6)],sw,steel,6)
@@ -237,11 +235,12 @@ for k in range(12):
 pm=g1-d*28
 tube([(*g1,14),(*(g1-d*12),24),(*pm,26),(*(pm-d*16),16),(*(pm-d*22),6)],sw,silver,12,axis=(0,0,1))
 oval(pm+[0,0,22],(8,8,5),sw,'7c4a3a',8)
-# sword loop tying the blade to the straps
-for u in (.22,.5):
- c=Hc+d*u*L;line([c+perp*48+[0,0,14],c+[0,0,18],c-perp*48+[0,0,14]],sw,strap,4,5)
- line([c+perp*48+[0,0,-14],c+[0,0,-18],c-perp*48+[0,0,-14]],sw,strap,4,5)
-line([A([X,1230,-128]),Hc+d*.22*L+[0,0,12]],chest,strapdk,5,5)
+# two leather keepers: a closed loop round the blade, held on the back by a thick tab
+for u in (.13,.36):
+ c=Hc+d*u*L;loop=[c+perp*49+[0,0,-13],c+perp*49+[0,0,13],c+[0,0,17],c-perp*49+[0,0,13],c-perp*49+[0,0,-13],c+[0,0,-18]]
+ for a,b in zip(loop,loop[1:]+loop[:1]):line([a,b],sw,strap,5,6)
+ x=c[0]-X;z=-td(c[1])*np.sqrt(max(0,1-(x/tw(c[1]))**2))
+ tube([(c[0],c[1],z+14,20,26),(c[0],c[1],c[2]+8,17,22)],[chest,sw],strapdk,8,axis=(0,1,0))
 
 # ---------------- export: flat normals, normalized skinning
 p=(A(verts)-O)*[S,-S,S];F=np.array(faces);tri=p[F]
