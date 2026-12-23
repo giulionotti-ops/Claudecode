@@ -10,6 +10,7 @@ import os
 os.environ.setdefault('LIBGL_ALWAYS_SOFTWARE','1');os.environ.setdefault('OPENBLAS_NUM_THREADS','1')
 from base import *
 from PIL import ImageChops
+import moderngl
 FPS=24;faces.clear()
 def land(x,z):
  d=abs(x-.45*sin(z*1.25))
@@ -55,7 +56,34 @@ for j in range(50):
  x=r(-13,13);z=r(-19,-11);ring([x,0,z],[r(1,3),r(2,6),2],(.084,.19,.133),7,.27,j)
 scene=bake()
 box(0,-.013,-6,32,.026,26,(.1,.2,.3));water=bake()
-prog['mirrorMap'].value=3;prog['depthTex'].value=0
+prog['mirrorMap'].value=3;RICH=os.environ.get('PLAIN')!='1'   # PLAIN=1: old fast light, about 1 s per frame, for motion checks
+raw=ctx.sampler(compare_func='',texture=depth);W_,H_=fb.size
+zmap=ctx.depth_texture((W_,H_));zmap.compare_func='';zfb=ctx.framebuffer(depth_attachment=zmap)
+aotex=ctx.texture((W_,H_),1,dtype='f4');aotex.filter=(moderngl.NEAREST,moderngl.NEAREST)
+def occlusion(zoom,n=24):
+ """contact shade: how much of the space around each pixel is filled, wide (60 cm) and tight (15 cm)"""
+ from scipy.ndimage import uniform_filter
+ z=np.frombuffer(zmap.read(),'f4').reshape(H_,W_);d=np.minimum(.08/np.maximum(1.001-(2*z-1),1e-4),60.).astype('f4')
+ x=((np.arange(W_)+.5)/W_*2-1)/(1.67*zoom);y=((np.arange(H_)+.5)/H_*2-1)/(4.008*zoom)
+ P=np.stack([x[None]*d,y[:,None]*d,d],2).astype('f4')
+ def grad(ax):
+  f=np.roll(P,-1,ax)-P;b=P-np.roll(P,1,ax);return np.where((abs(f[...,2])<abs(b[...,2]))[...,None],f,b)
+ N=np.cross(grad(0),grad(1));N/=np.linalg.norm(N,axis=2,keepdims=True)+1e-9;N*=np.where((N*P).sum(2,keepdims=True)>0,-1,1)
+ yy,xx=np.mgrid[0:H_,0:W_];rot=2*np.pi*((52.9829189*((.06711056*xx+.00583715*yy)%1))%1);tot=0
+ for R_,wt in ((.6,.55),(.15,.6)):
+  occ=np.zeros((H_,W_),'f4');px=R_/d*W_/2*1.67*zoom
+  for i in range(n):
+   a=rot+2.39996*i;r=np.minimum(px,220)*np.sqrt((i+.5)/n)
+   sx=np.clip(xx+np.cos(a)*r,0,W_-1).astype(int);sy=np.clip(yy+np.sin(a)*r,0,H_-1).astype(int)
+   v=P[sy,sx]-P;l2=(v*v).sum(2);c=(v*N).sum(2)/np.sqrt(l2+1e-8)
+   occ+=np.maximum(c-.12,0)*np.maximum(1-l2/R_**2,0)
+  tot=tot+wt*np.minimum(occ/n*4.4,1)
+ num=den=0                                   # smooth only between pixels at the same distance
+ for j in range(-3,4):
+  for i in range(-3,4):
+   s=np.roll(d,(j,i),(0,1));w=np.exp(-abs(s-d)/(.02*d));num=num+w*np.roll(tot,(j,i),(0,1));den=den+w
+ return np.clip(1-num/den,.12,1).astype('f4')
+prog['depthTex'].value=0
 _actor=[]
 def done(matte=False):
  """hand everything drawn so far to the renderer. Metal gets the armour shine; matte=True for skin, cloth and props.
@@ -72,11 +100,13 @@ def shoot(t,eye,target,zoom=1.,rings=()):
  G=np.zeros((12,4),'f4');G[:,2]=-99
  for i,e in enumerate(list(rings)[-12:]):G[i]=e
  prog['rings'].write(G.tobytes());maps[2].use(2);depth.use(0)
- for mode,buf in ((1,shadow),(2,maps[0]),(0,fb)):
+ for mode,buf in ((1,shadow),*([(3,zfb)] if RICH else []),(2,maps[0]),(0,fb)):
+  raw.use(4);prog['fx'].value=int(RICH)
+  if mode==0 and RICH:aotex.write(occlusion(zoom).tobytes());aotex.use(5)
   buf.use();buf.clear(.59,.71,.64);prog['passID'].value=mode;(maps[3] if mode==0 else maps[2]).use(3)
   for k,o in [(0,scene)]+_actor+([(2,water)] if mode==0 else []):prog['moving'].value=k;o.render()
  for _,a in _actor:a.release()
- _actor.clear()
+ _actor.clear();prog['fx'].value=0
  im=Image.frombytes('RGB',fb.size,fb.read(components=3)).transpose(Image.Transpose.FLIP_TOP_BOTTOM)
  return ImageChops.screen(im,im.resize((360,150)).point([max(0,i-142) for i in range(256)]*3).filter(ImageFilter.GaussianBlur(3)).resize(im.size))
 if __name__=='__main__':

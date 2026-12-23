@@ -34,7 +34,8 @@ The picture is only a reference. If it is someone else's artwork, make an inspir
 - 5 s at 540x960 renders in about 30 s on CPU.
 
 ## River look (cinematic forest, people, knights)
-Folder `engine/river/`, copy it to the job folder first. CPU only (Mesa llvmpipe), about 1-3 s per 1440x600 frame.
+Folder `engine/river/`, copy it to the job folder first. CPU only (Mesa llvmpipe), about 7-9 s per 1440x600 frame. `PLAIN=1 python yourshot.py` gives the old fast light (about 1-2 s): use it for blocking and motion checks, never for the final film.
+The full light has soft shadows, contact shade, light through leaves and grass, a warm edge on skin, light nets on the water and ACES colour. It is on by itself in `shoot()`. Do not add a second colour grade on top.
 Setup: `python -m venv .venv && .venv/bin/pip install -r requirements.txt`. Linux needs `libegl1 libegl-mesa0 libgl1-mesa-dri ffmpeg`.
 
 | File | What |
