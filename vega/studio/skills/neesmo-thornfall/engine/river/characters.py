@@ -122,6 +122,7 @@ def put(name,action,t,loc,f,sword=False,phase=0.,**k):
  if name=='rowan':
   v,n,c_,_=_mod('rowan').parts(W);_soup(v,n,c_,loc,f);return _done(True)
  v,n,c_,kind=_mod('rowan_armor').dress(W,'hand' if sword else None);m=(kind==1)|(kind==4)     # steel and gold shine, fur and cloth do not
+ w=(kind==2)|(kind==3);c_=np.array(c_,float);c_[w]=pbr(c_[w],.95)                             # fur and cloth say so themselves, or they gleam like steel
  for q,matte in((m,False),(~m,True)):_soup(v[q],n[q],c_[q],loc,f);_done(matte)
 def cast_picture(more=(),w=3400,h=1080):
  """everybody but the dragon (too big, see creatures_picture) in one row in the meadow. more = extra [name, draw(loc,f)] to stand beside the knight"""

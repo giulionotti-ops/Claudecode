@@ -5,7 +5,7 @@ from qchar import Character,HERE
 BODY=Character(os.path.join(HERE,'cast','Rowan.glb'));ix=BODY.ix;JT=BODY.T[:,:3,3]
 STEEL=arr([.080,.082,.089]);DSTEEL=arr([.053,.054,.060]);LIP=arr([.20,.20,.206]);DLIP=arr([.16,.16,.165])
 HIDE=arr([.150,.150,.156]);LEATH=arr([.060,.057,.057]);LLIP=arr([.17,.165,.16]);GOLD=arr([.44,.275,.10])
-BLUE=arr([.068,.082,.102]);FURD=arr([.115,.111,.106]);FURL=arr([.235,.223,.206]);BROWN=arr([.215,.125,.066])
+BLUE=arr([.180,.194,.216]);FURD=arr([.285,.268,.245]);FURL=arr([.560,.528,.480]);BROWN=arr([.215,.125,.066])
 LEA,STL,FUR,CLO,GLD=range(5)
 # dense samples of the body surface, with their skin weights
 _r=np.random.RandomState(1)
