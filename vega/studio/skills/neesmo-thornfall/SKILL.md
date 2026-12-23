@@ -6,13 +6,13 @@ description: "Thornfall style: matte faceted low-poly 3D fantasy (flat-shaded fa
 # Thornfall
 
 One Neesmo style with two tools:
-- **Picture-to-creature** (`engine/`): one picture becomes a rigged creature, soft studio light.
+- **Picture-to-creature** (`engine/`): one picture becomes a rigged creature, the same full light in a studio, a meadow or the forest.
 - **River look** (`engine/river/`): cinematic forest films with a ready cast. See "River look" below.
 
-Pick the river look for stories with people, knights, a place and a mood. Pick picture-to-creature for a single creature or mascot. A creature made there can also walk into a river scene: load its GLB and draw it with `mesh(v,n,faces,colours)`.
+Pick the river look for stories with people, knights, a place and a mood. Pick picture-to-creature for a single creature or mascot. A creature made there can also walk into a river scene: use `clip.Creature`, see "Animate".
 
 From **one picture** to an accurate, rigged, animated 3D creature. The look is matte faceted low-poly: every facet flat-shaded, colour painted per vertex (stripes, blushes, bands), no textures, soft studio light.
-Everything is code: Python (numpy, Pillow) builds the mesh and rig, Node renders. No Blender, no GPU, no paid or AI image/video services.
+Everything is code: Python builds the mesh and rig and renders the clips; Node only draws the review pictures. No Blender, no GPU, no paid or AI image/video services.
 
 `examples/` shows the bar: `morel_story.mp4` (5 s story test) and `morel_story.json` (its shot). The engine's three examples (`engine/examples/Reed`, `Morel`, `Ashwing`) are the modelling quality to match.
 
@@ -27,20 +27,30 @@ Work in `engine/` (copy it to the job folder first). Read `engine/STUDIO.md` and
 The picture is only a reference. If it is someone else's artwork, make an inspired original (own name, own details), credit the artist in the notes and never ship their image.
 
 ## Animate (story clips)
-`node engine/tools/animate.js <creature.glb> shot.json | ffmpeg -f rawvideo -pix_fmt rgba -s 540x960 -r 24 -i - -c:v libx264 -pix_fmt yuv420p -crf 18 out.mp4`
-- `shot.json`: `{w,h,fps,seconds,ss,widthM,bg:[top,bottom],keys:[{t,yaw,zoom,lift,pose:[[joint,deg,axis],..]}],loops:[[joint,amp,axis,period,phase],..]}`.
+`python engine/river/clip.py <creature.glb> shot.json out.mp4` (`out.jpg 2` = one frame at 2 s: look at that first). Same light and Python setup as the river look below.
+- `shot.json`: `{w,h,fps,seconds,widthM,bg:[top,bottom],set,look,height,keys:[{t,yaw,zoom,lift,pose:[[joint,deg,axis],..]}],loops:[[joint,amp,axis,period,phase],..]}`.
+- `set`: `studio` (default: a seamless backdrop in the `bg` colours) or `meadow`. `look`: `meadow`, `dusk`, `night`, `winter`. `height`: metres, default 1.8.
 - Keys ease with smoothstep; joints missing from a key go back to rest. `loops` add life on top (breathing on Chest, wobble on hats, ears, tails).
 - Framing is fixed from the rest pose; set `widthM` (metres) for wide props or wings so nothing leaves the frame. Keep `zoom` at 1.15 or less.
-- 5 s at 540x960 renders in about 30 s on CPU.
+- 5 s at 540x960 renders in under a minute on 6 cores.
+- In your own scene: `c=clip.Creature("x.glb",height=1.2)`, `c.draw({("Head",2):-20},loc,facing)`, `done(matte=True)`.
 
 ## River look (cinematic forest, people, knights)
-Folder `engine/river/`, copy it to the job folder first. CPU only (Mesa llvmpipe), about 7-9 s per 1440x600 frame. `PLAIN=1 python yourshot.py` gives the old fast light (about 1-2 s): use it for blocking and motion checks, never for the final film.
-The full light has soft shadows, contact shade, light through leaves and grass, a warm edge on skin, light nets on the water and ACES colour. It is on by itself in `shoot()`. Do not add a second colour grade on top.
+Folder `engine/river/`, copy it to the job folder first. CPU only (Mesa llvmpipe), about 1 s per 1440x600 frame with a character on 6 cores.
+**One renderer for every scene: `light.py`.** Soft shadows, contact shade, light through leaves and grass, a warm edge on skin, light nets on the water, ACES colour. Never write another renderer and do not add a second colour grade on top.
+- `look('night')` picks the light: `forest`, `meadow`, `dusk`, `night`, `winter`, `cave`, `studio`; change single values with `look('dusk', mist=.02)`.
+- New place: copy `meadow.py`, build the ground and props, `stage()`, then `look(...)`. Water at y=0: draw its surface, `stage(water=True)`.
+- `size(w, h)` sets the picture size, e.g. `size(1080, 1920)` for 9:16.
+- `film(frame, seconds, 'frames')` renders a shot on all cores at once. Always use it for a shot, never your own loop over the frames. Keep it at the end of the script, under `if __name__=='__main__':`.
+- `soft(...)` draws see-through dust and spray, rings with strength above 1 are heavy splashes.
 Setup: `python -m venv .venv && .venv/bin/pip install -r requirements.txt`. Linux needs `libegl1 libegl-mesa0 libgl1-mesa-dri ffmpeg`.
 
 | File | What |
 |---|---|
-| `forest.py` | the set and renderer: stream, trees, grass, shafts, mirror water, ripples, bloom. `python forest.py` = 3 stills, `full` = 6 s demo |
+| `light.py` | **the renderer**: `look`, `size`, `stage`, `done`, `shoot`, `film` |
+| `meadow.py` | open field with trees and hills, no water: the set to copy for a new place |
+| `clip.py` | creatures from picture-to-creature: story clips, or in your own scene |
+| `forest.py` | the river set: stream, trees, grass. `python forest.py` = 3 stills, `full` = 6 s demo |
 | `characters.py` | **the character library: start here.** Draws any ready character with one call (see below) |
 | `orcs.py` | the three orc warriors (`cast/Orc-Warrior*.glb`), coloured, eyes at 2.05 m |
 | `people.py` | man, woman and Vera, plain or dressed, and two dressed teens. Colours in `COLOURS`, sizes in `HEIGHT` |
@@ -70,14 +80,14 @@ Setup: `python -m venv .venv && .venv/bin/pip install -r requirements.txt`. Linu
 
 Clip examples: `Sword_Attack`, `Idle_Loop`; list them with `qchar.libs()[0].clips`. The orcs' hair, skirts and cloth follow the body, they have no swing of their own. They carry no weapon. The people have no face or hair: add your own for a main character. When a knee comes up high (sprint, low lunge) it pushes past the tunic; the trousers are under it.
 
-What it looks like: `examples/cast.webp` (main cast), `people.webp`, `bases.webp`, `orcs.webp`, `river_knight.webp`, `knight.webp`, `rowan_armor.webp`, `kids.webp`.
+What it looks like: `examples/cast.webp` (everybody in one row), `people.webp`, `bases.webp`, `orcs.webp`, `river_knight.webp`, `knight.webp`, `rowan_armor.webp`, `kids.webp`.
 
 How to make a film:
 1. Write it with `writing/SKILL.md`, check it with `writing/CHECKLIST.md`, then split it into shots of 2-8 s.
-2. One copy of `forest.py` per shot. Block in metres, Y up, water at y=0. Change the camera path and the characters, keep the light, shafts and water as they are.
+2. One copy of `forest.py` or `meadow.py` per shot. Block in metres, Y up, water at y=0. Change the camera path and the characters, keep `light.py` as it is and choose a `look`.
 3. Each frame: draw the metal characters, `done()`; draw skin, cloth and props, `done(matte=True)`; then `shoot(t, eye, target, zoom, rings)`.
-4. Render first, contact, middle and last frame, look at them big, fix, then render the shot. Cut on action.
-5. Encode: `ffmpeg -framerate 24 -i frames/f%03d.jpg -i audio.wav -vf "format=yuv420p,hqdn3d=3:2:2:2,scale=1200:500:flags=lanczos" -c:v libx264 -crf 15 -c:a aac out.mp4`. For 9:16 crop around the character or change the frame size in `woods2.py` and `shoot`.
+4. Render first, contact, middle and last frame, look at them big, fix, then render the shot with `film`. Cut on action.
+5. Encode: `ffmpeg -framerate 24 -i frames/f%03d.jpg -i audio.wav -vf "format=yuv420p,hqdn3d=3:2:2:2,scale=1200:500:flags=lanczos" -c:v libx264 -crf 15 -c:a aac out.mp4`. For 9:16 use `size(1080, 1920)` and leave the scale out.
 
 **Before any action shot read `neesmo-director/references/character-animation.md`** (wind-up, timing, jump arcs, hits, overlap, running) and go through its checklist.
 

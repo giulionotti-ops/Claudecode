@@ -1,14 +1,13 @@
-"""THE CHARACTER LIBRARY: every ready Thornfall character, drawn the same way in a river scene.
+"""THE CHARACTER LIBRARY: every ready Thornfall character, drawn the same way in any scene.
 
- python characters.py              -> cast.jpg (the main cast in the river), people.jpg (the dressed people), bases.jpg (the plain bodies), orcs.jpg (the three orcs walking)
-In a shot (your copy of forest.py):
+ python characters.py              -> cast.jpg (everybody in the meadow), people.jpg (the dressed people), bases.jpg (the plain bodies), orcs.jpg (the three orcs walking)
+In a shot (your copy of forest.py, meadow.py or your own set):
   import characters as L
   L.put('orc_fur','walk',t,[x,y,z],f)      # f = facing. Draws him and hands him to the renderer (calls done() itself)
   loc = start + f*L.speed('orc_fur','walk')*t      # feet do not slide
 Actions: 'stand' for all; 'walk' for all but the children; 'run' for Rowan, the orcs and the people (motion.py); 'leap' for orc_warrior (leap.py); any Quaternius clip name for Rowan, the orcs and the people.
 """
-import forest as _f
-from forest import *
+from light import *
 from functools import lru_cache
 import importlib
 CAST={                                   # name: (metres to the top, who)
@@ -73,6 +72,12 @@ def _paint(name):
  return np.repeat(np.minimum(1.7*C/len(B),.9),3,0)      # a little lighter, or they drown in the shade
 def _soup(v,n,c,loc,f):
  R=np.stack([np.cross(Y,f),Y,f],1);v=v@R.T+loc;mesh(v,n@R.T,np.arange(len(v)).reshape(-1,3),c)
+def _ground(x,z):
+ """height of the ground in the set that is loaded"""
+ for m in ('forest','meadow'):
+  if m in sys.modules:return sys.modules[m].ground(x,z)
+ return 0.
+ground=_ground
 def _done(matte):faces.append((arr([0,-9.,0]),arr([.001,-9,0]),arr([0,-9.001,0]),(0,0,0)));done(matte=matte)
 def put(name,action,t,loc,f,sword=False,phase=0.,**k):
  """draw one character at time t. loc = the ground under him, f = facing (level). k goes to knight.draw / girl / boy"""
@@ -97,27 +102,38 @@ def put(name,action,t,loc,f,sword=False,phase=0.,**k):
   v,n,c_,_=_mod('rowan').parts(W);_soup(v,n,c_,loc,f);return _done(True)
  v,n,c_,kind=_mod('rowan_armor').dress(W,'hand' if sword else None);m=(kind==1)|(kind==4)     # steel and gold shine, fur and cloth do not
  for q,matte in((m,False),(~m,True)):_soup(v[q],n[q],c_[q],loc,f);_done(matte)
-ground=lambda x,z:max(-.126,land(x,z))
-def cast_picture():
- F=unit(arr([.12,0,1.]))
- for name,x,z in (('orc_warrior',-2.45,1.),('orc_fur',-1.45,.55),('orc_spiked',-.45,.9),('rowan_armor',.6,.6),('rowan',1.5,.7),('knight',2.3,1.),('girl',.1,2.),('boy',1.1,2.)):put(name,'stand',1.,[x,ground(x,z),z],F)
- fireflies(1.);done(matte=True);return shoot(1.,[.0,1.6,7.4],[-.05,1.08,.8],1.08)
+def cast_picture(more=(),w=2880,h=1080):
+ """everybody in one row in the meadow. more = extra [name, draw(loc,f)] to stand beside the knight"""
+ from meadow import ground
+ row=['orc_spiked','orc_warrior','orc_fur','rowan_armor','knight',*more,'teen_girl','teen_boy','rowan','vera','man','woman']
+ gap=dict(orc_spiked=1.35,orc_warrior=1.35,orc_fur=1.3,rowan_armor=1.3,knight=1.05,teen_girl=.72,teen_boy=.8,rowan=1.1,vera=.85,man=.9,woman=.8)
+ W=[gap[n] if isinstance(n,str) else 1.1 for n in row];x=-sum(W)/2
+ size(w,h);look('meadow',reach=9.,shafts=0.,mist=.012)
+ for n,g in zip(row,W):
+  x+=g/2;p=[x,ground(x,0.),0.];f=unit(arr([-.05*x,0,1.]))
+  put(n,'stand',1.,p,f) if isinstance(n,str) else n[1](arr(p),f)
+  x+=g/2
+ d=sum(W)/2+.25;return shoot(1.,[0,1.5,d*4.008*h/w*2.2],[0,1.13,0],2.2)
 def people_picture(t=1.):
+ from forest import ground
  F=unit(arr([.12,0,1.]))
  for name,x,z in (('vera_dressed',-1.5,.8),('man_dressed',-.65,.7),('woman_dressed',.15,.8),('teen_boy',.9,.9),('teen_girl',1.6,1.)):put(name,'stand',t,[x,ground(x,z),z],F)
  fireflies(t);done(matte=True);return shoot(t,[.0,1.4,6.6],[-.05,.95,.8],1.2)
 def bases_picture(t=1.):
+ from forest import ground
  F=unit(arr([.12,0,1.]))
  for name,x,z in (('rowan',-1.45,.7),('man',-.4,.8),('vera',.55,.8),('woman',1.4,.9)):put(name,'stand',t,[x,ground(x,z),z],F)
  fireflies(t);done(matte=True);return shoot(t,[.0,1.5,6.9],[-.05,1.05,.8],1.15)
 def people_walk(t=1.):
+ from forest import ground
  f=unit(arr([-1,0,.55]))
  for name,x,z,p in (('vera_dressed',-1.7,.9,0.),('man_dressed',-.8,.2,.3),('teen_girl',.0,.9,.55),('woman_dressed',.8,.1,.8),('teen_boy',1.7,.7,.15)):put(name,'walk',t,[x,ground(x,z),z],f,phase=p)
  fireflies(t);done(matte=True);return shoot(t,[-1.2,1.3,6.2],[.0,.95,.4],1.2)
 def orcs_picture(t=1.):
+ from forest import ground
  f=unit(arr([-1,0,.55]))
  for name,x,z,p in (('orc_warrior',-1.35,.75,0.),('orc_spiked',.2,-.1,.4),('orc_fur',1.75,.55,.7)):put(name,'walk',t,[x,ground(x,z),z],f,phase=p)
  fireflies(t);done(matte=True);return shoot(t,[-1.5,1.35,6.2],[.1,1.12,.2],1.12)
 if __name__=='__main__':
  for n in CAST:print(n,'walk %.2f m/s'%speed(n),*(['run %.2f m/s'%speed(n,'run')] if n.startswith(('orc_','rowan')) or n in PEOPLE else []),flush=True)
- cast_picture().save('cast.jpg',quality=95);orcs_picture().save('orcs.jpg',quality=95);people_picture().save('people.jpg',quality=95);bases_picture().save('bases.jpg',quality=95)
+ orcs_picture().save('orcs.jpg',quality=95);people_picture().save('people.jpg',quality=95);bases_picture().save('bases.jpg',quality=95);cast_picture().save('cast.jpg',quality=95)
