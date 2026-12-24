@@ -5,7 +5,7 @@ In a shot (your copy of forest.py, meadow.py or your own set):
   import characters as L
   L.put('orc_fur','walk',t,[x,y,z],f)      # f = facing. Draws him and hands him to the renderer (calls done() itself)
   loc = start + f*L.speed('orc_fur','walk')*t      # feet do not slide
-Actions: 'stand' for all; 'walk' for all but the children; 'fly' for the dragon (wing beat on the spot: move loc yourself, loc = the air under his paws); 'run' for Rowan, the orcs and the people (motion.py); 'leap' for orc_warrior (leap.py); any Quaternius clip name for Rowan, the orcs and the people.
+Actions: 'stand' for all; 'walk' for all but the children; for the dragon also 'look', 'roar', 'fire' (each plays once from t=0, flames included; keep loc and f still) and 'fly' (on the spot: move loc yourself, loc = the air under his paws; way=function of t in degrees flies him round, head first, and replaces f: loc=dragon.along(way,t)); 'run' for Rowan, the orcs and the people (motion.py); 'leap' for orc_warrior (leap.py); any Quaternius clip name for Rowan, the orcs and the people.
 """
 from light import *
 from functools import lru_cache
@@ -32,11 +32,12 @@ CAST={                                   # name: (metres to the top, who)
  'red_knight':(1.9,'pale steel plate, slotted great helm, small ruby shield and thorn-leaf plates on one shoulder, red shoulder cloth, tabard and cape, two-handed sword'),
  'morel':(1.24,'mushroom wanderer: big mossy cap, green tunic, sword on his back'),
  'reed':(2.05,'frog wanderer: long legs, wrapped arms, skirt of leaves, glowing staff'),
- 'dragon':(5.,'blue-grey dragon, 7.7 m long, wings'),
+ 'dragon':(5.,'blue-grey dragon, 7.7 m long, wings; roars, breathes fire, flies'),
 }
 PEOPLE=('man','woman','vera','fat_man','fat_woman','man_dressed','woman_dressed','vera_dressed','teen_girl','teen_boy')
 KNIGHTS=('knight','red_knight')
 BEASTS=dict(morel=('creatures','Morel'),reed=('creatures','Reed'),dragon=('dragon','Dragon'))      # own bones and own moves
+DRAGON=('fly','look','roar','fire')
 _mod=lru_cache(None)(importlib.import_module)
 @lru_cache(None)
 def beast(name):return getattr(_mod(BEASTS[name][0]),BEASTS[name][1])()
@@ -48,8 +49,9 @@ def _body(name):
 def _pose(name,action,c,t):
  """bone matrices. c = phase in cycles, t = seconds"""
  if name in BEASTS:
-  if action not in('stand','walk') and (name,action)!=('dragon','fly'):raise ValueError(f"{name}: 'stand' or 'walk'"+(" or 'fly'" if name=='dragon' else ''))
-  b=beast(name);return b.walk(c) if action=='walk' else getattr(b,action)(t)
+  ok=('stand','walk')+(DRAGON if name=='dragon' else ())
+  if action not in ok:raise ValueError(f"{name}: choose from {', '.join(ok)}")
+  b=beast(name);return b.walk(c) if action=='walk' else getattr(b,{'look':'look_'}.get(action,action))(t)
  o=_body(name) if name.startswith('orc_') or name in PEOPLE else _mod(name)
  if action=='stand':return o.stand(t)
  if action=='walk':return o.walk(c)
@@ -97,8 +99,20 @@ def _ground(x,z):
  return 0.
 ground=_ground
 def _done(matte):faces.append((arr([0,-9.,0]),arr([.001,-9,0]),arr([0,-9.001,0]),(0,0,0)));done(matte=matte)
+@lru_cache(8)
+def _breath(loc,f):b=beast('dragon');return b.breath(lambda t:(b.fire(t),loc,f),floor=loc[1])
+def _dragon(action,t,loc,f,way=None,**k):
+ b=beast('dragon');D=_mod('dragon')
+ if action!='fly':
+  if k or way:raise ValueError("dragon: way= and the flight settings only go with 'fly'")
+  t=min(max(t,0),dict(look=D.LOOKT,roar=D.ROAR,fire=D.FIRE)[action]);M=_pose('dragon',action,0,t)
+ elif way:M,f=b.steer(t,way,**k)
+ else:M=b.fly(t,**k)
+ b.show(M,loc,f)
+ if action=='fire':_breath(tuple(map(float,loc)),tuple(map(float,f))).draw(t)
+ _done(True)
 def put(name,action,t,loc,f,sword=False,phase=0.,**k):
- """draw one character at time t. loc = the ground under him, f = facing (level). k goes to knight.draw / red_knight.draw / girl / boy"""
+ """draw one character at time t. loc = the ground under him, f = facing (level). k goes to knight.draw / red_knight.draw / girl / boy / the dragon's fly (glide, bank, climb, look, jaw, way)"""
  if name not in CAST:raise KeyError(f'{name}: choose from {", ".join(CAST)}')
  loc=arr(loc,float);f=unit(arr([f[0],0,f[2]],float))
  if name in('girl','boy'):
@@ -112,6 +126,7 @@ def put(name,action,t,loc,f,sword=False,phase=0.,**k):
   K=_mod(name)
   if action not in('walk','stand'):raise ValueError("red_knight: 'walk' or 'stand'; for kneel and sit see red_knight.py")
   K.draw(K.walk(t/K.CYCLE+phase) if action=='walk' else K.stand(t+phase),loc,f,t,**(dict(sword=sword) if sword else {}),**k);return
+ if name=='dragon' and action in DRAGON:return _dragon(action,t+phase,loc,f,**k)
  c=t/_length(name,action)+phase if action in('walk','run') else 0.
  W=_pose(name,action,c,t+phase)
  if name in BEASTS:beast(name).show(W,loc,f);return _done(True)
