@@ -80,7 +80,7 @@ Setup: `python -m venv .venv && .venv/bin/pip install -r requirements.txt`. Linu
 | `people.py` | man, woman and Vera, plain or dressed, and two dressed teens. Colours in `COLOURS`, sizes in `HEIGHT` |
 | `knight.py` | the knight: plate, torn tabard, cape, sheathed sword, second helmet on his belt. `walk`, `stand`, or an authored `kneel`/`sit` |
 | `red_knight.py` | the red knight: pale steel, slotted helm, red cloth, two-handed sword. `walk`, `stand`, or an authored `kneel`/`sit` |
-| `creatures.py`, `dragon.py` | Morel, Reed and the dragon with their own hand-written walk, stand and (dragon) fly |
+| `creatures.py`, `dragon.py` | Morel, Reed and the dragon with their own hand-written walk and stand; the dragon also looks round, roars, breathes fire and flies (`mouth.py` = his mouth, `breath.py` = flames, smoke, sparks and their light) |
 | `rowan.py`, `rowan_armor.py` | Rowan plain, or in spiked horned armour with fur and a slab greatsword (`dress(W, sword='hand')`; `glb` exports a rigged file). They render in the grey studio (`studio.py`) |
 | `kid.py`, `kid2.py`, `boy.py`, `kids.py` | girl 1.2 m and boy 1.25 m, hands that reach and hold; `kids.py` shows both |
 | `qchar.py` | loads a 65-joint body and retargets any Quaternius clip: `Character(path).retarget('Walk_Loop', t)` |
@@ -97,7 +97,7 @@ Setup: `python -m venv .venv && .venv/bin/pip install -r requirements.txt`. Linu
 | `red_knight` | pale steel plate, slotted helm, ruby shield and thorn leaves on one shoulder, red shoulder cloth, tabard and cape, two-handed sword | 1.9 m | stand (sword planted), walk (kneel, sit in `red_knight.py`) |
 | `morel` | mushroom wanderer, mossy cap, green tunic, sword on his back | 1.24 m | stand, walk |
 | `reed` | frog wanderer with a glowing staff | 2.05 m | stand, walk |
-| `dragon` | blue-grey winged dragon, 7.7 m long. His neck bends like a snake: ten joints `neck_01`..`neck_10`, then `head`; `_line(snake=, look=)` in `dragon.py` winds it and keeps the head steady. His jaw does not open | 5 m | stand, walk, fly (wing beat on the spot: move `loc` yourself) |
+| `dragon` | blue-grey winged dragon, 7.7 m long. His mouth opens on a tongue, teeth and red skin in the corners. His neck is a dragon's, not a snake's: it coils back and strikes. In the air nose, neck, back and tail are one line. Fly him round with `way=` (heading in degrees over time): head first, then neck, lean, body, tail | 5 m | stand, walk, look, roar (6 s), fire (7.2 s, flames 1.9-4.75 s, included), fly (on the spot: move `loc` yourself; when turning `loc=dragon.along(way,t)`). Fire from the air: `Dragon.breath`, see the top of `dragon.py` |
 | `rowan` | plain body, a base to dress. Never show him undressed in a film | 2.24 m | stand, walk, run, any Quaternius clip |
 | `rowan_armor` | spiked horned armour with fur; `sword=True` = greatsword in hand | 2.3 m | stand, walk, run, any Quaternius clip |
 | `orc_warrior` | wolf-head belt, red shoulder cloth, long hair | 2.25 m | stand, walk, run, leap, any Quaternius clip |

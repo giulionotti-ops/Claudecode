@@ -21,6 +21,7 @@ Read in this order:
    reference, then add visual anchors and a tagged video prompt (`seedance-2-5-prompter` format).
 8. `references/character-animation.md` - how bodies move: key poses, timing, wind-up, feet, jumps, bounces, and the check
    list. **Always** use it, in every style, for every shot where a character, creature or object moves by itself, walks and idles too.
+   Anything on **four legs**: also `references/quadruped-animation.md` (footfall, hips, shoulder blades, weight, head).
 
 ## Step 1 - Review the script (before anyone renders anything)
 Judge `script.json` as a director, not a copywriter. Give it an honest `score` 1-10 in `script_review.json`.

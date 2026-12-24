@@ -4,6 +4,8 @@ For every shot where a character, creature or object moves by itself, in any eng
 Blender, Thornfall). Learned from SharpWind's "How to Animate ANYTHING in Blender" (12 principles, bouncing ball,
 backflip), with the maths added for motion written in code. A style's own rules win where they differ.
 
+**Four legs (animal, horse, dragon on the ground)? Read `quadruped-animation.md` too** and pass its check list.
+
 ## Order of work (never skip to the end)
 1. **Reference first.** Ready clip (Quaternius UAL, mocap) if the engine has one. If not, write down how a real person
    does it: what starts the move, where the weight is, what lands first.
