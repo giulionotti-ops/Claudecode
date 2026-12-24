@@ -1,0 +1,200 @@
+"""THE CHAMPIONS: dark knight (thorn axe), lion knight (greatsword), wrath knight (empty hands). The weapon is always in the fist.
+
+In a scene use characters.py: put('dark_knight','walk',...).
+In code:  import champions as C;  k=C.load('dark_knight');  W=k.stand(t) or k.walk(c);  V,N,C=k.soup(W)
+Only stand and walk are checked. A pose made another way: W=k.floor(k.arm(W,False)) puts the weapon in the hand (and lets the wrath knight's skirt give way), then look at it from four sides.
+"""
+import os,sys
+HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE)
+import numpy as np
+from scipy.spatial.transform import Rotation as R
+import orcs,qchar
+from qchar import libs
+GRIP=dict(Regent=1.36,Lion=.62)      # where the hand is, up the weapon
+un=lambda x:np.asarray(x,float)/np.linalg.norm(x)
+FILES=dict(dark_knight='Dark-Knight.glb',lion_knight='Lion-Knight.glb',wrath_knight='Wrath-Knight.glb')
+def weapon(n):
+ g,r=qchar._glb(f'{HERE}/cast/Weapon-{n}.glb');p=g['meshes'][0]['primitives'][0]['attributes'];v=r(p['POSITION']).astype(float);HAFT[n]=slim(n,v);return v,r(p['NORMAL']).astype(float),r(p['COLOR_0'])[:,:3].astype(float)
+HAFT={}      # thickness inside the fist
+SLIM={'Regent':.62,'Lion':.80}
+def slim(n,v):
+ """the drawn handles are too fat for fingers to close around: thinner where the fist sits, fading out along the handle. Returns the radius there"""
+ l,x=1,0;o=GRIP.get(n,0.);s=v[:,l]-o;d=np.hypot(v[:,x],v[:,2]);m=d<.06;f=1-(1-SLIM[n])*(1-np.clip((abs(s)-.075)/.06,0,1)**2*(3-2*np.clip((abs(s)-.075)/.06,0,1)));f=np.where(m,f,1)
+ v[:,x]*=f;v[:,2]*=f;q=m&(abs(s)<.05);return float(np.quantile(np.hypot(v[q][:,x],v[q][:,2]),.80))
+def basis(a,b):
+ """axes a, then b made square to it, then the third"""
+ a=un(a);b=un(np.asarray(b,float)-a*np.dot(a,b));return np.stack([a,b,np.cross(a,b)],1)
+LIFT=dict(dark_knight=1.65,lion_knight=1.15,wrath_knight=1.2)      # how much light the paint gets
+def split(x,n=2):
+ for _ in range(n):
+  a,b,c=x[:,0],x[:,1],x[:,2];ab,bc,ac=(a+b)/2,(b+c)/2,(a+c)/2;x=np.concatenate([np.stack(q,1) for q in ((a,ab,ac),(ab,b,bc),(ac,bc,c),(ab,bc,ac))])
+ return x
+class Knight(orcs.Orc):
+ sword=(((.40,-.74,.40),(-.78,-.50,.45)),((.40,-.74,.40),(.15,-.32,.93)))
+ carry=(((.52,-.80,-.04),(.90,.24,.36)),((.60,-.70,-.22),(.35,.22,.90)))      # dark knight's axe, standing and walking: hand, direction of the head
+ def __init__(s,name):
+  super().__init__(os.path.join(HERE,'cast',FILES[name]));s.name=name;s.held=[]
+  s.gear={'dark_knight':[('l','Regent')],'lion_knight':[('l','Lion')],'wrath_knight':[]}[name];s.gear=[(sd,n,weapon(n)) for sd,n in s.gear]
+ def at(s,W,n):return W[s.ix(n)][:3,3].copy()
+ def fj(s,sd,f):return [s.names.index(n) for n in (f"mixamorig:{'Left' if sd=='l' else 'Right'}Hand{f}{i}" for i in (1,2,3)) if n in s.names]
+ def turn(s,W,n,deg,axis,only=None):s.rotate(W,s.ix(n),R.from_rotvec(np.radians(deg)*un(axis)).as_matrix())
+ def hand(s,W,sd):
+  """fingers' direction, toward the index finger, out of the palm"""
+  i,p,m=[W[s.fj(sd,f)[0]][:3,3] for f in ('Index','Pinky','Middle')];f=un(m-s.at(W,'hand_'+sd));B=basis(f,i-p);return f,B[:,1],np.cross(f,B[:,1])*(1 if sd=='l' else -1)
+ def reach(s,W,sd,target,pole):
+  """two-bone arm: wrist to target, elbow toward pole"""
+  u,l,h=['%s_%s'%(b,sd) for b in ('upperarm','lowerarm','hand')];a=s.at(W,u);b=s.at(W,l);c=s.at(W,h);A=np.linalg.norm(b-a);B=np.linalg.norm(c-b);d=np.asarray(target,float)-a;D=min(np.linalg.norm(d),(A+B)*.985);d=un(d)
+  q=un(np.asarray(pole,float)-d*np.dot(pole,d));x=(A*A+D*D-B*B)/(2*D);e=a+d*x+q*np.sqrt(max(A*A-x*x,0))
+  for n,frm,to in ((u,b-a,e-a),(l,None,a+d*D-e)):
+   if frm is None:frm=s.at(W,h)-s.at(W,l)
+   s.rotate(W,s.ix(n),R.align_vectors([un(to)],[un(frm)])[0].as_matrix())
+ def aim(s,W,sd,fingers,index):
+  """turn the hand: fingers' direction and the thumb side"""
+  f,i,_=s.hand(W,sd);s.rotate(W,s.ix('hand_'+sd),basis(fingers,index)@basis(f,i).T)
+ def curl(s,W,sd,deg,thumb=(20,25,20)):
+  f,i,p=s.hand(W,sd);ax=np.cross(f,p)
+  if len(s.fj(sd,'Index'))==2:deg=(deg[0],(deg[1]+deg[2])*.72);thumb=(thumb[0],(thumb[1]+thumb[2])*.8)      # the dark knight has two bones a finger
+  for k in ('Index','Middle','Ring','Pinky'):
+   for j,d in zip(s.fj(sd,k),deg):s.rotate(W,j,R.from_rotvec(np.radians(d)*ax).as_matrix())
+  for j,d in zip(s.fj(sd,'Thumb'),thumb):s.rotate(W,j,R.from_rotvec(np.radians(d)*un(ax*.6-i*.0+np.cross(i,p)*(-.8))).as_matrix())
+ def open(s,W,sd,deg=(26,34,22),thumb=.45):
+  """a hand modelled as a fist, opened: every finger bone turned to a gentle bend from the back of the hand"""
+  f,i,p=s.hand(W,sd);ax=un(np.cross(f,p));sh=s.shape(sd)
+  for k,x in zip(('Index','Middle','Ring','Pinky'),(-.10,-.02,.06,.13)):
+   j=s.fj(sd,k);t=0
+   for n,d in enumerate(deg):
+    t+=d*(1+x);a=W[j[n]][:3,3];b=W[j[n+1]][:3,3] if n<2 else (W[j[2]]@sh[k][0])[:3];v=np.cos(np.radians(t))*f+np.sin(np.radians(t))*p-i*x*.6;s.rotate(W,j[n],R.align_vectors([un(v)],[un(b-a)])[0].as_matrix())
+  j=s.fj(sd,'Thumb')
+  for n,v in enumerate((i*.62+f*.62+p*.42,i*.34+f*.86+p*.38,i*.10+f*.95+p*.30)):
+   a=W[j[n]][:3,3];b=W[j[n+1]][:3,3] if n<2 else (W[j[2]]@sh['Thumb'][0])[:3];s.rotate(W,j[n],R.align_vectors([un(v)],[un(b-a)])[0].as_matrix())
+ def grip(s,W,sd,r=.03,back=.0):
+  """middle of a closed fist"""
+  f,i,p=s.hand(W,sd);k=np.mean([W[s.fj(sd,q)[0]][:3,3] for q in ('Index','Middle','Ring','Pinky')],0);return k+p*(r+.028)+f*back
+ def shape(s,sd):
+  """measured once in the bind pose: finger tips, finger thickness, how far the palm stands out (all in the bones' own frames)"""
+  if not hasattr(s,'_sh'):s._sh={}
+  if sd not in s._sh:
+   o={};f,i,p=s.hand(s.T,sd)
+   for q in ('Thumb','Index','Middle','Ring','Pinky'):
+    j=s.fj(sd,q);w=sum(((s.J==x)*s.W).sum(1) for x in j);P=s.V[w>.6];a=s.T[j[0]][:3,3];d=un(P[np.argsort(-np.linalg.norm(P-a,axis=1))[:6]].mean(0)-a);z=(P-a)@d;tip=a+d*z.max();b=P[(z>.25*z.max())&(z<.75*z.max())];u=np.cross(d,p);u=un(u)
+    o[q]=(np.linalg.inv(s.T[j[2]])@np.r_[s.T[j[2]][:3,3]+(tip-s.T[j[2]][:3,3])*.9,1],min(np.ptp(b@u),np.ptp(b@np.cross(d,u)))/2)
+   k=np.mean([s.T[s.fj(sd,q)[0]][:3,3] for q in ('Index','Middle','Ring','Pinky')],0);h=((s.J==s.ix('hand_'+sd))*s.W).sum(1)>.5;P=s.V[h]-k;z=P@f;P=P[(z>-.045)&(z<.01)];o['palm']=float(np.quantile(P@p,.93));s._sh[sd]=o
+  return s._sh[sd]
+ def fist(s,W,sd,ax,r):
+  """the closed hand is solved once per grip (8 s), after that it is carried along with the hand"""
+  if not hasattr(s,'_fist'):s._fist={}
+  h=s.ix('hand_'+sd);J=[j for q in ('Thumb','Index','Middle','Ring','Pinky') for j in s.fj(sd,q)];key=(sd,*np.round(ax,3))
+  if key not in s._fist:c=s._close(W,sd,ax,r);I=np.linalg.inv(W[h]);s._fist[key]=[I@W[j] for j in J],I@np.r_[c,1]
+  K,c=s._fist[key]
+  for j,k in zip(J,K):W[j]=W[h]@k
+  return (W[h]@c)[:3]
+ def _close(s,W,sd,ax,r):
+  """close the hand around a round handle: returns the middle of the handle. Every finger bone lies flat on it, the thumb comes round from the other side"""
+  sh=s.shape(sd);f,i,p=s.hand(W,sd);ax=un(ax);ax=ax if ax@i>0 else -ax;K1={q:s.fj(sd,q) for q in ('Thumb','Index','Middle','Ring','Pinky')};k=np.mean([W[K1[q][0]][:3,3] for q in ('Index','Middle','Ring','Pinky')],0)
+  p2=un(p-ax*(p@ax));f2=np.cross(ax,p2);f2=f2 if f2@f>0 else -f2;c=k+p2*(max(sh['palm'],.010)+r)-f2*r*.10;sg=1. if np.cross(f2,p2)@ax>0 else -1.
+  flat=lambda x:np.array([(x-c)@f2,(x-c)@p2])
+  for q in ('Index','Middle','Ring','Pinky'):
+   tip,th=sh[q];R_=r+th*.92
+   for n,top in zip(range(3),(100,112,85)):
+    a=W[K1[q][n]][:3,3];b=W[K1[q][n+1]][:3,3] if n<2 else (W[K1[q][2]]@tip)[:3];A,B=flat(a),flat(b);D=np.linalg.norm(A);w=np.arcsin(min(R_/max(D,1e-6),1.));u=-A/max(D,1e-6)      # toward the handle's middle, then off to its outer side
+    v=np.array([u[0]*np.cos(w)+u[1]*np.sin(w),-u[0]*np.sin(w)+u[1]*np.cos(w)]);e=un(B-A);t=np.degrees(np.arctan2(e[0]*v[1]-e[1]*v[0],e@v));t=np.clip(t,-12 if n==0 else 0,top)
+    s.rotate(W,K1[q][n],R.from_rotvec(np.radians(t)*sg*ax).as_matrix())
+  # thumb: opposite way round, its tip beside the index finger on the far side of the handle
+  from scipy.optimize import minimize
+  j=K1['Thumb'];tip,th=sh['Thumb'];th=min(th,1.1*sh['Index'][1]);X=[W[q][:3,3].copy() for q in j]+[(W[j[2]]@tip)[:3]];wi=sh['Index'][1];ti=(np.mean([W[q][:3,3] for q in K1['Index'][1:]],0)-c)@ax;goal=c+ax*(ti+wi+th*.95)+(p2*.92+f2*.40)*(r+th*.95);hx=un(np.cross(X[1]-X[0],p))
+  def bend(x):
+   Q=[R.from_rotvec(x[:3])];Q.append(Q[0]*R.from_rotvec(hx*x[3]));Q.append(Q[1]*R.from_rotvec(hx*x[4]));Y=[X[0]]
+   for m in range(3):Y.append(Y[-1]+Q[m].apply(X[m+1]-X[m]))
+   return Q,Y
+  bones=[(W[K1[q][n]][:3,3],W[K1[q][n+1]][:3,3] if n<2 else (W[K1[q][2]]@sh[q][0])[:3],sh[q][1]) for q in ('Index','Middle') for n in range(3)]
+  def cost(x):
+   Q,Y=bend(x);z=0.
+   for m in range(3):
+    for t in (.35,.7,1.):
+     y=Y[m]+(Y[m+1]-Y[m])*t;d=y-c;d=d-ax*(d@ax);z+=30*max(0,(r+th*.95)-np.linalg.norm(d))**2*1e3
+     for a,b,w in bones:h=np.clip((y-a)@(b-a)/((b-a)@(b-a)),0,1);z+=20*max(0,(w+th)*.9-np.linalg.norm(y-a-(b-a)*h))**2*1e3
+   z+=3e3*sum(max(0,(y-goal)@ax-.004)**2 for y in Y[1:3])      # no arch standing up above the fist
+   return z+1e3*((Y[3]-goal)@(Y[3]-goal))*1.5+.02*x[:3]@x[:3]+.02*((x[3]-.35)**2+(x[4]-.35)**2)+2*sum(max(0,-v)**2+max(0,v-.85)**2 for v in x[3:])+2*max(0,np.linalg.norm(x[:3])-1.2)**2
+  best=min((minimize(cost,np.r_[x0,.4,.4],method='Powell',options=dict(maxiter=25,xtol=1e-3,ftol=1e-4)) for x0 in ([0,0,0],p*.5,f*.4,-ax*.5,ax*.5,p*.5-ax*.5)),key=lambda o:o.fun);x=best.x;s.miss=(float(best.fun),float(np.linalg.norm(bend(x)[1][3]-goal)),np.degrees(x[3:]).round())
+  s.rotate(W,j[0],R.from_rotvec(x[:3]).as_matrix());G=R.from_rotvec(x[:3])
+  for m,v in ((1,x[3]),(2,x[4])):s.rotate(W,j[m],(G*R.from_rotvec(hx*v)*G.inv()).as_matrix());G=G*R.from_rotvec(hx*v)
+  return c
+ def chest(s,W,deg):
+  """straighten the back, keep the head level"""
+  for n,k in (('spine_01',.4),('spine_02',.35),('spine_03',.25)):s.turn(W,n,-deg*k,(1,0,0))
+  s.turn(W,'neck_01',deg*.5,(1,0,0));s.turn(W,'Head',deg*.5,(1,0,0))
+ def arm(s,W,raise_hand=True):
+  """weapons in the hands. Everything relative to the chest, so it follows the body"""
+  s.held=[];sh={q:s.at(W,'upperarm_'+q) for q in 'lr'}
+  for q in 'lr':L=np.linalg.norm(s.at(W,'lowerarm_'+q)-sh[q])+np.linalg.norm(s.at(W,'hand_'+q)-s.at(W,'lowerarm_'+q))
+  if s.name=='lion_knight':
+   # greatsword low in the left hand, the blade across in front of the legs. Right arm out wide, fingers like claws
+   at,ax=s.sword[0 if raise_hand else 1];s.reach(W,'l',sh['l']+L*np.array(at),(.6,-.1,-.8));ax=un(ax);s.aim(W,'l',(.05,-.90,.40),ax)
+   s.held.append(('Lion',s.fist(W,'l',ax,HAFT['Lion']),basis(np.cross(ax,(0,0,1.)),ax)))
+   if raise_hand:s.reach(W,'r',sh['r']+L*np.array([-.88,.10,.36]),(-.2,-.95,-.2));s.aim(W,'r',(-.62,.72,.20),(.70,.55,.35));s.curl(W,'r',(16,42,34),(4,14,20))
+  elif s.name=='wrath_knight':
+   # no weapon: arms a little out from the body so the big plates clear it, hands half closed
+   for q,sg in (('l',1),('r',-1)):
+    if raise_hand:s.reach(W,q,sh[q]+L*np.array([.40*sg,-.86,.16]),(.75*sg,-.1,-.65));s.aim(W,q,(.10*sg,-.96,.22),(-.30*sg,.15,.94))
+    else:f=np.clip((s.at(W,'hand_'+q)-sh[q])[2]/L,-.35,.45);s.reach(W,q,sh[q]+L*np.array([.40*sg,-.84,f]),(.75*sg,-.1,-.65));s.aim(W,q,(.10*sg,-.95,f+.1),(-.30*sg,.15,.94))      # keeps the walk's swing, clear of the belly
+   for q in 'lr':s.open(W,q)
+   s.drape(W)
+  elif s.name=='dark_knight':
+   # the axe low in the left hand, its head out to the side; the haft passes behind the hips. Right hand high, fingers spread
+   at,ax=s.carry[0 if raise_hand else 1];s.reach(W,'l',sh['l']+L*np.array(at),(.5,-.1,-.85));ax=un(ax);s.aim(W,'l',(.30,-.94,-.10),ax)
+   s.held.append(('Regent',s.fist(W,'l',ax,HAFT['Regent']),basis(np.cross(ax,un((.36,.12,-.93))),ax)))
+   if raise_hand:s.reach(W,'r',sh['r']+L*np.array([-.62,.60,.24]),(-.75,-.65,-.05));s.aim(W,'r',(-.12,.98,.05),(.95,.10,.15));s.curl(W,'r',(-4,8,8),(-6,0,4))
+  if not raise_hand and s.name!='wrath_knight':s.curl(W,'r',(24,32,20),(8,12,10))      # free hand, relaxed
+  return W
+ def drape(s,W,room=.025):
+  """the wrath knight's long skirt gives way to his legs: each hanging strip swings out until the leg behind it is covered (in front as it was in the bind pose)"""
+  if not hasattr(s,'_leg'):
+   w=sum(((s.J==s.ix(n+q))*s.W).sum(1) for n in ('calf_','thigh_') for q in 'lr');s._leg=np.where((w>.6)&(s.V[:,1]<.95))[0]
+  def look(M,ch):
+   c=s.at(M,'pelvis');P=[M[j][:3,3].copy() for j in ch];P.append(P[-1]+(P[-1]-P[-2])*.7);return c,P
+  def ahead(X,p,o,side,wide):
+   m=(abs(X[:,1]-p[1])<.10)&(abs((X-p)@side)<wide);return ((X[m]-p)@o).max() if m.any() else -9.
+  B=s.skin(s.T)[0][s._leg];L=s.skin(W)[0][s._leg];G=W[s.ix('pelvis')][:3,:3]@s.T[s.ix('pelvis')][:3,:3].T
+  for a in (14,18,22,26,30,34):
+   ch=[s.names.index(f'Bone_0{a-i}') for i in range(4)];c,P=look(s.T,ch);o=un((P[2]-c)*[1,0,1]) if a<20 else np.array([0,0,-1. if a<30 else 1.]);wide=.27 if 20<a<30 else .13;sd=np.cross([0,1,0],o);g0=[ahead(B,p,o,sd,wide) for p in P]
+   o2=un((G@o)*[1,0,1]);s2=np.cross([0,1,0],o2);c,Q=look(W,ch);T=[]
+   for p,g in zip(Q,g0):T.append(p+o2*np.clip(ahead(L,p,o2,s2,wide)-(max(g,-room) if a>=30 else -room),0,.45))
+   for i in range(4):
+    p=W[ch[i]][:3,3];e=W[ch[i+1]][:3,3] if i<3 else p+W[ch[3]][:3,:3]@s.T[ch[3]][:3,:3].T@(P[4]-P[3])
+    s.rotate(W,ch[i],R.align_vectors([un(T[i+1]-p)],[un(e-p)])[0].as_matrix())
+  return W
+ def ready(s,t=0.,raise_hand=True):
+  W=s.retarget('Idle_Loop',t%libs()[0].length('Idle_Loop'));s.chest(W,6)
+  for q,d in (('l',1),('r',-1)):s.turn(W,'thigh_'+q,5*d,(0,0,1));s.turn(W,'foot_'+q,-5*d,(0,0,1))
+  return s.floor(s.arm(W,raise_hand))
+ def floor(s,W):
+  y=W[0][1,3];W=super().floor(W);d=W[0][1,3]-y;s.held=[(n,p+[0,d,0],B) for n,p,B in s.held];return W
+ def walk_armed(s,c):
+  W=s.retarget('Walk_Loop',(c%1.)*libs()[0].length('Walk_Loop'));s.chest(W,9)
+  return s.floor(s.arm(W,False))
+ def paint(s):
+  """colour of every small facet, from the texture"""
+  if not hasattr(s,'_paint'):
+   from light import pbr
+   u=split(s.uv[s.F]);h,w=s.cmap.shape[:2];C=0
+   for q in ((1/3,1/3,1/3),(.6,.2,.2),(.2,.6,.2),(.2,.2,.6)):p=np.einsum('k,nkj->nj',np.array(q),u);C=C+s.cmap[(p[:,1]%1*h).astype(int)%h,(p[:,0]%1*w).astype(int)%w]**2.2
+   C=C/4;l=C@np.array([.21,.72,.07])[:,None]+1e-4      # as for the orcs: dark parts are lifted most, or they turn black in the full light
+   C=np.minimum(C*LIFT[s.name]*l**-.32,.8);m=C.reshape(16,-1,3).mean(0);r,g,b=m.T;hi=m.max(1);dull=(hi-m.min(1))/(hi+1e-6)
+   soft=((g<=np.minimum(r,b))&(b>.7*r)&(dull>.38))|((b>=hi)&(dull>.25)&(g<.8*b))|((r>=hi)&(g<.42*r)&(b<.5*r))      # purple, navy and red are cloth and hair: chalk, or they gleam like steel
+   if s.name=='lion_knight':soft|=(r>=hi)&(hi>.25)                                                                  # his skin too
+   C=np.where(np.tile(soft,16)[:,None],pbr(C,.95),C);s._paint=np.repeat(C,3,0)
+  return s._paint
+ def soup(s,W):
+  """flat facets, every one split in 16 so the painted scratches, rivets and edges stay readable; weapon included: positions, normals, colours"""
+  v=split(s.skin(W)[0][s.F]);n=np.cross(v[:,1]-v[:,0],v[:,2]-v[:,0]);n/=np.linalg.norm(n,axis=1)[:,None]+1e-12;X=[[v.reshape(-1,3)],[np.repeat(n,3,0)],[s.paint()]]
+  for name,p,B in s.held:
+   v,m,c=next(g[2] for g in s.gear if g[1]==name)
+   for a,b in zip(X,((v-[0,GRIP[name],0])@B.T+p,m@B.T,c)):a.append(b)
+  return [np.concatenate(x) for x in X]
+ # the names characters.py calls
+ def stand(s,t=0.):return s.ready(t)
+ def walk(s,c):return s.walk_armed(c)
+_K={}
+def load(n):
+ if n not in _K:_K[n]=Knight(n)
+ return _K[n]
