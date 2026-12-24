@@ -6,15 +6,24 @@ const J = (path, body, method = 'POST') => api('/api/studio' + path, body instan
   : { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body ?? {}) }).then(r => r.json());
 const chp = id => '/channels/' + encodeURIComponent(id);
 const G = path => api('/api/studio' + path).then(r => r.json());
+// a style is downloaded the first time it is picked: the button shows how far it is
+async function getStyle(styleId, btn) {
+  for (;;) {
+    const r = await J('/styles/fetch', { style_id: styleId });
+    if (r.error) throw new Error(r.error);
+    if (r.ready) return;
+    btn.textContent = `Downloading style… ${r.percent}%`;
+    await new Promise(ok => setTimeout(ok, 700));
+  }
+}
 const lines = x => Array.isArray(x) ? x.join('\n') : x;
 const yt = () => S.st?.edition !== 'instagram';
 const platform = () => S.st?.edition === 'director' ? 'Director' : yt() ? 'YouTube' : 'Instagram';
 const PLAT = { youtube: 'YouTube', instagram: 'Instagram', facebook: 'Facebook', snapchat: 'Snapchat' };
-const lookUrl = p => '/api/studio/looks/' + encodeURIComponent(p.split('/').pop());
 const media = (aid, p) => `/api/studio/channels/${encodeURIComponent(aid)}/media?p=${encodeURIComponent(p)}`;
 const ago = ts => { if (!ts) return ''; const m = Math.round((Date.now() - new Date(ts)) / 6e4);
   return m < 1 ? 'now' : m < 60 ? m + 'm' : m < 1440 ? Math.round(m / 60) + 'h' : Math.round(m / 1440) + 'd'; };
-const STATUS = { making: 'Making', ready_for_review: 'Waiting for you', needs_owner: 'Needs you', stills_review: 'Stills for you', approved: 'Approved',
+const STATUS = { making: 'Making', ready_for_review: 'Waiting for you', needs_owner: 'Needs you', stills_review: 'Stills for you', stage_review: 'Waiting for you', approved: 'Approved',
   scheduled: 'Scheduled', to_post: 'Ready for you to post', posted: 'Posted', rejected: 'Rejected', failed: 'Failed' };
 
 document.body.insertAdjacentHTML('beforeend', `
@@ -397,7 +406,7 @@ async function renderWiz() {
 function wJob(box, d) {
   const jobs = d.allowed_jobs || [];
   box.innerHTML = `${wdots('job')}<h2>New channel agent</h2><p>What should this agent run? Each agent has its own accounts, voice and look.</p>
-    <div class="looks">${jobs.map(j => `<button type="button" class="look" data-job="${j}"><b>${esc(JOB_LABEL[j][0])}</b><small>${esc(JOB_LABEL[j][1])}</small></button>`).join('')}</div><p class="err" id="onb-err"></p><div class="btns"></div>`;
+    <div class="looks">${jobs.map(j => `<button type="button" class="look" data-job="${esc(j)}"><b>${esc((JOB_LABEL[j] || [j])[0])}</b><small>${esc((JOB_LABEL[j] || [, ''])[1])}</small></button>`).join('')}</div><p class="err" id="onb-err"></p><div class="btns"></div>`;
   box.querySelector('.looks').onclick = async e => { const b = e.target.closest('[data-job]'); if (!b) return;
     try { await J(`/drafts/${S.did}/job`, { job: b.dataset.job }); renderWiz(); } catch (x) { $('#onb-err').textContent = x.message; } };
 }
@@ -560,7 +569,16 @@ function wBrief(box, d) {
 // ---- after the agent is made (YouTube jobs): the 3 settings that tell a new channel's algorithm who it is for
 const csv = t => t.split(/[,\n]/).map(x => x.trim()).filter(Boolean);
 // #onb is a plain overlay: an open modal window (agent dashboard, settings) would sit on top of it and hide it.
-const onbFront = () => document.querySelectorAll('dialog[open]').forEach(d => d.close());
+// Setup panels open ON TOP of an open menu (agent card, Settings) instead of closing it: #onb moves into a
+// top-layer dialog while shown and goes home when hidden, so closing it shows the menu again, ready.
+const onbFront = () => {
+  const o = $('#onb'); if (!document.querySelector('dialog[open]:not(#onbdlg)')) return;
+  let d = $('#onbdlg');
+  if (!d) { document.body.insertAdjacentHTML('beforeend', '<dialog id="onbdlg" aria-label="Neesmo setup"></dialog>'); d = $('#onbdlg');
+    d.addEventListener('cancel', e => { e.preventDefault(); $('#onb').hidden = true; });
+    new MutationObserver(() => { if (o.hidden && o.parentNode === d) { document.body.append(o); d.close(); } }).observe(o, { attributes: true, attributeFilter: ['hidden'] }); }
+  if (o.parentNode !== d) d.append(o); if (!d.open) d.showModal();
+};
 async function ytSeo(aid) {
   onbFront(); S.seo = aid; const box = $('#onb-b'); box.dataset.step = 'seo'; $('#onb').hidden = false;
   box.innerHTML = `<h2>Help YouTube find you</h2><p>Writing suggestions from your brief…</p>`;
@@ -569,27 +587,35 @@ async function ytSeo(aid) {
   const studio = 'https://studio.youtube.com';
   box.innerHTML = `<h2>Help YouTube find you</h2>
     <p>A new channel has no views yet, so YouTube guesses who to show it to from its words. Three settings most creators leave empty. Neesmo wrote them from your brief: change anything you like.</p>
+    <div class="guide"><b>Channel idea</b><p>What your channel is about. Change it and Neesmo rewrites the suggestions below. The agent reads this idea too.</p>
+      <label for="seo-idea">Idea</label><textarea id="seo-idea" rows="3">${esc(d.idea || '')}</textarea>
+      <div class="btns"><button type="button" id="seo-idea-go">Save idea and rewrite</button></div></div>
     <div class="guide"><b>1. Channel keywords</b><p>Broad words plus phrases people really search. In <a href="${studio}" target="_blank" rel="noopener">YouTube Studio</a>: Settings › Channel › Keywords.</p>
-      <label for="seo-kw">Keywords (comma between each)</label><textarea id="seo-kw" rows="3">${esc(d.keywords.join(', '))}</textarea></div>
-    <div class="guide"><b>2. Upload defaults: description</b><p>Your channel's elevator pitch: what it's about, who it helps, the topics. Neesmo adds it under every video it uploads. For videos you upload yourself, paste it in Settings › Upload defaults › Description.</p>
-      <label for="seo-desc">Channel pitch</label><textarea id="seo-desc" rows="4">${esc(d.description)}</textarea></div>
-    <div class="guide"><b>3. Default tags</b><p>2-5 tags for the channel as a whole, broad and long-tail mixed. Neesmo adds them to every video it uploads. For your own uploads: Settings › Upload defaults › Tags.</p>
-      <label for="seo-tags">Tags (comma between each)</label><textarea id="seo-tags" rows="2">${esc(d.tags.join(', '))}</textarea></div>
+      <label for="seo-kw">Keywords (comma between each)</label><textarea id="seo-kw" rows="3">${esc(d.keywords.join(', '))}</textarea>
+      <div class="btns"><button type="button" class="seo-cp" data-for="seo-kw">Copy</button></div></div>
+    <div class="guide"><b>2. Default tags</b><p>2-5 tags for the channel as a whole, broad and long-tail mixed. Neesmo adds them to every video it uploads. For your own uploads: Settings › Upload defaults › Tags.</p>
+      <label for="seo-tags">Tags (comma between each)</label><textarea id="seo-tags" rows="2">${esc(d.tags.join(', '))}</textarea>
+      <div class="btns"><button type="button" class="seo-cp" data-for="seo-tags">Copy</button></div></div>
     <p><small>Tip: the TubeBuddy browser extension shows the keywords big channels in your niche use.</small></p>
     <p class="err" id="onb-err"></p>
-    <div class="btns"><button type="button" id="seo-later">Later</button><button type="button" id="seo-copy">Copy all</button>
+    <div class="btns"><button type="button" id="seo-later">Later</button>
       <button type="button" class="main" id="seo-save">${d.connected ? 'Save and add keywords to my channel' : 'Save'}</button></div>`;
-  const body = () => ({ keywords: csv($('#seo-kw').value), description: $('#seo-desc').value.trim(), tags: csv($('#seo-tags').value).slice(0, 5) });
+  const body = () => ({ keywords: csv($('#seo-kw').value), description: d.description || '', tags: csv($('#seo-tags').value).slice(0, 5) });
   const done = () => { S.seo = null; $('#onb').hidden = true; box.dataset.step = ''; };
-  $('#seo-later').onclick = done;
-  $('#seo-copy').onclick = async () => { const b = body();
-    try { await navigator.clipboard.writeText(`Keywords: ${b.keywords.join(', ')}\n\nDescription:\n${b.description}\n\nTags: ${b.tags.join(', ')}`); $('#seo-copy').textContent = 'Copied'; }
-    catch { $('#onb-err').textContent = 'Copy is blocked here: select the text and copy it by hand.'; } };
+  const back = async () => { done(); try { await loadAgentCfg(); const i = agCfg.agents.findIndex(x => x.id === aid); if (i >= 0) { openAgentEditor(i); showAgTab('channel'); } } catch (e) {} };
+  $('#seo-later').onclick = back;
+  box.querySelectorAll('.seo-cp').forEach(bt => bt.onclick = async () => {
+    try { await navigator.clipboard.writeText($('#' + bt.dataset.for).value); const t = bt.textContent; bt.textContent = 'Copied'; setTimeout(() => bt.textContent = t, 1500); }
+    catch { $('#onb-err').textContent = 'Copy is blocked here: select the text and copy it by hand.'; } });
+  $('#seo-idea-go').onclick = async () => {
+    const bt = $('#seo-idea-go'); bt.disabled = true; bt.textContent = 'Rewriting…'; $('#onb-err').textContent = '';
+    try { await J(chp(aid) + '/ytseo/idea', { idea: $('#seo-idea').value }); ytSeo(aid); }
+    catch (x) { $('#onb-err').textContent = x.message; bt.disabled = false; bt.textContent = 'Save idea and rewrite'; } };
   $('#seo-save').onclick = async () => {
     $('#seo-save').disabled = true; $('#onb-err').textContent = '';
     try {
       const r = await api(`/api/studio${chp(aid)}/ytseo${d.connected ? '?apply=true' : ''}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body()) });
-      done(); say(d.connected ? 'Keywords are on your channel. Every upload now gets your pitch and tags.' : 'Saved. Every upload now gets your pitch and tags. Add the keywords in YouTube Studio when you can.', 'vega');
+      back(); say(d.connected ? 'Keywords are on your channel. Every upload now gets your pitch and tags.' : 'Saved. Every upload now gets your pitch and tags. Add the keywords in YouTube Studio when you can.', 'vega');
     } catch (x) { $('#onb-err').textContent = x.message; $('#seo-save').disabled = false; }
   };
 }
@@ -599,12 +625,13 @@ window.studioKickoff = id => {   // dashboard "Pick your style" card: the style 
 };
 
 // ---- connect an agent's accounts after it was made (from Settings › Channel), e.g. to switch from posting by hand to automatic
+// back to the Settings popup (agents tab stays picked), once nothing else is open
 async function connectLater(aid) {
   onbFront(); S.seo = aid; const box = $('#onb-b'); box.dataset.step = 'connect-later'; box.dataset.aid = aid; $('#onb').hidden = false;
   let d; try { d = await G(chp(aid)); } catch (x) { return say(x.message, 'vega'); }
   if (S.seo !== aid) return;
   const g = S.st.guides || {}, c = d.accounts || {}, plats = d.platforms || [], man = d.settings?.manual_post;
-  let html = `<h2>Connect accounts</h2><p>Connected accounts let Neesmo upload by itself. Only for this agent.</p>`;
+  let html = `<button type="button" id="w-close" aria-label="Close" title="Close">×</button><h2>Connect accounts</h2><p>Connected accounts let Neesmo upload by itself. Only for this agent.</p>`;
   if (plats.includes('youtube')) html += guide({ ...g.youtube, client: d.client, found: d.client_found }, c.youtube);
   if (plats.includes('instagram')) {
     if (g.meta && !(c.instagram && c.facebook)) html += `<div class="guide"><b>${esc(g.meta.title)}</b><ol>${g.meta.steps.map(x => `<li>${lnk(x)}</li>`).join('')}</ol>${helpBtn('instagram')}</div>`;
@@ -614,7 +641,7 @@ async function connectLater(aid) {
   if (man && ready) html += `<div class="guide"><b>Upload by itself from now on?</b><p>This agent is set to "post myself". Switch to automatic uploading now that the accounts are connected.</p><div class="btns"><button type="button" class="main" id="cl-auto">Upload by itself</button></div></div>`;
   box.innerHTML = html + `<p class="err" id="onb-err"></p><div class="btns"><button type="button" id="cl-done">Done</button></div>`;
   wireGuides(box, () => connectLater(aid));
-  $('#cl-done').onclick = () => { S.seo = null; $('#onb').hidden = true; box.dataset.step = ''; delete S.ch[aid]; };
+  $('#cl-done').onclick = $('#w-close').onclick = () => { S.seo = null; $('#onb').hidden = true; box.dataset.step = ''; delete S.ch[aid]; };
   const au = $('#cl-auto'); if (au) au.onclick = async () => {
     try { await J(chp(aid) + '/settings', { manual_post: false }, 'PUT'); delete S.ch[aid]; say('Done: this agent uploads by itself from now on.', 'vega'); connectLater(aid); }
     catch (x) { $('#onb-err').textContent = x.message; } };
@@ -644,7 +671,7 @@ async function enhance() {
     const pic = d.banner ? media(id, d.banner) + '&v=' + encodeURIComponent(d.banner_v ?? '') : d.last_poster ? media(id, d.last_poster) : '';
     if (d.avatar && el.querySelector('.mono-a')) el.querySelector('.mono-a').innerHTML = `<img src="${media(id, d.avatar)}&v=${encodeURIComponent(d.avatar_v ?? '')}" alt="">`;
     el.querySelector('small').insertAdjacentHTML('afterend', `<span class="more"><span class="more-in">${pic ? `<img class="pv${d.banner ? ' bn' : ''}" src="${pic}" alt="">` : ''}
-      <span class="dash"><span><b>${(c.ready_for_review || 0) + (c.needs_owner || 0) + (c.stills_review || 0)}</b>review</span><span><b>${(c.scheduled || 0) + (c.to_post || 0)}</b>sched.</span><span><b>${c.posted || 0}</b>live</span><span><b>${kfmt(d.stats?.views)}</b>views</span></span>
+      <span class="dash"><span><b>${(c.ready_for_review || 0) + (c.needs_owner || 0) + (c.stills_review || 0) + (c.stage_review || 0)}</b>review</span><span><b>${(c.scheduled || 0) + (c.to_post || 0)}</b>sched.</span><span><b>${c.posted || 0}</b>live</span><span><b>${kfmt(d.stats?.views)}</b>views</span></span>
       <span class="run${d.busy ? ' on' : ''}">${esc(run)}</span></span></span>`);
     if (d.busy) el.querySelector('b').textContent = 'Working';
   }
@@ -667,7 +694,7 @@ async function setupCard() {
   if ((noAgent ? sessionStorage : localStorage).getItem('neesmo-setup-off') === '1' || !S.st?.studio || GLOBAL.includes(S.st.step || 'install')) { if (el) el.hidden = true; return; }
   let l = {}; try { l = await (await api('/api/license')).json(); } catch {}
   const chs = (S.st.channels || []).map(id => S.ch[id]).filter(Boolean);
-  const made = chs.some(d => ['posted', 'scheduled', 'approved', 'ready_for_review', 'needs_owner', 'stills_review'].some(k => (d.counts || {})[k] > 0));
+  const made = chs.some(d => ['posted', 'scheduled', 'approved', 'ready_for_review', 'needs_owner', 'stills_review', 'stage_review'].some(k => (d.counts || {})[k] > 0));
   const linked = chs.some(d => Object.entries(d.accounts || {}).some(([k, v]) => v && k !== 'facebook'));
   const first = (S.st.channels || [])[0];
   const steps = [
@@ -696,7 +723,8 @@ function ring(n, of) {
 }
 async function openChd(id, soft) {
   S.chd = id; const dlg = $('#chd'), box = $('#chd-b');
-  let d; try { d = S.ch[id] = { ...(await G(chp(id))), _t: Date.now() }; } catch (x) { return say(x.message, 'vega'); }
+  let d; try { d = S.ch[id] = { ...(await G(chp(id))), _t: Date.now() }; } catch (x) { return soft ? undefined : say(x.message, 'vega'); }
+  if (soft && (!dlg.open || S.vd || S.chd !== id)) return;
   const a = (lastAgents || []).find(x => x.id === id) || { name: id };
   dlg.style.setProperty('--a', AGENT_COLORS[id] || 'var(--c)');
   const c = d.counts || {}, s = d.settings || {}, r = d.running || {}, st = d.stats || {};
@@ -708,10 +736,10 @@ async function openChd(id, soft) {
     <section id="chd-kick"${d.kickoff ? '' : ' hidden'}></section>
     <div class="kp">
       <div class="k hero o"><span class="kh"><i class="ri" data-i="eye"></i><small>Views</small></span><b>${kfmt(st.views)}</b><small>across ${(d.platforms || ['youtube']).length} platform${(d.platforms || []).length > 1 ? 's' : ''}</small></div>
-      <div class="k hero g"><div><span class="kh"><i class="ri" data-i="users"></i><small>${yt() ? 'Subscribers' : 'Followers'}</small></span><b>+${kfmt(st.subs)}</b><small>gained</small></div>${ring(c.posted || 0, (c.posted || 0) + (c.scheduled || 0) + (c.ready_for_review || 0) + (c.needs_owner || 0) + (c.stills_review || 0))}</div>
+      <div class="k hero g"><div><span class="kh"><i class="ri" data-i="users"></i><small>${yt() ? 'Subscribers' : 'Followers'}</small></span><b>+${kfmt(st.subs)}</b><small>gained</small></div>${ring(c.posted || 0, (c.posted || 0) + (c.scheduled || 0) + (c.ready_for_review || 0) + (c.needs_owner || 0) + (c.stills_review || 0) + (c.stage_review || 0))}</div>
       <div class="k"><i class="ri" data-i="play"></i><b>${c.posted || 0}</b><small>live</small></div>
       <div class="k"><i class="ri" data-i="clock"></i><b>${c.scheduled || 0}</b><small>scheduled</small></div>
-      <div class="k${(c.ready_for_review || 0) + (c.needs_owner || 0) + (c.stills_review || 0) ? ' hot' : ''}"><i class="ri" data-i="inbox"></i><b>${(c.ready_for_review || 0) + (c.needs_owner || 0) + (c.stills_review || 0)}</b><small>waiting for you</small></div>
+      <div class="k${(c.ready_for_review || 0) + (c.needs_owner || 0) + (c.stills_review || 0) + (c.stage_review || 0) ? ' hot' : ''}"><i class="ri" data-i="inbox"></i><b>${(c.ready_for_review || 0) + (c.needs_owner || 0) + (c.stills_review || 0) + (c.stage_review || 0)}</b><small>waiting for you</small></div>
       <div class="k"><i class="ri" data-i="coin"></i><b>$${(d.cost_usd || 0).toFixed(2)}</b><small>Claude use (est.)</small></div>
     </div>
     <nav class="roles" aria-label="Crew">${d.roles.map(x => `<span class="${d.busy && r.role === x.id ? 'on' : ''}"><i data-i="${ROLE_ICON[x.id] || 'spark'}"></i>${esc(x.label)}${d.busy && r.role === x.id ? ' · working' : ''}</span>`).join('')}</nav>
@@ -732,12 +760,12 @@ async function openChd(id, soft) {
   q('#chd-full').onclick = () => { dlg.classList.toggle('full'); openChd(id, true); };
   q('#chd-dash').onclick = () => openDash(id);
   q('#chd-set').onclick = async () => { dlg.close(); await loadAgentCfg(); const i = agCfg.agents.findIndex(x => x.id === id); if (i >= 0) { openAgentEditor(i); showAgTab('channel'); } };
-  q('#chd-skipw') && (q('#chd-skipw').onclick = async e => { e.preventDefault(); if (!confirm(`There are still ${d.warmup_left} days to go. Skipping them can hurt your reach. Start anyway?`)) return; await J(chp(id) + '/warmup/done'); openChd(id, true); });
+  q('#chd-skipw') && (q('#chd-skipw').onclick = async e => { e.preventDefault(); if (!confirm(`There are still ${d.warmup_left} days to go. Skipping them can hurt your reach. Start anyway?`)) return; try { await J(chp(id) + '/warmup/done'); } catch (x) { return say(x.message, 'vega'); } openChd(id, true); });
   q('#chd-make').onclick = async () => { try { const r = await J(chp(id) + `/make`); say(r.ok ? `${a.name} started a new video.` : r.msg, 'vega'); openChd(id, true); } catch (x) { say(x.message, 'vega'); } };
-  q('#chd-insp').onchange = async e => { for (const f of e.target.files) { const fd = new FormData(); fd.append('file', f);
-    try { await J(chp(id) + `/inspiration`, fd); } catch (x) { say(x.message, 'vega'); } } say('Thanks, the team will use it.', 'vega'); openChd(id, true); };
+  q('#chd-insp').onchange = async e => { let n = 0; for (const f of e.target.files) { const fd = new FormData(); fd.append('file', f);
+    try { await J(chp(id) + `/inspiration`, fd); n++; } catch (x) { say(x.message, 'vega'); } } if (n) say('Thanks, the team will use it.', 'vega'); openChd(id, true); };
   G(chp(id) + '/render').then(r => { if (!r.cinematic) return; q('#chd-chars').hidden = false;
-    q('#chd-cprompt').onclick = () => copyText(CHAR_PROMPT, 'Prompt copied. Change the [brackets] to your character and video, then send it to ChatGPT.');
+    q('#chd-cprompt').onclick = () => copyText(CHAR_PROMPT, 'Copied. Fill the [brackets] in ChatGPT.');
     q('#chd-char').onchange = e => upChars(id, e.target.files); }).catch(() => {});
   box.querySelector('.vids').onclick = e => { const b = e.target.closest('.vid'); if (b) openVideo(id, b.dataset.v); };
   if (!dlg.open) dlg.showModal();
@@ -777,21 +805,28 @@ function ownWire(id, el, d0) {
   el.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { if (!confirm('Delete this style?')) return;
     try { await api('/api/studio/styles/own/' + encodeURIComponent(b.dataset.del), { method: 'DELETE' }); } catch (x) { say(x.message, 'vega'); } kickoff(id, el, d0); });
   el.querySelectorAll('[data-own]').forEach(b => b.onclick = async () => { b.disabled = true;
-    try { await J(chp(id) + '/kickoff/own', { style_id: b.dataset.own }); } catch (x) { say(x.message, 'vega'); return kickoff(id, el, d0); }
-    renderPick(id, el, () => charSheets(id, el, () => kickoff(id, el, d0))); });
+    try { await getStyle(b.dataset.own, b); await J(chp(id) + '/kickoff/own', { style_id: b.dataset.own }); } catch (x) { say(x.message, 'vega'); return kickoff(id, el, d0); }
+    renderPick(id, el, () => charSheets(id, el, () => kickoff(id, el, d0)), () => kickLeave(id, el)); });
 }
 
 // kickoff: after the warm-up the owner confirms what the channel is about, then picks one of 3 styles
+function kickLeave(id, el) {   // closed early: nothing saved, the picker stays reachable
+  if (el.id === 'd-sheet-b') { $('#d-sheet').hidden = true; return dispatchEvent(new CustomEvent('neesmo:warmdone', { detail: id })); }
+  el.hidden = true; delete S.ch[id]; openChd(id, true);
+}
 async function kickoff(id, el, d0) {
   clearTimeout(S.kickT);
   let k; try { k = await G(chp(id) + '/kickoff'); } catch { return; }
   if (!el.isConnected) return;
+  // style picked but the filming choice never saved: the picker comes back until it is
+  if (k.done && k.render_pending) return renderPick(id, el, () => charSheets(id, el, () => kickoff(id, el, d0)), () => kickLeave(id, el));
   if (k.done) { if (S.ch[id]) S.ch[id].kickoff = false;
     if (el.id === 'd-sheet-b') { $('#d-sheet').hidden = true; return dispatchEvent(new CustomEvent('neesmo:warmdone', { detail: id })); }   // dashboard: close the panel, refresh
     el.hidden = true; return openChd(id, true); }
   const yt = k.youtube, again = async (path, body) => { try { await J(chp(id) + path, body); } catch (x) { say(x.message, 'vega'); } kickoff(id, el, d0); };
+  if (k.restyle) return restylePick(id, el, d0, k);
   if (k.status === 'working') {
-    el.innerHTML = `<h3>Neesmo is thinking about styles for you…</h3><small>This takes about a minute.</small>`;
+    el.innerHTML = `<h3>Finding styles…</h3><small>About a minute.</small>`;
     S.kickT = setTimeout(() => kickoff(id, el, d0), 3000); return;
   }
   if (k.status === 'ready' && k.options.length) {
@@ -799,37 +834,157 @@ async function kickoff(id, el, d0) {
       <div class="kcard" style="border:1px solid var(--line,#444);border-radius:10px;padding:10px">
         ${o.preview ? (o.video ? `<video src="${esc(o.preview)}" muted loop playsinline autoplay style="width:100%;border-radius:8px"></video>` : `<img src="${esc(o.preview)}" alt="" style="width:100%;border-radius:8px">`) : ''}
         <b>${esc(o.name)}</b><br><small>${esc(o.look || '')}</small>
-        <p><small>${esc(o.why)}</small></p><p><i>"${esc(o.hook)}"</i></p>
-        <small>Voice: ${esc(o.tone)}</small><br><button type="button" class="main" data-i="${i}">Use this style</button></div>`).join('')}</div>
-    <small style="display:block;margin-top:8px;opacity:.7">Style pictures: <a href="/static/styles/CREDITS.md" target="_blank" rel="noopener">Lemo-Opuscar by Lemomo (CC BY 4.0)</a></small>
-      ${yt ? `<p><b>Long videos:</b> ${esc(k.long || '')}<br><b>Shorts:</b> ${esc(k.short || '')}</p>` : '<p><small>Shorts only on this account.</small></p>'}
-      <div class="btns"><button type="button" id="kk-more">Suggest 3 others</button></div>${ownBlock(k)}`;
+        <br><button type="button" class="main" data-i="${i}">Use</button></div>`).join('')}</div>
+    <small style="display:block;margin-top:8px;opacity:.7">Pictures: <a href="/static/styles/CREDITS.md" target="_blank" rel="noopener">Lemo-Opuscar by Lemomo (CC BY 4.0)</a></small>
+      <div class="btns"><button type="button" id="kk-more">3 others</button></div>${ownBlock(k)}`;
     ownWire(id, el, d0);
     el.querySelectorAll('.kcard .main').forEach(b => b.onclick = async () => { b.disabled = true;
       const o = k.options[+b.dataset.i];
+      el.querySelectorAll('.kcard .main, #kk-more').forEach(x => x.disabled = true);   // one pick at a time while it downloads
+      try { await getStyle(o.id, b); } catch (x) { say(x.message, 'vega'); return kickoff(id, el, d0); }
       if (o.id.startsWith('hf-')) {   // cinematic studio: ask how to film it before the first video
         try { await J(chp(id) + '/kickoff/pick', { index: +b.dataset.i }); } catch (x) { say(x.message, 'vega'); return kickoff(id, el, d0); }
-        return renderPick(id, el, () => charSheets(id, el, () => kickoff(id, el, d0)));
+        return renderPick(id, el, () => charSheets(id, el, () => kickoff(id, el, d0)), () => kickLeave(id, el));
       }
       if (o.id !== 'pixel-zoom') return again('/kickoff/pick', { index: +b.dataset.i });
       try { await J(chp(id) + '/kickoff/pick', { index: +b.dataset.i }); } catch (x) { say(x.message, 'vega'); return kickoff(id, el, d0); }
       // Pixel Zoom: pictures come from the owner's own free Cloudflare account
       const cf = await G('/cloudflare').catch(() => ({ connected: true }));
       if (cf.connected) return kickoff(id, el, d0);
-      el.innerHTML = `<h3>Pixel Zoom needs a free Cloudflare login</h3>${cfForm()}
-        <small>You can change it later in Settings › System › Logins.</small>`;
+      el.innerHTML = `<h3>Pixel Zoom needs a free Cloudflare login</h3>${cfForm()}`;
       cfWire(el, () => { say('Cloudflare connected.', 'vega'); kickoff(id, el, d0); }); });
     el.querySelector('#kk-more').onclick = () => again('/kickoff/more', {});
     return;
   }
-  el.innerHTML = `<h3>Is this still what the ${yt ? 'channel' : 'account'} is about?</h3>
-    <small>The warm-up is over. Just to be sure: what is it about and who is it for? Change it if it is not right any more.</small>
+  el.innerHTML = `<h3>What is this ${yt ? 'channel' : 'account'} about?</h3>
     <textarea id="kk-topic" rows="3" style="width:100%">${esc(k.topic === 'not set yet' ? '' : k.topic)}</textarea>
     ${k.error ? `<p class="err">${esc(k.error)}</p>` : ''}
-    <div class="btns"><button type="button" class="main" id="kk-go">Suggest styles</button></div>${ownBlock(k)}`;
+    <div class="btns"><button type="button" class="main" id="kk-go">Next</button></div>${ownBlock(k)}`;
   ownWire(id, el, d0);
   el.querySelector('#kk-go').onclick = () => { const topic = el.querySelector('#kk-topic').value.trim(); if (!topic) return say('Write a few words first.', 'vega'); localStorage.setItem('neesmo-own-style', '1'); again('/kickoff/topic', { topic }); };
 }
+
+// change the video style later: every style, grouped like the website; tap one, then Save (always in view)
+const RS_GROUPS = [['blender', 'Blender studios', 'Needs a computer with a graphics card (GPU).'], ['cinematic', 'Cinematic studios', 'Filmed with your AI video plan, like Higgsfield.'],
+  ['free', 'Free studios', 'Built in. Nothing extra to pay.'], ['own', 'Your own styles', ''], ['more', 'More looks', 'Made in code by the crew.']];
+async function restylePick(id, el, d0, k) {
+  let d; try { d = await G(chp(id) + '/restyle/styles'); } catch (x) { el.innerHTML = `<p class="err">${esc(x.message)}</p>`; return; }
+  if (!el.isConnected) return;
+  let sel = d.current;
+  const card = s => `<button type="button" class="rs-c${s.slides ? ' rs-big' : ''}${s.id === sel ? ' on' : ''}" data-id="${esc(s.id)}" title="${esc(s.look || '')}">
+      ${s.slides ? `<div class="rs-car">${s.slides.map((u, i) => `<img src="${esc(u)}" alt=""${i ? ' loading="lazy"' : ' class="on"'}>`).join('')}<b class="rs-nv rs-pv">‹</b><b class="rs-nv rs-nx">›</b></div>`
+        : s.preview ? `<img src="${esc(s.preview)}" alt="" loading="lazy">` : '<i></i>'}<span>${esc(s.name)}${s.id === d.current ? ' · now' : ''}</span></button>`;
+  const sec = ([g, t, sub]) => { const L = d.styles.filter(s => s.group === g); if (!L.length) return '';
+    return `<section class="rs-s"><h4>${t}</h4>${sub ? `<small>${esc(sub)}</small>` : ''}<div class="rs-g">${L.map(card).join('')}</div></section>`; };
+  el.innerHTML = `<style>.rs-s{margin:16px 0}#dash .rs-s h4,.rs-s h4{margin:0 0 2px;font:800 16px var(--sans);letter-spacing:0;text-transform:none;opacity:1}.rs-s small{display:block;opacity:.7;margin-bottom:8px}
+    .rs-g{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
+    #dash button.rs-c,button.rs-c{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:6px;margin:0;width:auto;height:auto;min-height:0;border-radius:10px !important;border:1px solid var(--edge,#ccc);background:var(--gl2,transparent);color:inherit;text-align:left;font:700 13px/1.25 var(--sans);cursor:pointer;box-shadow:none}
+    #dash .rs-c img,#dash .rs-c i,.rs-c img,.rs-c i{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:center;border-radius:6px !important;box-shadow:none !important;margin:0 !important;display:block;background:rgba(0,0,0,.08)}
+    #dash button.rs-c.rs-big,button.rs-c.rs-big{grid-column:1/-1;font-size:16px}
+    .rs-car{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:6px}
+    #dash .rs-car img,.rs-car img{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;opacity:0;transition:opacity .8s}
+    #dash .rs-car img.on,.rs-car img.on{opacity:1}
+    .rs-nv{position:absolute;top:50%;width:36px;height:36px;margin-top:-18px;border-radius:50%;background:rgba(10,30,24,.55);color:#fff;display:grid;place-items:center;font:700 22px/1 var(--sans)}
+    .rs-pv{left:8px}.rs-nx{right:8px}
+    button.rs-c.on{outline:3px solid var(--a,#14E2A1);outline-offset:1px}
+    .rs-bar{position:sticky;bottom:-28px;margin:0 -24px -28px;padding:12px 24px calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:center;background:inherit;background:rgba(250,244,237,.98);border-top:1px solid var(--edge,#ddd);z-index:2}
+    html.night .rs-bar{background:rgba(34,26,21,.98)}.rs-bar button{height:46px;padding:0 20px;border-radius:23px;font:700 15px var(--sans)}.rs-bar span{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}</style>
+    <h3>Change video style</h3><small>Now: ${esc(d.styles.find(s => s.id === d.current)?.name || k.style || '?')}. New videos use the new style; finished ones stay as they are.</small>
+    ${RS_GROUPS.map(sec).join('')}<p class="err" id="rs-err"></p>
+    <div class="rs-bar"><span id="rs-sel"></span><button type="button" id="kk-x">Cancel</button><button type="button" class="main" id="rs-save">Save</button></div>`;
+  const name = i => d.styles.find(s => s.id === i)?.name || '';
+  const show = () => { el.querySelector('#rs-sel').textContent = sel === d.current ? `Now: ${name(sel) || k.style || ''}` : name(sel); el.querySelector('#rs-save').disabled = !sel || sel === d.current; };
+  show();
+  el.querySelector('#kk-x').onclick = async () => { try { await api(`/api/studio${chp(id)}/restyle`, { method: 'DELETE' }); } catch {} kickLeave(id, el); };
+  el.querySelectorAll('.rs-car').forEach(c => {   // Golden Blender: the website's slides, auto-advance, arrows
+    const im = [...c.querySelectorAll('img')]; let i = 0;
+    const go = n => { im[i].classList.remove('on'); i = (n + im.length) % im.length; im[i].classList.add('on'); };
+    const t = setInterval(() => { if (!c.isConnected) return clearInterval(t); go(i + 1); }, 3500);
+    c.querySelector('.rs-pv').onclick = e => { e.stopPropagation(); go(i - 1); };
+    c.querySelector('.rs-nx').onclick = e => { e.stopPropagation(); go(i + 1); };
+  });
+  el.querySelectorAll('.rs-c').forEach(b => b.onclick = () => { sel = b.dataset.id; el.querySelectorAll('.rs-c').forEach(x => x.classList.toggle('on', x === b)); show(); });
+  el.querySelector('#rs-save').onclick = async () => {
+    const sv = el.querySelector('#rs-save'), lock = on => el.querySelectorAll('.rs-c').forEach(x => x.disabled = on); sv.disabled = true; lock(true);
+    try { await getStyle(sel, sv); sv.textContent = 'Saving…'; await J(chp(id) + '/restyle/pick', { style_id: sel }); }
+    catch (x) { el.querySelector('#rs-err').textContent = x.message; sv.textContent = 'Save'; lock(false); show(); return; }
+    say(`Video style changed to ${name(sel) || 'the new style'}.`, 'vega');
+    if (sel.startsWith('hf-')) return renderPick(id, el, () => charSheets(id, el, () => kickoff(id, el, d0)), () => kickLeave(id, el));
+    kickoff(id, el, d0); };
+}
+
+// ---- how often Neesmo makes videos by itself: one slider, 5/day ... 1/day, then 6/week ... 1/week (+ weekday pills)
+const CAD_DEF = { 1: [2], 2: [1, 4], 3: [0, 2, 4], 4: [0, 2, 4, 6], 5: [0, 1, 2, 3, 4], 6: [0, 1, 2, 3, 4, 5] };
+const CAD_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+window.studioCadence = (el, cad) => {
+  cad = cad && cad.per ? cad : { per: 'day', n: 1, days: [] };
+  let step = cad.per === 'day' ? 5 - cad.n : 11 - cad.n, days = cad.per === 'week' ? [...cad.days] : [];
+  const val = () => step <= 4 ? { per: 'day', n: 5 - step, days: [0, 1, 2, 3, 4, 5, 6] } : { per: 'week', n: 11 - step, days: [...days] };
+  const fit = () => {   // the picked days always match the weekly count: drop the oldest, or add spread days
+    const n = 11 - step; if (step <= 4) return;
+    while (days.length > n) days.shift();
+    for (const d of CAD_DEF[n]) if (days.length < n && !days.includes(d)) days.push(d);
+    for (let d = 0; days.length < n; d++) if (!days.includes(d)) days.push(d);
+  };
+  el.innerHTML = `<div class="cad"><div class="cad-l"></div>
+    <input type="range" class="cad-r" min="0" max="10" step="any" value="${step}" aria-label="Videos a day or a week">
+    <div class="cad-e"><span>5 a day</span><span>1 a day</span><span>1 a week</span></div><div class="cad-d" role="group" aria-label="Days to post"></div></div>`;
+  const r = el.querySelector('.cad-r'), lab = el.querySelector('.cad-l'), box = el.querySelector('.cad-d');
+  const draw = () => {
+    fit(); const v = val(); if (el._cb && el._get) el._cb(v);
+    lab.textContent = `${v.n} video${v.n > 1 ? 's' : ''} a ${v.per}`; box.hidden = v.per !== 'week';
+    box.innerHTML = CAD_DAYS.map((n, i) => `<button type="button" class="${days.includes(i) ? 'on' : ''}" data-d="${i}" aria-pressed="${days.includes(i)}">${n}</button>`).join('');
+    box.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const d = +b.dataset.d; if (days.includes(d)) return; days.push(d); days.shift(); draw(); });
+  };
+  r.oninput = () => { const s = Math.round(+r.value); if (s !== step) { step = s; draw(); } };
+  r.onchange = () => { r.value = step; };
+  draw(); el._get = val;
+};
+window.studioCadenceSave = (id, el) => J(chp(id) + '/settings', { cadence: el._get() }, 'PUT');
+
+// ---- first video: the owner writes the story idea + adds references, then presses "Make video"
+// references: list + add + remove (inspiration/ in the agent folder); locked on the server after the draft is approved
+async function refsBox(el, id, vid, onChange) {
+  let r; try { r = await G(chp(id) + '/refs' + (vid ? '?video=' + encodeURIComponent(vid) : '')); } catch { el.innerHTML = ''; return; }
+  const q = vid ? '?video=' + encodeURIComponent(vid) : '';
+  const th = f => f.kind === 'image' ? `<img alt="" loading="lazy" src="${esc(f.url)}" data-big="${esc(f.url)}">` : `<span>${f.kind === 'video' ? 'Video' : 'File'}</span>`;
+  el.innerHTML = `<div class="refs">${r.files.map(f => `<div class="ref" title="${esc(f.name)}">${th(f)}${r.locked ? '' : `<button type="button" class="x" data-rm="${esc(f.name)}" aria-label="Remove">×</button>`}</div>`).join('')}</div>
+    ${r.locked ? '<p class="sec">Locked. The draft is approved.</p>' : `<label class="refadd"><input type="file" multiple hidden>+ Add files</label><p class="rerr err"></p>`}`;
+  if (r.locked) return;
+  const err = el.querySelector('.rerr'), done = () => { refsBox(el, id, vid, onChange); onChange?.(); };
+  el.querySelector('input').onchange = async e => {
+    const fs = [...e.target.files], grid = el.querySelector('.refs'); err.textContent = '';
+    const tiles = fs.map(f => {   // faded preview + live spinner while each file uploads
+      const t = document.createElement('div'); t.className = 'ref up'; t.title = f.name;
+      const u = f.type.startsWith('image/') ? URL.createObjectURL(f) : '';
+      t.innerHTML = (u ? `<img alt="" src="${u}">` : `<span>${f.type.startsWith('video/') ? 'Video' : 'File'}</span>`) + '<i class="spin"></i>';
+      grid.appendChild(t); return [t, u]; });
+    for (const [i, f] of fs.entries()) { const fd = new FormData(); fd.append('file', f);
+      try { await J(chp(id) + '/refs' + q, fd); tiles[i][0].classList.remove('up'); }
+      catch (x) { err.textContent = x.message; tiles.slice(i).forEach(([t]) => t.remove()); break; } }
+    tiles.forEach(([, u]) => u && URL.revokeObjectURL(u));
+    if (!err.textContent) done(); };
+  el.querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => { try { await J(chp(id) + '/refs/' + encodeURIComponent(b.dataset.rm) + q, null, 'DELETE'); } catch (x) { err.textContent = x.message; return; } done(); });
+}
+window.studioRefs = refsBox;
+window.studioFirstVideo = async id => {
+  const sh = $('#d-sheet'), el = $('#d-sheet-b'); sh.classList.remove('img'); el.hidden = false; el.innerHTML = '<small>Loading…</small>'; sh.hidden = false;
+  let d; try { d = await G(chp(id) + '/first-video'); } catch (x) { el.innerHTML = `<p class="err">${esc(x.message)}</p>`; return; }
+  el.innerHTML = `<h3>${d.next ? 'Create next video' : 'Create first video'}</h3>
+    <label class="flab" for="fv-story">Story idea</label>
+    <textarea id="fv-story" rows="4" style="width:100%" placeholder="What is the story about?">${esc(d.story)}</textarea>
+    <label class="flab">References</label><div id="fv-refs"></div>
+    <p class="err" id="fv-err"></p>
+    <div class="btns"><button type="button" class="main" id="fv-go">Make video</button></div>`;
+  refsBox(el.querySelector('#fv-refs'), id, null);
+  el.querySelector('#fv-go').onclick = async e => {
+    const story = el.querySelector('#fv-story').value.trim(), err = el.querySelector('#fv-err');
+    if (!story) { err.textContent = 'Write a few words first.'; return; }
+    e.target.disabled = true; err.textContent = '';
+    try { await J(chp(id) + '/first-video', { story }); } catch (x) { err.textContent = x.message; e.target.disabled = false; return; }
+    sh.hidden = true; say('Neesmo is starting your video.', 'vega'); window.dashRefresh?.();
+  };
+};
 
 // one row of the video list: poster, #number + title, status, a couple of numbers per platform
 function vRow(aid, v, plats) {
@@ -1001,24 +1156,59 @@ $('#ag-form .agtab[data-agtab="plugins"]').insertAdjacentHTML('afterend', `<div 
   <p id="b-err" role="alert"></p><div class="btns"><button type="button" id="b-save">Save name and pictures</button></div>
   <h3 class="c-h">Posting</h3>
   <div class="row"><div><label id="l-cas">Schedule by itself</label><small class="sub" id="cas-note">Posts without asking.</small></div><button type="button" class="tog" role="switch" id="c-auto" aria-labelledby="l-cas"></button></div>
-  <label for="c-per">Videos per day</label><select id="c-per"><option>1</option><option>2</option><option>3</option><option>4</option></select>
-  <label for="c-times">Post times (24h, comma separated)</label><input id="c-times" placeholder="13:30, 19:30">
-  <label for="c-tz">Time zone</label><input id="c-tz" placeholder="">
-  <div class="row"><div><label id="l-mw">Add 'Made with Neesmo' to video descriptions</label><small class="sub">Adds one line to each upload.</small></div><button type="button" class="tog" role="switch" id="c-mw" aria-labelledby="l-mw"></button></div>
-  <div class="row"><div><label id="l-man">Post the videos myself</label><small class="sub">You download and post by hand.</small></div><button type="button" class="tog" role="switch" id="c-man" aria-labelledby="l-man"></button></div>
-  <div class="row" id="c-warm-row" hidden><div><label>Skip the warm-up</label><small class="sub" id="c-warm-st"></small></div><button type="button" id="c-warm">Skip</button><style>#c-warm.done{background:#14E2A1;border-color:#14E2A1;color:#05261b;opacity:1;cursor:default}</style></div>
+  <div id="c-cadw"><label>How often</label><div id="c-cad"></div></div>
+  <label>Post times</label><div id="c-times" class="tms"></div>
+  <div class="row"><div><label id="l-tz">Time zone</label></div><select id="c-tz" class="tzb" aria-labelledby="l-tz"></select></div>
+  <div class="row"><div><label id="l-mw">Add 'Made with Neesmo' to video descriptions</label></div><button type="button" class="tog" role="switch" id="c-mw" aria-labelledby="l-mw"></button></div>
+  <div class="row"><div><label id="l-man">Automatically post</label><small class="sub" id="man-note"></small></div><button type="button" class="tog" role="switch" id="c-man" aria-labelledby="l-man"></button></div>
+  <div class="row" id="c-warm-row" hidden><div><label>Warm-up</label><small class="sub" id="c-warm-st"></small></div><button type="button" id="c-warm">Done</button><style>#c-warm,#c-warm:hover,#c-warm.done{background:#14E2A1 !important;border-color:#14E2A1 !important;color:#05261b !important;font-weight:600}#c-warm.done{opacity:1;cursor:default}</style></div>
+  <div class="row" id="c-sty-row"><div><label>Video style</label><small class="sub" id="c-sty-s"></small></div><button type="button" id="c-sty">Change</button></div>
   <div id="c-cine" hidden><h3 class="c-h">Cinematic studio</h3>
-    <div class="row"><div><label>How it is filmed</label><small class="sub" id="c-rnd-s"></small></div><button type="button" id="c-rnd">Change</button></div>
-    <div class="row"><div><label id="l-drf">Approve drafts first</label><small class="sub">You see a free draft before the full-quality version.</small></div><button type="button" class="tog" role="switch" id="c-drf" aria-labelledby="l-drf"></button></div></div>
+    <div class="row"><div><label id="l-rnd">How it is filmed<i class="fok" id="c-rnd-ok" hidden aria-label="set"></i></label><small class="sub" id="c-rnd-s"></small></div><button type="button" id="c-rnd">Change</button></div>
+    <div class="row"><div><label id="l-drf">Approve drafts first</label></div><button type="button" class="tog" role="switch" id="c-drf" aria-labelledby="l-drf"></button></div></div>
   <div id="c-plats" class="c-plats"></div>
   <div class="row" id="c-seo-row"><div><label>Help YouTube find you</label><small class="sub">Keywords, pitch and tags.</small></div><button type="button" id="c-seo">Open</button></div>
-  <div class="row"><div><label id="l-cp">Pause this agent</label><small class="sub">Stops videos and posting.</small></div><button type="button" class="tog" role="switch" id="c-pause" aria-labelledby="l-cp"></button></div>
+  <div class="row"><div><label id="l-cp">Pause this agent</label></div><button type="button" class="tog" role="switch" id="c-pause" aria-labelledby="l-cp"></button></div>
   <p id="c-err" role="alert"></p><div class="btns"><button type="button" id="c-save">Save channel settings</button></div></div>`);
 const tog = (el, on) => el.setAttribute('aria-checked', String(!!on));
 $('#c-drf').onclick = () => { const on = $('#c-drf').getAttribute('aria-checked') === 'true';
   if (on && !confirm('Turn off draft approval? Neesmo will go straight to the full-quality video. Quality might drop: you no longer catch a wrong shot at the cheap draft stage.')) return;
   tog($('#c-drf'), !on); };
-for (const t of ['#c-auto', '#c-pause', '#c-mw', '#c-man']) $(t).onclick = () => { if (!$(t).disabled) tog($(t), $(t).getAttribute('aria-checked') !== 'true'); };
+const manNote = () => { $('#man-note').textContent = $('#c-man').getAttribute('aria-checked') === 'true' ? 'Neesmo is automatically posting' : 'You download and post by hand.'; };
+$('#c-man').onclick = () => { tog($('#c-man'), $('#c-man').getAttribute('aria-checked') !== 'true'); manNote(); };
+// iPhone-alarm style time picker: an hour wheel and a minute wheel that snap to the middle row
+const TM_ROW = 34, TM_DEF = ['09:00', '13:30', '17:00', '19:30', '21:30'];
+const tmWheel = v => {
+  const val = (/^\d\d:\d\d$/.test(v) ? v : '13:30').split(':').map(Number), w = document.createElement('div'); w.className = 'tmw';
+  const col = (n, k, lab) => `<div class="tmc" tabindex="0" role="spinbutton" aria-label="${lab}" aria-valuemin="0" aria-valuemax="${n - 1}" aria-valuenow="${val[k]}">${Array.from({ length: n }, (_, i) => `<div>${String(i).padStart(2, '0')}</div>`).join('')}</div>`;
+  w.innerHTML = col(24, 0, 'Hour') + '<b>:</b>' + col(60, 1, 'Minute');
+  w.querySelectorAll('.tmc').forEach((c, k) => {
+    const set = () => { c.scrollTop = val[k] * TM_ROW; };
+    new ResizeObserver(() => { if (c.clientHeight) set(); }).observe(c);   // also fires when the tab becomes visible
+    c.addEventListener('scroll', () => { const i = Math.max(0, Math.min(c.children.length - 1, Math.round(c.scrollTop / TM_ROW))); if (i !== val[k]) { val[k] = i; c.setAttribute('aria-valuenow', i); } }, { passive: true });
+    c.addEventListener('keydown', e => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); val[k] = (val[k] + d + c.children.length) % c.children.length; c.setAttribute('aria-valuenow', val[k]); set(); });
+  });
+  w._get = () => val.map(x => String(x).padStart(2, '0')).join(':');
+  return w;
+};
+let tmKeep = [];
+// wheels stay folded to one row; a tap unfolds one, a tap anywhere else folds it again
+const tmFold = () => document.querySelectorAll('#c-times .tmb.open').forEach(b => b.classList.remove('open'));
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#c-times .tmb.open')) tmFold(); }, true);
+const tmGet = () => [...document.querySelectorAll('#c-times .tmw')].map(w => w._get());
+const tmDraw = (n, src) => {   // one wheel box per post a day (one box for weekly posting)
+  const box = $('#c-times'), have = src || tmGet(); tmKeep = src ? [...src] : [...have, ...tmKeep.slice(have.length)];   // keep times hidden by a lower count
+  const out = [...new Set(tmKeep)].slice(0, n);
+  for (const t of TM_DEF) if (out.length < n && !out.includes(t)) out.push(t);
+  box.innerHTML = ''; out.forEach((t, i) => { const b = document.createElement('div'); b.className = 'tmb';
+    b.onclick = () => { if (b.classList.contains('open')) return; tmFold(); b.classList.add('open'); }; b.append(tmWheel(t)); box.append(b); });
+};
+const tzFill = cur => {
+  let z = []; try { z = Intl.supportedValuesOf('timeZone'); } catch {}
+  if (!z.includes(cur)) z = [cur, ...z];
+  $('#c-tz').innerHTML = z.map(t => `<option value="${esc(t)}"${t === cur ? ' selected' : ''}>${esc(t.replace(/_/g, ' '))}</option>`).join('');
+};
+for (const t of ['#c-auto', '#c-pause', '#c-mw']) $(t).onclick = () => { if (!$(t).disabled) tog($(t), $(t).getAttribute('aria-checked') !== 'true'); };
 const _openAgentEditor = openAgentEditor;
 openAgentEditor = i => {
   _openAgentEditor(i);
@@ -1032,24 +1222,35 @@ openAgentEditor = i => {
     tog($('#c-auto'), s.auto_schedule); tog($('#c-pause'), s.paused); tog($('#c-mw'), s.made_with);
     $('#c-seo-row').hidden = !(s.platforms || ['youtube']).includes('youtube');
     $('#c-seo').onclick = () => { $('#ag').close(); ytSeo(a.id); };
-    tog($('#c-man'), s.manual_post);
+    G(chp(a.id) + '/ytseo?peek=true').then(y => { const b = $('#c-seo'); document.querySelector('#c-seo-edit')?.remove();
+      if (y.done) { b.textContent = 'Done'; b.style.cssText = 'background:#14E2A1;color:#05261b;border-color:#14E2A1;font-weight:700;pointer-events:none';
+        let w = b.parentNode.id === 'c-seo-grp' ? b.parentNode : null; if (!w) { w = document.createElement('span'); w.id = 'c-seo-grp'; w.style.cssText = 'display:flex;gap:8px;align-items:center;flex:none'; b.replaceWith(w); w.append(b); }
+        b.insertAdjacentHTML('beforebegin', '<button type="button" id="c-seo-edit">Edit</button>'); $('#c-seo-edit').onclick = () => { $('#ag').close(); ytSeo(a.id); }; }
+      else { b.textContent = 'Open'; b.style.cssText = ''; } }).catch(() => {});
+    tog($('#c-man'), !s.manual_post); manNote();
     tog($('#c-drf'), s.draft_approval !== false);
-    G(chp(a.id) + '/render').then(r => { $('#c-cine').hidden = !r.cinematic; $('#c-rnd-s').textContent = r.text;
-      $('#c-rnd').onclick = () => { $('#ag').close(); renderDialog(a.id); }; }).catch(() => { $('#c-cine').hidden = true; });
+    $('#c-sty-s').textContent = ''; G(chp(a.id) + '/kickoff').then(k => { $('#c-sty-row').hidden = !k.done && !k.restyle; $('#c-sty-s').textContent = k.style || ''; }).catch(() => {});
+    $('#c-sty').onclick = async () => {
+      try { await J(chp(a.id) + '/restyle', {}); } catch (x) { $('#c-err').textContent = x.message; return; }
+      $('#ag').close(); delete S.ch[a.id];
+      if ($('#dash').open) window.studioKickoff(a.id); else openChd(a.id); };
+    G(chp(a.id) + '/render').then(r => { $('#c-cine').hidden = !r.cinematic; $('#c-rnd-s').textContent = String(r.text || '').split(';')[0].replace(/\.$/, ''); $('#c-rnd-ok').hidden = !r.render;
+      $('#c-rnd').onclick = () => renderDialog(a.id); }).catch(() => { $('#c-cine').hidden = true; });
     platRows(a.id, d);
-    $('#c-warm-row').hidden = !d.warmup_left;
-    $('#c-warm-st').textContent = `${d.warmup_left} day${d.warmup_left === 1 ? '' : 's'} of warm-up left.`;
+    $('#c-warm-row').hidden = d.warmup_left == null;
+    $('#c-warm-st').textContent = d.warmup_left > 0 ? `${d.warmup_left} day${d.warmup_left === 1 ? '' : 's'} left.` : '';
+    $('#c-warm').disabled = false; $('#c-warm').classList.remove('done');
     $('#c-warm').onclick = async () => {
-      if (!confirm(`There are still ${d.warmup_left} days to go. Skipping them can hurt your reach. Start anyway?`)) return;
+      if (d.warmup_left > 0 && !confirm(`There are still ${d.warmup_left} days to go. Skipping them can hurt your reach. Start anyway?`)) return;
       const b = $('#c-warm'), st = $('#c-warm-st'), was = st.textContent;
       b.textContent = 'Done'; b.classList.add('done'); b.disabled = true; st.textContent = '';   // change right away
       try { await J(chp(a.id) + '/warmup/done'); delete S.ch[a.id]; dispatchEvent(new CustomEvent('neesmo:warmdone', { detail: a.id })); }
-      catch (x) { b.textContent = 'Skip'; b.classList.remove('done'); b.disabled = false; st.textContent = was; $('#c-err').textContent = x.message; }
+      catch (x) { b.textContent = 'Done'; b.classList.remove('done'); b.disabled = false; st.textContent = was; $('#c-err').textContent = x.message; }
     };
     $('#c-auto').disabled = d.in_trial || !!d.warmup_left;
     $('#cas-note').textContent = d.in_trial || d.warmup_left ? `Unlocks after ${S.st.trial_days} days.` : 'Posts without asking.';
-    $('#c-per').value = String(s.videos_per_day || 1); $('#c-times').value = (s.post_times || []).join(', ');
-    $('#c-tz').value = s.timezone || ''; $('#c-tz').placeholder = Intl.DateTimeFormat().resolvedOptions().timeZone; $('#c-err').textContent = '';
+    { const c = s.cadence || { per: 'day', n: s.videos_per_day || 1 }; const per = v => v.per === 'day' ? v.n : 1; tmDraw(per(c), s.post_times || ['13:30', '19:30']); $('#c-cad')._cb = v => tmDraw(per(v)); window.studioCadence($('#c-cad'), c); }
+    tzFill(s.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone); $('#c-err').textContent = '';
   }).catch(() => {});
 };
 // Accounts in channel settings: YouTube and Instagram, each with its status. A platform this edition doesn't include
@@ -1072,7 +1273,7 @@ function platRows(aid, d) {
   }).join('') + '<p class="c-perr" role="alert"></p>';
   box.onclick = async e => {
     const add = e.target.closest('[data-addp]'), con = e.target.closest('[data-conp]');
-    if (con) { $('#ag').close(); connectLater(aid); }
+    if (con) connectLater(aid);
     if (!add) return;
     add.disabled = true; add.textContent = 'Adding…';
     try { await J(chp(aid) + '/platforms/' + add.dataset.addp, {}); delete S.ch[aid]; platRows(aid, await G(chp(aid))); }
@@ -1081,14 +1282,13 @@ function platRows(aid, d) {
 }
 const _showAgTab = showAgTab;
 showAgTab = t => { _showAgTab(t); if (t === 'channel') $('#ag-btns').hidden = true; };
-for (const t of ['#c-times', '#c-tz']) $(t).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#c-save').click(); } });
 $('#c-save').onclick = async () => {
   const id = $('#ag-form').dataset.chan;
   try {
     await J(chp(id) + `/settings`, {
-      auto_schedule: $('#c-auto').getAttribute('aria-checked') === 'true', paused: $('#c-pause').getAttribute('aria-checked') === 'true', made_with: $('#c-mw').getAttribute('aria-checked') === 'true', draft_approval: $('#c-drf').getAttribute('aria-checked') === 'true', manual_post: $('#c-man').getAttribute('aria-checked') === 'true',
-      videos_per_day: +$('#c-per').value, post_times: $('#c-times').value.split(/[,\s]+/).filter(Boolean),
-      timezone: $('#c-tz').value.trim() || Intl.DateTimeFormat().resolvedOptions().timeZone }, 'PUT');
+      auto_schedule: $('#c-auto').getAttribute('aria-checked') === 'true', paused: $('#c-pause').getAttribute('aria-checked') === 'true', made_with: $('#c-mw').getAttribute('aria-checked') === 'true', draft_approval: $('#c-drf').getAttribute('aria-checked') === 'true', manual_post: $('#c-man').getAttribute('aria-checked') !== 'true',
+      cadence: $('#c-cad')._get(), post_times: tmGet(),
+      timezone: $('#c-tz').value || Intl.DateTimeFormat().resolvedOptions().timeZone }, 'PUT');
     $('#c-err').textContent = 'Saved.'; delete S.ch[id];
   } catch (x) { $('#c-err').textContent = x.message; }
 };
@@ -1096,7 +1296,7 @@ $('#c-save').onclick = async () => {
 // channel brand: name, avatar and banner, previewed before saving
 function showBrand(a, d) {
   for (const k of ['av', 'bn']) $(`#c-${k}f`).value = '';
-  const set = (img, p, v) => { img.hidden = !p; if (p) img.src = media(a.id, p) + '&v=' + v; };
+  const set = (img, p, v) => { img.hidden = !p; if (p) img.src = media(a.id, p) + '&v=' + encodeURIComponent(v ?? Date.now()); };
   set($('#c-av'), d.avatar, d.avatar_v); set($('#c-bn'), d.banner, d.banner_v);
   $('#c-avl').textContent = (a.short || a.name || '?').trim()[0] || '?'; $('#c-avl').hidden = !!d.avatar;
   $('#c-name').value = a.name || ''; $('#b-err').textContent = '';
@@ -1240,91 +1440,46 @@ async function upChars(aid, files) {
 }
 // after picking a cinematic studio: suggest character sheets for consistent characters (optional)
 function charSheets(aid, el, done) {
-  el.innerHTML = `<h3>Suggestion: upload character sheets</h3>
-    <p>For the best consistency, we suggest uploading a character sheet for each main character. Cinematic studios film every shot from pictures, and a sheet keeps each character's face, body and outfit the same from the first shot to the last. It's optional: Neesmo works without them.</p>
-    <ol><li>Press <b>Copy ChatGPT prompt</b>.</li>
-      <li>Paste it in ChatGPT and <b>change the [brackets] to your own character and video idea</b> before you send it. One character per sheet.</li>
-      <li>Save the picture, name it after the character (captain.png) and upload it here.</li></ol>
-    <p><small>The free ChatGPT plan makes a few images a day (about 2-3), enough for a couple of characters. You can add more later in the agent's dashboard › Character sheets.</small></p>
+  el.innerHTML = `<h3>Character sheets (optional)</h3>
+    <p>Keeps each character looking the same in every shot.</p>
+    <ol><li>Copy the prompt.</li>
+      <li>In ChatGPT, fill the [brackets]. One character per sheet.</li>
+      <li>Upload the picture, named after the character (captain.png).</li></ol>
     <div class="btns"><button type="button" id="cs-copy">Copy ChatGPT prompt</button></div>
     <div class="lform"><label>Character sheets<input type="file" id="cs-files" accept="image/png,image/jpeg,image/webp" multiple></label></div>
     <div class="btns"><button type="button" id="cs-skip">Skip</button><button type="button" class="main" id="cs-done" hidden>Done</button></div>`;
-  el.querySelector('#cs-copy').onclick = () => copyText(CHAR_PROMPT, 'Prompt copied. Change the [brackets] to your character and video, then send it to ChatGPT.');
+  el.querySelector('#cs-copy').onclick = () => copyText(CHAR_PROMPT, 'Copied. Fill the [brackets] in ChatGPT.');
   el.querySelector('#cs-files').onchange = async e => { if (await upChars(aid, e.target.files)) { el.querySelector('#cs-done').hidden = false; el.querySelector('#cs-skip').textContent = 'Skip the rest'; } };
   el.querySelector('#cs-skip').onclick = done; el.querySelector('#cs-done').onclick = done;
 }
 
 // ------------------------------------------------------------------ cinematic studios: how to film
-// The AI video plan the owner already pays for, this computer's graphics card (a local model from the shortlist),
-// or RunPod (the owner's own account: they pick a model, then one of the suggested cards).
+// Cinematic studios film only through the AI video plan the owner already pays for (Higgsfield, Kling, Veo...).
 function renderDialog(aid) {
   let d = $('#rndlg');
-  if (!d) { document.body.insertAdjacentHTML('beforeend', '<dialog class="chd" id="rndlg" aria-label="How to film"><div class="rp" id="rndlg-b"></div></dialog><style>#rndlg .looks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px 0}#rndlg .look{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:14px 16px;border-radius:14px;height:auto;white-space:normal}#rndlg .look b{font-size:15px}#rndlg .look small{line-height:1.4;opacity:.8}#rndlg .look.on{outline:2px solid currentColor}#rndlg .look:disabled{opacity:.4}</style>'); d = $('#rndlg'); }
+  if (!d) { document.body.insertAdjacentHTML('beforeend', '<dialog class="chd" id="rndlg" aria-label="How to film"><button type="button" class="dx" aria-label="Close" style="position:absolute;top:12px;right:12px;z-index:3;width:32px;height:32px;padding:0;border-radius:50%">✕</button><div class="rp" id="rndlg-b"></div></dialog>'); d = $('#rndlg'); d.querySelector('.dx').onclick = () => d.close(); }
   d.showModal(); renderPick(aid, $('#rndlg-b'), () => d.close());
 }
-async function renderPick(aid, el, done) {
-  el.innerHTML = '<h3>How should Neesmo film this studio?</h3><small>Checking your computer…</small>';
+// done = a final choice was saved. later = closed early: nothing is saved, so the picker stays open to reopen.
+async function renderPick(aid, el, done, later) {
+  later = later || done; el.classList.add('rpk');
+  el.innerHTML = '<h3>How should Neesmo film this?</h3><small>Loading…</small>';
   const o = await G('/render/options').catch(() => null);
-  if (!o) { el.innerHTML = '<p class="err">Could not load the options. Try again from the agent settings.</p>'; return; }
-  const M = id => o.models.find(m => m.id === id), save = async body => {
-    try { const r = await J(chp(aid) + '/render', body, 'PUT'); say('Filming: ' + r.text, 'vega'); done(); }
+  if (!o) { el.innerHTML = '<p class="err">Could not load the options.</p><div class="btns"><button type="button" id="rp-later">Close</button></div>'; el.querySelector('#rp-later').onclick = later; return; }
+  const save = async body => {
+    try { const r = await J(chp(aid) + '/render', { ...body, aspect: frame }, 'PUT'); say('Filming: ' + r.text, 'vega'); done(); }
     catch (x) { const e = el.querySelector('.err'); if (e) { e.textContent = x.message; e.hidden = false; } }
   };
-  const g = o.gpu, sg = o.suggest, rec = sg.mode;
-  const card = (m, t, sub) => `<button type="button" class="look" data-m="${m}"><b>${t}${m === rec || (m === 'provider' && !g) ? ' ✓' : ''}</b><small>${sub}</small></button>`;
-  el.innerHTML = `<h3>How should Neesmo film this studio?</h3>
-    <small>${g ? `Your graphics card: <b>${esc(g.name)}</b>, ${g.vram_gb} GB. ` : ''}${esc(sg.why)}</small>
-    <div class="looks">${card('provider', 'My AI video plan', 'Higgsfield, Kling, Veo, Runway… Uses the plan you already pay for.')}
-      ${card('local', 'This computer', g ? `Free. Local AI video model on your ${g.vram_gb} GB card.` : 'Needs a graphics card with 8 GB or more.')}
-      ${card('runpod', 'RunPod', 'Your own RunPod account, from about $0.30–0.50 an hour. No work for you.')}</div>
+  let frame = (await G(chp(aid) + '/render').catch(() => ({})))?.render?.aspect || '9:16';
+  const frameRow = () => `<div class="rframe"><small>Format</small>${[['9:16', 'Vertical 9:16'], ['16:9', 'Horizontal 16:9']].map(([v, t]) => `<button type="button" class="nm${v === frame ? ' sel' : ''}" data-frame="${v}">${t}</button>`).join('')}</div>`;
+  el.innerHTML = `<h3>Your video plan</h3>
+    ${frameRow()}
+    <div class="looks">${o.providers.map(p => `<button type="button" class="look" data-p="${esc(p)}"><b>${esc(p)}</b></button>`).join('')}</div>
+    <small>Pick the AI video plan you pay for. Log in to its app or CLI on this computer first.</small>
     <p class="err" hidden></p><div class="btns"><button type="button" id="rp-later">Decide later</button></div>`;
-  el.querySelector('#rp-later').onclick = done;
-  el.querySelector('.looks').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; ({ provider, local, runpod })[b.dataset.m](); };
-  const back = '<button type="button" data-back>Back</button>';
-  const wireBack = () => el.querySelector('[data-back]').onclick = () => renderPick(aid, el, done);
-  const models = (pick, fit) => `<div class="looks">${o.models.map(m => `<button type="button" class="look${m.id === pick ? ' on' : ''}" data-mod="${m.id}"${fit && fit < m.min_vram ? ' disabled' : ''}>
-      <b>${esc(m.name)}${m.id === pick ? ' (suggested)' : ''}</b><small>${m.quality}. ${m.clip} clips. Needs ${m.min_vram} GB, best ${m.rec_vram} GB. ${m.audio ? 'Sound built in.' : 'No sound: Neesmo adds voice, music and SFX.'} ${esc(m.note)}</small></button>`).join('')}</div>`;
-  function provider() {
-    el.innerHTML = `<h3>Your AI video plan</h3><p>Which service do you use?</p>
-      <div class="looks">${o.providers.map(p => `<button type="button" class="look" data-p="${p}"><b>${p}</b></button>`).join('')}</div>
-      <p><small>Set it up once: log in to its app or CLI on this computer (Higgsfield: install its CLI and log in; others: an API key in Settings › System). Drafts are free on Higgsfield; Neesmo upscales only what you approve.</small></p>
-      <p class="err" hidden></p><div class="btns">${back}</div>`;
-    wireBack(); el.querySelectorAll('[data-p]').forEach(b => b.onclick = () => save({ mode: 'provider', provider: b.dataset.p }));
-  }
-  function local() {
-    if (!g || g.vram_gb < 8) { el.innerHTML = `<h3>This computer</h3><p>Neesmo found no graphics card with 8 GB or more, so a local model would take many hours per video. RunPod is the easy way.</p><div class="btns">${back}<button type="button" class="main" id="go-rp">Use RunPod</button></div>`; wireBack(); el.querySelector('#go-rp').onclick = runpod; return; }
-    el.innerHTML = `<h3>Pick a local video model</h3><small>Your card: ${g.vram_gb} GB. Neesmo installs it for you the first time (several GB download).</small>
-      ${models(sg.model, g.vram_gb)}<p><small>Video and sound models run one after another when the card cannot hold both.</small></p><p class="err" hidden></p><div class="btns">${back}</div>`;
-    wireBack(); el.querySelectorAll('[data-mod]').forEach(b => b.onclick = () => save({ mode: 'local', model: b.dataset.mod }));
-  }
-  function runpod() {
-    el.innerHTML = `<h3>RunPod: 1. pick a model</h3>${models('ltx-2.5')}<div class="btns">${back}</div>`;
-    wireBack(); el.querySelectorAll('[data-mod]').forEach(b => b.onclick = () => runpodGpu(b.dataset.mod));
-  }
-  function runpodGpu(mid) {
-    el.innerHTML = `<h3>RunPod: 2. pick a graphics card</h3><small>For ${esc(M(mid).name)}. Prices change; RunPod shows the real one. You pay RunPod only while a video is filming.</small>
-      <div class="looks">${o.runpod_gpus[mid].map((c, i) => `<button type="button" class="look" data-gpu="${esc(c.name)}"><b>${esc(c.name)}${i === 0 ? ' (suggested)' : ''}</b><small>${esc(c.price)}</small></button>`).join('')}</div>
-      <div class="btns"><button type="button" data-back>Back</button></div>`;
-    el.querySelector('[data-back]').onclick = runpod;
-    el.querySelectorAll('[data-gpu]').forEach(b => b.onclick = () => runpodKey(mid, b.dataset.gpu));
-  }
-  async function runpodKey(mid, gpu) {
-    const have = (await G('/runpod').catch(() => ({}))).connected;
-    if (have) return save({ mode: 'runpod', model: mid, gpu });
-    el.innerHTML = `<h3>RunPod: 3. connect your account</h3><ol>
-      <li>Make a free account at <a href="https://www.runpod.io" target="_blank" rel="noopener">runpod.io</a>.</li>
-      <li>Add some credit (Billing). $10 is plenty to start. Neesmo never spends without a video to film.</li>
-      <li>Settings › API Keys › Create API Key (read and write). Copy it.</li>
-      <li>Paste it here. It stays on this computer only and is never shown again.</li></ol>
-      <div class="lform"><label>RunPod API key<input type="password" id="rp-key" autocomplete="off" spellcheck="false"></label></div>
-      <p class="err" hidden></p><div class="btns"><button type="button" data-back>Back</button><button type="button" class="main" id="rp-save">Save and use RunPod</button></div>`;
-    el.querySelector('[data-back]').onclick = () => runpodGpu(mid);
-    el.querySelector('#rp-save').onclick = async () => {
-      const e = el.querySelector('.err');
-      try { await J('/runpod', { token: el.querySelector('#rp-key').value }); el.querySelector('#rp-key').value = ''; save({ mode: 'runpod', model: mid, gpu }); }
-      catch (x) { e.textContent = x.message; e.hidden = false; }
-    };
-  }
+  el.querySelector('#rp-later').onclick = later;
+  el.querySelectorAll('[data-frame]').forEach(b => b.onclick = () => { frame = b.dataset.frame; el.querySelectorAll('[data-frame]').forEach(x => x.classList.toggle('sel', x === b)); });
+  el.querySelectorAll('[data-p]').forEach(b => b.onclick = () => save({ mode: 'provider', provider: b.dataset.p }));
 }
 
 // ------------------------------------------------------------------ Pinterest login help

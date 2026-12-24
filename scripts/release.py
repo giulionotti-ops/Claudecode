@@ -6,7 +6,7 @@
 1. bumps vega/VERSION to today's date (YYYY.MM.DD, or .N when released twice in a day) and commits it,
 2. builds the buyer zip (hardened by default) with build_zip.py,
 3. signs it with publish_update.py into dist/updates/ (served by the seller service at
-   https://keys.neesmo.eu/updates/latest.json; the zip only to valid license keys),
+   https://keys.neesmo.eu/updates/latest.json; the zip and the style packs only to valid license keys),
 4. points dist/neesmo-LATEST.zip at it, so new buyers download the same version.
 
 Buyers' Neesmo checks once a day and shows it in Settings > Updates (or installs it by itself).

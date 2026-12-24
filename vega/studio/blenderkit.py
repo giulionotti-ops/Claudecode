@@ -21,7 +21,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import state
+from . import state, stylepack
 
 ENGINE = "neesmo-blender-kit"
 WORK = state.DIR / "blender"            # renders, generated props/creatures, Sculta, the HF client (never wiped)
@@ -29,6 +29,10 @@ WPS = 2.6                               # spoken words per second (the channel's
 
 
 def kit_dir() -> Path:
+    try:
+        stylepack.ensure(ENGINE)
+    except ValueError as e:
+        raise SystemExit(str(e))
     for d in (state.KIT / ".claude" / "skills" / ENGINE, state.STUDIO / "skills" / ENGINE):
         if (d / "kit.py").exists():
             return d
@@ -80,7 +84,7 @@ def scene_args(vdir: Path) -> dict:
     draft = _read(vdir / "draft.json", {}).get("draft", False)
     fps = 15 if draft else 24
     spoken = _words(s.get("script")) or sum(_words(x.get("line")) for x in shots)
-    seconds = round(min(60.0, max(5.0, spoken / WPS + 1.0)), 1)
+    seconds = round(min(62.0, max(5.0, spoken / WPS + 1.0)), 1)
     total = int(seconds * fps)
     # one key moment per shot, at the middle of its share of the voice-over (by words)
     weights = [max(1, _words(x.get("line") or x.get("idea"))) for x in shots] or [1, 1, 1]

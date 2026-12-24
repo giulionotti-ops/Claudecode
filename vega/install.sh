@@ -39,6 +39,11 @@ ask()  {  # ask "question" -> 0 for yes
   local r; read -r -p "$1 [Y/n] " r; [[ -z "$r" || "$r" =~ ^[Yy] ]]
 }
 
+# the installers' downloads go here and are removed at the end; your own npm, bun, pip and uv caches are not touched
+CACHE="$CONF/setup-cache"
+export npm_config_cache="$CACHE/npm" BUN_INSTALL_CACHE_DIR="$CACHE/bun" UV_CACHE_DIR="$CACHE/uv" PIP_NO_CACHE_DIR=1
+trap 'rm -rf "$CACHE"' EXIT
+
 # ---- 1. requirements ----------------------------------------------------------
 say "Checking requirements"
 have python3 || { warn "python3 is needed (3.10+)"; exit 1; }
@@ -180,8 +185,9 @@ WantedBy=$target"
   run "${ctl[@]}" daemon-reload
   run "${ctl[@]}" enable --now neesmo
   [ "$(id -u)" = 0 ] || run loginctl enable-linger "$(id -un)" || true
-elif [ "$SERVICE" = 1 ]; then
-  warn "systemd not found. Start Neesmo with:"
+else
+  [ "$SERVICE" = 1 ] && warn "systemd not found, so Neesmo won't start by itself."
+  say "Start Neesmo with:"
   echo "   set -a; . $CONF/neesmo.env; set +a; cd $HERE && .venv/bin/uvicorn server:app --host 127.0.0.1 --port $PORT"
 fi
 
@@ -199,7 +205,8 @@ say "Done."
 cat <<EOF
    1. Sign in to Claude once:   claude
    2. Open http://127.0.0.1:$PORT (or your tunnel link)
-   3. First visit asks for the setup code. Find it with:
-        journalctl $( [ "$(id -u)" = 0 ] || echo --user ) -u neesmo | grep -i "setup code"
+   3. First visit asks for the setup code. $( if [ "$SERVICE" = 1 ] && have systemctl; then
+        printf 'Find it with:\n        journalctl %s-u neesmo | grep -i "setup code"' "$( [ "$(id -u)" = 0 ] || echo '--user ' )"
+      else echo 'It is printed where you started Neesmo.'; fi )
    Each device signs in once and is remembered. Manage devices in Settings.
 EOF

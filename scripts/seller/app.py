@@ -51,7 +51,7 @@ class Service:
                     h.write(secrets.token_hex(32))
             self.dl_secret = f.read_text().strip().encode()
 
-    # --- updates: latest.json is public (signed manifest only); the zip needs a valid, unrevoked license key ---
+    # --- updates: latest.json is public (signed manifest only); the zip and the style packs need a valid, unrevoked license key ---
     def updates_dir(self) -> Path:
         return Path(os.environ.get("NEESMO_SELLER_UPDATES") or self.config.get("updates_dir")
                     or Path(__file__).resolve().parents[2] / "dist" / "updates")
@@ -210,13 +210,13 @@ def make_handler(svc: Service):
                     return self.send(200, f.read_bytes(), "application/json")
                 if not _rate_ok(self._ip()):
                     return self.send(429, b"Slow down.", "text/plain", extra=[("Retry-After", "30")])
-                if "/" in name or not name.endswith(".zip") or not (d / name).is_file():
+                if "/" in name or not name.endswith((".zip", ".tar.gz")) or not (d / name).is_file():
                     return self.msg(404, "Not found.")
                 if not svc.license_ok(self.headers.get("X-Neesmo-License", "")):
-                    return self.msg(403, "Updates need a valid Neesmo license key.")
+                    return self.msg(403, "Updates and styles need a valid Neesmo license key.")
                 z = d / name
                 self.send_response(200)
-                self.send_header("Content-Type", "application/zip")
+                self.send_header("Content-Type", "application/zip" if name.endswith(".zip") else "application/gzip")
                 self.send_header("Content-Length", str(z.stat().st_size))
                 self.end_headers()
                 with z.open("rb") as f:

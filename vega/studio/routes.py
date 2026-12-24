@@ -1422,6 +1422,16 @@ class StyleIdIn(BaseModel):
     style_id: str
 
 
+@router.post("/styles/fetch")
+def style_fetch(b: StyleIdIn):
+    """Before a pick: downloads that style if it is not here yet. The app calls this again until it says ready."""
+    from . import stylepack, styles
+    s = next((x for x in styles.catalog() if x["id"] == b.style_id), None)
+    if not s:
+        raise HTTPException(400, "That style is not in the list.")
+    return stylepack.fetch(s.get("skill") or styles.DEFAULT_ENGINE)
+
+
 @router.post("/channels/{aid}/restyle/pick")
 def restyle_pick(aid: str, b: StyleIdIn):
     from . import styles
@@ -1702,8 +1712,16 @@ async def update_apply():
     except Exception as e:
         raise HTTPException(500, f"Update failed, the old version was put back: {str(e)[:200]}")
     if res.get("ok") and res.get("backup"):
-        asyncio.get_running_loop().call_later(1.5, update.restart)
+        global _restarting
+        _restarting = asyncio.create_task(_restart_when_idle())
     return res
+
+
+async def _restart_when_idle() -> None:
+    await asyncio.sleep(1.5)
+    while _busy():      # a video was started while the update was installing: let it finish
+        await asyncio.sleep(30)
+    update.restart()
 
 
 # ---------------------------------------------------------------- tick loop
@@ -1761,18 +1779,27 @@ def on_decision(item: dict) -> bool:
     return True
 
 
+async def _auto_update() -> float:
+    """Looks for a new version and installs it if the owner allows. Returns the seconds until the next look."""
+    u = await asyncio.to_thread(update.check)
+    if u.get("error"):
+        return 3600     # offline or the server is busy: soon again, not tomorrow
+    if u.get("available") and state.load().get("auto_update"):
+        if _busy():
+            return 0    # a video is being made: right after it
+        await update_apply()
+    return 86400
+
+
 async def _loop_forever(every: int) -> None:
     await asyncio.sleep(20)
-    last_upd = ""
+    next_upd = 0.0
     while True:
         try:
             await asyncio.to_thread(tick.tick, _notify_sync, _review_sync)
-            today = dt.date.today().isoformat()
-            if today != last_upd:
-                last_upd = today
-                u = await asyncio.to_thread(update.check)
-                if u.get("available") and state.load().get("auto_update"):
-                    await update_apply()
+            if time.time() >= next_upd:
+                next_upd = time.time() + 86400     # an update that fails is tried again tomorrow
+                next_upd = time.time() + await _auto_update()
         except Exception as e:
             print(f"studio tick: {e}", flush=True)
         await asyncio.sleep(every)

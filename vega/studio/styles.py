@@ -16,7 +16,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from . import channel, state
+from . import channel, state, stylepack
 
 CATALOG = state.STUDIO / "styles.json"
 SKILLS = state.STUDIO / "skills"
@@ -24,7 +24,7 @@ STATIC = state.STUDIO.parent / "static"
 DEFAULT_ENGINE = "vox-explainer-skill"   # engine skill for catalog styles that have no skill of their own (Lemo-Opuscar looks)
 LADDER = ("haiku", "sonnet")
 LONG_EVERY = 4          # one long video after this many shorts (YouTube jobs)
-SHORT_RULE = "60 seconds or less, vertical 9:16 (1080x1920)"
+SHORT_RULE = "about 60 seconds (aim for 55-60 s) unless the owner asks for another length, vertical 9:16 (1080x1920)"
 LONG_RULE = "8 to 15 minutes, horizontal 16:9 (1920x1080)"
 
 
@@ -193,6 +193,11 @@ def format_line(aid: str, fmt: str) -> str:
     """One line for the role prompts: how long this video is, and how it fits the strategy."""
     st = strategy(aid)
     line = f"This video is a {fmt} video: {LONG_RULE if fmt == 'long' else SHORT_RULE}."
+    from . import channel, render
+    sty = channel.read_json(channel.paths(aid)["style"], {})
+    if (sty.get("render") or {}).get("aspect"):
+        line += (f" Frame: {render.aspect(sty)} ({sty.get('size')}), the owner's choice: overrides the size above;"
+                 " every pass (blockout, draft, final) is made in this frame.")
     if len(st["formats"]) > 1:
         line += " The channel runs long videos and shorts that complement each other; see `neesmo/strategy.json`."
     return line
@@ -314,6 +319,7 @@ def pick(aid: str, index: int) -> dict:
     s = next((x for x in catalog() if x["id"] == o["id"]), None)
     if not s:
         raise ValueError("that style is no longer in the catalog")
+    stylepack.ensure(s.get("skill") or DEFAULT_ENGINE)   # first pick of this style: download it (nothing is saved if that fails)
     yt = is_youtube(aid)
     p = channel.paths(aid)
     topic = topic_of(aid)
@@ -338,16 +344,19 @@ def pick(aid: str, index: int) -> dict:
     text = _set_section(text, "Style", f"{o['name']} ({s['name']}, skill `{s.get('skill') or DEFAULT_ENGINE}`). {s['look']}\nWhy: {o['why']}\nVoice tone: {o['tone']}\nExample hook: {o['hook']}")
     if own:
         text = _set_section(text, "Style", f"{o['name']} (the owner's own cinematic style, skill `neesmo-higgsfield`). Use `neesmo/style-prompt.md` as the look file "
-                            "instead of the skill's styles/<id>.md, and keep its style sentences word for word.\nVoice tone: {o['tone']}")
+                            f"instead of the skill's styles/<id>.md, and keep its style sentences word for word.\nVoice tone: {o['tone']}")
     body = strategy_text(yt)
     if yt:
         body += f"\nLong videos: {strat.get('long')}\nShorts: {strat.get('short')}"
     p["brief"].write_text(_set_section(text, "Strategy", body))
     channel.board_post(aid, "owner", f"@all Kickoff done. Topic: {topic[:200]}. Style: {o['name']} ({s.get('skill') or DEFAULT_ENGINE}), voice tone: {o['tone']}. "
                        + ("Strategy: long videos and shorts that complement each other (neesmo/strategy.json)." if yt else "Shorts only."))
-    state.save_channel(aid, kickoff_done=True)
+    if state.channel(aid).get("restyle"):   # changed later from Settings: only the look changes
+        state.save_channel(aid, kickoff_done=True, restyle=False)
+    else:
+        state.save_channel(aid, kickoff_done=True, first_video_started=False, owner_go=False)
     write(aid, status="done", picked=index)
-    channel.event(aid, "kickoff", f"Kickoff done: {o['name']}. The Director can start making videos.", important=True)
+    channel.event(aid, "kickoff", f"Kickoff done: {o['name']}. Waiting for the owner to start the first video.", important=True)
     return {"ok": True, "style": st, "strategy": strat}
 
 

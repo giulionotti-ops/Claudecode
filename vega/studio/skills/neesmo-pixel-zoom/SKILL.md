@@ -51,5 +51,5 @@ Rules: every named thing gets a label (typewriter + dotted leader line), max ~1 
 - Render: ~300 frames = ~30 s (PixiJS in headless Chromium, swiftshader). Encode a few seconds. SFX instant.
 
 ## Dependencies
-- `node_modules` symlink points at `../../neesmo-3d/engine/node_modules` like the sibling skills; if `pixi.js` is not there, render.js falls back to `$PIXI_ROOT`, then `/root/glazier-40k/pixel-test/node_modules` (pixi.js ^8.23). Fix with `npm i pixi.js playwright` in this folder (remove the symlink first).
+- `node_modules` symlink points at `../neesmo-3d/engine/node_modules` like the sibling skills; if `pixi.js` is not there, render.js falls back to `$PIXI_ROOT`, then `/root/glazier-40k/pixel-test/node_modules` (pixi.js ^8.23). Fix with `npm i pixi.js playwright` in this folder (remove the symlink first).
 - Python: numpy, Pillow. ffmpeg. playwright (chromium) for Node.

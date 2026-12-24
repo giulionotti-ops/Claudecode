@@ -23,14 +23,17 @@ Folder:
   .claude/skills/*          links to the shared kit
 """
 import datetime as dt
+import fcntl
 import json
 import os
 import re
 import shutil
 import subprocess
+import threading
+from contextlib import contextmanager
 from pathlib import Path
 
-from . import state
+from . import state, stylepack
 
 ROLES = ["marketer", "producer", "supervisor", "analyst"]
 ROLE_LABEL = {"marketer": "Hooks & scripts", "producer": "Video", "supervisor": "Quality check", "analyst": "Analysis"}
@@ -97,7 +100,7 @@ def read_json(p: Path, default):
 
 def write_json(p: Path, data) -> None:
     p.parent.mkdir(parents=True, exist_ok=True)
-    tmp = p.with_suffix(p.suffix + ".tmp")
+    tmp = p.with_name(f"{p.name}.{os.getpid()}.{threading.get_ident()}.tmp")   # own tmp: parallel writers never collide
     tmp.write_text(json.dumps(data, indent=1, ensure_ascii=False))
     os.replace(tmp, p)
 
@@ -155,6 +158,15 @@ def remember_feedback(aid: str, vid: str, decision: str, note: str = "") -> None
         f.write(line + "\n")
 
 
+def remember_script(aid: str, vid: str, what: str, note: str = "") -> None:
+    """The owner's verdict or edit on a SCRIPT, kept in feedback.md (the marketer reads it before writing the next one)."""
+    line = f"- [{dt.date.today().isoformat()}] script {vid} {what}" + (f": {note.strip()}" if note.strip() else "")
+    p = paths(aid)["feedback"]
+    p.parent.mkdir(parents=True, exist_ok=True)
+    with open(p, "a") as f:
+        f.write(line + "\n")
+
+
 def queue(aid: str) -> list[dict]:
     return read_json(paths(aid)["queue"], [])
 
@@ -163,14 +175,33 @@ def save_queue(aid: str, q: list[dict]) -> None:
     write_json(paths(aid)["queue"], q)
 
 
-def update_video(aid: str, vid: str, **changes) -> dict | None:
-    q = queue(aid)
-    for v in q:
-        if v["id"] == vid:
-            v.update(changes)
-            save_queue(aid, q)
-            return v
+@contextmanager
+def queue_lock(aid: str):
+    """One writer at a time on queue.json, across the server, the tick thread and pipeline processes."""
+    p = paths(aid)["queue"]
+    p.parent.mkdir(parents=True, exist_ok=True)
+    with open(p.with_name("queue.lock"), "a") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(f, fcntl.LOCK_UN)
+
+
+def edit_video(aid: str, vid: str, fn) -> dict | None:
+    """Read, change (fn(video) in place) and save one queue entry under the queue lock."""
+    with queue_lock(aid):
+        q = queue(aid)
+        for v in q:
+            if v["id"] == vid:
+                fn(v)
+                save_queue(aid, q)
+                return v
     return None
+
+
+def update_video(aid: str, vid: str, **changes) -> dict | None:
+    return edit_video(aid, vid, lambda v: v.update(changes))
 
 
 def _link(dest: Path, names: list[str]) -> list[str]:
@@ -211,14 +242,20 @@ def _link_engine(r: Path, engine: str | None) -> None:
     in vega/studio/skills; the kit's installed copy wins when there is one."""
     if not engine or "/" in engine:
         return
+    try:
+        stylepack.ensure(engine)   # buyers' styles are downloaded when picked
+    except ValueError as e:
+        event(r.parent.parent.name, "error", str(e))
     sk = r / ".claude" / "skills"
     for old in sk.iterdir() if sk.exists() else []:   # a style change drops the previous style's engine
         if old.is_symlink() and old.name != engine and old.name not in SKILLS and \
-                (state.STUDIO / "skills" / old.name).exists():
+                stylepack.known(old.name):
             old.unlink()
     src = next((p for p in (state.KIT / ".claude" / "skills" / engine, state.STUDIO / "skills" / engine)
                 if p.is_dir()), None)
     link = sk / engine
+    if src and link.is_symlink() and link.resolve() != src.resolve():   # the skill moved (kit copy -> unpacked style)
+        link.unlink()
     if src and not (link.is_symlink() or link.exists()):
         sk.mkdir(parents=True, exist_ok=True)
         link.symlink_to(src.resolve())
@@ -277,6 +314,8 @@ def _write_claude_md(p: dict) -> None:
         "If `neesmo/style.json` has `\"voice\": \"clone\"`, the owner's own voice is used: the Producer uses the `voicestudio`\n"
         "skill to make (once) a Voice Studio profile from `voice_ref` and speaks every video with it. If Voice Studio is\n"
         "not reachable, fall back to the stock voice and write a line on `neesmo/board.md`.\n"
+        "If it has `\"voice\": \"voicestudio\"`, speak with the Voice Studio voice `voice_id` (`voicestudio` skill,\n"
+        "`POST http://127.0.0.1:3900/v1/audio/speech`). If it has `\"voice\": \"none\"`, make the video without a voice.\n"
         "If it has `\"voice\": \"elevenlabs\"`, the owner's ElevenLabs account is used: POST\n"
         "`https://api.elevenlabs.io/v1/text-to-speech/<voice_id>/with-timestamps` with header `xi-api-key: $ELEVENLABS_API_KEY`\n"
         "and model `eleven_multilingual_v2` (the timestamps give exact caption timing). If the key is missing or the call\n"
@@ -289,12 +328,19 @@ def _write_claude_md(p: dict) -> None:
         "`python3 -m studio.automations add <channel> <name> <hourly|daily|weekly|after_video|after_post|manual> \"<what>\"`,\n"
         "fill in `neesmo/automations/<name>.py`, then `python3 -m studio.automations check <channel> <name>` until it says ok.\n"
         "Only work that needs judgment or writing (ideas, scripts, shot lists, reviews) stays with an AI role.\n\n"
+        "## Stages\n"
+        "Nothing is made until kickoff is complete (story prompt, style, and for cinematic studios a render method). Each video follows\n"
+        "`videos/<id>/stage.json`: cinematic and Blender = script, blockout (C++ blockout engine), draft, final; other studios = script, draft, final.\n"
+        "Only do the current stage while its `state` is `working`; the owner approves every stage in the app. The draft is the same video at\n"
+        "lower quality (one playable mp4), the final is the same video at HD. Draft files stay until the final has rendered and plays; Neesmo deletes them then.\n\n"
         "## Rules for every session\n"
         "- Open requests in `neesmo/requests.md` come first, then `neesmo/lessons.md`, then `neesmo/style.json`.\n"
         "- Talk to the other roles only through `neesmo/board.md` (one line, `@role NNN: ...`).\n"
         "- Use the skills named in your brief for real (Skill tool); the supervisor checks.\n"
         "- Never upload, publish or delete anything yourself; Neesmo's scripts post after approval.\n"
-        "- Keep runs lean: read only the files you need; no polling loops.\n")
+        "- Keep runs lean: read only the files you need; no polling loops.\n"
+        "- Anything the owner will read (requests, questions, approvals, notes) is one or two plain sentences in the owner's language: "
+        "no code, commands, file paths, JSON, flags or tech jargon. Add a picture or video when it helps; keep technical detail in the hidden `details` field.\n")
 
 
 def refresh(aid: str) -> None:
@@ -348,7 +394,7 @@ def create(name: str, brief: str, edition: str | None = None, style: str | None 
                 dv = voicepick.default_voice() or {}
                 vextra = {"voice": "elevenlabs", "voice_id": dv.get("id"), "voice_name": dv.get("name") or "", "voice_pick": "samples"}
         write_json(p["style"], {
-            "format": "short", "size": "1080x1920", "max_seconds": 58, "engine": ENGINE_FOR_STYLE.get(style, "neesmo-3d"),
+            "format": "short", "size": "1080x1920", "max_seconds": 62, "engine": ENGINE_FOR_STYLE.get(style, "neesmo-3d"),
             "art_style": style, "voice": "clone" if vextra.get("voice_ref") else VOICES.get(edition, "en-US-AndrewNeural"), **vextra, "music_level": 0.3,
             "captions": "top, key word highlighted", "accent": color or "#ff6b35", "template": None})
     for k, text in (("lessons", "# Lessons\n\nNot enough data yet. Follow neesmo-viral-rules.\n"),
@@ -399,12 +445,23 @@ def _git_init(d: Path, aid: str) -> None:
 def backup(aid: str, msg: str) -> None:
     d = state.channel_dir(aid)
     subprocess.run(["git", "add", "-A"], cwd=d, capture_output=True)
-    if subprocess.run(["git", "commit", "-q", "-m", msg], cwd=d, capture_output=True).returncode == 0:
-        subprocess.run(["git", "push", "-q", "-u", "origin", "HEAD"], cwd=d, capture_output=True, timeout=120)
+    try:
+        if subprocess.run(["git", "commit", "-q", "-m", msg], cwd=d, capture_output=True, timeout=60).returncode == 0:
+            subprocess.run(["git", "push", "-q", "-u", "origin", "HEAD"], cwd=d, capture_output=True, timeout=120)
+    except (OSError, subprocess.SubprocessError) as e:   # a backup never fails the video
+        event(aid, "error", f"Backup failed: {str(e)[:160]}")
 
 
 def is_channel(a: dict) -> bool:
     return a.get("kind") == "channel"
+
+
+def _render_pending(aid: str) -> bool:
+    from . import render
+    return state.kickoff_done(aid) and render.pending(aid)
+
+
+IN_FLIGHT = ("making", "stills_review", "stage_review", "ready_for_review", "needs_owner")
 
 
 def summary(aid: str) -> dict:
@@ -419,5 +476,9 @@ def summary(aid: str) -> dict:
     return {"id": aid, "settings": c, "counts": counts, "running": running, "videos": q[-12:],
             "last_poster": last and last.get("poster"), "in_trial": state.in_trial(aid),
             "needs_approval": state.needs_approval(aid), "warmup_left": state.warmup_left(aid),
-            "kickoff": not state.kickoff_done(aid) and not state.warmup_left(aid),
+            "kickoff": (not state.kickoff_done(aid) or _render_pending(aid) or bool(c.get("restyle"))) and not state.warmup_left(aid),
+            "render_pending": _render_pending(aid),
+            "first_video": state.kickoff_done(aid) and state.first_video_pending(aid) and not _render_pending(aid)
+            and not any(v.get("status") in IN_FLIGHT for v in q),
+            "first_video_next": bool(q),
             "events": events(aid, 30), "roles": [{"id": r, "label": ROLE_LABEL[r]} for r in ROLES]}
