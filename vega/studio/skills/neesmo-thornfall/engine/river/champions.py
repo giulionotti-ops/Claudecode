@@ -1,4 +1,4 @@
-"""THE CHAMPIONS: dark knight (thorn axe), lion knight (greatsword), wrath knight (empty hands). The weapon is always in the fist.
+"""THE CHAMPIONS: dark knight (thorn axe), lion knight (greatsword), wrath knight (empty hands), king knight (flail). The weapon is always in the fist.
 
 In a scene use characters.py: put('dark_knight','walk',...).
 In code:  import champions as C;  k=C.load('dark_knight');  W=k.stand(t) or k.walk(c);  V,N,C=k.soup(W)
@@ -10,13 +10,24 @@ import numpy as np
 from scipy.spatial.transform import Rotation as R
 import orcs,qchar
 from qchar import libs
-GRIP=dict(Regent=1.36,Lion=.62)      # where the hand is, up the weapon
+GRIP=dict(Regent=1.36,Lion=.62,King=1.03)      # where the hand is, up the weapon
 un=lambda x:np.asarray(x,float)/np.linalg.norm(x)
-FILES=dict(dark_knight='Dark-Knight.glb',lion_knight='Lion-Knight.glb',wrath_knight='Wrath-Knight.glb')
+FILES=dict(dark_knight='Dark-Knight.glb',lion_knight='Lion-Knight.glb',wrath_knight='Wrath-Knight.glb',king_knight='King-Knight.glb')
+EMBER={'King':((3*21782,3*20261),)}      # parts of a weapon that burn: first corner, how many
+def embers(n,c):
+ from light import glow
+ for a,k in EMBER.get(n,()):c[a:a+k]=glow(c[a:a+k],1.6)
+ return c
+def hang(v,n,B):
+ """flail: the burning head and the little ember hang straight down, whatever the handle does"""
+ g,r=qchar._glb(f'{HERE}/cast/Weapon-King.glb');a=g['meshes'][0]['primitives'][0]['attributes'];j=r(a['JOINTS_0'])[np.arange(len(v)),r(a['WEIGHTS_0']).argmax(1)];v=v.copy();n=n.copy()
+ for k,at,sg in ((2,(0,.425,0),-1.),(3,(-.03,-.724,0),1.)):
+  M=B.T@np.diag([sg,sg,1.]);m=j==k;v[m]=(v[m]-at)@M.T+at;n[m]=n[m]@M.T
+ return v,n
 def weapon(n):
- g,r=qchar._glb(f'{HERE}/cast/Weapon-{n}.glb');p=g['meshes'][0]['primitives'][0]['attributes'];v=r(p['POSITION']).astype(float);HAFT[n]=slim(n,v);return v,r(p['NORMAL']).astype(float),r(p['COLOR_0'])[:,:3].astype(float)
+ g,r=qchar._glb(f'{HERE}/cast/Weapon-{n}.glb');p=g['meshes'][0]['primitives'][0]['attributes'];v=r(p['POSITION']).astype(float);HAFT[n]=slim(n,v);return v,r(p['NORMAL']).astype(float),embers(n,r(p['COLOR_0'])[:,:3].astype(float))
 HAFT={}      # thickness inside the fist
-SLIM={'Regent':.62,'Lion':.80}
+SLIM={'Regent':.62,'Lion':.80,'King':.72}
 def slim(n,v):
  """the drawn handles are too fat for fingers to close around: thinner where the fist sits, fading out along the handle. Returns the radius there"""
  l,x=1,0;o=GRIP.get(n,0.);s=v[:,l]-o;d=np.hypot(v[:,x],v[:,2]);m=d<.06;f=1-(1-SLIM[n])*(1-np.clip((abs(s)-.075)/.06,0,1)**2*(3-2*np.clip((abs(s)-.075)/.06,0,1)));f=np.where(m,f,1)
@@ -24,7 +35,7 @@ def slim(n,v):
 def basis(a,b):
  """axes a, then b made square to it, then the third"""
  a=un(a);b=un(np.asarray(b,float)-a*np.dot(a,b));return np.stack([a,b,np.cross(a,b)],1)
-LIFT=dict(dark_knight=1.65,lion_knight=1.15,wrath_knight=1.2)      # how much light the paint gets
+LIFT=dict(dark_knight=1.65,lion_knight=1.15,wrath_knight=1.2,king_knight=.85)      # how much light the paint gets
 def split(x,n=2):
  for _ in range(n):
   a,b,c=x[:,0],x[:,1],x[:,2];ab,bc,ac=(a+b)/2,(b+c)/2,(a+c)/2;x=np.concatenate([np.stack(q,1) for q in ((a,ab,ac),(ab,b,bc),(ac,bc,c),(ab,bc,ac))])
@@ -33,8 +44,8 @@ class Knight(orcs.Orc):
  sword=(((.40,-.74,.40),(-.78,-.50,.45)),((.40,-.74,.40),(.15,-.32,.93)))
  carry=(((.52,-.80,-.04),(.90,.24,.36)),((.60,-.70,-.22),(.35,.22,.90)))      # dark knight's axe, standing and walking: hand, direction of the head
  def __init__(s,name):
-  super().__init__(os.path.join(HERE,'cast',FILES[name]));s.name=name;s.held=[]
-  s.gear={'dark_knight':[('l','Regent')],'lion_knight':[('l','Lion')],'wrath_knight':[]}[name];s.gear=[(sd,n,weapon(n)) for sd,n in s.gear]
+  super().__init__(os.path.join(HERE,'cast',FILES[name]));s.name=name;s.held=[];s.fine=2 if len(s.F)<33000 else 1      # the king has more triangles already
+  s.gear={'dark_knight':[('l','Regent')],'lion_knight':[('l','Lion')],'wrath_knight':[],'king_knight':[('l','King')]}[name];s.gear=[(sd,n,weapon(n)) for sd,n in s.gear]
  def at(s,W,n):return W[s.ix(n)][:3,3].copy()
  def fj(s,sd,f):return [s.names.index(n) for n in (f"mixamorig:{'Left' if sd=='l' else 'Right'}Hand{f}{i}" for i in (1,2,3)) if n in s.names]
  def turn(s,W,n,deg,axis,only=None):s.rotate(W,s.ix(n),R.from_rotvec(np.radians(deg)*un(axis)).as_matrix())
@@ -132,6 +143,11 @@ class Knight(orcs.Orc):
    at,ax=s.sword[0 if raise_hand else 1];s.reach(W,'l',sh['l']+L*np.array(at),(.6,-.1,-.8));ax=un(ax);s.aim(W,'l',(.05,-.90,.40),ax)
    s.held.append(('Lion',s.fist(W,'l',ax,HAFT['Lion']),basis(np.cross(ax,(0,0,1.)),ax)))
    if raise_hand:s.reach(W,'r',sh['r']+L*np.array([-.88,.10,.36]),(-.2,-.95,-.2));s.aim(W,'r',(-.62,.72,.20),(.70,.55,.35));s.curl(W,'r',(16,42,34),(4,14,20))
+  elif s.name=='king_knight':
+   # the flail: handle through the left fist, its knob up and outward; the burning head hangs plumb from the lower end
+   s.reach(W,'l',sh['l']+L*np.array([.68,-.68,.24]),(.7,-.1,-.7));ax=un((.06,-.56,.83));s.aim(W,'l',(.10,-.80,-.60),ax)
+   s.held.append(('King',s.fist(W,'l',ax,HAFT['King']),basis(np.cross(ax,(0,0,1.)),ax)))
+   if raise_hand:s.reach(W,'r',sh['r']+L*np.array([-.62,-.30,.42]),(-.25,-.95,-.2));s.aim(W,'r',(-.62,.72,.30),(.55,.30,.60));s.curl(W,'r',(8,12,10),(0,4,4))
   elif s.name=='wrath_knight':
    # no weapon: arms a little out from the body so the big plates clear it, hands half closed
    for q,sg in (('l',1),('r',-1)):
@@ -176,20 +192,23 @@ class Knight(orcs.Orc):
   """colour of every small facet, from the texture"""
   if not hasattr(s,'_paint'):
    from light import pbr
-   u=split(s.uv[s.F]);h,w=s.cmap.shape[:2];C=0
+   u=split(s.uv[s.F],s.fine);h,w=s.cmap.shape[:2];C=0
    for q in ((1/3,1/3,1/3),(.6,.2,.2),(.2,.6,.2),(.2,.2,.6)):p=np.einsum('k,nkj->nj',np.array(q),u);C=C+s.cmap[(p[:,1]%1*h).astype(int)%h,(p[:,0]%1*w).astype(int)%w]**2.2
    C=C/4;l=C@np.array([.21,.72,.07])[:,None]+1e-4      # as for the orcs: dark parts are lifted most, or they turn black in the full light
-   C=np.minimum(C*LIFT[s.name]*l**-.32,.8);m=C.reshape(16,-1,3).mean(0);r,g,b=m.T;hi=m.max(1);dull=(hi-m.min(1))/(hi+1e-6)
+   if s.name=='king_knight':C=C+.22*(l.reshape(-1,1)-C)      # the strong light would turn his dark red into signal red
+   C=np.minimum(C*LIFT[s.name]*l**-.32,.8);m=C.reshape(4**s.fine,-1,3).mean(0);r,g,b=m.T;hi=m.max(1);dull=(hi-m.min(1))/(hi+1e-6)
    soft=((g<=np.minimum(r,b))&(b>.7*r)&(dull>.38))|((b>=hi)&(dull>.25)&(g<.8*b))|((r>=hi)&(g<.42*r)&(b<.5*r))      # purple, navy and red are cloth and hair: chalk, or they gleam like steel
    if s.name=='lion_knight':soft|=(r>=hi)&(hi>.25)                                                                  # his skin too
-   C=np.where(np.tile(soft,16)[:,None],pbr(C,.95),C);s._paint=np.repeat(C,3,0)
+   C=np.where(np.tile(soft,4**s.fine)[:,None],pbr(C,.95),C);s._paint=np.repeat(C,3,0)
   return s._paint
  def soup(s,W):
-  """flat facets, every one split in 16 so the painted scratches, rivets and edges stay readable; weapon included: positions, normals, colours"""
-  v=split(s.skin(W)[0][s.F]);n=np.cross(v[:,1]-v[:,0],v[:,2]-v[:,0]);n/=np.linalg.norm(n,axis=1)[:,None]+1e-12;X=[[v.reshape(-1,3)],[np.repeat(n,3,0)],[s.paint()]]
+  """flat facets, every one split in 16 (the king's in 4) so the painted scratches, rivets and edges stay readable; weapon included: positions, normals, colours"""
+  v=split(s.skin(W)[0][s.F],s.fine);n=np.cross(v[:,1]-v[:,0],v[:,2]-v[:,0]);n/=np.linalg.norm(n,axis=1)[:,None]+1e-12;X=[[v.reshape(-1,3)],[np.repeat(n,3,0)],[s.paint()]]
   for name,p,B in s.held:
    v,m,c=next(g[2] for g in s.gear if g[1]==name)
-   for a,b in zip(X,((v-[0,GRIP[name],0])@B.T+p,m@B.T,c)):a.append(b)
+   v=v-[0,GRIP[name],0]
+   if name=='King':v,m=hang(v,m,B)
+   for a,b in zip(X,(v@B.T+p,m@B.T,c)):a.append(b)
   return [np.concatenate(x) for x in X]
  # the names characters.py calls
  def stand(s,t=0.):return s.ready(t)

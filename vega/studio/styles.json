@@ -1576,7 +1576,7 @@
    "id": "thornfall",
    "name": "Thornfall",
    "skill": "neesmo-thornfall",
-   "look": "Thornfall: matte faceted low-poly 3D fantasy. Flat-shaded facets, colours painted per vertex, no textures, soft storybook light or a cinematic river forest with light shafts and mirror water. Ready character library (knight, red knight, Rowan plain or armoured, three orc warriors, dark knight, lion knight, wrath knight, man, woman, Vera, two teens, girl, boy) with real walk and idle motion. Includes picture-to-creature: one picture becomes an accurate rigged 3D creature, then it is animated. All code, CPU only.",
+   "look": "Thornfall: matte faceted low-poly 3D fantasy. Flat-shaded facets, colours painted per vertex, no textures, soft storybook light or a cinematic river forest with light shafts and mirror water. Ready character library (knight, red knight, Rowan plain or armoured, three orc warriors, dark knight, lion knight, wrath knight, king knight, man, woman, Vera, two teens, girl, boy) with real walk and idle motion. Includes picture-to-creature: one picture becomes an accurate rigged 3D creature, then it is animated. All code, CPU only.",
    "best_for": "fantasy creatures, monsters, mascots, critters, dragons, knights, orcs and armour, moody forest tales, cute or quirky character stories",
    "preview": "styles/thornfall.webp",
    "formats": [
