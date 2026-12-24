@@ -33,7 +33,7 @@ import threading
 from contextlib import contextmanager
 from pathlib import Path
 
-from . import state
+from . import state, stylepack
 
 ROLES = ["marketer", "producer", "supervisor", "analyst"]
 ROLE_LABEL = {"marketer": "Hooks & scripts", "producer": "Video", "supervisor": "Quality check", "analyst": "Analysis"}
@@ -242,14 +242,20 @@ def _link_engine(r: Path, engine: str | None) -> None:
     in vega/studio/skills; the kit's installed copy wins when there is one."""
     if not engine or "/" in engine:
         return
+    try:
+        stylepack.ensure(engine)   # buyers' styles are downloaded when picked
+    except ValueError as e:
+        event(r.parent.parent.name, "error", str(e))
     sk = r / ".claude" / "skills"
     for old in sk.iterdir() if sk.exists() else []:   # a style change drops the previous style's engine
         if old.is_symlink() and old.name != engine and old.name not in SKILLS and \
-                (state.STUDIO / "skills" / old.name).exists():
+                stylepack.known(old.name):
             old.unlink()
     src = next((p for p in (state.KIT / ".claude" / "skills" / engine, state.STUDIO / "skills" / engine)
                 if p.is_dir()), None)
     link = sk / engine
+    if src and link.is_symlink() and link.resolve() != src.resolve():   # the skill moved (kit copy -> unpacked style)
+        link.unlink()
     if src and not (link.is_symlink() or link.exists()):
         sk.mkdir(parents=True, exist_ok=True)
         link.symlink_to(src.resolve())

@@ -120,6 +120,24 @@ class T(unittest.TestCase):
         kid = self.svc.store.get("cs_refund_0001")["key_id"]
         self.assertIn(kid, json.loads(self.get("/revoked.json")[1])["revoked"])
 
+    def test_style_packs_need_a_valid_key(self):
+        d = self.tmp / "updates"
+        d.mkdir()
+        (d / "neesmo-x-0123456789abcdef.tar.gz").write_bytes(b"pack")
+        (self.tmp / "outside.tar.gz").write_bytes(b"no")
+        self.svc.config["updates_dir"] = str(d)
+        k = self.key_of(self.get("/thanks?session_id=cs_paid_yt_0001")[1])
+
+        def code(name, key=""):
+            try:
+                return urllib.request.urlopen(urllib.request.Request(f"{self.base}/updates/{name}", headers={"X-Neesmo-License": key})).status
+            except urllib.error.HTTPError as e:
+                return e.code
+        self.assertEqual(code("neesmo-x-0123456789abcdef.tar.gz", k), 200)
+        self.assertEqual(code("neesmo-x-0123456789abcdef.tar.gz"), 403)
+        self.assertEqual(code("neesmo-x-0123456789abcdef.tar.gz", k[:-4] + "AAAA"), 403)
+        self.assertEqual(code("../outside.tar.gz", k), 404)
+
     def hook(self, payload, ts=None, secret="whsec_test"):
         ts = str(int(ts or time.time()))
         sig = hmac.new(secret.encode(), ts.encode() + b"." + payload, hashlib.sha256).hexdigest()

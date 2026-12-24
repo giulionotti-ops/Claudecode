@@ -39,6 +39,11 @@ ask()  {  # ask "question" -> 0 for yes
   local r; read -r -p "$1 [Y/n] " r; [[ -z "$r" || "$r" =~ ^[Yy] ]]
 }
 
+# the installers' downloads go here and are removed at the end; your own npm, bun, pip and uv caches are not touched
+CACHE="$CONF/setup-cache"
+export npm_config_cache="$CACHE/npm" BUN_INSTALL_CACHE_DIR="$CACHE/bun" UV_CACHE_DIR="$CACHE/uv" PIP_NO_CACHE_DIR=1
+trap 'rm -rf "$CACHE"' EXIT
+
 # ---- 1. requirements ----------------------------------------------------------
 say "Checking requirements"
 have python3 || { warn "python3 is needed (3.10+)"; exit 1; }

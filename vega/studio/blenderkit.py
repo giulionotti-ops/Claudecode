@@ -21,7 +21,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import state
+from . import state, stylepack
 
 ENGINE = "neesmo-blender-kit"
 WORK = state.DIR / "blender"            # renders, generated props/creatures, Sculta, the HF client (never wiped)
@@ -29,6 +29,10 @@ WPS = 2.6                               # spoken words per second (the channel's
 
 
 def kit_dir() -> Path:
+    try:
+        stylepack.ensure(ENGINE)
+    except ValueError as e:
+        raise SystemExit(str(e))
     for d in (state.KIT / ".claude" / "skills" / ENGINE, state.STUDIO / "skills" / ENGINE):
         if (d / "kit.py").exists():
             return d

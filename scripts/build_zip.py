@@ -12,7 +12,10 @@ Source is never touched: hardening runs on a staging copy. Needs Node >=22.23.4 
 """
 import argparse
 import datetime
+import gzip
+import hashlib
 import io
+import json
 import os
 import shutil
 import subprocess
@@ -24,8 +27,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BANNED = ("private.json", "owner.key", "license_private", ".pem", "auth.json", "hook_token", ".env")
+HARMLESS = {"studio/skills/neesmo-blender-kit/.env.example"}   # an empty template, no values
 BLA_VERSION = "3.7.0"          # the version tested against this tree; bump deliberately
 BLA_INTENSITY = "balanced"     # not "bankrupt": that bloats files ~80x and risks startup on buyer machines
+
+PACK_FROM = 300_000            # bytes: smaller styles are not worth a pack
+PLAIN = {"neesmo-blender"}     # every Blender job reads it (neesmo-director)
 
 NOTICE = """# Neesmo (licensed software)
 
@@ -99,9 +106,50 @@ def _zip_from(stage: Path, out: Path) -> int:
     return n + 2
 
 
+def pack_styles(stage: Path, dest: Path) -> None:
+    """Big style skills do not ship in the zip: each becomes one file in `dest` for the update server, and the zip
+    only lists them (studio/packs/index.json). studio/stylepack.py downloads one when the owner picks it. The same
+    content always gives the same file, so an unchanged style keeps its name. Small skills stay plain folders."""
+    sys.path.insert(0, str(ROOT / "vega"))
+    from studio.stylepack import pack_file
+    skills, packs = stage / "studio" / "skills", stage / "studio" / "packs"
+    dest.mkdir(parents=True, exist_ok=True)
+
+    def plain(ti: tarfile.TarInfo) -> tarfile.TarInfo:
+        ti.mtime = ti.uid = ti.gid = 0
+        ti.uname = ti.gname = ""
+        ti.mode = 0o755 if ti.mode & 0o100 else 0o644
+        return ti
+
+    names = {s.get("skill") for s in json.loads((stage / "studio" / "styles.json").read_text())["styles"]} - {None}
+    names = (names | {"neesmo-music"}) - PLAIN
+    packs.mkdir()
+    index = {}
+    for name in sorted(names):
+        src = skills / name
+        files = sorted(p for p in src.rglob("*") if p.is_file() or p.is_symlink())
+        size = sum(p.lstat().st_size for p in files)
+        if size < PACK_FROM:
+            continue
+        for p in files:
+            rel = p.relative_to(stage).as_posix()
+            if rel not in HARMLESS and any(b in rel for b in BANNED):
+                raise SystemExit(f"refusing to ship {rel}")
+        buf = io.BytesIO()
+        with gzip.GzipFile(filename="", fileobj=buf, mode="wb", mtime=0) as gz, tarfile.open(fileobj=gz, mode="w") as t:
+            for p in files:
+                t.add(p, arcname=f"{name}/{p.relative_to(src).as_posix()}", recursive=False, filter=plain)
+        data = buf.getvalue()
+        sha = hashlib.sha256(data).hexdigest()
+        (dest / pack_file(name, sha)).write_bytes(data)
+        index[name] = {"sha": sha, "size": len(data), "bytes": size}
+        shutil.rmtree(src)
+    (packs / "index.json").write_text(json.dumps(index, indent=1))
+    print(f"{len(index)} styles, {sum(m['size'] for m in index.values()) // 1_000_000} MB, download only when picked: {dest}")
+
+
 def strip_graph_code(stage: Path) -> None:
     """The /graph map ships without source snippets: they are the unhardened code and would undo --harden."""
-    import json
     g = stage / "private" / "graph.json"
     if g.exists():
         d = json.loads(g.read_text())
@@ -131,6 +179,7 @@ def main() -> None:
         strip_graph_code(stage)
         if args.harden:
             harden(stage)
+        pack_styles(stage, out.parent / "packs")
         total = _zip_from(stage, out)
     print(f"{out}  ({total} files, {out.stat().st_size // 1024} KB)")
 

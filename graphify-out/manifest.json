@@ -6468,9 +6468,9 @@
     "semantic_hash": ""
   },
   "vega/install.sh": {
-    "mtime": 1797453890.7901382,
-    "seen": 1797965561.291323,
-    "ast_hash": "ab1a0aa7183ad1ac0510b97a3ce89988",
+    "mtime": 1798107898.7027607,
+    "seen": 1798108611.2411838,
+    "ast_hash": "591eda52a20dfa06135253167a5c49f6",
     "semantic_hash": ""
   },
   "docs/product/AUDIT.md": {
@@ -6570,9 +6570,9 @@
     "semantic_hash": ""
   },
   "scripts/build_zip.py": {
-    "mtime": 1796826386.6147003,
-    "seen": 1797965561.2909975,
-    "ast_hash": "322e1b8885d758c137fb58868198f3ba",
+    "mtime": 1798106856.8875384,
+    "seen": 1798107617.5520875,
+    "ast_hash": "280fe78235b6f23872fd296398af4a4c",
     "semantic_hash": ""
   },
   "vega/LICENSE.md": {
@@ -6618,9 +6618,9 @@
     "semantic_hash": ""
   },
   "scripts/publish_update.py": {
-    "mtime": 1796826386.6157002,
-    "seen": 1797965561.2910047,
-    "ast_hash": "238b1acc64f76697ff9dd6450f1f1389",
+    "mtime": 1798106856.8885384,
+    "seen": 1798107617.552127,
+    "ast_hash": "ea4c571f3128d6aec4e420e462df5714",
     "semantic_hash": ""
   },
   "vega/private/graph.json": {
@@ -6660,9 +6660,9 @@
     "semantic_hash": ""
   },
   "vega/studio/channel.py": {
-    "mtime": 1797762684.5267491,
-    "seen": 1797965561.2913713,
-    "ast_hash": "7cbb19901f27b4133dfd505be8661b02",
+    "mtime": 1798106856.8925383,
+    "seen": 1798107617.5579684,
+    "ast_hash": "58e7d2535c1fd14e2fce9abe09f59004",
     "semantic_hash": ""
   },
   "vega/studio/gate.py": {
@@ -6678,9 +6678,9 @@
     "semantic_hash": ""
   },
   "vega/studio/install.py": {
-    "mtime": 1796826388.4556944,
-    "seen": 1797965561.2913904,
-    "ast_hash": "1ee0d5efa3e89b9fcd059cede479e5df",
+    "mtime": 1798107898.7007608,
+    "seen": 1798108611.2425833,
+    "ast_hash": "8df88cc5c7d0a9ae635f1661ff546ef3",
     "semantic_hash": ""
   },
   "vega/studio/manifest.json": {
@@ -6696,15 +6696,15 @@
     "semantic_hash": ""
   },
   "vega/studio/routes.py": {
-    "mtime": 1797963455.6060324,
-    "seen": 1797965561.2914069,
-    "ast_hash": "b3dedd0b492d20cac4897cbd685a740f",
+    "mtime": 1798108389.7503712,
+    "seen": 1798108611.2428308,
+    "ast_hash": "58168791d8e8c2c9431f0b4c83de9869",
     "semantic_hash": ""
   },
   "vega/studio/state.py": {
-    "mtime": 1797762684.523749,
-    "seen": 1797965561.2921615,
-    "ast_hash": "4f74c623ff0af4536de5fa0c952b4c42",
+    "mtime": 1798107898.6947608,
+    "seen": 1798108611.2664926,
+    "ast_hash": "fff288eb6ab69a4a8d9aed1ba5788aa1",
     "semantic_hash": ""
   },
   "vega/studio/stats.py": {
@@ -6720,9 +6720,9 @@
     "semantic_hash": ""
   },
   "vega/studio/update.py": {
-    "mtime": 1797262465.1423118,
-    "seen": 1797965561.2921693,
-    "ast_hash": "fbc3fdd6b47685ab4770896c955d4259",
+    "mtime": 1798108389.7503712,
+    "seen": 1798108611.2666564,
+    "ast_hash": "bbed2d74d7f41e381bd79385df53040b",
     "semantic_hash": ""
   },
   "vega/studio/youtube.py": {
@@ -6780,9 +6780,9 @@
     "semantic_hash": ""
   },
   "vega/static/studio.js": {
-    "mtime": 1797763998.5105255,
-    "seen": 1797965561.2913496,
-    "ast_hash": "39eb236cf485e5ca2f2cf117751512b8",
+    "mtime": 1798106883.4404593,
+    "seen": 1798107617.5575767,
+    "ast_hash": "b536a39381e99bb0f79a4b1165dedc91",
     "semantic_hash": ""
   },
   "vega/studio/skills/vox-explainer-skill/README.md": {
@@ -31830,9 +31830,9 @@
     "semantic_hash": ""
   },
   "scripts/release.py": {
-    "mtime": 1797262452.22432,
-    "seen": 1797965561.29101,
-    "ast_hash": "1d852acdbbcc4c1a11d39478530edc15",
+    "mtime": 1798106856.8885384,
+    "seen": 1798107617.5521307,
+    "ast_hash": "8dfd3fa628dd552cdf0caaeced6263a6",
     "semantic_hash": ""
   },
   "scripts/seller/__init__.py": {
@@ -31848,9 +31848,9 @@
     "semantic_hash": ""
   },
   "scripts/seller/app.py": {
-    "mtime": 1797262430.4053328,
-    "seen": 1797965561.2910192,
-    "ast_hash": "4fca83aa48fdb570f1a5bd7095f37e02",
+    "mtime": 1798106856.8885384,
+    "seen": 1798107617.552203,
+    "ast_hash": "269c1c6cc6e113b8fd24f63996fd9136",
     "semantic_hash": ""
   },
   "scripts/seller/config.example.json": {
@@ -31878,9 +31878,9 @@
     "semantic_hash": ""
   },
   "scripts/seller/test_seller.py": {
-    "mtime": 1796826386.6237004,
-    "seen": 1797965561.29103,
-    "ast_hash": "19bd7be4bcdc6e8ac6ea25410ffcacf4",
+    "mtime": 1798107467.573935,
+    "seen": 1798107617.5523815,
+    "ast_hash": "bbf66fbf830d44feb714f241deaae463",
     "semantic_hash": ""
   },
   "site/i18n.js": {
@@ -32016,9 +32016,9 @@
     "semantic_hash": ""
   },
   "vega/studio/blenderkit.py": {
-    "mtime": 1797593635.4105728,
-    "seen": 1797965561.2913656,
-    "ast_hash": "72df294d2c09ae8d1a38523de5738651",
+    "mtime": 1798103751.9616578,
+    "seen": 1798104110.1889622,
+    "ast_hash": "1873dd1992a14f872fa73d9d29879267",
     "semantic_hash": ""
   },
   "vega/studio/board.py": {
@@ -33768,9 +33768,9 @@
     "semantic_hash": ""
   },
   "vega/studio/styles.py": {
-    "mtime": 1797762684.5247493,
-    "seen": 1797965561.292166,
-    "ast_hash": "546b318db2acb64902562b46b077d5b4",
+    "mtime": 1798106856.8895385,
+    "seen": 1798107617.5925393,
+    "ast_hash": "5b97f99519076fdd1d8bfb881850b1eb",
     "semantic_hash": ""
   },
   "vega/studio/voicepick.py": {
@@ -34524,9 +34524,9 @@
     "semantic_hash": ""
   },
   "vega/studio/skills/neesmo-pixel-zoom/SKILL.md": {
-    "mtime": 1797259996.7634857,
-    "seen": 1797965561.3083053,
-    "ast_hash": "ed39a7367ba24f0a6c90f0d7a4472293",
+    "mtime": 1798103852.3984013,
+    "seen": 1798104110.339701,
+    "ast_hash": "2078c91515b4d4aa26ac194a79a7b847",
     "semantic_hash": ""
   },
   "vega/studio/skills/neesmo-pixel-zoom/examples/mosquito-itch/README.md": {
@@ -36867,6 +36867,12 @@
     "mtime": 1798063729.8523052,
     "seen": 1798064129.6964283,
     "ast_hash": "de1fd099750a17690d9c08ac49fde74f",
+    "semantic_hash": ""
+  },
+  "vega/studio/stylepack.py": {
+    "mtime": 1798106856.8875384,
+    "seen": 1798107617.5924833,
+    "ast_hash": "9bfb7075d1d1250a612539be99629cba",
     "semantic_hash": ""
   },
   ".claude/skill-library/short-editing/engine/package-lock.json": {

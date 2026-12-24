@@ -1,8 +1,8 @@
 """Free updates for every buyer: check, verify, back up, install, restart. Owner data is never touched.
 
 The seller publishes `latest.json` (signed with the seller's private key by scripts/publish_update.py) and the
-zip next to it. Neesmo checks once a day; the owner presses "Update" in System settings (or turns on
-automatic updates). Only files inside the app folder are replaced; settings, agents, channels and keys live
+zip next to it. Neesmo checks once a day and installs a new version by itself when no video is being made; the
+owner can turn that off in Settings > Updates and press "Update" there instead. Only files inside the app folder are replaced; settings, agents, channels and keys live
 in ~/.config/neesmo and the agent folders, so they stay as they are.
 
   python3 -m studio.update check | apply
@@ -19,7 +19,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-from . import state
+from . import state, stylepack
 
 APP = state.APP
 VERSION_FILE = APP / "VERSION"
@@ -88,11 +88,12 @@ def check() -> dict:
 def _backup() -> Path:
     DIR.mkdir(parents=True, exist_ok=True)
     out = DIR / f"backup-{version()}-{state.now():%Y%m%d%H%M%S}.tar.gz"
+    unpacked = {f"studio/skills/{n}" for n in stylepack.index()}   # downloaded, not part of the app itself
     with tarfile.open(out, "w:gz") as t:
         for p in APP.iterdir():
             if p.name not in KEEP:
-                t.add(p, arcname=p.name, filter=lambda ti: None if "__pycache__" in ti.name else ti)
-    for old in sorted(DIR.glob("backup-*.tar.gz"), key=lambda f: f.stat().st_mtime)[:-3]:   # keep the last three
+                t.add(p, arcname=p.name, filter=lambda ti: None if ti.name.endswith(("__pycache__", "/node_modules")) or ti.name in unpacked else ti)
+    for old in sorted(DIR.glob("backup-*.tar.gz"), key=lambda f: f.stat().st_mtime)[:-1]:   # rollback only uses the newest
         old.unlink()
     return out
 
@@ -154,7 +155,7 @@ def _install(z: zipfile.ZipFile, m: dict) -> None:
             p.unlink()
     pip = APP / ".venv" / "bin" / "pip"
     if pip.exists():
-        subprocess.run([str(pip), "install", "-q", "-r", str(APP / "requirements.txt")], timeout=900, check=True)
+        subprocess.run([str(pip), "install", "-q", "--no-cache-dir", "-r", str(APP / "requirements.txt")], timeout=900, check=True)
     # new skills/tools from the manifest (a missing optional tool is not fatal; install.py reports it)
     subprocess.run([sys.executable, "-m", "studio.install"], cwd=APP, timeout=1800)
     VERSION_FILE.write_text(m["version"] + "\n")   # last: only a finished update counts
@@ -166,12 +167,14 @@ def rollback() -> dict:
         return {"ok": False, "msg": "No backup to go back to."}
     with tarfile.open(backups[-1]) as t:
         names = set(t.getnames())
+        styles = tuple(f"studio/skills/{n}/" for n in stylepack.index())   # downloaded ones are not in the backup: keep them
+        styles = tuple(d for d in styles if not any(x.startswith(d) for x in names))
         for top in APP.iterdir():   # drop files the failed update added (never .venv or private)
             if top.name in KEEP:
                 continue
             for f in ([top] if top.is_file() else top.rglob("*")):
                 rel = f.relative_to(APP).as_posix()
-                if f.is_file() and rel not in names and "__pycache__" not in rel:
+                if f.is_file() and rel not in names and "__pycache__" not in rel and not rel.startswith(styles):
                     f.unlink()
         t.extractall(APP, filter="data")
     return {"ok": True, "msg": f"Went back to {version()}."}

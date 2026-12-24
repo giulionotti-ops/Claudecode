@@ -16,7 +16,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from . import channel, state
+from . import channel, state, stylepack
 
 CATALOG = state.STUDIO / "styles.json"
 SKILLS = state.STUDIO / "skills"
@@ -319,6 +319,7 @@ def pick(aid: str, index: int) -> dict:
     s = next((x for x in catalog() if x["id"] == o["id"]), None)
     if not s:
         raise ValueError("that style is no longer in the catalog")
+    stylepack.ensure(s.get("skill") or DEFAULT_ENGINE)   # first pick of this style: download it (nothing is saved if that fails)
     yt = is_youtube(aid)
     p = channel.paths(aid)
     topic = topic_of(aid)

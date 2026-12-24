@@ -36,6 +36,7 @@ DEFAULTS = {
     "warmup_done": None,           # ISO date the owner (or the clock) ended it
     "auto_permissions": None,      # True: agents don't ask before each step (fewer notifications)
     "notify": "important",         # important (videos + things that need you) | all | off
+    "auto_update": True,           # new versions install by themselves once a day (Settings > Updates turns it off)
     "inspiration_hint_shown": False,
     "drafts": {},                  # channel agents being set up in the wizard: {draft id: {...}}
 }

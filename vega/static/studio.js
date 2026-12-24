@@ -6,6 +6,16 @@ const J = (path, body, method = 'POST') => api('/api/studio' + path, body instan
   : { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body ?? {}) }).then(r => r.json());
 const chp = id => '/channels/' + encodeURIComponent(id);
 const G = path => api('/api/studio' + path).then(r => r.json());
+// a style is downloaded the first time it is picked: the button shows how far it is
+async function getStyle(styleId, btn) {
+  for (;;) {
+    const r = await J('/styles/fetch', { style_id: styleId });
+    if (r.error) throw new Error(r.error);
+    if (r.ready) return;
+    btn.textContent = `Downloading style… ${r.percent}%`;
+    await new Promise(ok => setTimeout(ok, 700));
+  }
+}
 const lines = x => Array.isArray(x) ? x.join('\n') : x;
 const yt = () => S.st?.edition !== 'instagram';
 const platform = () => S.st?.edition === 'director' ? 'Director' : yt() ? 'YouTube' : 'Instagram';
@@ -795,7 +805,7 @@ function ownWire(id, el, d0) {
   el.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { if (!confirm('Delete this style?')) return;
     try { await api('/api/studio/styles/own/' + encodeURIComponent(b.dataset.del), { method: 'DELETE' }); } catch (x) { say(x.message, 'vega'); } kickoff(id, el, d0); });
   el.querySelectorAll('[data-own]').forEach(b => b.onclick = async () => { b.disabled = true;
-    try { await J(chp(id) + '/kickoff/own', { style_id: b.dataset.own }); } catch (x) { say(x.message, 'vega'); return kickoff(id, el, d0); }
+    try { await getStyle(b.dataset.own, b); await J(chp(id) + '/kickoff/own', { style_id: b.dataset.own }); } catch (x) { say(x.message, 'vega'); return kickoff(id, el, d0); }
     renderPick(id, el, () => charSheets(id, el, () => kickoff(id, el, d0)), () => kickLeave(id, el)); });
 }
 
@@ -830,6 +840,8 @@ async function kickoff(id, el, d0) {
     ownWire(id, el, d0);
     el.querySelectorAll('.kcard .main').forEach(b => b.onclick = async () => { b.disabled = true;
       const o = k.options[+b.dataset.i];
+      el.querySelectorAll('.kcard .main, #kk-more').forEach(x => x.disabled = true);   // one pick at a time while it downloads
+      try { await getStyle(o.id, b); } catch (x) { say(x.message, 'vega'); return kickoff(id, el, d0); }
       if (o.id.startsWith('hf-')) {   // cinematic studio: ask how to film it before the first video
         try { await J(chp(id) + '/kickoff/pick', { index: +b.dataset.i }); } catch (x) { say(x.message, 'vega'); return kickoff(id, el, d0); }
         return renderPick(id, el, () => charSheets(id, el, () => kickoff(id, el, d0)), () => kickLeave(id, el));
@@ -893,9 +905,9 @@ async function restylePick(id, el, d0, k) {
   });
   el.querySelectorAll('.rs-c').forEach(b => b.onclick = () => { sel = b.dataset.id; el.querySelectorAll('.rs-c').forEach(x => x.classList.toggle('on', x === b)); show(); });
   el.querySelector('#rs-save').onclick = async () => {
-    const sv = el.querySelector('#rs-save'); sv.disabled = true; sv.textContent = 'Saving…';
-    try { await J(chp(id) + '/restyle/pick', { style_id: sel }); }
-    catch (x) { el.querySelector('#rs-err').textContent = x.message; sv.textContent = 'Save'; show(); return; }
+    const sv = el.querySelector('#rs-save'), lock = on => el.querySelectorAll('.rs-c').forEach(x => x.disabled = on); sv.disabled = true; lock(true);
+    try { await getStyle(sel, sv); sv.textContent = 'Saving…'; await J(chp(id) + '/restyle/pick', { style_id: sel }); }
+    catch (x) { el.querySelector('#rs-err').textContent = x.message; sv.textContent = 'Save'; lock(false); show(); return; }
     say(`Video style changed to ${name(sel) || 'the new style'}.`, 'vega');
     if (sel.startsWith('hf-')) return renderPick(id, el, () => charSheets(id, el, () => kickoff(id, el, d0)), () => kickLeave(id, el));
     kickoff(id, el, d0); };

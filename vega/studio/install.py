@@ -17,11 +17,12 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import state
+from . import state, stylepack
 
 MANIFEST = state.STUDIO / "manifest.json"
 PROGRESS = state.DIR / "install.json"
 LOG = state.DIR / "install.log"
+CACHE = state.DIR / "setup-cache"     # the installers' downloads; removed when setup ends (the owner's own caches are not touched)
 
 
 def _x(p: str) -> str:
@@ -34,7 +35,8 @@ def have(cmd: str) -> bool:
 
 def items(edition: str) -> list[dict]:
     m = json.loads(MANIFEST.read_text())
-    return [i for i in m["items"] if i.get("edition", "all") in ("all", edition)]
+    packed = {f"studio/skills/{n}" for n in stylepack.index()}   # downloaded when the owner picks that style, not at setup
+    return [i for i in m["items"] if i.get("edition", "all") in ("all", edition) and i.get("path") not in packed]
 
 
 def present(i: dict) -> bool:
@@ -85,7 +87,9 @@ class Runner:
         if self.dry:
             return
         r = subprocess.run(cmd, shell=True, cwd=cwd, stdout=self.log, stderr=subprocess.STDOUT, timeout=timeout,
-                           env={**os.environ, "CI": "1", "DEBIAN_FRONTEND": "noninteractive"})
+                           env={**os.environ, "CI": "1", "DEBIAN_FRONTEND": "noninteractive", "PIP_NO_CACHE_DIR": "1",
+                                "npm_config_cache": str(CACHE / "npm"), "BUN_INSTALL_CACHE_DIR": str(CACHE / "bun"),
+                                "UV_CACHE_DIR": str(CACHE / "uv")})
         if r.returncode:
             raise RuntimeError(f"failed: {cmd.split(' &&')[0][:80]} (exit {r.returncode}, see {LOG})")
 
@@ -199,6 +203,10 @@ def run(dry: bool = False, only: set[str] | None = None) -> dict:
         except Exception as e:
             row["status"], row["msg"] = "failed", str(e)[:200]
         write_progress(rows, False)
+    if not dry:
+        shutil.rmtree(CACHE, ignore_errors=True)
+        if not only:
+            stylepack.tidy()
     write_progress(rows, True)
     return {"items": rows, "done": True}
 
