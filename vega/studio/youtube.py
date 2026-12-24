@@ -124,14 +124,14 @@ def me(aid: str | None = None) -> dict:
     return {"id": c["id"], "title": c["snippet"]["title"], "subscribers": c["statistics"].get("subscriberCount")}
 
 
-def next_slot(times: list[str], taken: list[dt.datetime], tz: str = "") -> dt.datetime:
+def next_slot(times: list[str], taken: list[dt.datetime], tz: str = "", days: list[int] | None = None) -> dt.datetime:
     """First free posting slot after now + LEAD and after every slot already used (keeps order)."""
     zone = ZoneInfo(tz) if tz else dt.datetime.now().astimezone().tzinfo
     after = max([dt.datetime.now(zone) + LEAD] + [t.astimezone(zone) for t in taken])
     day = after.date()
     times = sorted(times or ["13:30", "19:30"])
     while True:
-        for s in times:
+        for s in times if not days or day.weekday() in days else []:
             t = dt.datetime.combine(day, dt.time(*map(int, s.split(":"))), zone)
             if t > after:
                 return t
@@ -179,7 +179,7 @@ def set_banner(aid: str | None, path: str) -> bool:
     """Upload the chosen banner (2560x1440). The avatar has no API: the guide shows where to set it."""
     from googleapiclient.http import MediaFileUpload
     yt = _yt(aid)
-    url = yt.channelBanners().insert(media_body=MediaFileUpload(path, mimetype="image/jpeg")).execute()["url"]
+    url = yt.channelBanners().insert(media_body=MediaFileUpload(path, mimetype="image/png" if str(path).lower().endswith(".png") else "image/jpeg")).execute()["url"]
     cid = me(aid)["id"]
     yt.channels().update(part="brandingSettings", body={"id": cid, "brandingSettings": {"image": {"bannerExternalUrl": url}}}).execute()
     return True

@@ -67,7 +67,8 @@ def voices(k: str | None = None, fresh: bool = False) -> list[dict]:
         desc = ", ".join(x for x in (lb.get("description") or lb.get("descriptive"), lb.get("accent"), lb.get("age")) if x)
         return {"id": v.get("voice_id"), "name": v.get("name") or "Voice", "kind": v.get("category") or "",
                 "gender": lb.get("gender") or "", "use_case": lb.get("use_case") or "", "desc": desc,
-                "preview": v.get("preview_url") or ""}
+                "preview": v.get("preview_url") or "",
+                "lang": (lb.get("language") or next((x.get("language") for x in v.get("verified_languages") or [] if x.get("language")), None) or "en").split("-")[0].lower()}
     out = [row(v) for v in data.get("voices", []) if v.get("voice_id")]
     out.sort(key=lambda v: (v["kind"] not in ("cloned", "generated", "professional"), v["name"].lower()))   # own voices first
     _VOICES.update(k=k, t=time.time(), v=out)

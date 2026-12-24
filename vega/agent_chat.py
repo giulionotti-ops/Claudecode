@@ -29,7 +29,10 @@ _locks: dict[str, threading.Lock] = {}
 
 
 def _tmux(*args: str, input: str | None = None) -> str:
-    r = subprocess.run(["tmux", *args], capture_output=True, text=True, timeout=5, input=input)
+    try:
+        r = subprocess.run(["tmux", *args], capture_output=True, text=True, timeout=5, input=input)
+    except (subprocess.SubprocessError, OSError) as e:
+        raise RuntimeError(f"tmux failed: {e}") from e
     if r.returncode:
         raise RuntimeError(r.stderr.strip() or "tmux failed")
     return r.stdout
@@ -129,7 +132,7 @@ def media_path(folder: Path, raw: str) -> Path | None:
         path = folder / path
     try:
         path = path.resolve(strict=True)
-    except (OSError, RuntimeError):
+    except (OSError, RuntimeError, ValueError):
         return None
     if path.suffix.lower().lstrip(".") not in MEDIA or not path.is_file():
         return None
@@ -157,6 +160,8 @@ def _messages(folder: Path) -> tuple[list[dict], bool]:
     msgs: list[dict] = []
     busy = False
     for e in agents._entries(log):
+        if e.get("isSidechain"):   # a subagent's own talk, not the agent's chat
+            continue
         t, m = e.get("type"), e.get("message") or {}
         ts = agents._ts(e)
         stamp = {"at": agents._hm(ts, "%H:%M"), "ts": ts.timestamp() if ts else 0}

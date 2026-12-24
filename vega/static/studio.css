@@ -459,3 +459,90 @@ html.robot.night:not(#z) #onb button.busy { color: #0d1712; }
 .cxh-clip { cursor: pointer; font-size: 20px; padding: 6px; }
 #cxh .err:empty { display: none; }
 @media (max-width: 760px) { #cxh .rp { padding: 14px 12px; } .cxh-body { grid-template-columns: 1fr; } .cxh-guide { max-height: 38dvh; } .cxh-chat { max-height: none; } .cxh-log { min-height: 120px; max-height: 45dvh; } }
+
+/* ---- unified close button: glass circle, × centered by two bars ---- */
+:is(#d-close,#d-sheet-x,#ag-close,#ap-close,#r-close,#agf-x,#map-x,#cxh-x,#w-close,#chd-x,#ph-x,.sc-x):not(#z){
+  width:44px!important;height:44px!important;min-width:44px!important;padding:0!important;border-radius:50%!important;
+  background:rgba(255,255,255,.72)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  border:1px solid rgba(43,29,20,.14)!important;box-shadow:0 2px 10px rgba(43,29,20,.16)!important;
+  color:#2B1D14!important;font-size:0!important;line-height:0!important;text-indent:0;overflow:hidden;
+  display:inline-block!important;cursor:pointer;
+}
+:is(#d-close,#ag-close,#ap-close,#r-close,#agf-x,#cxh-x,#chd-x,#ph-x,.sc-x):not(#z){position:relative!important}
+:is(#d-close,#d-sheet-x,#ag-close,#ap-close,#r-close,#agf-x,#map-x,#cxh-x,#w-close,#chd-x,#ph-x,.sc-x):not(#z)::before,
+:is(#d-close,#d-sheet-x,#ag-close,#ap-close,#r-close,#agf-x,#map-x,#cxh-x,#w-close,#chd-x,#ph-x,.sc-x):not(#z)::after{
+  content:"";position:absolute;left:50%;top:50%;width:18px;height:2px;margin:0;border-radius:2px;background:currentColor;
+  transform:translate(-50%,-50%) rotate(45deg);
+}
+:is(#d-close,#d-sheet-x,#ag-close,#ap-close,#r-close,#agf-x,#map-x,#cxh-x,#w-close,#chd-x,#ph-x,.sc-x):not(#z)::after{transform:translate(-50%,-50%) rotate(-45deg)}
+html.night :is(#d-close,#d-sheet-x,#ag-close,#ap-close,#r-close,#agf-x,#map-x,#cxh-x,#w-close,#chd-x,#ph-x,.sc-x):not(#z){background:rgba(43,29,20,.55)!important;color:#fff!important;border-color:rgba(255,255,255,.2)!important}
+
+/* cadence slider: 5/day ... 1/day, 6/week ... 1/week */
+.cad { display: grid; gap: 8px; margin-top: 6px; }
+.cad-l { font: 800 20px/1.2 var(--sans); letter-spacing: -.01em; }
+.cad-r { width: 100%; accent-color: #14E2A1; height: 28px; margin: 0; }
+.cad-e { display: flex; justify-content: space-between; font-size: 11px; opacity: .6; }
+.cad-d { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.cad-d[hidden] { display: none; }
+.cad-d button { padding: 10px 0; border-radius: 999px; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); background: transparent; color: inherit; font: 700 13px var(--sans); cursor: pointer; min-width: 0; box-shadow: none; }
+.cad .cad-d button.on { background: #14E2A1 !important; border-color: #14E2A1 !important; color: #000 !important; -webkit-text-fill-color: #000; }
+
+/* agent card: solid top bar so scrolled content never shows through it faded */
+html:not(#z) :is(#ap, #ag) .rp > header { background: #FFFAF3; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.robot.night:not(#z) :is(#ap, #ag) .rp > header { background: rgb(30,23,19); }
+html.robot:not(#z) dialog#ag { background: rgba(255,250,243,.97); }
+html.robot.night:not(#z) dialog#ag { background: rgba(30,23,19,.97); }
+/* every switch turns green when on */
+html:not(#z) .tog[aria-checked="true"], html.robot.night:not(#z) .tog[aria-checked="true"] { background: #14E2A1; border-color: #14E2A1; }
+html:not(#z) .tog[aria-checked="true"]::after { background: #fff; }
+/* iPhone-alarm style time wheels, one box per post */
+#ag .tms { display: grid; align-items: start; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+#ag .tmb { border-radius: 16px; background: rgba(120,104,92,.08); padding: 8px 10px 10px; display: grid; gap: 2px; }
+#ag .tmb > span { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .55; text-align: center; }
+.tmw { position: relative; display: flex; align-items: center; justify-content: center; gap: 2px; height: 34px; overflow: hidden; transition: height .28s cubic-bezier(.3,1,.4,1); }
+.tmb { cursor: pointer; } .tmb.open .tmw { height: 102px; } .tmb:not(.open) .tmc { pointer-events: none; }
+.tmw::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); height: 34px; border-radius: 10px; background: rgba(120,104,92,.14); pointer-events: none; }
+.tmw b { position: relative; font: 600 22px/1 var(--sans); }
+.tmc { position: relative; flex: none; width: 52px; height: 102px; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; padding: 34px 0; box-sizing: border-box; overscroll-behavior: contain; outline: none;
+  -webkit-mask-image: linear-gradient(transparent, #000 35%, #000 65%, transparent); mask-image: linear-gradient(transparent, #000 35%, #000 65%, transparent); }
+.tmc::-webkit-scrollbar { display: none; }
+.tmc > div { height: 34px; line-height: 34px; text-align: center; scroll-snap-align: center; font: 600 22px/34px var(--sans); font-variant-numeric: tabular-nums; }
+.tmc:focus-visible { outline: 2px solid #34C759; border-radius: 8px; }
+html.robot.night:not(#z) :is(#ag .tmb, .tmw::before) { background: rgba(255,255,255,.08); }
+/* time zone: a button that opens the list */
+#ag select.tzb { flex: none; max-width: 60%; padding: 10px 34px 10px 16px; border-radius: 999px; border: 1px solid rgba(var(--rgb),.3); color: var(--c); font: 600 15px var(--sans);
+  -webkit-appearance: none; appearance: none; background: rgba(255,255,255,.6) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 14px center; text-overflow: ellipsis; }
+html.robot.night:not(#z) #ag select.tzb { background-color: rgba(255,255,255,.08); }
+/* small green check next to "How it is filmed" */
+#ag .fok { display: inline; margin-left: 6px; color: #14A97A; font: 700 1em var(--sans); font-style: normal; }
+#ag .fok::before { content: "✓"; }
+#ag .fok[hidden] { display: none; }
+
+/* connect guides (YouTube, Instagram): fit the screen, wrap long text instead of sliding sideways */
+#cxh, #cxh .rp, .cxh-guide, .cxh-chat, .cxh-log { overflow-x: hidden; }
+.cxh-body > *, .cxh-chat > * { min-width: 0; }
+#cxh .rp, .cxh-guide, .cxh-log, .guide { overflow-wrap: anywhere; word-break: break-word; }
+:is(.cxh-guide, .cxh-log, .guide) :is(pre, code) { white-space: pre-wrap; overflow-wrap: anywhere; }
+:is(.cxh-guide, .cxh-log, .guide) :is(img, table, pre) { max-width: 100%; }
+#cxh { max-width: calc(100vw - 16px); box-sizing: border-box; }
+
+/* settings popup: solid, nothing shows through */
+html:not(#z) #pop-s, html:not(#z) #pop-n { background: #FFFAF3; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html:not(#z) #pop-s .tabs { background: #EFE7DE; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 -10px 0 #FFFAF3; }
+html.night:not(#z) :is(#pop-s, #pop-n) { background: rgb(30,23,19); }
+html.night:not(#z) #pop-s .tabs { background: rgb(44,36,31); box-shadow: 0 -10px 0 rgb(30,23,19); }
+/* sub-page close x */
+.nhead .subx { margin-left: auto; width: 30px; height: 30px; padding: 0; border-radius: 50%; font-size: 15px; line-height: 1; }
+html:not(#z) #setup-card { background: #FFFAF3; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.night:not(#z) #setup-card { background: rgb(30,23,19); }
+body:has(#pop-s:not([hidden])) #setup-card { display: none; }
+html:not(#z) #pop-s .sfoot { background: #FFFAF3; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.night:not(#z) #pop-s .sfoot { background: rgb(30,23,19); }
+/* guide numbers 10+ need room so they are not cut */
+:is(.cxh-guide, .guide) ol { padding-left: 2.1em; }
+html:not(#z) dialog#cxh { background: #FFFAF3; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.night:not(#z) dialog#cxh { background: rgb(30,23,19); }
+html:not(#z) dialog#onbdlg { padding: 0; margin: 0; border: 0; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; overflow: visible; }
+dialog#onbdlg::backdrop { background: transparent; }
+html:not(#z) dialog#rndlg { background: #FFFAF3; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.night:not(#z) dialog#rndlg { background: rgb(30,23,19); }

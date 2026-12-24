@@ -14,7 +14,6 @@ Default music maker for every Neesmo studio (free, CPU, every note editable). Ru
 - One cue of 15-60 s per video. Follow the shot list's `music` cues and keep the planned silence silent.
 - Short pieces only, to keep tokens low: small arrangements of 2-5 parts, few sections; skip the heavy steps (twelve words, long plan) unless asked.
 - Export WAV (`studio.py render song.json --output <new folder>` gives `master.wav`); mix it under the voice at `style.json` `music_level`, final loudness -14 LUFS with ffmpeg loudnorm.
-- ACE-Step 1.5 only when the render route has a GPU (owner's own GPU or RunPod); otherwise this skill.
 - Sound banks: on this server they are in `/root/.music-skill` (do not download them again; `export MUSIC_SKILL_CONFIG=/root/.music-skill/local-config.json`, python `/root/.music-skill/venv/bin/python`). On a user's machine run the normal setup (step 0 below; `bootstrap.py`), which writes `~/.music-skill/local-config.json`; the skill finds its config from `--config`, else `MUSIC_SKILL_CONFIG`, else `~/.music-skill/`.
 - Never say the music was listened to; only analysis tools were run.
 

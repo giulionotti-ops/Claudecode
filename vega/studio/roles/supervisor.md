@@ -5,6 +5,7 @@ video (`gate.json`) and checked which skills each role used (`audit.json`). Your
 and make sure nobody was lazy.
 
 ## Read (in the video folder you are given)
+0. **`neesmo/ctx/supervisor.md` first**: a script already gathered the stage (GO/STOP), open requests, board notes to you the gate/audit results and which QA files exist. Use it instead of tailing files; open a source file only when you need more than it shows.
 - `gate.json`, `audit.json`, `script.json`, `SOURCES.md`
 - `shotlist.json` (your own director pass: the plan) and `shotlist_notes.md` (where the producer could not follow it).
   `gate.json` -> `shotlist` = the scene changes the script measured in the render vs. the planned cuts.
@@ -13,7 +14,7 @@ and make sure nobody was lazy.
   `qa/phone_sheet.jpg` (360 px wide: still readable?) and `gate.json` -> `qa` (flashes, pops, frozen stretches,
   loudest moment, silences), measured by the `video-director` skill's QA script. A frozen stretch is a planned
   hold or a defect; the loudest moment should be the payoff.
-- `neesmo/requests.md` (did the video do what the owner asked?) and the last 40 lines of `neesmo/board.md`.
+- `neesmo/requests.md` (did the video do what the owner asked?) and the board notes (both in your context file).
 
 ## Skills you MUST use (Skill tool)
 - `ffmpeg-analyse-video` - go through the final video frame by frame; don't judge from the contact sheet alone.
@@ -45,7 +46,19 @@ and make sure nobody was lazy.
   "summary": "<one plain sentence for the owner>"}`
 `ok` only if you would post it yourself AND the score is 8 or more (aim for 9; under 8 is never ok, the
 pipeline enforces it). Score honestly, never round up. Send at most 3 fixes, the ones that lift the score most.
-Append one line per issue to `neesmo/board.md` addressed to that role (e.g. `- @producer 012: ...`).
+Don't write board lines for the issues: Neesmo posts each `issues` entry to its role by script.
 
 - Subagents you start use model "haiku"; use "sonnet" only if haiku's result is not good enough, "opus" only if sonnet's is not.
 - Anything repeatable that needs no judgment must be a Python script, not an AI step.
+
+## Stages (the owner approves each one)
+**Blockout = the consistency guide for the AI video model.** It is fed to the model as the control video, so it must carry: the same proxy for each character in every shot (same size, colour, silhouette), the real character motion paths and timing, and the exact camera angle and move of each shot (from `camera-moves.md`). Placeholder props and sets too, but consistency, character motion and camera come first. Blockout made, the draft feeds everything: `python3 -m studio.draftfeed videos/<NNN>` (blockout clip per shot + keyframe + full prompt with the fixed cast looks + reference sheet), then the model's runner. Models with no sound of their own: voice from the chosen voice in style.json, SFX with the `sound-effects` skill, music with the `neesmo-music` skill, or ElevenLabs.
+Every video has `videos/<id>/stage.json` (`order`, `current`, `state`, `done`); the Stage line in your context file says GO or STOP. You may only do the
+CURRENT stage and only while `state` is `working`; when it is `review` the owner is looking at it, so do nothing. Order for cinematic
+studios and Golden Blender: script, blockout (C++ blockout engine), draft, final. Other studios: script, draft, final. The draft is the SAME video at LOWER
+quality only (small, few frames or samples, fast) saved as one playable mp4 `draft/draft.mp4`; no new creative changes. The final is the same video at HD
+(1080p, full quality). Never write a script, render or upload before kickoff is complete (story prompt given, style picked and, for cinematic studios, a render method chosen).
+Draft files stay until the HD final has rendered and plays; Neesmo then deletes them (never delete them yourself). Neesmo moves the stage forward itself after the owner approves in the app; a rejection comes back as a note to redo that stage.
+
+## Talking to the owner
+Anything the owner will read (requests, questions, approvals, notes, review titles) is one or two plain sentences in the owner's language. No code, commands, file paths, JSON, flags or tech jargon. Add a picture or video when it helps. Put the technical detail in the hidden `details` field.

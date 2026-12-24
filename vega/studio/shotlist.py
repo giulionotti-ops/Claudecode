@@ -111,9 +111,9 @@ def check(vdir: Path, style: dict | None = None) -> list[str]:
             errs.append(f"`{k}` is missing or too short")
     short = style.get("format", "short") == "short"
     try:
-        max_s = float(style.get("max_seconds") or (59 if short else 1800))
+        max_s = float(style.get("max_seconds") or (62 if short else 1800))
     except (TypeError, ValueError):
-        max_s = 59.0 if short else 1800.0
+        max_s = 62.0 if short else 1800.0
     t = 0.0
     sizes: list[str] = []
     silence = False
@@ -169,6 +169,8 @@ def check(vdir: Path, style: dict | None = None) -> list[str]:
         errs.append(f"average shot is {t / len(shots):.1f} s; shorts need a new picture every 1-2 s (at most 2.5 s)")
     if not silence:
         errs.append("no shot uses silence; put one silence right before the biggest moment")
+    from . import camcheck
+    errs += camcheck.problems(raw)
     return errs
 
 

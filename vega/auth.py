@@ -21,6 +21,8 @@ COOKIE = "neesmo_device"
 DEVICE_DAYS = int(os.environ.get("NEESMO_DEVICE_DAYS", 365))
 _lock = threading.Lock()
 _fails: dict[str, list[float]] = {}
+_flock = threading.Lock()   # guards _fails, so guesses sent all at once can't slip past the counter
+MAX_TRIES, ALL_TRIES = 5, 30   # per address, and across all addresses, every 10 minutes
 SETUP_CODE = secrets.token_hex(6) if ENABLED else ""
 
 
@@ -58,15 +60,45 @@ def has_password() -> bool:
     return bool(_load().get("password"))
 
 
+def _recent(key: str, now: float) -> list[float]:
+    ts = [t for t in _fails.get(key, []) if now - t < 600]
+    if ts:
+        _fails[key] = ts
+    else:
+        _fails.pop(key, None)
+    return ts
+
+
 def limited(ip: str) -> bool:
     """At most 5 wrong passwords per 10 minutes per address."""
-    now = time.time()
-    _fails[ip] = [t for t in _fails.get(ip, []) if now - t < 600]
-    return len(_fails[ip]) >= 5
+    with _flock:
+        return len(_recent(ip, time.time())) >= MAX_TRIES
 
 
-def _fail(key: str) -> None:
-    _fails.setdefault(key, []).append(time.time())
+def _reserve(*keys: str) -> float:
+    """Counts a try before the password is checked, so parallel guesses can't all pass. Raises when over the limit."""
+    with _flock:
+        now = time.time()
+        if len(_fails) > 2000:   # many addresses: drop the stale ones
+            for k in list(_fails):
+                _recent(k, now)
+        for k in keys:
+            if len(_recent(k, now)) >= (ALL_TRIES if k == "*" else MAX_TRIES):
+                raise PermissionError("too many tries, wait 10 minutes")
+        for k in keys:
+            _fails.setdefault(k, []).append(now)
+        return now
+
+
+def _unreserve(t: float, *keys: str) -> None:
+    """The password was right: that try doesn't count."""
+    with _flock:
+        for k in keys:
+            try:
+                _fails[k].remove(t)
+            except (KeyError, ValueError):
+                pass
+            _recent(k, time.time())
 
 
 def _new_device(d: dict, name: str) -> str:
@@ -84,11 +116,13 @@ def setup(code: str, pw: str, name: str) -> str:
         d = _load()
         if d.get("password"):
             raise ValueError("password already set")
-        if limited("setup"):   # one shared counter: the code can't be guessed from many addresses
-            raise ValueError("too many tries, wait 10 minutes")
+        try:   # one shared counter: the code can't be guessed from many addresses
+            t = _reserve("setup")
+        except PermissionError as e:
+            raise ValueError(str(e))
         if not hmac.compare_digest(code.strip().lower().encode(), SETUP_CODE.encode()):
-            _fail("setup")
             raise ValueError("wrong setup code (see the Neesmo server log)")
+        _unreserve(t, "setup")
         d["password"] = _hash_pw(pw)
         tok = _new_device(d, name)
         _save(d)
@@ -96,13 +130,14 @@ def setup(code: str, pw: str, name: str) -> str:
 
 
 def login(ip: str, pw: str, name: str) -> str:
-    if limited(ip):
-        raise PermissionError("too many tries, wait 10 minutes")
+    t = _reserve(ip, "*")
+    with _lock:
+        stored = _load().get("password")
+    if not stored or not _check_pw(pw, stored):   # the slow hash runs outside the lock: other requests don't wait
+        raise ValueError("wrong password")
+    _unreserve(t, ip, "*")
     with _lock:
         d = _load()
-        if not d.get("password") or not _check_pw(pw, d["password"]):
-            _fail(ip)
-            raise ValueError("wrong password")
         tok = _new_device(d, name)
         _save(d)
         return tok
@@ -143,16 +178,27 @@ def change_password(old: str, new: str, keep: str | None = None) -> None:
     """Sets a new password and signs out every device except `keep` (the one changing it)."""
     if len(new) < 8:
         raise ValueError("use at least 8 characters")
-    if limited("password"):
-        raise ValueError("too many tries, wait 10 minutes")
+    try:
+        t = _reserve("password")
+    except PermissionError as e:
+        raise ValueError(str(e))
     with _lock:
         d = _load()
         if not d.get("password") or not _check_pw(old, d["password"]):
-            _fail("password")
             raise ValueError("wrong password")
+        _unreserve(t, "password")
         d["password"] = _hash_pw(new)
         d["devices"] = [x for x in d["devices"] if x["id"] == keep]
         _save(d)
+
+
+def _try_login(ip: str) -> str:
+    try:
+        login(ip, "wrong-guess", ""); return "ok"
+    except PermissionError:
+        return "limited"
+    except ValueError:
+        return "wrong"
 
 
 if __name__ == "__main__":  # self-check: python3 auth.py
@@ -170,6 +216,12 @@ if __name__ == "__main__":  # self-check: python3 auth.py
         try: login("2.2.2.2", "wrong", "")
         except ValueError: pass
     assert limited("2.2.2.2")
+    try: login("2.2.2.2", "longpassword", ""); raise SystemExit("limit ignored")
+    except PermissionError: pass
+    from concurrent.futures import ThreadPoolExecutor   # 20 guesses at once: only 5 get checked
+    with ThreadPoolExecutor(20) as ex:
+        res = list(ex.map(lambda _: _try_login("4.4.4.4"), range(20)))
+    assert res.count("wrong") == 5 and res.count("limited") == 15, res
     assert forget(device_for(t)["id"]) and device_for(t) is None
     change_password("longpassword", "newpassword1", device_for(t2)["id"]); login("3.3.3.3", "newpassword1", "")
     assert device_for(t2) and len(devices(None)) == 2

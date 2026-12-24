@@ -22,4 +22,4 @@ Photorealistic live-action macro, 16:9. First-person POV from a person far small
 
 ### Model route
 
-Seedream 5 or GPT Image 2 for the still -> Wan 2.x, Seedance 2.0, Kling or Veo for motion
+Seedream 5 or GPT Image 2 for the still -> Seedance 2.0, Kling or Veo for motion

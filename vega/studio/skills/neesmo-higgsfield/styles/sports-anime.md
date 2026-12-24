@@ -1,4 +1,4 @@
-# Chunky Sports Anime
+# 80s Anime
 
 ### Still image prompt
 

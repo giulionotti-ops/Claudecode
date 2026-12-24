@@ -3,6 +3,7 @@
   python3 -m studio.pipeline make <aid> [--draft] [--script film.md]   # next video (--draft: 540x960, 15 fps test;
                                                        #  --script: the owner's own film script, no marketer)
   python3 -m studio.pipeline fix <aid> <vid> "<note>"   # the owner asked for changes
+  python3 -m studio.pipeline stage <aid> <vid> <script|blockout|draft|final> ["note"]   # one unlocked stage (stage.json)
   python3 -m studio.pipeline analyse <aid>              # analyst session (after stats.py)
 
 Every role is its own fresh, short `claude -p` session in its own folder (.roles/<role>, with only its skills) (new session per video, so
@@ -21,31 +22,29 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import uuid
 from pathlib import Path
 
-from . import audit, channel, director_learn, eleven, filmscript, gate, shotlist, skillpick, state
+from . import audit, channel, director_learn, eleven, filmscript, gate, models, shotlist, skillpick, stage, state
 
 TIMEOUT = {"marketer": 25 * 60, "producer": 110 * 60, "supervisor": 12 * 60, "director": 20 * 60, "analyst": 15 * 60}
 LABEL = {**channel.ROLE_LABEL, "director": "Directing"}
-DRAFT_SIZE = "540x960"
+DRAFT_SIZE = "540x960"   # vertical default; _draft_size follows the channel's frame (9:16 or 16:9)
+
+
+def _draft_size(aid: str) -> str:
+    from . import render
+    return render.draft_size(channel.read_json(channel.paths(aid)["style"], {}))
 TOOLS = "Bash Read Write Edit Glob Grep Skill Agent WebSearch WebFetch TodoWrite"
 CHANGE_WORDS = re.compile(r"\b(title|hook|script|topic|words?|say|line|caption text|description|facts?|story)\b", re.I)
 
 
-LADDER = ("haiku", "sonnet", "opus")     # cheapest first; a failed run climbs one step
-
-
-def _model(start: str = "haiku") -> str:
-    """The model for a run: env NEESMO_ROLE_MODEL overrides everything, else `start`."""
-    return os.environ.get("NEESMO_ROLE_MODEL", start)
-
-
 def run_role(aid: str, role: str, vdir: Path | None, extra: str = "", brief: str | None = None,
-             start: str = "haiku") -> dict:
-    """Run `role` on `start` (haiku by default); if it fails, retry once on sonnet, then once on opus.
-    Returns {ok, session, cost, text, model}. NEESMO_ROLE_MODEL pins one model (no ladder)."""
-    steps = [_model(start)] if "NEESMO_ROLE_MODEL" in os.environ else list(LADDER[LADDER.index(start):])
+             start: str | None = None) -> dict:
+    """Run `role` on `start` (default: models.START for its brief, else haiku); a failed run climbs to the next model.
+    Returns {ok, session, cost, text, model}."""
+    steps = models.steps(start or models.START.get(brief or role, "haiku"))
     total = 0.0
     for model in steps:
         res = _run_once(aid, role, vdir, extra, brief, model)
@@ -67,9 +66,15 @@ def _run_once(aid: str, role: str, vdir: Path | None, extra: str, brief: str | N
         fmt = next((v.get("format") for v in channel.queue(aid) if v["id"] == vdir.name), None) or "short"
         where += " " + styles.format_line(aid, fmt)
     if vdir and channel.read_json(vdir / "draft.json", {}).get("draft"):
-        where += (f" DRAFT run: a cheap test render at {DRAFT_SIZE}, 15 fps, fast preset; keep it short and lean."
+        where += (f" DRAFT run: a cheap test render at {_draft_size(aid)}, 15 fps, fast preset; keep it short and lean."
                   " NO VOICE in drafts: no voiceover, no edge-tts; captions carry the script, timed at reading speed;"
                   " music and SFX only.")
+    try:   # the reads every role starts with, gathered by script (stage, requests, board, feedback, files)
+        from . import ctx
+        ctx.build(aid, brief, vdir)
+        where += f" First read `neesmo/ctx/{brief}.md`: it already holds the stage, open requests, board notes and file list."
+    except Exception:
+        pass
     prompt = (f"You are the {role} of this channel. Read `neesmo/prompts/{brief}.md` and follow it exactly. {where}\n"
               f"{extra}".strip())
     channel.write_json(channel.paths(aid)["n"] / "running.json",
@@ -108,6 +113,7 @@ def _run_once(aid: str, role: str, vdir: Path | None, extra: str, brief: str | N
 
 
 def _new_video(aid: str) -> tuple[str, Path]:
+    state.save_channel(aid, owner_go=False)   # the owner's "Make video" makes exactly one video
     p = channel.paths(aid)
     nums = [int(m.group(1)) for x in p["videos"].glob("*") if (m := re.match(r"(\d{3})", x.name))]
     vid = f"{(max(nums) + 1) if nums else 1:03d}"
@@ -136,13 +142,11 @@ def _script_ok(vdir: Path) -> str | None:
 
 
 def _add_session(aid: str, vid: str, role: str, sid: str) -> dict:
-    v = next(x for x in channel.queue(aid) if x["id"] == vid)
-    v.setdefault("sessions", {}).setdefault(role, []).append(sid)
-    return channel.update_video(aid, vid, sessions=v["sessions"])
+    return channel.edit_video(aid, vid, lambda v: v.setdefault("sessions", {}).setdefault(role, []).append(sid))
 
 
 def _role(aid: str, vid: str, vdir: Path, role: str, extra: str = "", brief: str | None = None,
-          start: str = "haiku") -> bool:
+          start: str | None = None) -> bool:
     r = run_role(aid, role, vdir, extra, brief, start)
     _add_session(aid, vid, brief or role, r["session"])
     return r["ok"]
@@ -174,6 +178,12 @@ def _direct(aid: str, vid: str, vdir: Path) -> bool | None:
     for f in ("script_review.json", "shotlist.json"):
         (vdir / f).unlink(missing_ok=True)
     _role(aid, vid, vdir, "supervisor", OWNER_BRIEF if owner else "", brief="director")
+    if (vdir / "refs_wanted.json").exists():   # safety net: fetch any reference the director listed but did not search
+        try:
+            from . import refplan
+            refplan.run(vdir)
+        except Exception as e:
+            channel.event(aid, "refs", f"Reference search failed: {e}", video=vid)
     if _script_ok(vdir):   # the script must at least be complete before anything is rendered
         channel.event(aid, "direct", f"The script of {vid} is incomplete: {_script_ok(vdir)}", video=vid)
         return None
@@ -226,7 +236,7 @@ def _check(aid: str, vid: str, vdir: Path) -> dict:
     """gate + audit (scripts), then the supervisor session. Returns the verdict."""
     style = channel.read_json(channel.paths(aid)["style"], {})
     if channel.read_json(vdir / "draft.json", {}).get("draft"):
-        style = {**style, "size": DRAFT_SIZE}
+        style = {**style, "size": _draft_size(aid)}
     g = gate.check(vdir, style)
     (vdir / "gate.json").write_text(json.dumps(g, indent=1))
     v = next(x for x in channel.queue(aid) if x["id"] == vid)
@@ -239,6 +249,8 @@ def _check(aid: str, vid: str, vdir: Path) -> dict:
                   video=vid)
     (vdir / "verdict.json").unlink(missing_ok=True)
     _role(aid, vid, vdir, "supervisor")
+    from . import board
+    board.verdict(aid, vdir)   # one board line per issue, posted by script
     verdict = channel.read_json(vdir / "verdict.json", {})
     if not verdict:
         verdict = {"ok": g["ok"] and a["ok"], "score": None, "issues": [], "summary": "The check did not finish."}
@@ -266,7 +278,7 @@ def _fix_rounds(aid: str, vid: str, vdir: Path, verdict: dict) -> dict:
     while not verdict.get("ok") and rounds < max_rounds:
         rounds += 1
         channel.update_video(aid, vid, rounds=rounds)
-        fix_model = "sonnet" if rounds == 1 else "opus"     # fix round 1 on sonnet, round 2+ on opus
+        fix_model = "sonnet" if rounds == 1 else "opus"     # script fixes; director and producer stay on the video model
         issues = verdict.get("issues") or []
         by_role: dict[str, list[str]] = {}
         for i in issues:
@@ -279,11 +291,10 @@ def _fix_rounds(aid: str, vid: str, vdir: Path, verdict: dict) -> dict:
         if "director" in by_role or ("marketer" in by_role and (vdir / "shotlist.json").exists()):
             _role(aid, vid, vdir, "supervisor", "FIX ROUND: update shotlist.json (the script may have changed), keep the "
                   "shots that still fit, use the neesmo-director skill, and run the check again:\n- "
-                  + "\n- ".join(by_role.get("director", ["match the new script"])), brief="director", start=fix_model)
+                  + "\n- ".join(by_role.get("director", ["match the new script"])), brief="director")
         if "producer" in by_role or "marketer" in by_role or "director" in by_role:
             _role(aid, vid, vdir, "producer", "FIX ROUND. Re-render with these fixes, keep the rest:\n- "
-                  + "\n- ".join(by_role.get("producer", ["The script changed; update voice, scenes and captions."])),
-                  start=fix_model)
+                  + "\n- ".join(by_role.get("producer", ["The script changed; update voice, scenes and captions."])))
         verdict = _check(aid, vid, vdir)
     return verdict
 
@@ -344,11 +355,16 @@ def _owner_script(vdir: Path, src: Path) -> str | None:
 
 
 def make(aid: str, draft: bool = False, script: Path | None = None) -> dict:
-    if not state.kickoff_done(aid):
-        return {"ok": False, "msg": "Kickoff first: tell Neesmo what the channel is about and pick a style."}
+    block = stage.start_block(aid)   # GATE: no story prompt / render method / kickoff = nothing is made
+    if block:
+        channel.event(aid, "waiting", block)
+        return {"ok": False, "msg": block}
     vid, vdir = _new_video(aid)
+    staged = not draft and not script   # dev draft runs and owner film scripts keep the old direct path
+    if staged:
+        stage.init(aid, vdir)
     if draft:
-        channel.write_json(vdir / "draft.json", {"draft": True, "size": DRAFT_SIZE, "fps": 15})
+        channel.write_json(vdir / "draft.json", {"draft": True, "size": _draft_size(aid), "fps": 15})
         channel.update_video(aid, vid, draft=True)
     if script:
         problem = _owner_script(vdir, script)
@@ -364,8 +380,7 @@ def make(aid: str, draft: bool = False, script: Path | None = None) -> dict:
             channel.update_video(aid, vid, status="failed", summary=_script_ok(vdir))
             channel.event(aid, "failed", f"Video {vid} stopped: {_script_ok(vdir)}", video=vid, important=True)
             return channel.update_video(aid, vid)
-    _pinterest_refs(aid, vid, vdir)
-    try:
+    try:   # the director searches Pinterest per scene and prop the owner gave no image of (roles/director.md)
         directed = _direct(aid, vid, vdir)
     except Exception as e:   # a broken director pass never stops the video: the producer works from the script
         channel.event(aid, "error", f"Director pass failed: {str(e)[:160]}", video=vid)
@@ -379,6 +394,8 @@ def make(aid: str, draft: bool = False, script: Path | None = None) -> dict:
                              title=channel.read_json(vdir / "script.json", {}).get("title"))
         channel.event(aid, "video", f"Video {vid}: {summary}", video=vid, status="needs_owner", important=True)
         return channel.update_video(aid, vid)
+    if staged:   # step 1 done: the owner approves the script (and shotlist) before anything is built
+        return _stage_review(aid, vid, vdir, "script")
     _pick_skills(aid, vdir)
     if _stills_first(aid):   # Golden Blender: the owner approves draft stills before the full render
         return _stills_phase(aid, vid, vdir)
@@ -395,49 +412,18 @@ STILLS_PHASE = ("STILLS PHASE (Golden Blender): build the scene and render ONLY 
                 "image for this video, run the critic step first (CRITIC.md, at most 3 rounds). Look at the sheet "
                 "yourself. Do NOT render the full video: the owner approves the stills first.")
 DRAFT_PHASE = ("DRAFT PHASE (cinematic studio, neesmo-higgsfield SKILL.md > Cinematic pipeline): 1) storytelling "
-               "blockout in three.js (grey-box Three.js shots rendered with the neesmo-3d engine: simple shapes, camera moves, timing, no textures) -> {v}/draft/blockout.mp4; 2) a cheap DRAFT "
-               "of every shot from the blockout (Higgsfield draft mode is free; local or RunPod: low resolution, few steps) "
+               "blockout (grey-box shots with the neesmo-3d C++ blockout engine: {v}/blockout/scene.cpp + timeline.json, rendered by python3 -m studio.cppblockout {v} --frame <the channel frame>; characters are the jointed rig() with walk/cough/crouch poses; every shot must read as its script line from its still alone; simple shapes, camera moves, timing, no textures) -> {v}/draft/blockout.mp4; 2) a cheap DRAFT "
+               "of every shot from the blockout (the AI provider's cheapest draft mode, e.g. Higgsfield draft mode) "
                "-> {v}/draft/draft.mp4; 3) a contact sheet of the key frames -> {v}/draft/draft_sheet.jpg. Look at it yourself. "
                "Do NOT upscale or make the final: the owner approves the draft first.")
 UPSCALE_PHASE = ("UPSCALE PHASE (cinematic studio): the owner approved the draft in {v}/draft/. Keep its shots, timing and "
                  "look. Make the final shots at full quality (upscale/re-render on the same route, same seeds and refs), "
-                 "add sound (models without native audio: voice, ACE-Step music and SFX after the video), then finish "
+                 "add sound (voice, plus music and SFX from the neesmo-music and sound-effects skills, unless the provider gives sound), then finish "
                  "{v}/video.mp4 with captions and {v}/poster.jpg.")
 RENDER_PHASE = ("RENDER PHASE (Golden Blender): the owner approved the stills in {v}/blender/stills_sheet.jpg. "
                 "Keep that look. Run `python3 -m studio.blenderkit render {v}`, look at {v}/blender/sheet.jpg, then "
                 "finish {v}/video.mp4 from {v}/blender/picture.mp4 with the channel's voice, captions, music and "
                 "SFX, and {v}/poster.jpg.")
-
-
-def _pinterest_refs(aid: str, vid: str, vdir: Path) -> None:
-    """No new image from the owner for this video and a Pinterest login: fetch references for the story first,
-    so the director and producer have real images to work from (studio.pinterest; never stops the video)."""
-    from . import pinterest
-    if not pinterest.connected():
-        return
-    q = channel.queue(aid)
-    prev = [v.get("created") or "" for v in q if v["id"] != vid]
-    since = max(prev)[:19] if prev else ""
-    insp = channel.paths(aid)["inspiration"]
-    new = [f for f in (insp.iterdir() if insp.is_dir() else [])
-           if f.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp") and
-           dt.datetime.fromtimestamp(f.stat().st_mtime, dt.timezone.utc).isoformat(timespec="seconds")[:19] > since]
-    if new:
-        return
-    s = channel.read_json(vdir / "script.json", {})
-    query = (s.get("title") or s.get("hook") or "").strip()
-    if not query:
-        return
-    try:
-        r = pinterest.refs(vdir, query, 12)
-    except Exception as e:
-        r = {"ok": False, "error": str(e)}
-    if r.get("ok"):
-        rel = Path(r["sheet"]).relative_to(state.channel_dir(aid))
-        channel.event(aid, "refs", f"Video {vid}: {len(r['refs'])} Pinterest references for \"{query}\"", video=vid)
-        channel.board_post(aid, "owner", f"@director @producer Pinterest references (no image from the owner): {rel}")
-    else:
-        channel.event(aid, "refs", f"Video {vid}: Pinterest references failed: {r.get('error', '')[:120]}", video=vid)
 
 
 HF_ENGINE = "neesmo-higgsfield"
@@ -461,7 +447,9 @@ def _sheet(aid: str, vdir: Path) -> Path:
 
 def _render_note(aid: str) -> str:
     from . import render
-    return "Render route: " + render.describe(channel.read_json(channel.paths(aid)["style"], {}).get("render") or {})
+    r = channel.read_json(channel.paths(aid)["style"], {}).get("render") or {}
+    note = "Render route: " + render.describe(r)
+    return note
 
 
 def _stills_phase(aid: str, vid: str, vdir: Path, note: str = "") -> dict:
@@ -507,10 +495,121 @@ def stills(aid: str, vid: str, answer: str, note: str = "") -> dict:
     channel.event(aid, "stills", f"Video {vid}: you approved the stills; rendering the full video", video=vid)
     rel = str(vdir.relative_to(state.channel_dir(aid)))
     phase = UPSCALE_PHASE.format(v=rel) + "\n" + _render_note(aid) if _cinematic(aid) else RENDER_PHASE.format(v=rel)
-    _role(aid, vid, vdir, "producer", phase + (f"\nOwner's note: {note}" if note else ""))
+    _role(aid, vid, vdir, "producer", phase + (f"\nOwner's note: {note}" if note else ""),
+          start=None if note else "sonnet")   # the look is approved: a re-render is the easy part, a change is not
     verdict = _check(aid, vid, vdir)
     verdict = _fix_rounds(aid, vid, vdir, verdict)
     return _finish(aid, vid, vdir, verdict)
+
+
+BLOCKOUT_STAGE = ("BLOCKOUT STAGE (the owner approved the script): build the storytelling blockout with the neesmo-3d C++ "
+                  "blockout engine ({v}/blockout/scene.cpp + timeline.json, render: python3 -m studio.cppblockout {v} "
+                  "--frame <the channel frame>; see neesmo-3d cpp/README.md; C++ only, never three.js; characters are the jointed rig() posed every frame; every shot must read as its script line from its still alone, no empty or abstract frames): grey-box shots, "
+                  "simple shapes, camera moves, timing, no textures. Render it "
+                  "to ONE playable mp4 {v}/draft/blockout.mp4 (h264, yuv420p). Keep the script and shotlist as they are. "
+                  "Do NOT make the draft or the final: the owner approves the blockout first.")
+DRAFT_STAGE = ("DRAFT STAGE (the owner approved the previous step): render the SAME video (same script, shots, timing, voice, "
+               "look, refs) at LOWER QUALITY only: about 540x960, 15 fps, few steps/samples, fast, with draft sound. "
+               "{kind}Save it as ONE playable mp4 {v}/draft/draft.mp4 (h264, yuv420p): the owner WATCHES it in the app. "
+               "No new creative changes, stills or contact sheets alone do not count. Do NOT make the HD version.")
+FINAL_STAGE = ("FINAL STAGE (the owner approved the draft; the draft files are deleted): render the SAME video at HD "
+               "(1080p, the style's full size, full quality, same shots, timing, seeds and refs, no creative changes), "
+               "add sound and captions as the style says, and finish {v}/video.mp4 and {v}/poster.jpg.")
+STAGE_MEDIA = {"blockout": "draft/blockout.mp4", "draft": "draft/draft.mp4"}
+
+
+def _stage_review(aid: str, vid: str, vdir: Path, st: str, bad: str = "") -> dict:
+    """A stage is finished: the video waits in `stage_review` until the owner answers in the app."""
+    s = channel.read_json(vdir / "script.json", {})
+    title = s.get("title") or f"Video {vid}"
+    if bad:
+        stage.working(vdir, st)
+        channel.update_video(aid, vid, status="needs_owner", title=s.get("title"), summary=bad)
+        channel.event(aid, "video", f"Video {vid}: {bad}", video=vid, status="needs_owner", important=True)
+        return channel.update_video(aid, vid)
+    stage.waiting(vdir, st)
+    media = [str(vdir / STAGE_MEDIA[st])] if st in STAGE_MEDIA else []
+    ask = {"script": "Neesmo wrote the script.", "blockout": "Neesmo made the blockout.",   # owner: short, no title, no question
+           "draft": "Neesmo made the draft."}[st]
+    v = channel.update_video(aid, vid, status="stage_review", step=st, stage_media=media, review_sent=None,
+                             title=s.get("title"), hook=s.get("hook"), summary=ask)
+    channel.event(aid, "stage", f"Video {vid}: the {stage.LABEL[st]} is ready for your OK", video=vid, status="stage_review", important=True)
+    return v
+
+
+def _need(vdir: Path, rel: str) -> bool:
+    return stage.playable(vdir / rel)
+
+
+def _snapshot(vdir: Path, st: str) -> Path:
+    """Copy what the owner just reviewed (the stage video + the blockout source) to <stage>_history/<n>/."""
+    import shutil
+    hist = vdir / "draft" / f"{st}_history"
+    dest = hist / f"{len([d for d in hist.iterdir() if d.is_dir()]) + 1 if hist.is_dir() else 1:02d}"
+    dest.mkdir(parents=True, exist_ok=True)
+    for f in [vdir / STAGE_MEDIA[st]] + ([vdir / "blockout" / x for x in ("scene.cpp", "timeline.json")] if st == "blockout" else []):
+        if f.exists():
+            shutil.copy2(f, dest / f.name)
+    return dest
+
+
+def run_stage(aid: str, vid: str, st: str, note: str = "") -> dict:
+    """Do exactly one stage, only when the owner unlocked it (stage.json). Then wait for the owner again."""
+    vdir = channel.paths(aid)["videos"] / vid
+    if not stage.allowed(vdir, st):
+        return {"ok": False, "msg": f"Stage {st} is not unlocked for video {vid}."}
+    block = stage.start_block(aid, new=False)
+    if block:   # say why on the card, never sit on "making" with nothing running
+        channel.update_video(aid, vid, status="needs_owner", review_sent=None, summary=block)
+        return {"ok": False, "msg": block}
+    channel.update_video(aid, vid, status="making", review_sent=None)
+    n = f"\nThe owner's notes (they beat the style): {note}" if note else ""
+    rel = str(vdir.relative_to(state.channel_dir(aid)))
+    if st == "script":
+        extra = f"The owner rejected the script. Rewrite script.json and SOURCES.md. Their note: {note or 'make it better'}"
+        _role(aid, vid, vdir, "marketer", extra)
+        if _script_ok(vdir) is None:
+            _direct(aid, vid, vdir)
+        return _stage_review(aid, vid, vdir, "script", bad=_script_ok(vdir) or "")
+    _pick_skills(aid, vdir)
+    if st == "final":
+        (vdir / "draft.json").unlink(missing_ok=True)   # the producer must not render in draft mode; the draft FILES stay until the final works
+        _role(aid, vid, vdir, "producer", FINAL_STAGE.format(v=rel) + "\n" + _render_note(aid) + n,
+              start=None if note else "sonnet")   # the draft is approved: same video in HD, a change is video work
+        verdict = _fix_rounds(aid, vid, vdir, _check(aid, vid, vdir))
+        out = _finish(aid, vid, vdir, verdict)
+        if out.get("status") in ("ready_for_review", "approved") and stage.playable(vdir / "video.mp4"):
+            stage.clean_draft(vdir)   # final rendered and plays: now the draft files can go
+        if out.get("status") in ("ready_for_review", "needs_owner"):
+            stage.waiting(vdir, "final")
+        elif out.get("status") == "approved":
+            stage.save(vdir, state="done", done=stage.read(vdir)["order"])
+        return out
+    if st == "draft":
+        channel.write_json(vdir / "draft.json", {"draft": True, "size": _draft_size(aid), "fps": 15})
+        kind = ("Golden Blender: low samples, small frame. " if _stills_first(aid) and not _cinematic(aid) else "")
+        text = DRAFT_STAGE.format(v=rel, kind=kind)
+    else:
+        text = BLOCKOUT_STAGE.format(v=rel)
+        if _stills_first(aid) and not _cinematic(aid):   # Golden Blender
+            text += ("\nGolden Blender: follow every rule in neesmo-blender-kit SKILL.md > 'Blockout step (owner's rules)' "
+                     "(9:16, no crooked poses, no clipping, true size, real actions, varied calm transitions, no repeats, "
+                     "no loops, nothing stuck on, only what the script shows) and check the contact sheet before sending.")
+    media = STAGE_MEDIA[st]
+    if note:   # a redo: keep the version the owner saw, so "go back" always works, and change only what they named
+        snap = _snapshot(vdir, st)
+        n += (f"\nEDIT RULE (owner): this is a change to the {stage.LABEL[st]} they already saw, not a new one. Change ONLY "
+              f"what the note names; every other shot, camera, cut and timing stays exactly as it is (edit the existing "
+              f"files, never rebuild from scratch). The result always goes to {media} (the file the owner reviews). "
+              f"The versions they saw before are in {snap.parent.relative_to(vdir)}/ (newest last): if they ask for a "
+              f"previous version, copy that folder's files back into place, do not make a new file beside them.")
+    extra = text + "\n" + _render_note(aid) + n
+    _role(aid, vid, vdir, "producer", extra)
+    if not _need(vdir, media):
+        _role(aid, vid, vdir, "producer", extra + f"\nThe last try left no playable {media}: make that mp4 now.")
+    if not _need(vdir, media):
+        return _stage_review(aid, vid, vdir, st, bad=f"The {stage.LABEL[st]} video did not render; it needs your eye.")
+    return _stage_review(aid, vid, vdir, st)
 
 
 def fix(aid: str, vid: str, note: str) -> dict:
@@ -527,9 +626,61 @@ def fix(aid: str, vid: str, note: str) -> dict:
     return _finish(aid, vid, vdir, verdict)
 
 
+def rewrite(aid: str, vid: str) -> dict:
+    """The owner asked for script changes (at any step). The video went back to the script stage; the marketer
+    rewrites it with their note, the director redoes the shot list, then the owner reviews the script again."""
+    vdir = channel.paths(aid)["videos"] / vid
+    v = next((x for x in channel.queue(aid) if x["id"] == vid), None) or {}
+    note = (v.get("rewrite_note") or "").strip()
+    if not note:
+        return {"ok": False, "msg": "no rewrite asked"}
+    channel.update_video(aid, vid, rewrite_note=None)
+    stage.reset_renders(vdir)   # the blockout and drafts belong to the old script: the whole video is remade
+    block = stage.start_block(aid, new=False)
+    if block:
+        channel.update_video(aid, vid, status="needs_owner", review_sent=None, summary=block)
+        return {"ok": False, "msg": block}
+    channel.update_video(aid, vid, status="making", review_sent=None, summary="Rewriting the script with your changes.")
+    channel.board_post(aid, "owner", f"@marketer @director {vid}: rewrite the script: {note}")
+    channel.event(aid, "fix", f"You asked for script changes on {vid}: {note[:200]}", video=vid)
+    extra = (f"The OWNER asked for changes to the script of this video (beats the style and the lessons): {note}\n"
+             "Change what they asked and keep the rest. Rewrite script.json and SOURCES.md. The later steps "
+             "(blockout, draft, final) are redone from the new script after the owner approves it.")
+    _role(aid, vid, vdir, "marketer", extra)
+    if _script_ok(vdir) is None:
+        _direct(aid, vid, vdir)
+    return _stage_review(aid, vid, vdir, "script", bad=_script_ok(vdir) or "")
+
+
 def analyse(aid: str) -> dict:
     r = run_role(aid, "analyst", None)
     return {"ok": r["ok"], "text": r["text"][-300:]}
+
+
+def stop(aid: str, vid: str, why: str = "was deleted") -> bool:
+    """Stop the running pipeline and agent session if they work on video `vid` (kills the whole process group)."""
+    import signal
+    n = channel.paths(aid)["n"]
+    run = channel.read_json(n / "running.json", {})
+    if run.get("video") != vid:
+        return False
+    try:
+        pid = int((n / "pipeline.lock").read_text().strip() or 0)
+    except (OSError, ValueError):
+        pid = 0
+    for sig in (signal.SIGTERM, signal.SIGKILL):
+        if pid > 1:
+            try:
+                if os.getpgid(pid) != os.getpgrp():
+                    os.killpg(os.getpgid(pid), sig)
+            except (ProcessLookupError, PermissionError, OSError):
+                pass
+            if sig == signal.SIGTERM:
+                time.sleep(1)
+    (n / "pipeline.lock").unlink(missing_ok=True)
+    (n / "running.json").unlink(missing_ok=True)
+    channel.event(aid, "role_failed", f"Stopped: video {vid} {why}", video=vid)
+    return True
 
 
 def busy(aid: str) -> bool:
@@ -537,9 +688,13 @@ def busy(aid: str) -> bool:
     lock = channel.paths(aid)["n"] / "pipeline.lock"
     try:
         pid = int(lock.read_text().strip() or 0)
-    except (OSError, ValueError):
+    except FileNotFoundError:
         return False
+    except (OSError, ValueError):
+        pid = 0
     try:
+        if pid <= 0:   # empty or broken lock: stale (os.kill(0, 0) would always say "alive")
+            raise ProcessLookupError
         os.kill(pid, 0)
         return True
     except (ProcessLookupError, PermissionError, OverflowError, ValueError):
@@ -559,7 +714,7 @@ def main(argv: list[str]) -> int:
             return 2
         script = Path(argv[i + 1]).resolve()
         del argv[i:i + 2]
-    if len(argv) < 2 or argv[0] not in ("make", "fix", "analyse", "stills"):
+    if len(argv) < 2 or argv[0] not in ("make", "fix", "analyse", "stills", "stage", "rewrite"):
         print(__doc__)
         return 2
     lock = channel.paths(argv[1])["n"] / "pipeline.lock"
@@ -576,6 +731,10 @@ def main(argv: list[str]) -> int:
             out = make(argv[1], draft=draft, script=script)
         elif argv[0] == "fix":
             out = fix(argv[1], argv[2], argv[3])
+        elif argv[0] == "rewrite":
+            out = rewrite(argv[1], argv[2])
+        elif argv[0] == "stage":
+            out = run_stage(argv[1], argv[2], argv[3], argv[4] if len(argv) > 4 else "")
         elif argv[0] == "stills":
             out = stills(argv[1], argv[2], argv[3], argv[4] if len(argv) > 4 else "")
         else:

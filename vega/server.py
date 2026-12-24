@@ -1,7 +1,8 @@
-"""Neesmo: a voice assistant HUD. Claude thinks, VoiceStudio speaks and listens.
+"""Neesmo: a voice assistant HUD. Claude thinks, Microsoft neural voices (edge-tts) speak, VoiceStudio listens.
 
 Run:  uv run --with-requirements requirements.txt uvicorn server:app --port 8080
 """
+from urllib.parse import quote
 import asyncio
 import os
 from pathlib import Path
@@ -17,15 +18,17 @@ import subprocess
 import sys
 import time
 
-from claude_agent_sdk import (AssistantMessage, ClaudeAgentOptions, ClaudeSDKClient, ResultMessage, TextBlock,
+from claude_agent_sdk import (AssistantMessage, ClaudeAgentOptions, ClaudeSDKClient, ResultMessage, StreamEvent, TextBlock,
                               create_sdk_mcp_server, tool)
 from fastapi import FastAPI, Header, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 import agent_chat
+import dash_scripts
 import agents
+import approval_policy
 import extensions
 import auth
 import license
@@ -33,10 +36,11 @@ import notes
 import push
 import dash
 from studio import routes as studio_routes, channel as studio_channel, state as studio_state
+from studio import stage as studio_stage, tick
 
 VS_URL = os.environ.get("VOICESTUDIO_URL", "http://localhost:3900").rstrip("/")
 VS_KEY = os.environ.get("VOICESTUDIO_API_KEY", "")
-DEFAULT_VOICE = os.environ.get("VEGA_VOICE", "expr-voice-3-m")  # KittenTTS deep male (~106 Hz)
+DEFAULT_VOICE = os.environ.get("VEGA_VOICE", "en-US-AndrewMultilingualNeural")  # edge-tts neural voice (free, no key)
 MODEL = os.environ.get("VEGA_MODEL", "claude-opus-5-5")
 # Optional: run Neesmo's chat through a local OmniRoute gateway (free models) instead of the Claude login.
 # VEGA_BASE_URL=http://127.0.0.1:20128  VEGA_MODEL=neesmo-free  key read from VEGA_GATEWAY_KEY_FILE.
@@ -351,14 +355,19 @@ async def require_license(request: Request, call_next):
     return await call_next(request)
 
 
+_HOOK_PATH = re.compile(r"^/api/(approvals|reviews)(/\d+(/expire)?)?$")
+_DECIDE_PATH = re.compile(r"^/api/approvals/\d+$")
+
+
 @app.middleware("http")
 async def require_login(request: Request, call_next):
     if not auth.ENABLED or request.method == "OPTIONS" or request.url.path in PUBLIC \
             or request.url.path.startswith("/static/"):
         return await call_next(request)
     hook = request.headers.get("x-neesmo-hook")
-    if hook and secrets.compare_digest(hook, notes.hook_token()):
-        return await call_next(request)  # local hooks and jobs
+    if hook and secrets.compare_digest(hook.encode(), notes.hook_token().encode()) and _HOOK_PATH.match(request.url.path) \
+            and not (request.method == "POST" and _DECIDE_PATH.match(request.url.path)):
+        return await call_next(request)  # local hooks: only ask, check and expire; never answer their own request
     dev = auth.device_for(request.cookies.get(auth.COOKIE))
     if dev is None:
         if request.url.path.startswith("/api/"):
@@ -550,9 +559,10 @@ async def _pump(client: ClaudeSDKClient) -> None:
     except Exception as e:
         print(f"session reader stopped: {e}", flush=True)
     finally:
+        mine = _client is client or _client is None   # a newer client owns the current turn: leave it alone
         if _client is client:  # reconnect on the next chat
             _client = None
-        if _turn is not None:
+        if mine and _turn is not None:
             await _turn.put(None)
 
 
@@ -575,9 +585,10 @@ async def _vs(method: str, path: str, **kw) -> httpx.Response:
     return r
 
 
-KITTEN_VOICES = [("expr-voice-3-m", "Male · deep"), ("expr-voice-2-m", "Male · warm"), ("expr-voice-4-m", "Male · bright"),
-                 ("expr-voice-5-m", "Male · light"), ("expr-voice-2-f", "Female · 2"), ("expr-voice-3-f", "Female · 3"),
-                 ("expr-voice-4-f", "Female · 4"), ("expr-voice-5-f", "Female · 5")]
+# Multilingual voices: one voice speaks every language in the same timbre (an Italian greeting, then English status)
+VOICES = [("en-US-AndrewMultilingualNeural", "Andrew · warm male"), ("en-US-BrianMultilingualNeural", "Brian · casual male"),
+          ("en-AU-WilliamMultilingualNeural", "William · friendly male"), ("en-US-AvaMultilingualNeural", "Ava · warm female"),
+          ("en-US-EmmaMultilingualNeural", "Emma · bright female")]
 
 
 class ChatIn(BaseModel):
@@ -587,7 +598,7 @@ class ChatIn(BaseModel):
 
 
 class SpeakIn(BaseModel):
-    text: str
+    text: str = Field(max_length=4000)
     voice: str | None = None
 
 
@@ -643,7 +654,6 @@ class WelcomeIn(BaseModel):
     wel: bool = True
     welName: str = Field("", max_length=30)
     welText: str = Field("", max_length=160)
-    welVoice: bool = False
     welLang: str = Field("en", max_length=5)
     appLang: str = Field("en", max_length=5)
 
@@ -803,12 +813,308 @@ def agent_media(aid: str, p: str):
     return FileResponse(path)
 
 
+def _video_extra(aid: str, a: dict, vids: list[dict]) -> list[dict]:
+    """Add what the queue knows (planned upload time, platform, numbers) and the owner's script verdict."""
+    root = agents.folders()[aid]
+    q = {x["id"]: x for x in studio_channel.queue(aid)} if studio_channel.is_channel(a) else {}
+    rows = {}
+    if q:
+        rows = {str(r.get("id")): r for r in studio_channel.read_json(studio_channel.paths(aid)["stats"], {}).get("videos", [])}
+    out = []
+    for v in vids:
+        v = dict(v)
+        qi = q.get(v["id"], {})
+        if qi.get("status"):
+            v["status"] = qi["status"]   # live from the queue: the project list is cached 30 s, the status must not lag
+        v["publish_at"] = qi.get("publish_at") or ""
+        v["platforms"] = sorted((qi.get("platform_ids") or {}).keys())
+        v["stats"] = {k: (rows.get(v["id"]) or {}).get(k) for k in ("views", "likes", "comments", "shares", "subs")} if rows.get(v["id"]) else None
+        sp = v.get("script_path")
+        v["verdict"] = dash_scripts.verdict((root / sp).parent) if sp else {}
+        v["pipeline"] = _pipeline_view(aid, root, qi) if qi else None
+        v["thumb"] = _video_thumb(aid, root, v, qi)
+        out.append(v)
+    return out
+
+
+def _video_thumb(aid: str, root: Path, v: dict, qi: dict) -> str:
+    """A picture for the video card: its first frame, else the draft or blockout sheet, else a shot still. Empty if none."""
+    rel = v.get("poster") or (v.get("frames") or [None])[0]
+    if not rel and qi.get("dir"):
+        d = Path(qi["dir"])
+        for pat in ("draft/draft_sheet.*", "draft/blockout_sheet.*", "draft/*sheet*.*", "shots/*.*", "refs/*.*"):
+            hit = next((f for f in sorted(d.glob(pat)) if f.is_file() and f.suffix.lower() in dash.IMG), None)
+            if hit:
+                try:
+                    rel = str(hit.resolve().relative_to(Path(root).resolve()))
+                except ValueError:
+                    rel = None
+                break
+    return f"/api/agents/{aid}/file?p={quote(rel)}" if rel else ""
+
+
+def _pipeline_view(aid: str, root: Path, qi: dict) -> dict | None:
+    """Where this video is in script > blockout > draft > HD, and what the owner can answer now."""
+    sj = studio_stage.read(Path(qi["dir"])) if qi.get("dir") else None
+    if not sj:
+        return None
+    media = []
+    for m in qi.get("stage_media") or []:
+        try:
+            if Path(m).is_file():
+                media.append({"url": f"/api/agents/{aid}/file?p=" + str(Path(m).resolve().relative_to(Path(root).resolve())),
+                              "video": m.endswith(".mp4")})
+        except ValueError:
+            pass
+    waiting = qi.get("status") == "stage_review" and sj.get("state") == "review"
+    vd, prev = Path(qi["dir"]), None
+    made = set(sj.get("done") or []) | ({sj.get("current")} if sj.get("state") in ("review", "done") else set())
+    for f, st in (("video.mp4", "final"), ("draft/draft.mp4", "draft"), ("draft/blockout.mp4", "blockout")):   # newest step that has a playable file
+        if st not in made:   # a step not made for this script version (e.g. after a rewrite) shows the placeholder
+            continue
+        try:
+            if (vd / f).is_file() and (vd / f).stat().st_size > 1000:
+                prev = f"/api/agents/{aid}/file?p=" + str((vd / f).resolve().relative_to(Path(root).resolve())); break
+        except ValueError:
+            pass
+    return {"preview": prev, "rejected": qi.get("status") == "rejected", "order": sj["order"], "labels": [studio_stage.LABEL[x] for x in sj["order"]], "current": sj["current"], "state": sj["state"],
+            "done": sj.get("done", []), "waiting": waiting, "ask": _short_ask(qi.get("summary") or "") if waiting else "", "media": media if waiting else []}
+
+
+def _short_ask(t: str) -> str:
+    """Owner: the step card says only "Neesmo wrote the script." (older summaries carried the title and a question)."""
+    return t.split(' for "')[0].rstrip(". ") + "." if t.startswith("Neesmo ") and ' for "' in t else t
+
+
+class StepIn(BaseModel):
+    decision: str   # approve | reject
+    note: str = ""
+
+
+@app.post("/api/agents/{aid}/videos/{vid}/delete")
+async def video_delete(aid: str, vid: str):
+    """Remove a rejected video from the lists. Its folder is moved to videos/.trash; the tick empties it after 7 days."""
+    import shutil, time as _t
+    a = _agent_or_404(aid)
+    if not studio_channel.is_channel(a):
+        raise HTTPException(400, "bad request")
+    q = studio_channel.queue(aid)
+    v = next((x for x in q if x["id"] == vid), None)
+    if not v or v.get("status") != "rejected":
+        raise HTTPException(409, "Only rejected videos can be deleted.")
+    vdir = Path(v["dir"]) if v.get("dir") else None
+    if vdir and vdir.is_dir():
+        trash = vdir.parent / ".trash"
+        trash.mkdir(exist_ok=True)
+        shutil.move(str(vdir), str(trash / f"{vdir.name}-{int(_t.time())}"))
+    studio_channel.save_queue(aid, [x for x in q if x["id"] != vid])
+    studio_channel.event(aid, "deleted", f"You deleted rejected video {vid}", video=vid)
+    dash._cache.pop(aid, None)
+    return {"ok": True}
+
+
+@app.post("/api/agents/{aid}/videos/{vid}/reactivate")
+async def video_reactivate(aid: str, vid: str):
+    """Bring a rejected video back at the stage it was rejected at (the script stage when it was made before kickoff).
+    The pipeline gates still decide when work starts: without a finished kickoff it just waits."""
+    a = _agent_or_404(aid)
+    if not studio_channel.is_channel(a):
+        raise HTTPException(400, "bad request")
+    v = next((x for x in studio_channel.queue(aid) if x["id"] == vid), None)
+    if not v or v.get("status") != "rejected":
+        raise HTTPException(409, "This video is not rejected.")
+    if not v.get("dir"):
+        raise HTTPException(409, "This video has no folder.")
+    vdir = Path(v["dir"])
+    dash_scripts.restore(vdir)   # videos rejected before this fix had their script moved to .deleted/
+    sj = studio_stage.read(vdir) or studio_stage.init(aid, vdir)
+    last = (sj.get("history") or [{}])[-1]
+    st = last.get("stage") if last.get("stage") in sj["order"] and "before kickoff" not in (last.get("note") or "") else "script"
+    done = [k for k in sj["order"][:sj["order"].index(st)]]
+    studio_stage.save(vdir, current=st, state="working", done=done, note="")
+    for f in (vdir / "NOT_APPROVED.txt", vdir / "draft" / "NOT_APPROVED.txt"):
+        f.unlink(missing_ok=True)
+    sp = v.get("script_path")
+    if sp and (Path(agents.folders()[aid]) / sp).parent.is_dir():
+        vf = dash_scripts.verdict((Path(agents.folders()[aid]) / sp).parent)
+        if vf.get("decision") == "reject":
+            (Path(agents.folders()[aid]) / sp).parent.joinpath(dash_scripts.VERDICT).unlink(missing_ok=True)
+    block = studio_stage.start_block(aid, new=False)
+    studio_channel.event(aid, "reactivated", f"You brought video {vid} back at the {studio_stage.LABEL[st]} step", video=vid)
+    if block:
+        studio_channel.update_video(aid, vid, status="needs_owner", review_sent=None, summary=block)
+    else:
+        studio_channel.update_video(aid, vid, status="making", review_sent=None, summary="")
+        tick.spawn("stage", aid, vid, st, "")
+    dash._cache.pop(aid, None)
+    return {"ok": True, "stage": st, "blocked": block or ""}
+
+
+@app.post("/api/agents/{aid}/videos/{vid}/step")
+async def video_step(aid: str, vid: str, body: StepIn):
+    """Answer the stage a video waits on (same as the request in the inbox): approve = next step, reject = redo with the note."""
+    a = _agent_or_404(aid)
+    if not studio_channel.is_channel(a) or body.decision not in ("approve", "reject"):
+        raise HTTPException(400, "bad request")
+    v = next((x for x in studio_channel.queue(aid) if x["id"] == vid), None)
+    if not v or v.get("status") != "stage_review":
+        raise HTTPException(409, "This video is not waiting for an answer.")
+    for item in notes.history():   # close the matching request in the inbox so it is not answered twice
+        st = item.get("studio") or {}
+        if item["kind"] == "review" and item["status"] == "pending" and st.get("agent") == aid and st.get("video") == vid:
+            notes.decide(item["id"], "allow" if body.decision == "approve" else "changes", body.note or ("redo" if body.decision == "reject" else ""))
+            break
+    await asyncio.to_thread(tick.decide, aid, vid, body.decision, body.note)
+    return {"ok": True}
+
+
 @app.get("/api/agents/{aid}/videos")
 def agent_videos(aid: str):
     """The agent's video projects (script, frames, render, stage) for its dashboard."""
     a = _agent_or_404(aid)
     items = studio_channel.queue(aid) if studio_channel.is_channel(a) else None
-    return {"videos": dash.videos(aid, agents.folders()[aid], items)}
+    return {"videos": _video_extra(aid, a, dash.videos(aid, agents.folders()[aid], items))}
+
+
+def _script_file(aid: str, vid: str) -> tuple[dict, dict, Path]:
+    a = _agent_or_404(aid)
+    items = studio_channel.queue(aid) if studio_channel.is_channel(a) else None
+    v = next((x for x in dash.videos(aid, agents.folders()[aid], items) if x["id"] == vid), None)
+    if v is None or not v.get("script_path"):
+        raise HTTPException(404, "no such script")
+    f = (agents.folders()[aid] / v["script_path"]).resolve()
+    if not f.is_file():
+        raise HTTPException(404, "no such script")
+    return a, v, f
+
+
+@app.get("/api/agents/{aid}/scripts/{vid}")
+def script_get(aid: str, vid: str):
+    a, v, f = _script_file(aid, vid)
+    return {**dash_scripts.parse(f, v["title"]), "id": vid, "status": v["status"], "stage": v["stage"],
+            "updated": v["updated"], "verdict": dash_scripts.verdict(f.parent)}
+
+
+class ScriptIn(BaseModel):
+    setting: str = ""
+    characters: list[str] = []
+    story: str = ""
+    scenes: list[dict] = []
+
+
+@app.put("/api/agents/{aid}/scripts/{vid}")
+def script_put(aid: str, vid: str, body: ScriptIn):
+    a, v, f = _script_file(aid, vid)
+    try:
+        changed = dash_scripts.save(f, body.model_dump())
+    except ValueError as e:
+        raise HTTPException(409, f"Could not save the script: {e}")
+    dash._cache.pop(aid, None)
+    if changed and studio_channel.is_channel(a):
+        studio_channel.remember_script(aid, vid, "edited by the owner", "; ".join(changed))
+    return script_get(aid, vid)
+
+
+class ScriptVerdict(BaseModel):
+    decision: str
+    note: str = ""
+
+
+@app.post("/api/agents/{aid}/scripts/{vid}/verdict")
+def script_verdict(aid: str, vid: str, body: ScriptVerdict):
+    """Approve or reject a script in the approval period; the agent learns the channel's taste from it."""
+    a, v, f = _script_file(aid, vid)
+    if body.decision not in ("approve", "reject"):
+        raise HTTPException(400, "approve or reject")
+    r = dash_scripts.set_verdict(f.parent, body.decision, body.note)
+    dash._cache.pop(aid, None)
+    if studio_channel.is_channel(a):
+        studio_channel.remember_script(aid, vid, "approved" if body.decision == "approve" else "rejected", body.note)
+    return r
+
+
+class RewriteIn(BaseModel):
+    note: str
+
+
+@app.post("/api/agents/{aid}/scripts/{vid}/rewrite")
+def script_rewrite(aid: str, vid: str, body: RewriteIn):
+    """The owner asks Neesmo to change the script, at any step: the video goes back to the script stage,
+    Neesmo rewrites it with the note, and the later steps are redone after the owner approves the new script."""
+    a = _agent_or_404(aid)
+    note = body.note.strip()[:2000]
+    if not studio_channel.is_channel(a) or not note:
+        raise HTTPException(400, "Write what should change.")
+    v = next((x for x in studio_channel.queue(aid) if x["id"] == vid), None)
+    if not v or not v.get("dir"):
+        raise HTTPException(404, "no such video")
+    if v.get("platform_ids") or v.get("platform_id") or v.get("status") == "posted":
+        raise HTTPException(409, "This video is already posted, so its script can't change.")
+    from studio import pipeline as studio_pipeline
+    studio_pipeline.stop(aid, vid, "is being rewritten")   # drop the step in progress; it is redone from the new script
+    vdir = Path(v["dir"])
+    dash_scripts.restore(vdir)   # videos rejected before this fix had their script moved to .deleted/
+    sj = studio_stage.read(vdir) or studio_stage.init(aid, vdir)
+    hist = sj.get("history", []) + [{"stage": sj.get("current"), "decision": "rewrite", "note": note,
+                                     "at": studio_stage._now()}]
+    studio_stage.save(vdir, current="script", state="working", done=[], history=hist, note=note)
+    studio_stage.reset_renders(vdir)   # blockout, drafts and renders go: the whole video is remade from the new script
+    notes.cancel_video(aid, vid)       # approval requests for the old version are void
+    studio_channel.remember_script(aid, vid, "changes asked by the owner", note)
+    studio_channel.update_video(aid, vid, status="making", review_sent=None, rewrite_note=note, stage_media=None,
+                                stills=None, video=None, poster=None,
+                                summary="Rewriting the script with your changes.")
+    queued = studio_pipeline.busy(aid)   # busy on another video: the tick starts the rewrite when it is free
+    if not queued:
+        tick.spawn("rewrite", aid, vid)
+    dash._cache.pop(aid, None)
+    return {"ok": True, "queued": queued}
+
+
+@app.delete("/api/agents/{aid}/scripts/{vid}")
+def script_delete(aid: str, vid: str):
+    a, v, f = _script_file(aid, vid)
+    if studio_channel.is_channel(a):
+        from studio import pipeline as studio_pipeline
+        studio_pipeline.stop(aid, vid)  # else the agent rewrites script.json after the delete
+        dash_scripts.set_verdict(f.parent, "reject")   # owner: a rejected video keeps showing its script (and can come back)
+    else:
+        dash_scripts.remove(f)
+    dash._cache.pop(aid, None)
+    if studio_channel.is_channel(a):
+        studio_channel.remember_script(aid, vid, "deleted by the owner", v["title"][:80])
+        if v.get("status") in ("making", "ready_for_review", "stills_review", "stage_review"):
+            studio_channel.update_video(aid, vid, status="rejected")
+    return {"ok": True}
+
+
+@app.get("/api/agents/{aid}/videos/{vid}/detail")
+def video_detail(aid: str, vid: str):
+    """Everything useful about one video before it goes live (or after): script, references, frames, upload text, numbers."""
+    a = _agent_or_404(aid)
+    root = agents.folders()[aid]
+    items = studio_channel.queue(aid) if studio_channel.is_channel(a) else None
+    v = next((x for x in _video_extra(aid, a, dash.videos(aid, root, items)) if x["id"] == vid), None)
+    if v is None:
+        raise HTTPException(404, "no such video")
+    out = {**v, "script": None, "refs": [], "upload": {}}
+    if v.get("script_path") and (root / v["script_path"]).is_file():
+        f = root / v["script_path"]
+        out["script"] = dash_scripts.parse(f, v["title"])
+        if f.suffix == ".json":
+            try:
+                d = json.loads(f.read_text())
+            except ValueError:
+                d = {}
+            out["upload"] = {k: d.get(k) for k in ("title", "description", "tags", "pinned", "hook") if d.get(k)}
+        rd = f.parent / "refs"
+        if rd.is_dir():   # Pinterest finds only, one picture per thing searched, at most 6 (two short rows)
+            dirs = sorted((d for d in rd.iterdir() if d.is_dir() and d.name.startswith("pinterest-")), key=lambda d: -d.stat().st_mtime)
+            dirs = [d for d in dirs if not any(o != d and d.name.startswith(o.name + "-") for o in dirs)]   # skip "<thing> <style>" twins
+            pics = [sorted(p for p in d.iterdir() if p.suffix.lower() in dash.IMG and p.stem != "sheet") for d in dirs]
+            pick = [ps[i] for i in range(3) for ps in pics if len(ps) > i]
+            out["refs"] = [str(p.relative_to(root)) for p in pick[:6]]
+    return out
 
 
 @app.get("/api/agents/{aid}/file")
@@ -856,19 +1162,41 @@ def agent_reset(aid: str):
 
 @app.get("/api/config")
 def config():
-    return {"voice": DEFAULT_VOICE, "voicestudio": VS_URL, "model": MODEL}
+    return {"voice": DEFAULT_VOICE, "model": MODEL}
 
 
 @app.get("/api/voices")
 async def voices():
-    """The engine's real preset voices. VoiceStudio's OpenAI aliases (alloy, onyx, ...) all fall back to
-    KittenTTS's one default female voice, so they are not offered."""
-    await _vs("GET", "/v1/audio/voices")  # still checks VoiceStudio is reachable
-    return {"voices": [{"id": v, "name": n, "type": "profile"} for v, n in KITTEN_VOICES]}
+    return {"voices": [{"id": v, "name": n, "type": "profile"} for v, n in VOICES]}
 
 
 @app.post("/api/chat")
 async def chat(body: ChatIn):
+    """Streams NDJSON: {"d": text} pieces as Claude writes them (so the voice can start on the first
+    sentence), then {"reply": full text}."""
+    text = body.text.strip()
+    if not text and not body.files:
+        raise HTTPException(400, "empty message")
+
+    async def lines():
+        try:
+            async for piece in _chat(body):
+                yield json.dumps(piece) + "\n"
+        except HTTPException as e:
+            yield json.dumps({"error": e.detail}) + "\n"
+        except Exception as e:
+            yield json.dumps({"error": f"{type(e).__name__}: {e}"[:300]}) + "\n"
+    return StreamingResponse(lines(), media_type="application/x-ndjson")
+
+
+async def _quiet_disconnect(client: ClaudeSDKClient) -> None:
+    try:
+        await client.disconnect()
+    except Exception as e:
+        print(f"disconnect: {e}", flush=True)
+
+
+async def _chat(body: ChatIn):
     global _client
     text = body.text.strip()
     files = [f for f in body.files if Path(f).resolve().is_relative_to(UPLOADS.resolve()) and Path(f).is_file()]
@@ -900,6 +1228,7 @@ async def chat(body: ChatIn):
                                "mcp__neesmo__channel_status"],
                 setting_sources=[],    # don't load this repo's plugins/hooks
                 effort="low",          # snappy replies for voice
+                include_partial_messages=True,   # text arrives word by word, so speech can start early
                 env=_gateway_env(),
             ))
             await _client.connect()
@@ -910,16 +1239,26 @@ async def chat(body: ChatIn):
                 break
             await asyncio.sleep(0.5)
         _turn = asyncio.Queue()
-        parts = []
+        parts, finished = [], False
         try:
             await _client.query(text)
             while (m := await _turn.get()) is not None and not isinstance(m, ResultMessage):
                 if isinstance(m, AssistantMessage):
                     parts.extend(b.text for b in m.content if isinstance(b, TextBlock))
+                elif isinstance(m, StreamEvent) and not m.parent_tool_use_id:
+                    ev = m.event
+                    if ev.get("type") == "content_block_start" and ev.get("content_block", {}).get("type") == "text":
+                        yield {"d": " "}   # a new text block: keep it apart from the last one
+                    elif ev.get("type") == "content_block_delta" and ev.get("delta", {}).get("type") == "text_delta":
+                        yield {"d": ev["delta"]["text"]}
+            finished = True
         finally:
             _turn = None
-    _last_chat[0] = time.monotonic()
-    return {"reply": " ".join(parts).strip()}
+            if not finished and _client is not None:   # the phone went away mid-reply: drop the half-done turn
+                old, _client = _client, None
+                asyncio.create_task(_quiet_disconnect(old))
+            _last_chat[0] = time.monotonic()
+    yield {"reply": " ".join(parts).strip()}
 
 
 UPLOADS = auth.DIR / "uploads"
@@ -1039,7 +1378,7 @@ def _media(inp: dict, cwd: str) -> list[str]:
 
 
 def _hook_only(token: str | None) -> None:
-    if not token or not secrets.compare_digest(token, notes.hook_token()):
+    if not token or not secrets.compare_digest(token.encode(), notes.hook_token().encode()):
         raise HTTPException(403, "hook token required")
 
 
@@ -1052,8 +1391,14 @@ async def approval_create(event: dict, x_neesmo_hook: str | None = Header(None))
     inp = inp if isinstance(inp, dict) else {"input": inp}
     action, details = _describe(tool, inp)
     media = _media(inp, str(event.get("cwd", "")))
-    item = await _notify(f"{name} needs approval", f"Wants to {action}", tag=f"approval-{aid}", kind="approval",
-                         status="pending", agent=aid, agent_name=name, tool=tool, action=action,
+    folder = next((a["folder"] for a in agents.load() if a["id"] == aid), None)
+    verdict = approval_policy.classify(tool, inp, str(event.get("cwd", "")), folder, name, media)
+    if verdict["decision"] == "allow":   # routine work: answered silently, nothing shown
+        return {"id": 0, "auto": "allow"}
+    video = verdict["kind"] == "video"
+    item = await _notify(f"{name}: video approval" if video else f"{name} needs approval", verdict["ask"], tag=f"approval-{aid}", kind="approval",
+                         status="pending", agent=aid, agent_name=name, tool=tool, action=action, ask=verdict["ask"],
+                         ask_key=verdict["key"], ask_t=verdict["target"], video=video,
                          details=details[:4000], expires_in=notes.WAIT_S,
                          media=[{"name": Path(m).name, "video": not m.lower().endswith((".png", ".jpg", ".jpeg", ".gif", ".webp"))} for m in media],
                          media_paths=media)
@@ -1176,21 +1521,38 @@ def notifications_clear():
     return {"removed": notes.remove()}
 
 
-_speak_gate = asyncio.Semaphore(2)   # VoiceStudio answers 429 to more than two requests at once
+_tts_cache: dict[tuple[str, str], bytes] = {}   # (voice, text) -> mp3: the greeting and repeats play at once
+
+
+async def _tts(text: str, voice: str) -> bytes:
+    import edge_tts
+    key = (voice, text)
+    if key in _tts_cache:
+        return _tts_cache[key]
+    for attempt in range(3):   # the free service now and then sends nothing back: try again
+        try:
+            buf = bytearray()
+            async for c in edge_tts.Communicate(text, voice, rate="+8%").stream():   # a touch quicker: less drawn-out
+                if c["type"] == "audio":
+                    buf += c["data"]
+            if buf:
+                break
+        except Exception as e:
+            if attempt == 2:
+                raise HTTPException(503, f"voice service: {type(e).__name__}")
+        await asyncio.sleep(0.3 * (attempt + 1))
+    else:
+        raise HTTPException(503, "voice service sent no audio")
+    if len(_tts_cache) > 300:
+        _tts_cache.pop(next(iter(_tts_cache)))
+    _tts_cache[key] = bytes(buf)
+    return _tts_cache[key]
 
 
 @app.post("/api/speak")
 async def speak(body: SpeakIn):
-    payload = {"model": "tts-1", "voice": body.voice or DEFAULT_VOICE, "input": body.text, "response_format": "wav"}
-    for wait in (0.4, 0.8, 1.6, 0):
-        try:
-            async with _speak_gate:
-                r = await _vs("POST", "/v1/audio/speech", json=payload)
-            return Response(r.content, media_type="audio/wav")
-        except HTTPException as e:
-            if e.status_code != 429 or not wait:
-                raise
-            await asyncio.sleep(wait)
+    voice = body.voice if body.voice in {v for v, _ in VOICES} else DEFAULT_VOICE
+    return Response(await _tts(body.text.strip() or ".", voice), media_type="audio/mpeg")
 
 
 @app.post("/api/transcribe")

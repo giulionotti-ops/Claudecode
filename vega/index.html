@@ -117,7 +117,7 @@
   .nlist button { width: 100%; text-align: left; padding: 8px 10px; display: block; letter-spacing: normal; border-left: 3px solid var(--a, var(--dim)); }
   .nlist b { display: block; font-weight: 600; } .nlist span { display: block; color: var(--dim); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .chip { float: right; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; padding: 1px 6px; border-radius: 8px; border: 1px solid currentColor; }
-  .chip.pending { color: var(--c2); } .chip.approved { color: var(--c); } .chip.denied, .chip.expired, .chip.ignored { color: #7d8a83; } .chip.changes { color: var(--c2); }
+  .chip.pending { color: var(--c2); } .chip.approved { color: var(--c); } .chip.denied, .chip.expired, .chip.ignored, .chip.cancelled { color: #7d8a83; } .chip.changes { color: var(--c2); }
   .nlist li { position: relative; } .nlist .x.ign { width: auto; padding: 0 8px; font-size: 11px; } .nlist .x { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; padding: 0; border: 0; border-left: 0; text-align: center; opacity: .6; }
   .nlist li > button[data-n] { padding-right: 34px; } .nlist li:has(.ign) > button[data-n] { padding-right: 70px; } .nlist .chip { margin-right: 4px; }
   .nhead { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; } .nhead h3 { margin: 0; }
@@ -160,9 +160,9 @@
   dialog#ap, dialog#report, dialog#ag { position: fixed; inset: 0; margin: calc(env(safe-area-inset-top, 0px) + 8px) auto calc(env(safe-area-inset-bottom, 0px) + 8px) !important;
     max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 16px) !important; overflow-y: auto; overscroll-behavior: contain; }
   /* title and ✕ stay pinned at the top of the panel while its content scrolls */
-  #ap .rp > header, #report .rp > header, #ag .rp > header { position: sticky; top: -18px; z-index: 2; margin: -18px -18px 0; padding: 18px;
+  #ap .rp > header, #report .rp > header, #ag .rp > header { position: sticky; top: -18px; z-index: 20; margin: -18px -18px 0; padding: 18px;
     background: rgba(255,250,243,.82); border-bottom: 1px solid rgba(var(--rgb),.15); }
-  #ag form { position: static; max-width: none; margin: 0; display: flex; flex-direction: column; gap: 6px; } #ag label { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); margin-top: 6px; }
+  #ag form { position: static; z-index: auto; max-width: none; margin: 0; display: flex; flex-direction: column; gap: 6px; } #ag label { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); margin-top: 6px; }
   #ag input, #ag textarea { width: 100%; padding: 10px; font: inherit; font-size: 16px; color: var(--c); background: rgba(255,255,255,.5); border: 1px solid rgba(var(--rgb),.35); border-radius: 6px; }
   #ag textarea { font-size: 13px; } #ag .btns { display: flex; gap: 10px; justify-content: space-between; margin-top: 10px; } #ag-save { margin-left: auto; } #ag .btns button { padding: 12px 18px; }
   #ag-save { background: var(--c); color: var(--bg); font-weight: 600; } #ag-del { border-color: var(--err); color: var(--err); } #ag-err { color: var(--err); min-height: 1.2em; }
@@ -251,6 +251,7 @@
   .bar { display: grid; grid-template-columns: 90px 1fr 34px; gap: 8px; align-items: center; font-size: 12px; margin-bottom: 6px; }
   .bar i { height: 8px; background: rgba(var(--rgb),.15); border-radius: 4px; overflow: hidden; }
   .bar i::after { content: ""; display: block; height: 100%; width: var(--w); background: var(--a, var(--c2)); }
+.dtoggle { width: auto; height: auto; padding: 4px 12px; font-size: 12px; border-radius: 999px; background: transparent; border: 1px solid var(--line, rgba(255,255,255,.18)); color: inherit; opacity: .75; margin: 2px 0 8px; cursor: pointer; } .dtoggle:hover { opacity: 1; } .dtoggle[aria-expanded=true]::after { content: ' ▴'; } .dtoggle[aria-expanded=false]::after { content: ' ▾'; }
   .actions { display: flex; justify-content: flex-end; } .actions button { padding: 10px 16px; }
   @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } .rp { padding: 14px; } #ap .rp > header, #report .rp > header, #ag .rp > header { top: -14px; margin: -14px -14px 0; padding: 14px; } .kpis { grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .kpi { padding: 8px; } .kpi b { font-size: 16px; } .kpi span { font-size: 9px; } .agent .st .ago { display: none; } .agent .st { font-size: 10px; } }
@@ -553,6 +554,7 @@
   html.robot :is(.pop, dialog, dialog#ag, dialog#ap) { background: rgba(250,246,241,.66); -webkit-backdrop-filter: blur(40px) saturate(2); backdrop-filter: blur(40px) saturate(2);
     border: .5px solid rgba(255,255,255,.75); border-radius: 26px; box-shadow: 0 50px 100px -30px rgba(43,29,20,.5); }
   html.robot .pop { border-radius: 22px; }
+  html.robot :is(#pop-s, #pop-n).pop { background: rgb(250,246,241) !important; }   /* settings stay solid */
   html.robot dialog::backdrop { background: rgba(60,40,25,.12); -webkit-backdrop-filter: blur(20px) saturate(1.3); backdrop-filter: blur(20px) saturate(1.3); }
   /* iOS segmented control for settings tabs */
   html.robot .tabs { margin: 10px 0 12px; top: 10px; display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: rgba(118,98,82,.12); border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; overflow-x: auto; scrollbar-width: none; }
@@ -582,6 +584,7 @@
   html.robot.night:not(#z) #agents-l .card:nth-child(n), html.robot.night:not(#z) #agents-r .card:nth-child(n) { background: linear-gradient(160deg, color-mix(in srgb, var(--a) 22%, rgba(255,255,255,.05)), rgba(255,255,255,.03)); }
   html.robot.night:not(#z) .card.agent:hover { box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 34px 60px -24px rgba(0,0,0,.8); }
   html.robot.night:not(#z) :is(.pop, dialog, dialog#ag, dialog#ap) { background: rgba(30,23,19,.78); border-color: rgba(255,255,255,.12); box-shadow: 0 50px 100px -30px rgba(0,0,0,.8); }
+  html.robot.night:not(#z) :is(#pop-s, #pop-n).pop { background: rgb(30,23,19) !important; }
   html.robot.night:not(#z) dialog::backdrop { background: rgba(0,0,0,.35); }
   html.robot.night:not(#z) .tabs { background: rgba(255,255,255,.08); }
   html.robot.night:not(#z) .tabs button { color: rgba(243,233,223,.7); } html.robot.night:not(#z) .tabs button[aria-selected="true"] { background: rgba(255,255,255,.16); color: #fff; box-shadow: 0 3px 8px -2px rgba(0,0,0,.4); }
@@ -596,10 +599,34 @@
   html.robot.night:not(#z) :is(#ag-save, #c-save, #b-save, #send, button[type=submit], .pop button.main, .lic button) { background: #F3E9DF; color: #17110E; }
   html.robot.night:not(#z) #r-q { background: rgba(255,255,255,.07); color: var(--c); }
   html.robot.night:not(#z) .live, html.robot.night:not(#z) .dot.on { background: #14E2A1; box-shadow: 0 0 10px rgba(20,226,161,.6); }
+
+  /* app loader: the star draws, then a curtain wipes up; runs once per page load */
+  #nl { position: fixed; inset: 0; z-index: 9999; pointer-events: none; }
+  #nl .curtain { position: absolute; inset: 0; background: #0B0806; display: grid; place-items: center; clip-path: inset(0 0 0 0); }
+  #nl svg { width: clamp(70px, 9vw, 110px); height: auto; overflow: visible; animation: iStar 1s ease-out both; }
+  #nl .isb { fill: #14E2A1; fill-opacity: 0; stroke: #14E2A1; stroke-width: 1.4; stroke-dasharray: 1; stroke-dashoffset: 1; stroke-linejoin: round; animation: iDraw .75s cubic-bezier(.5,0,.2,1) .05s forwards, iFill .35s ease .6s forwards; filter: drop-shadow(0 0 12px rgba(20,226,161,.55)); }
+  @keyframes iDraw { to { stroke-dashoffset: 0; } } @keyframes iFill { to { fill-opacity: 1; } }
+  @keyframes iStar { 0% { transform: scale(.7) rotate(-8deg); } 70% { transform: scale(1.08) rotate(2deg); } 100% { transform: scale(1) rotate(0); } }
+  @keyframes iWipe { to { clip-path: inset(0 0 100% 0); } }
+  #nl.wipe .curtain { animation: iWipe .62s cubic-bezier(.7,0,.2,1) forwards; }
+  #nl.gone { display: none; }
+  @media (prefers-reduced-motion: reduce) { #nl { display: none; } }
 </style>
-<link rel="stylesheet" href="/static/studio.css">
+<link rel="stylesheet" href="/static/studio.css?v=1217h">
 </head>
 <body class="boot">
+<div id="nl" aria-hidden="true"><div class="curtain"><svg viewBox="-50 -50 100 100" focusable="false"><path class="isb" d="M0-48Q4-10 30 0Q4 10 0 48Q-4 10-30 0Q-4-10 0-48ZM0-11Q1.6-2.6 8 0Q1.6 2.6 0 11Q-1.6 2.6-8 0Q-1.6-2.6 0-11Z" fill-rule="evenodd" pathLength="1"/></svg></div></div>
+<script>
+/* Plays once, when the page loads (not on tab switches). Waits for the first data, but at least one full star draw. */
+window.NeesmoLoader = (function () {
+  var el = document.getElementById('nl'), t0 = performance.now(), run = false;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.classList.add('gone'); return { ready: function () {} }; }
+  function go() { if (run) return; run = true;
+    setTimeout(function () { el.classList.add('wipe'); setTimeout(function () { el.classList.add('gone'); }, 700); }, Math.max(0, 1000 - (performance.now() - t0))); }
+  setTimeout(go, 6000);
+  return { ready: go };
+})();
+</script>
 <div id="wordmark" aria-hidden="true">NEESMO</div>
 <div id="studio-label" hidden></div>
 <div id="bot" aria-hidden="true"><canvas width="560" height="625"></canvas></div>
@@ -619,7 +646,6 @@
       <div class="row"><i class="ri" data-i="wave"></i><div class="rl"><label id="l-wel">Greet me when Neesmo opens</label></div><button type="button" class="tog" role="switch" id="t-wel" aria-labelledby="l-wel"></button></div>
       <div class="row"><i class="ri" data-i="user"></i><label for="wel-name" class="rl">Your name</label><div class="namebox"><input id="wel-name" class="tin" maxlength="30" placeholder="optional" autocomplete="given-name"><button type="button" id="wel-lang" class="flagbtn" aria-haspopup="menu" aria-label="Language"></button></div></div>
       <div class="row col"><div class="rh"><i class="ri" data-i="chat"></i><span class="rl" id="l-weltext">Message</span></div><div id="wel-ed" class="tin" contenteditable="true" role="textbox" aria-labelledby="l-weltext" spellcheck="false"></div><div class="wel-add"><small>Add</small><button type="button" data-add="greeting">+ Greeting</button><button type="button" data-add="name">+ Name</button><button type="button" data-add="busy">+ Agents now</button></div></div>
-      <div class="row"><i class="ri" data-i="speaker"></i><div class="rl"><label id="l-welv">Say it out loud</label><small class="sub">Speaks on your first tap if sound is blocked.</small></div><button type="button" class="tog" role="switch" id="t-welv" aria-labelledby="l-welv"></button></div>
       <div class="row" id="wel-row"><i class="ri" data-i="play"></i><span class="rl">Hear the greeting</span><button type="button" id="wel-try" class="ib"><i data-i="play"></i>Try it</button></div>
     </div>
     <h3>Voice</h3>
@@ -680,7 +706,7 @@
     </div>
   </section>
   <section class="tab" data-tab="license" role="tabpanel" hidden>
-    <div class="nhead back"><button type="button" class="ib bk" data-back><i data-i="back"></i>Back</button><h3>Your key</h3></div>
+    <div class="nhead back"><h3>Your key</h3><button type="button" class="subx" data-back aria-label="Close">✕</button></div>
     <div class="grp">
       <div class="row"><i class="ri" data-i="key"></i><small class="rl">Status</small><small id="lic-state">…</small></div>
     </div>
@@ -690,7 +716,7 @@
     <div class="links"><a href="#" id="lic-buy" target="_blank" rel="noopener" hidden>Buy a key</a><a href="#" id="lic-rm" hidden>Remove key</a></div>
   </section>
   <section class="tab" data-tab="notices" role="tabpanel" hidden>
-    <div class="nhead back"><button type="button" class="ib bk" data-back><i data-i="back"></i>Back</button><h3>Open-source licenses</h3></div>
+    <div class="nhead back"><h3>Open-source licenses</h3><button type="button" class="subx" data-back aria-label="Close">✕</button></div>
     <small class="sub">What Neesmo installs, with licenses.</small>
     <div id="notices"><small>loading…</small></div>
   </section>
@@ -712,6 +738,7 @@
   <header><div><h2 id="ap-title">Approval</h2><small id="ap-sub"></small></div><button type="button" id="ap-close" aria-label="Close">✕</button></header>
   <p class="what" id="ap-what"></p>
   <div id="ap-media"></div>
+  <button type="button" class="dtoggle" id="ap-dtoggle" aria-expanded="false" hidden>Details</button>
   <pre class="pre" id="ap-details"></pre>
   <textarea id="ap-note" rows="3" placeholder="What should change? e.g. lower the music, new title…" hidden></textarea>
   <p id="ap-state"></p>
@@ -773,6 +800,23 @@
   #dash .drail button:hover { background: color-mix(in srgb, var(--a) 22%, transparent); }
   #dash .drail .bot { margin-top: auto; }
   #dash .drail i { position: absolute; top: 4px; right: 4px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--a); color: #fff; font: 700 10px/16px var(--sans); text-align: center; font-style: normal; }
+  #dash .dmain:focus { outline: none; }
+  /* agent card: chat lives in the bottom Chat button only; chat header matches the card header */
+  html #dash .dpill { display: none !important; }
+  html #dash .dhead { grid-template-columns: minmax(0, 1fr) auto !important; }
+  html #dash #d-chatbtn { width: auto !important; height: 46px !important; padding: 0 18px 0 15px; border-radius: 23px; display: flex; align-items: center; gap: 8px; font: 800 15px var(--sans); flex: none; }
+  html #dash #d-chatbtn svg { width: 20px; height: 20px; }
+  html dialog#report { --ink: #2B1D14; --mut: rgba(43,29,20,.62); --gl2: rgba(255,250,243,.82); --edge: rgba(255,255,255,.7); --sh: 0 14px 30px -14px rgba(43,29,20,.35); }
+  html.night dialog#report { --ink: #F3E9DF; --mut: rgba(243,233,223,.62); --gl2: rgba(255,255,255,.11); --edge: rgba(255,255,255,.12); --sh: 0 14px 30px -14px rgba(0,0,0,.7); }
+  html #report .rp > header { background: none !important; border: 0 !important; padding: 0 !important; border-radius: 0; gap: 10px; align-items: center; }
+  html #report .rp > header h2 { font: 900 italic 22px/1.05 "Archivo", var(--sans) !important; text-transform: none !important; letter-spacing: -.01em !important; color: var(--ink) !important; }
+  html #report .rp > header h2::before { content: none !important; }
+  html #report #r-sub { color: var(--mut) !important; font-size: 13px !important; }
+  html #report #r-sub .st { font-weight: 700; }
+  html #report .dav { flex: none; width: 46px; height: 46px; border-radius: 16px; display: grid; place-items: center; background: var(--a); font: 900 italic 22px "Archivo", var(--sans); font-style: italic; box-shadow: var(--sh); }
+  html #report :is(#r-back, #r-gear, #r-close) { flex: none; width: 44px !important; height: 44px !important; min-width: 0 !important; min-height: 0 !important; padding: 0 !important; border-radius: 50% !important; border: 1px solid var(--edge) !important; background: var(--gl2) !important; color: var(--ink) !important; box-shadow: var(--sh) !important; display: grid; place-items: center; font-size: 16px; }
+  html #report #r-back { font-size: 22px; }
+  html #report #r-mini { display: none !important; }
   #dash .dmain { flex: 1; min-width: 0; overflow-y: auto; overscroll-behavior: contain; padding: 18px 22px 110px; scroll-behavior: smooth; }
   /* header */
   #dash .dhead { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: 14px; margin-bottom: 14px; }
@@ -782,6 +826,7 @@
   #dash h2 { margin: 0; font: 900 italic 26px/1.05 "Archivo", var(--sans); color: var(--ink); letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #dash #d-sub { display: block; color: var(--mut); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #dash #d-sub .st { font-weight: 700; }
+  #dash #d-sub .st.working { color: #14E2A1; } #dash #d-sub .st.online { color: var(--ink); } #dash #d-sub .st.paused { color: var(--mut); } #dash #d-sub .st.online::before { content: "● "; color: #14E2A1; } #dash #d-sub .st.paused::before { content: "❚❚ "; font-size: .8em; }
   #dash .dpill { position: static; max-width: none; margin: 0; width: auto; inset: auto; display: flex; align-items: center; gap: 4px; height: 50px; padding: 0 6px 0 18px; border-radius: 26px; background: var(--gl2); border: 1px solid var(--edge); box-shadow: var(--sh); }
   #dash .dpill input { flex: 1; min-width: 0; height: 100%; border: 0 !important; outline: 0; background: transparent !important; box-shadow: none !important; color: var(--ink); font: 500 16px var(--sans); padding: 0; }
   #dash .dpill input::placeholder { color: var(--mut); }
@@ -823,6 +868,22 @@
   #dash .t-play.pick h3 { color: var(--ink); }
   #dash #d-sheet-b button.main { background: #14E2A1; color: #05261b; border: 0; padding: 10px 22px; border-radius: 999px; font-weight: 600; margin-top: 10px; }
   #dash #d-sheet-b textarea { margin-top: 8px; }
+  #dash .dask { padding: 12px; margin: 6px 0 14px; border-radius: 16px; background: rgba(255,122,0,.08); border: 1px solid rgba(255,122,0,.25); }
+  #dash .dask-n { margin: 2px 0 8px; font-size: 13px; opacity: .7; }
+  #dash .dask .acts { margin-top: 0; }
+  #dash .dask-or { margin: 8px 0 4px; font-size: 15px; opacity: .8; }
+  #dash #d-sheet-b #fv-go { color: #000; }
+  #dash #d-sheet-b .flab { display: block; margin-top: 14px; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--mut); }
+  #dash #d-sheet-b .refs, #dash .dsheet-in .refs { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin-top: 8px; }
+  #dash .refs .ref { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: var(--gl); display: grid; place-items: center; font-size: 12px; color: var(--mut); border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); }
+  #dash .refs .ref img { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; }
+  #dash .refs .ref.up img, #dash .refs .ref.up span { opacity: .35; }
+  #dash .refs .ref .spin { display: none; }
+  #dash .refs .ref.up .spin { display: block; position: absolute; top: 50%; left: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%; background: rgba(0,0,0,.35); box-shadow: 0 0 0 4px rgba(0,0,0,.35); border: 3px solid rgba(255,255,255,.35); border-top-color: #fff; animation: refspin .8s linear infinite; }
+  @keyframes refspin { to { transform: rotate(360deg); } }
+  #dash .refs .ref .x { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; border-radius: 50%; border: 0; background: rgba(0,0,0,.7); color: #fff; font-size: 16px; line-height: 1; cursor: pointer; padding: 0; }
+  #dash .refadd { display: inline-block; margin-top: 8px; padding: 9px 16px; border-radius: 999px; border: 1px dashed color-mix(in srgb, var(--ink) 35%, transparent); font-size: 14px; font-weight: 600; cursor: pointer; color: var(--ink); }
+  #dash .refadd:hover { border-color: #14E2A1; }
   #dash .t-stat { grid-row: span 2; background: color-mix(in srgb, var(--a) 78%, #fff 0%); color: #fff; border-color: transparent; display: flex; flex-direction: column; justify-content: space-between; }
   #dash .t-stat h3, #dash .t-stat small { color: #fff; } #dash .t-stat small { opacity: .85; }
   #dash .ring { position: relative; width: 104px; height: 104px; margin: 4px auto; }
@@ -840,6 +901,55 @@
   #dash .fgr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   #dash .fgr button { padding: 0; border: 0; border-radius: 14px; overflow: hidden; aspect-ratio: 1; background: rgba(0,0,0,.08); }
   #dash .fgr img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #dash .seg b[hidden], #dash .drail i[hidden] { display: none; }
+  #dash .dfin { background: color-mix(in srgb, #14E2A1 16%, var(--gl2)); border-color: #14E2A1; font-weight: 600; }
+  #dash .dfin button.main, #dash #d-finb { background: #14E2A1 !important; color: #05261b !important; border: 0 !important; padding: 10px 24px; border-radius: 999px; font-weight: 700; font-size: 15px; box-shadow: 0 6px 18px -6px #14E2A1; }
+  #dash .dfin button.main:hover, #dash #d-finb:hover { background: #3AEDB7 !important; }
+  #dash .t-vids { grid-column: span 2; } #dash .t-vids h3 { margin-bottom: 8px; }
+  #dash .vrows { display: flex; flex-direction: column; gap: 6px; }
+  #dash .vrow { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 11px 14px; border-radius: 16px; border: 1px solid var(--edge); background: var(--gl2); color: inherit; font: inherit; cursor: pointer; }
+  #dash .vrow:hover, #dash .vrow:focus-visible { border-color: var(--a); }
+  #dash .vrow > b { flex: 1; min-width: 0; font-size: 15px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #dash .vrow small { color: var(--mut); font-size: 12px; white-space: nowrap; }
+  #dash .chip2 { flex: none; font: 700 11px/1 var(--sans); padding: 5px 9px; border-radius: 999px; background: color-mix(in srgb, var(--a) 18%, transparent); color: inherit; white-space: nowrap; }
+  #dash .plat { display: flex; align-items: center; gap: 6px; font-weight: 700; } #dash .plat svg { width: 16px; height: 16px; flex: none; }
+  #dash .vrow.vv { cursor: default; } #dash .vrow.vv > b small { font-weight: 500; }
+  #dash :is(.dsheet-in, .dpg) label.chip2 { display: inline-block; margin: 0; font: 700 11px/1 var(--sans); letter-spacing: 0; text-transform: none; opacity: 1; }
+  #dash .vplay { flex: none; width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 0; background: var(--a); display: grid; place-items: center; cursor: pointer; } #dash .vplay svg { width: 14px; height: 14px; display: block; } #dash .vplay svg :is(path, rect) { fill: #fff !important; stroke: none !important; }
+  #dash button.chip2, #dash label.chip2 { border: 0; cursor: pointer; }
+  #dash .chip2.ok { background: #14E2A1; color: #05261b; } #dash .chip2.bad { background: #E8574B; color: #fff; }
+  #dash .dsheet-in .dback { border: 0; background: transparent; color: inherit; font: 700 14px var(--sans); padding: 4px 0; margin-bottom: 6px; cursor: pointer; opacity: .7; }
+  #dash :is(.dsheet-in, .dpg) h4 { margin: 18px 0 6px; font: 700 12px var(--sans); letter-spacing: .1em; text-transform: uppercase; opacity: .6; }
+  #dash :is(.dsheet-in, .dpg) p.sec { margin: 0 0 6px; font-size: 15px; line-height: 1.55; white-space: pre-wrap; }
+  #dash .dsheet-in .vo { margin: 0 0 10px; padding: 10px 14px; border-radius: 14px; background: rgba(0,0,0,.05); } html.night #dash .dsheet-in .vo { background: rgba(255,255,255,.07); }
+  #dash .dsheet-in .vo b { display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .6; }
+  #dash .dsheet-in .vo span { display: block; font-size: 15px; line-height: 1.5; } #dash .dsheet-in .vo small { display: block; margin-top: 4px; opacity: .65; font-size: 12.5px; line-height: 1.4; }
+  #dash .dsheet-in .acts { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
+  #dash .dsheet-in .acts button, #dash .dsheet-in .cfm button { padding: 9px 18px; border-radius: 999px; border: 1px solid rgba(128,128,128,.4); background: transparent; color: inherit; font: 700 14px var(--sans); cursor: pointer; }
+  #dash .dsheet-in .acts button.go, #dash .dsheet-in .cfm button.go { background: #14E2A1; border-color: #14E2A1; color: #05261b; }
+  #dash .dsheet-in .acts button.warn, #dash .dsheet-in .cfm button.warn { background: #E8574B; border-color: #E8574B; color: #fff; }
+  #dash .dsheet-in .cfm { margin: 10px 0; padding: 12px 14px; border-radius: 14px; background: rgba(232,87,75,.12); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } #dash .dsheet-in .cfm span { flex: 1 1 200px; font-weight: 600; }
+  #dash .dsheet-in textarea { width: 100%; box-sizing: border-box; margin: 4px 0 6px; padding: 9px 11px; border-radius: 12px; border: 1px solid rgba(128,128,128,.4); background: transparent; color: inherit; font: 15px/1.45 var(--sans); resize: vertical; }
+  #dash :is(.dsheet-in, .dpg) label { display: block; font: 700 12px var(--sans); letter-spacing: .08em; text-transform: uppercase; opacity: .6; margin-top: 12px; }
+  #dash .dsheet-in video { width: 100%; border-radius: 16px; display: block; background: #000; max-height: 46vh; }
+  #dash .dsheet-in .gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; } #dash .dsheet-in .gal img { aspect-ratio: 9/16; object-fit: cover; cursor: zoom-in; border-radius: 10px; }
+  #dash .dsheet-in .kv { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } #dash .dsheet-in .kv div { padding: 10px 12px; border-radius: 14px; background: rgba(0,0,0,.05); } html.night #dash .dsheet-in .kv div { background: rgba(255,255,255,.07); }
+  #dash .dsheet-in .kv b { display: block; font: 900 italic 22px "Archivo", var(--sans); } #dash .dsheet-in .kv small { opacity: .65; }
+  #dash .dsheet-in .pl { display: flex; flex-wrap: nowrap; gap: 5px; margin: 10px 0 4px; } #dash .dsheet-in .pl span { flex: 0 1 auto; min-width: 0; white-space: nowrap; padding: 5px 9px; border-radius: 999px; font: 700 clamp(10.5px, 3vw, 12px) var(--sans); background: rgba(128,128,128,.16); opacity: .7; }
+  #dash .dsheet-in .pl span { display: inline-flex; align-items: center; gap: 4px; } #dash .dsheet-in .pl svg { width: 13px; height: 13px; fill: none !important; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  #dash .dsheet-in .pl span.done { background: #14E2A1; color: #05261b; opacity: 1; } #dash .dsheet-in .pl span.cur { outline: 2px solid #14E2A1; opacity: 1; }
+  #dash .dsheet-in .pl span.bad { background: #E0604F; color: #fff; outline: 0; } #dash .dsheet-in .pl span.done.cur { outline: 0; }
+  #dash .pl .spin { width: 11px; height: 11px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: plSpin .8s linear infinite; } @keyframes plSpin { to { transform: rotate(1turn); } }
+  #dash .dsheet-in .pprev { display: block; width: min(220px, 60%); aspect-ratio: 9/16; height: auto; margin: 12px 0 4px; border-radius: 16px; object-fit: cover; background: #000; }
+  #dash .dsheet-in .th.ph.pprev { width: 96px; border-radius: 12px; } #dash .dsheet-in .th.ph.pprev .phi { width: 40px; }
+  #dash .dsheet-in .dbox { margin: 16px 0; padding: 4px 16px 12px; border-radius: 16px; border: 1px solid var(--edge); background: var(--gl2); }
+  #dash .dsheet-in .dbox > h4.big { display: flex; align-items: center; justify-content: flex-start; gap: 12px; margin: 12px 0 4px; font-size: 15px; color: #FF8A3D; opacity: 1; }
+  #dash .dsheet-in .dcopy { padding: 5px 12px; border-radius: 999px; border: 1px solid #FF8A3D; background: transparent; color: #FF8A3D !important; font: 700 12px var(--sans); letter-spacing: 0; text-transform: none; cursor: pointer; }
+  #dash .dsheet-in .dcopy.ok { background: #FF8A3D; color: #241405; }
+  #dash .dsheet-in .pask { margin: 12px 0; padding: 14px; border-radius: 16px; background: rgba(20,226,161,.12); } #dash .dsheet-in .pask p { margin: 0 0 8px; font-size: 15px; line-height: 1.5; font-weight: 600; }
+  #dash .dsheet-in .okmsg { color: #0a9b6c; font-weight: 600; margin: 8px 0 0; }
+  @media (max-width: 420px) { #dash .seg button { font-size: 11px !important; } }
+  @media (max-width: 760px) { #dash .t-vids { grid-column: 1 / -1; } }
   #dash .t-reqs { grid-column: 1 / -1; background: color-mix(in srgb, var(--a) 14%, var(--gl)); }
   #dash .t-reqs.none { background: var(--gl); }
   #dash .rq-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
@@ -850,6 +960,7 @@
   #dash .rq b { font: 900 italic 16px/1.2 "Archivo", var(--sans); } #dash .rq p { margin: 0; font-size: 13px; line-height: 1.45; color: var(--mut); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
   #dash .rq .bt { display: flex; gap: 8px; } #dash .rq .bt button { flex: 1; padding: 11px 8px; border-radius: 14px; border: 1px solid var(--edge); background: var(--gl); font-weight: 700; font-size: 14px; }
   #dash .rq .bt .ok { background: var(--a); border-color: var(--a); color: #fff; }
+  #dash .dreq.red { border-color: #E5484D; background: color-mix(in srgb, #E5484D 16%, var(--gl2)); } #dash .dreq.red .dot { background: #E5484D; }
   #dash .rq textarea { width: 100%; box-sizing: border-box; padding: 9px 11px; border-radius: 12px; border: 1px solid var(--edge); background: var(--gl); color: var(--ink); font: 16px var(--sans); resize: vertical; }
   #dash .rq .err { color: var(--err); font-size: 12px; }
   #dash .empty { color: var(--mut); font-size: 14px; }
@@ -859,7 +970,19 @@
   #dash .seg { display: flex; gap: 2px; padding: 5px; border-radius: 28px; background: var(--gl2); border: 1px solid var(--edge); box-shadow: 0 16px 34px -12px rgba(43,29,20,.45);
     -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); }
   #dash .seg button { position: relative; padding: 11px 18px; border-radius: 22px; border: 0; background: transparent; font-weight: 700; font-size: 14px; white-space: nowrap; }
-  #dash .seg button[aria-selected=true] { background: var(--a); color: #fff; }
+  #dash .seg { position: relative; } #dash .seg button { z-index: 1; transition: color .25s; }
+  #dash .seg .ind { position: absolute; left: 0; top: 5px; height: 40px; width: 0; border-radius: 22px; background: var(--a); transition: transform .32s cubic-bezier(.3,1.1,.4,1), width .32s cubic-bezier(.3,1.1,.4,1); pointer-events: none; }
+  #dash .seg button[aria-selected=true] { background: transparent; color: #fff; }
+  #dash .dpager { flex: 1; min-width: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+  #dash .dpager::-webkit-scrollbar { display: none; }
+  #dash .dpager > .dmain, #dash .dpager > .dpg { flex: 0 0 100%; box-sizing: border-box; scroll-snap-align: start; scroll-snap-stop: always; }
+  #dash .dpg { min-width: 0; overflow-y: auto; overscroll-behavior: contain; padding: 26px 22px 120px; }
+  #dash .dpg > div { max-width: 760px; margin: 0 auto; }
+  #dash .dpg h3 { margin: 0 0 12px; font: 900 italic 28px/1.1 "Archivo", var(--sans); }
+  #dash .dpg .vhd { display: flex; align-items: center; justify-content: space-between; gap: 10px; } #dash .dpg .vhd h3 { margin: 0; }
+  #dash .dpg .vfix { position: sticky; top: -26px; z-index: 2; margin: 12px -22px 0; padding: 10px 22px 6px; background: rgb(235,225,214); } html.night #dash .dpg .vfix { background: rgb(28,21,17); }
+  #dash .vmore { display: block; margin: 8px auto 0; padding: 9px 18px; border-radius: 999px; border: 1px solid var(--edge); background: transparent; color: inherit; font: 700 13px var(--sans); cursor: pointer; }
+  #dash .vrows.unroll > :nth-child(n+6) { animation: vUn .35s ease both; } @keyframes vUn { from { opacity: 0; transform: translateY(-8px); } }
   #dash .seg b { margin-left: 6px; min-width: 18px; padding: 1px 6px; border-radius: 9px; background: var(--a); color: #fff; font-size: 11px; display: inline-block; text-align: center; }
   #dash .seg button[aria-selected=true] b { background: #fff; color: var(--a); }
   #dash #d-chatbtn { width: 54px; height: 54px; border-radius: 50%; border: 0; background: var(--ink); color: var(--bg, #fff); display: grid; place-items: center; box-shadow: 0 14px 30px -10px rgba(43,29,20,.6); }
@@ -868,18 +991,111 @@
   /* expanded script / big frame */
   #dash .dsheet { position: absolute; inset: 0; z-index: 8; background: rgba(20,12,8,.45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); display: grid; place-items: center; padding: 18px; }
   #dash .dsheet[hidden] { display: none; }
+  #dash .dsheet.sub { z-index: 9; }   /* a submenu opens above the card; ✕ / Cancel closes only it */
+  #dash .dsheet.iv { background: rgba(8,5,3,.88); padding: 0; }
+  #dash .dsheet.iv .dsheet-in { background: transparent; box-shadow: none; padding: 0; width: 100%; height: 100%; max-height: none; overflow: hidden; border-radius: 0; color: #fff; }
+  #dash .dsheet.iv #d-over-x { position: absolute; float: none; top: calc(env(safe-area-inset-top, 0px) + 12px); right: 12px; margin: 0; }
+  #dash .dsheet.iv #d-over-b { height: 100%; }
+  #dash .iv-track { display: flex; height: 100%; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior: contain; }
+  #dash .iv-track::-webkit-scrollbar { display: none; }
+  #dash .iv-track figure { flex: 0 0 100%; height: 100%; margin: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; scroll-snap-align: center; scroll-snap-stop: always; padding: 56px 14px; box-sizing: border-box; }
+  #dash .dsheet-in .iv-track img { width: auto; height: auto; min-height: 0; max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 14px; }
+  #dash .iv-n { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); transform: translateX(-50%); padding: 5px 12px; border-radius: 999px; background: rgba(0,0,0,.55); font: 700 13px var(--sans); }
+  #dash .iv-a { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(0,0,0,.5); color: #fff; font-size: 26px; line-height: 1; cursor: pointer; }
+  #dash .iv-a.l { left: 12px; } #dash .iv-a.r { right: 12px; } #dash .iv-a[disabled] { opacity: 0; pointer-events: none; }
+  @media (hover: none) { #dash .iv-a { display: none; } }
+  #dash .sk { display: block; border-radius: 10px; height: 14px; margin: 10px 0; background: linear-gradient(90deg, rgba(128,128,128,.13) 25%, rgba(128,128,128,.26) 50%, rgba(128,128,128,.13) 75%); background-size: 300% 100%; animation: skel 1.3s ease-in-out infinite; }
+  #dash .sk.ttl { height: 26px; width: 80%; margin: 2px 48px 10px 0; border-radius: 8px; }
+  #dash .dskel { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } #dash .dskel .sk { margin: 0; border-radius: 24px; }
+  #dash .dskel .big { grid-column: 1 / -1; height: 230px; } #dash .dskel .half { height: 125px; } #dash .dskel .vids { grid-column: 1 / -1; height: 320px; }
+  #dash .sk-row { display: flex; gap: 8px; margin: 12px 0; } #dash .sk-row .sk { margin: 0; }
+  #dash .sk.skp { width: 92px; height: 38px; border-radius: 999px; } #dash .sk.skc { width: 70px; height: 26px; border-radius: 999px; }
+  #dash .sk.prev { width: min(220px, 60%); aspect-ratio: 9/16; height: auto; border-radius: 16px; margin-top: 12px; }
+  #dash .sk.box { height: 120px; border-radius: 16px; margin-top: 16px; } #dash .sk.w30 { width: 30%; } #dash .sk.w60 { width: 60%; } #dash .sk.w80 { width: 80%; }
+  @keyframes skel { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
   #dash .dsheet-in { position: relative; width: min(760px, 100%); max-height: 100%; overflow: auto; border-radius: 26px; padding: 26px 24px 28px; background: rgba(250,244,237,.97); color: #2B1D14; box-shadow: 0 30px 70px -20px rgba(0,0,0,.6); }
   html.night #dash .dsheet-in { background: rgba(34,26,21,.97); color: #F3E9DF; }
   #dash .dsheet-in h3 { margin: 0 40px 12px 0; font: 900 italic 24px/1.1 "Archivo", var(--sans); }
   #dash .dsheet-in pre { margin: 0; white-space: pre-wrap; word-wrap: break-word; font: 15px/1.6 var(--sans); color: inherit; }
   #dash .dsheet-in img { width: 100%; display: block; border-radius: 16px; }
-  #dash #d-sheet-x { position: sticky; float: right; top: 0; z-index: 2; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(0,0,0,.12); color: inherit; margin: -10px -8px 0 0; }
-  #dash .dsheet.img .dsheet-in { background: transparent; box-shadow: none; padding: 0; width: min(900px, 100%); } #dash .dsheet.img #d-sheet-x { background: rgba(255,255,255,.85); color: #2B1D14; }
+  #dash :is(#d-sheet-x, #d-over-x) { position: sticky; float: right; top: 0; z-index: 20; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,.35); background: rgba(0,0,0,.65); color: #fff; font-size: 18px; line-height: 1; cursor: pointer; margin: -10px -8px 0 0; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+  #dash .dsheet.img .dsheet-in { background: transparent; box-shadow: none; padding: 0; width: min(900px, 100%); } #dash .dsheet.img #d-sheet-x { margin: 10px 10px 0 0; }
+
+  /* dashboard B: now card, stats, videos */
+  #dash .dgrid.b { display: block; }
+  #dash .mut { color: var(--mut); }
+  #dash .bc { background: var(--gl); border: 1px solid var(--edge); border-radius: 24px; padding: 18px; box-shadow: var(--sh); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+  #dash .bc h3 { margin: 0 0 6px; font: 800 12px var(--sans); letter-spacing: .09em; text-transform: uppercase; color: var(--mut); }
+  #dash .bgrid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 16px; }
+  #dash .num { font: 800 44px/1 var(--sans); letter-spacing: -.03em; } #dash .num.sm { font-size: 28px; padding-top: 6px; line-height: 1.1; }
+  #dash .th { aspect-ratio: 9/16; border-radius: 16px; background: #1d140f center/cover; position: relative; }
+  #dash .th .tag { position: absolute; left: 8px; top: 8px; padding: 4px 9px; border-radius: 12px; font-size: 11px; font-weight: 700; background: #fff; color: #2B1D14; }
+  #dash .bnow { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 26px; padding: 22px; }
+  #dash .bnow.nxs { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 8px; min-height: 280px; }
+  #dash .bnow.nxs i { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 7%, transparent); color: color-mix(in srgb, var(--ink) 55%, transparent); margin-bottom: 6px; }
+  #dash .bnow.nxs h3 { margin: 0; font: 800 26px/1.15 var(--sans); letter-spacing: -.02em; color: var(--ink); text-transform: none; }
+  #dash .bnow.nxs small { max-width: 380px; font-size: 14px; color: var(--mut); }
+  #dash .bnow.nxs .go, #dash .bnow.nxs .go:hover, #dash .bnow.nxs .go:focus-visible, #dash .bnow.nxs .go * { color: #000 !important; -webkit-text-fill-color: #000 !important; }
+  #dash .bnow.nxs .go { margin-top: 14px; border: 0; border-radius: 16px; padding: 13px 32px; height: auto; background: #14E2A1; color: #000; font-weight: 800; font-size: 15px; box-shadow: none; }
+  #dash .th.ph { display: grid; place-items: center; background: linear-gradient(160deg, #3a2a1e, #1d140f); } #dash .th.ph em { font: 700 14px/1.25 var(--sans); font-style: normal; color: rgba(255,255,255,.82); text-align: center; padding: 0 12px; }
+  #dash .th.rej { background: #000; display: grid; place-items: center; }
+  /* no preview yet: image placeholder icon */
+  #dash .th.ph .phi { width: 46%; max-width: 72px; height: auto; fill: none; stroke: rgba(255,255,255,.55); stroke-width: 1.6; stroke-linejoin: round; }
+  #dash .th.ph .phi circle, #dash .th.ph .phi path { fill: rgba(255,255,255,.55); stroke: none; }
+  /* video being worked on: twinkling star, top right */
+  #dash .th .wk { position: absolute; top: 9px; right: 9px; width: 22px; height: 22px; overflow: visible; fill: #14E2A1; filter: drop-shadow(0 0 6px rgba(20,226,161,.7)); animation: wkTw 1.8s ease-in-out infinite; }
+  @keyframes wkTw { 0%, 100% { transform: scale(.72) rotate(0deg); opacity: .65; } 50% { transform: scale(1.12) rotate(45deg); opacity: 1; } }
+  /* in the Now working on card the star sits in the card's top-right corner, not on the thumbnail */
+  #dash .bnow { position: relative; } #dash .bnow .th .wk { display: none; }
+  #dash .bnow .bwk { position: absolute; top: 18px; right: 20px; width: 34px; height: 34px; overflow: visible; fill: #14E2A1; filter: drop-shadow(0 0 8px rgba(20,226,161,.7)); animation: wkTw 1.8s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) { #dash .th .wk, #dash .bnow .bwk { animation: none; } }
+  #dash .th.rej .vdel:not(#z) { width: 64px !important; height: 64px !important; min-width: 0 !important; padding: 0 !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; display: grid; place-items: center; color: rgba(255,255,255,.5) !important; cursor: pointer; overflow: visible !important; transition: color .15s, transform .15s; }
+  #dash .th.rej .vdel:not(#z)::before, #dash .th.rej .vdel:not(#z)::after { content: none !important; }
+  #dash .th.rej .vdel:not(#z) svg { width: 40px !important; height: 40px !important; stroke: currentColor !important; fill: none !important; }
+  #dash .th.rej .vdel:not(#z):hover, #dash .th.rej .vdel:not(#z):focus-visible { color: #fff !important; transform: scale(1.1); outline: none; }
+  #dash .react { background: #14E2A1 !important; color: #05261b !important; } #dash .react.big { display: block; width: calc(100% - 56px); margin: 0 0 14px; padding: 14px; border-radius: 16px; font-size: 16px; }
+  #dash .bnowc { display: flex; flex-direction: column; min-width: 0; }
+  #dash .bnowh { color: var(--a) !important; }
+  #dash .bnow .big { font: 800 32px/1.1 var(--sans); letter-spacing: -.02em; margin: 4px 0 10px; }
+  #dash .bnow .desc { font-size: 14px; max-width: 420px; color: var(--mut); }
+  #dash .bnowb { margin-top: auto; display: flex; flex-direction: column; gap: 12px; padding-top: 14px; }
+  #dash .bars { display: flex; gap: 8px; } #dash .bars i { flex: 1; height: 8px; border-radius: 4px; background: rgba(43,29,20,.12); } #dash .bars i.on { background: var(--a); }
+  #dash .lab { display: flex; justify-content: space-between; color: var(--mut); font-size: 12px; font-weight: 700; gap: 6px; }
+  #dash .nacts { display: flex; gap: 10px; }
+  #dash .btn { padding: 12px 20px; border-radius: 22px; background: var(--a); color: #fff; font-weight: 700; border: 0; font-size: 14px; } #dash .btn.l { background: transparent; border: 1px solid var(--edge); color: var(--ink); }
+  #dash .stats { display: flex; flex-direction: column; gap: 16px; } #dash .stats > .bc { flex: 1; }
+  #dash .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; flex: 1; }
+  #dash .vids { display: flex; gap: 16px; margin-top: 10px; overflow-x: auto; }
+  #dash .vc { width: 150px; flex: none; text-align: left; cursor: pointer; color: inherit; } #dash .react { margin-top: 8px; padding: 8px 16px; border-radius: 18px; border: 0; background: var(--a); color: #fff; font-weight: 700; font-size: 13px; } #dash .vc b { display: block; margin-top: 8px; font-size: 14px; } #dash .vc small { display: block; }
+  #dash .vids:has(> .nxt0) { display: block; } #dash .nxt0 { display: grid; place-items: center; min-height: 160px; text-align: center; color: var(--mut); font-weight: 700; }
+  #dash .nxt { border: 2px dashed rgba(43,29,20,.18); border-radius: 16px; aspect-ratio: 9/16; display: grid; place-items: center; text-align: center; color: var(--mut); font-weight: 700; }
+  /* requests bar: first thing in the Overview, only while something waits */
+  #dash .dreq { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; padding: 10px 14px; border-radius: 16px; border: 1px solid var(--a); background: color-mix(in srgb, var(--a) 14%, var(--gl2)); font-size: 14px; font-weight: 600; }
+  #dash .dreq[hidden] { display: none; } #dash .dreq .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--a); flex: none; }
+  #dash .dreq span { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #dash .dreq button.main:not(#z) { background: #14E2A1 !important; color: #05261b !important; opacity: 1 !important; }   /* stays bright in Espresso too */
+  #dash .dreq button { margin-left: auto; flex: none; padding: 9px 20px; border-radius: 999px; border: 0; background: #14E2A1; color: #05261b; font-weight: 700; font-size: 14px; }
+  #dash [hidden] { display: none !important; }
+  @media (max-width: 760px) {
+    #dash .bgrid { grid-template-columns: 1fr; gap: 12px; margin-bottom: 12px; }
+    #dash .bnow { grid-template-columns: 96px minmax(0, 1fr); gap: 14px; padding: 14px; } #dash .bnow .big { font-size: 24px; } #dash .bnow .desc, #dash .tg { display: none; }
+    #dash .nacts .btn { flex: 1; padding: 12px 16px; }
+    #dash .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } #dash .stats > .bc, #dash .two { display: contents; } #dash .stats .bc { display: block; padding: 14px; } #dash .num { font-size: 34px; } #dash .num.sm { font-size: 22px; }
+    #dash .lab span:not(:first-child) { display: none; } #dash .vc { width: 128px; }
+    html #dash #d-chatbtn { width: 46px; height: 46px; padding: 0; gap: 0; justify-content: center; } #dash #d-chatbtn span { display: none; } #dash .seg button { padding: 10px 0 !important; font-size: 12px; } #dash .seg { gap: 0; padding: 4px; }
+  }
   /* phone */
   @media (max-width: 760px) {
     dialog#dash { width: 100vw; max-width: 100vw; height: 100dvh; border-radius: 0; border: 0 !important; margin: 0 !important; }
     #dash .drail { display: none; }
+    dialog#dash { -webkit-backdrop-filter: none; backdrop-filter: none; background: radial-gradient(60% 50% at 85% 0%, color-mix(in srgb, var(--a) 22%, transparent), transparent 70%), rgb(235,225,214); }
+    html.night dialog#dash { background: radial-gradient(60% 50% at 85% 0%, color-mix(in srgb, var(--a) 24%, transparent), transparent 70%), rgb(28,21,17); }
     #dash .dmain { padding: calc(env(safe-area-inset-top, 0px) + 12px) 14px 170px; }
+    #dash .dpg { padding: calc(env(safe-area-inset-top, 0px) + 16px) 14px 170px; } #dash .dpg .vfix { margin: 12px -14px 0; padding: 10px 14px 6px; top: calc(-16px - env(safe-area-inset-top, 0px)); }
+    /* solid bar behind the iPhone status bar so scrolled content never shows under the notch */
+    #dash .dsh::before { content: ""; position: absolute; top: 0; left: 0; right: 0; z-index: 7; height: env(safe-area-inset-top, 0px); background: rgb(235,225,214); pointer-events: none; }
+    html.night #dash .dsh::before { background: rgb(28,21,17); }
+    #dash .dsheet { padding: calc(env(safe-area-inset-top, 0px) + 8px) 12px calc(env(safe-area-inset-bottom, 0px) + 8px); }
     #dash .dhead { grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
     #dash .dpill { grid-column: 1 / -1; grid-row: 2; height: 48px; }
     #dash .dav { width: 46px; height: 46px; font-size: 22px; border-radius: 16px; } #dash h2 { font-size: 22px; }
@@ -892,40 +1108,62 @@
     #dash .fgr { grid-template-columns: repeat(4, 1fr); gap: 6px; }
     #dash .dtabs { left: 0; padding: 0 12px; gap: 8px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
     #dash .seg { flex: 1; min-width: 0; } #dash .seg button { flex: 1; min-width: 0; padding: 10px 0; font-size: 12px; } #dash .seg button { padding-right: 8px; } #dash .seg b { position: absolute; top: 2px; right: -2px; margin: 0; min-width: 16px; padding: 0 4px; font-size: 10px; line-height: 16px; } #dash .dtabs { padding: 0 10px; gap: 8px; } #dash .seg { background: var(--gl2); } #dash #d-chatbtn { width: 46px; height: 46px; flex: none; }
+    #dash .seg { flex: 0 1 auto; } #dash .seg button { flex: 0 0 auto; padding: 10px 14px !important; }   /* tabs only as wide as their words */
+    html #dash #d-chatbtn { width: auto !important; padding: 0 16px 0 13px; gap: 7px; } #dash #d-chatbtn span { display: inline; }
     #dash .rq-row { grid-template-columns: 1fr; }
   }
+  /* finish-setup bar, rail, picker tables */
+  #dash .dfin { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; padding: 10px 14px; border-radius: 16px; border: 1px solid #14E2A1; font-size: 14px; } #dash .dfin[hidden] { display: none; } #dash .dfin button.main { margin-left: auto; }
+  #dash .drail { padding-left: 0; padding-right: 0; } #dash .drail button { margin: 0 auto; padding: 0; }
+  #dash button.main, #rndlg button.main { background: #14E2A1; color: #05261b; border: 0; padding: 10px 22px; border-radius: 999px; font-weight: 600; }
+  .rpk .rtab { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13px; text-align: left; }
+  .rpk .rtab th { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; opacity: .65; padding: 6px 8px; }
+  .rpk .rtab td { padding: 8px; border-top: 1px solid rgba(128,128,128,.25); vertical-align: top; }
+  .rpk .rtab tr.no { opacity: .4; } .rpk .rtab em { font-size: 11px; opacity: .7; font-style: normal; }
+  .rpk .rtab .nm { background: rgba(128,128,128,.14); border: 1px solid rgba(128,128,128,.45); padding: 7px 16px; border-radius: 999px; font: inherit; font-weight: 600; color: inherit; cursor: pointer; text-align: left; white-space: nowrap; transition: background .15s, border-color .15s; } .rpk .rtab .nm:hover:not(:disabled), .rpk .rtab .nm.sel { background: #14E2A1; border-color: #14E2A1; color: #05261b; } .rpk .rtab .nm:disabled { cursor: not-allowed; opacity: .6; }
+  .rpk .rframe { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0 0; } .rpk .rframe small { grid-column: 1 / -1; opacity: .7; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+  .rpk .rframe .nm:not(#z) { min-width: 0; height: auto; padding: 10px 8px; border-radius: 14px; font: 700 14px/1.2 var(--sans); white-space: nowrap; background: rgba(128,128,128,.14); border: 1px solid rgba(128,128,128,.45); color: inherit; cursor: pointer; } .rpk .rframe .nm.sel:not(#z) { background: #14E2A1; border-color: #14E2A1; color: #05261b; }
+  .rpk .looks { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 14px 0; }
+  .rpk .look { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; padding: 12px 14px; border-radius: 14px; height: auto; white-space: normal; }
+  .rpk .btns { display: flex; gap: 10px; justify-content: space-between; margin-top: 10px; }
+  #rndlg { width: min(900px, calc(100vw - 24px)); } #rndlg .rp { padding: 18px 20px; }
   /* chat back button */
   #r-back { flex: none; min-width: 40px; min-height: 40px; padding: 4px 8px; font-size: 20px; line-height: 1; }
   @media (prefers-reduced-motion: reduce) { #dash .dmain { scroll-behavior: auto; } }
+  @media (max-width: 359px) { html #dash #d-chatbtn { width: 46px !important; padding: 0; } #dash #d-chatbtn span { display: none; } #dash .seg button { padding: 10px 10px !important; } }
 </style>
 <dialog id="dash" aria-label="Agent dashboard"><div class="dsh">
   <nav class="drail" aria-label="Dashboard sections">
     <button type="button" data-go="top" aria-label="Overview" title="Overview"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg></button>
-    <button type="button" data-go="script" aria-label="Script" title="Script"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg></button>
-    <button type="button" data-go="frames" aria-label="Frames" title="Frames"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg></button>
-    <button type="button" data-go="reqs" aria-label="Requests" title="Requests"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6zM10 19a2 2 0 0 0 4 0"/></svg><i id="d-rail-n" hidden></i></button>
-    <button type="button" id="d-gear" aria-label="Agent settings" title="Agent settings" class="bot"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
+    <button type="button" data-go="voice" aria-label="Voice" title="Voice"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <button type="button" data-go="sched" aria-label="Scheduled" title="Scheduled"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
   </nav>
-  <div class="dmain" id="d-main">
+  <div class="dpager" id="d-pager">
+  <div class="dmain" id="d-main" tabindex="-1" autofocus>
     <header class="dhead">
       <div class="dwho"><i class="dav" id="d-av">?</i><div><h2 id="d-name">Agent</h2><small id="d-sub"></small></div></div>
       <form class="dpill" id="d-form" autocomplete="off"><input id="d-q" type="text" enterkeyhint="send" placeholder="Ask…" aria-label="Ask this agent">
         <button type="button" id="d-mic" aria-label="Dictate" title="Dictate"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
         <button type="submit" id="d-send" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
-      <div class="dbtns"><button type="button" id="d-chan" aria-label="Channel settings" title="Channel settings" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
+      <div class="dbtns"><button type="button" id="d-chan" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
       <button type="button" id="d-close" aria-label="Close">✕</button></div>
     </header>
+    <div class="dreq" id="d-reqbar" hidden><i class="dot"></i><b id="d-reqbar-n"></b><span id="d-reqbar-t"></span><button type="button" class="main" data-go="reqs">Open</button></div>
     <div class="dwarm" id="d-warm" hidden><div><b>Warming up :)</b><small id="d-warm-n"></small></div></div>
+    <div class="dfin" id="d-fin" hidden><span>Video setup not finished.</span><button type="button" class="main" id="d-finb">Finish</button></div>
     <div class="dpick" id="d-pick" role="tablist" aria-label="Choose a video"></div>
-    <div class="dgrid" id="d-grid"></div>
+    <div class="dgrid b" id="d-grid"></div>
   </div>
-  <div class="dtabs" id="d-tabs"><div class="seg" role="tablist">
-    <button type="button" role="tab" data-go="top" aria-selected="true">Overview</button><button type="button" role="tab" data-go="script">Script</button><button type="button" role="tab" data-go="frames">Frames</button><button type="button" role="tab" data-go="reqs">Requests<b id="d-tab-n" hidden></b></button></div>
-    <button type="button" id="d-chatbtn" aria-label="Open chat" title="Open chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></button></div>
+  <section class="dpg" id="d-pg-voice" aria-label="Voice"></section><section class="dpg" id="d-pg-sched" aria-label="Scheduled"></section>
+  </div>
+  <div class="dtabs" id="d-tabs"><div class="seg" role="tablist"><i class="ind" aria-hidden="true"></i>
+    <button type="button" role="tab" data-go="top" aria-selected="true">Overview</button><button type="button" role="tab" data-go="voice">Voice</button><button type="button" role="tab" data-go="sched">Scheduled</button></div>
+    <button type="button" id="d-chatbtn" aria-label="Open chat" title="Open chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Chat</span></button></div>
   <div class="dsheet" id="d-sheet" hidden><div class="dsheet-in"><button type="button" id="d-sheet-x" aria-label="Close">✕</button><div id="d-sheet-b"></div></div></div>
+  <div class="dsheet sub" id="d-over" hidden><div class="dsheet-in"><button type="button" id="d-over-x" aria-label="Close">✕</button><div id="d-over-b"></div></div></div>
 </div></dialog>
 <dialog id="report" aria-labelledby="r-name"><div class="rp">
-  <header><button type="button" id="r-back" aria-label="Back to dashboard" title="Back to dashboard">‹</button><div><h2 id="r-name">Agent</h2><small id="r-sub"></small></div><button type="button" id="r-gear" aria-label="Agent settings" title="Agent settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button type="button" id="r-close" aria-label="Close">✕</button></header>
+  <header><button type="button" id="r-back" aria-label="Back to dashboard" title="Back to dashboard">‹</button><i class="dav" id="r-av" aria-hidden="true">?</i><div><h2 id="r-name">Agent</h2><small id="r-sub"></small></div><button type="button" id="r-gear" aria-label="Agent settings" title="Agent settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button type="button" id="r-close" aria-label="Close">✕</button></header>
   <details id="r-more"><summary>Details</summary>
     <div class="strip" id="r-strip"></div>
     <div class="kpis" id="r-kpis"></div>
@@ -967,7 +1205,7 @@ const statusEl = $('#status'), logEl = $('#log'), voiceSel = $('#voice');
 let ac, analyser, level = 0, mode = 'idle', rec, chunks = [], micStream, micSrc;
 
 function setStatus(t, err) {
-  statusEl.classList.toggle('quiet', t === 'Standby');   // the speech bubble only shows when there is news
+  statusEl.classList.toggle('quiet', t === 'Standby' || t === 'Speaking');   // the speech bubble only shows when there is news (not while it talks)
   statusEl.textContent = t; statusEl.classList.toggle('err', !!err); clearTimeout(setStatus.t);
   if (t === 'Heard nothing') setStatus.t = setTimeout(() => { if (statusEl.textContent === t && mode === 'idle') setStatus('Standby'); }, 2500);
 }
@@ -1019,11 +1257,11 @@ function audio() {
 
 // ── appearance settings (this device only) ──
 const THEMES = { robot: ['#EF8746', '239,135,70', '#2F8F5B'] };
-let PREFS = { theme: 'robot', bg: 'beige', fs: '14px', mark: true, calm: false, wel: true, welName: '', welText: '{greeting}, {name}. {busy}', welVoice: false, welLang: 'en', appLang: 'en', agLay: 'pages', apHint: true };
+let PREFS = { theme: 'robot', bg: 'beige', fs: '14px', mark: true, calm: false, wel: true, welName: '', welText: '{greeting}, {name}. {busy}', welLang: 'en', appLang: 'en', agLay: 'pages', apHint: true };
 try { Object.assign(PREFS, JSON.parse(localStorage.getItem('neesmo-prefs') || '{}')); } catch {}
 PREFS.theme = 'robot';
 // The greeting (on/off, name, message, spoken) is kept on the server, so every device greets the same way.
-const WEL_KEYS = ['wel', 'welName', 'welText', 'welVoice', 'welLang', 'appLang'];
+const WEL_KEYS = ['wel', 'welName', 'welText', 'welLang', 'appLang'];
 let welSent = null;
 const welNow = () => JSON.stringify(Object.fromEntries(WEL_KEYS.map(k => [k, PREFS[k]])));
 function syncWelcome() {
@@ -1038,7 +1276,7 @@ function applyPrefs() {
   const [hex, rgb, c2] = THEMES.robot, root = document.documentElement;
   root.style.setProperty('--rgb', rgb); root.style.setProperty('--c2', c2); root.style.setProperty('--fs', PREFS.fs);
   root.classList.toggle('no-mark', !PREFS.mark); root.classList.toggle('calm', !!PREFS.calm); root.classList.toggle('night', PREFS.bg === 'night'); root.classList.add('robot');
-  for (const [k, id] of [['mark', '#t-mark'], ['calm', '#t-calm'], ['wel', '#t-wel'], ['welVoice', '#t-welv'], ['apHint', '#t-aph']]) $(id).setAttribute('aria-checked', String(!!PREFS[k]));
+  for (const [k, id] of [['mark', '#t-mark'], ['calm', '#t-calm'], ['wel', '#t-wel'], ['apHint', '#t-aph']]) $(id).setAttribute('aria-checked', String(!!PREFS[k]));
   for (const b of document.querySelectorAll('#fsize [data-fs]')) b.setAttribute('aria-checked', String(b.dataset.fs === PREFS.fs));
   for (const b of document.querySelectorAll('#aglay [data-lay]')) b.setAttribute('aria-checked', String(b.dataset.lay === (PREFS.agLay || 'pages')));
   for (const b of document.querySelectorAll('.sw-bg')) b.setAttribute('aria-checked', String(b.dataset.bg === (PREFS.bg || 'beige')));
@@ -1051,7 +1289,7 @@ function applyPrefs() {
 $('#aglay').onclick = e => { const b = e.target.closest('[data-lay]'); if (b) { PREFS.agLay = b.dataset.lay; agPage = 0; applyPrefs(); loadAgents(); } };
 $('#fsize').onclick = e => { const b = e.target.closest('[data-fs]'); if (b) { PREFS.fs = b.dataset.fs; applyPrefs(); } };
 for (const b of document.querySelectorAll('.sw-bg')) b.onclick = () => { PREFS.bg = b.dataset.bg; applyPrefs(); };
-for (const [k, id] of [['mark', '#t-mark'], ['calm', '#t-calm'], ['wel', '#t-wel'], ['welVoice', '#t-welv'], ['apHint', '#t-aph']]) $(id).onclick = () => { PREFS[k] = !PREFS[k]; applyPrefs(); };
+for (const [k, id] of [['mark', '#t-mark'], ['calm', '#t-calm'], ['wel', '#t-wel'], ['apHint', '#t-aph']]) $(id).onclick = () => { PREFS[k] = !PREFS[k]; applyPrefs(); };
 applyPrefs();
 // ── line icons: <i data-i="name"> gets an inline SVG ──
 const ICONS = { "eye":"<path d=\"M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "clock":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>", "inbox":"<path d=\"M3 13l3-8h12l3 8v6H3zM3 13h5l1 3h6l1-3h5\"/>", "coin":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M14.8 9.2c-.5-.8-1.5-1.2-2.8-1.2-1.7 0-2.8.8-2.8 2s1.2 1.6 2.8 2 2.8.8 2.8 2-1.1 2-2.8 2c-1.3 0-2.3-.4-2.8-1.2M12 6v2M12 16v2\"/>", "pen":"<path d=\"M4 20l1-4L16 5l3 3L8 19zM14 7l3 3\"/>", "film":"<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4\"/>", "check":"<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8 12.5l2.7 2.7L16 9.5\"/>", "chart":"<path d=\"M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3\"/>","home": "<path d=\"M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z\"/>", "palette": "<path d=\"M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-1.2-1-1.6-1-2.7 0-.9.7-1.7 1.7-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z\"/><circle cx=\"7.5\" cy=\"11\" r=\"1.2\"/><circle cx=\"10.5\" cy=\"7.2\" r=\"1.2\"/><circle cx=\"15\" cy=\"7.5\" r=\"1.2\"/>", "users": "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5\"/><path d=\"M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .7 3.2 2.5 3.6 5.2\"/>", "cpu": "<rect x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"2.5\"/><path d=\"M10 10h4v4h-4zM9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4\"/>", "wave": "<path d=\"M7 12V6.5a1.5 1.5 0 0 1 3 0V11M10 10.5V4.5a1.5 1.5 0 0 1 3 0v6M13 10V5.5a1.5 1.5 0 0 1 3 0V12M16 9.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-12.6 4.2L3.8 14.6a1.6 1.6 0 0 1 2.4-2L7 13.5\"/>", "user": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c1-4.2 4.2-6.5 8-6.5s7 2.3 8 6.5\"/>", "chat": "<path d=\"M4 5h16v11H9l-5 4z\"/>", "speaker": "<path d=\"M4 9.5h4l5-4v13l-5-4H4z\"/><path d=\"M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11\"/>", "play": "<path d=\"M7 4.5v15l12-7.5z\"/>", "mic": "<rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21\"/>", "info": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 11v5.5M12 7.6v.1\"/>", "shield": "<path d=\"M12 3l8 3v6c0 4.5-3.3 8-8 9-4.7-1-8-4.5-8-9V6z\"/><path d=\"M8.5 12l2.5 2.5 4.5-5\"/>", "type": "<path d=\"M5 7V5h14v2M12 5v14M9 19h6\"/>", "wind": "<path d=\"M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h7\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "puzzle": "<path d=\"M10 4a2 2 0 0 1 4 0v2h4v4h-2a2 2 0 0 0 0 4h2v4h-4v-2a2 2 0 0 0-4 0v2H6v-4h2a2 2 0 0 0 0-4H6V6h4z\"/>", "spark": "<path d=\"M12 3l1.9 5.6L19.5 10.5 13.9 12.4 12 18l-1.9-5.6L4.5 10.5l5.6-1.9z\"/><path d=\"M19 16v4M17 18h4\"/>", "chev": "<path d=\"M9 6l6 6-6 6\"/>", "back": "<path d=\"M15 6l-6 6 6 6\"/>", "logout": "<path d=\"M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10\"/>", "key": "<circle cx=\"8\" cy=\"15\" r=\"4\"/><path d=\"M11 12l8-8M16 7l2.5 2.5M14 9l2 2\"/>", "book": "<path d=\"M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5\"/>", "globe": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3c2.5 2.7 3.7 5.7 3.7 9s-1.2 6.3-3.7 9c-2.5-2.7-3.7-5.7-3.7-9S9.5 5.7 12 3z\"/>", "scroll": "<path d=\"M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6M9 12h6M9 16h4\"/>", "bell": "<path d=\"M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0\"/>", "refresh": "<path d=\"M20 11a8 8 0 0 0-14.5-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.5 4.5L20 16M20 20v-4h-4\"/>", "download": "<path d=\"M12 4v11M7 10l5 5 5-5M5 20h14\"/>", "tag": "<path d=\"M3 12V4h8l10 10-8 8z\"/><circle cx=\"7.5\" cy=\"8.5\" r=\"1.3\"/>", "phone": "<rect x=\"7\" y=\"2.5\" width=\"10\" height=\"19\" rx=\"2.5\"/><path d=\"M11 18.5h2\"/>"};
@@ -1061,12 +1299,12 @@ paintIcons();
 
 // ── voices ──
 (async () => {
-  const cfg = await (await fetch('/api/config')).json();
+  const cfg = await api('/api/config').then(r => r.json()).catch(() => ({}));
   for (let tryN = 0; tryN < 3; tryN++) try {   // the voice engine can lag behind the page: retry before giving up
     const { voices } = await (await api('/api/voices')).json();
     voiceSel.innerHTML = '';
     for (const v of voices) voiceSel.add(new Option(`${v.name}${v.type === 'profile' ? '' : ' (alias)'}`, v.id));
-    voiceSel.value = localStorage.getItem('neesmo-voice-v2') || cfg.voice;
+    voiceSel.value = localStorage.getItem('neesmo-voice-v3') || cfg.voice;
     if (!voiceSel.value) voiceSel.selectedIndex = 0;
     $('#vs').textContent = 'voice: linked';
     return;
@@ -1077,12 +1315,13 @@ paintIcons();
     setStatus('Voice offline — text only', true);
   }
 })();
-voiceSel.onchange = () => { try { localStorage.setItem('neesmo-voice-v2', voiceSel.value); } catch {} };
+voiceSel.onchange = () => { try { localStorage.setItem('neesmo-voice-v3', voiceSel.value); } catch {} };
 
 // ── conversation ──
 async function ask(text, { typed = false } = {}) {
-  text = text.trim(); const files = pending.splice(0); renderAtts();
-  if ((!text && !files.length) || mode === 'thinking') return;
+  text = text.trim(); if (mode === 'thinking' || (!text && !pending.length)) return;
+  const files = pending.splice(0); renderAtts();
+  let q = null;
   if (!typed) openChat();   // spoken: show the conversation the same way typing does
   say(text, 'you', { files }); mode = 'thinking'; setStatus('Processing'); typing(true);
   try {
@@ -1091,10 +1330,25 @@ async function ask(text, { typed = false } = {}) {
       const fd = new FormData(); fd.append('file', f.file, f.name);
       paths.push((await (await api('/api/upload', { method: 'POST', body: fd })).json()).path);
     }
-    const { reply } = await (await apiJ('/api/chat', 'POST', { text, typed, files: paths })).json();
+    // the reply streams in: spoken questions start speaking on the first finished sentence; typed chat stays quiet
+    q = typed ? null : voiceQueue();
+    const rd = (await apiJ('/api/chat', 'POST', { text, typed, files: paths })).body.getReader(), dec = new TextDecoder();
+    let reply = null, buf = '';
+    for (;;) {
+      const { value, done } = await rd.read(); if (done) break;
+      buf += dec.decode(value, { stream: true });
+      for (let i; (i = buf.indexOf('\n')) >= 0; buf = buf.slice(i + 1)) {
+        const line = buf.slice(0, i); if (!line) continue;
+        const o = JSON.parse(line);
+        if (o.error) throw new Error(o.error);
+        if (o.d) q?.feed(o.d);
+        if (o.reply !== undefined) reply = o.reply;
+      }
+    }
+    if (reply === null) throw new Error('The reply was cut off');
     typing(false); say(reply, 'vega'); botReply = Date.now() + Math.min(6000, 1500 + reply.length * 25);
-    if (!typed) await speak(reply);   // spoken questions get a spoken answer; typed chat stays quiet
-  } catch (e) { typing(false); setStatus(e.message, true); if (chatOpen()) say('⚠ ' + e.message, 'vega', { restore: true }); }
+    if (q) await q.end();
+  } catch (e) { q?.cancel(); typing(false); setStatus(e.message, true); if (chatOpen()) say('⚠ ' + e.message, 'vega', { restore: true }); }
   finally { typing(false); if (mode !== 'idle') { mode = 'idle'; if (!statusEl.classList.contains('err')) setStatus('Standby'); } }
 }
 // ── chat screen ──
@@ -1166,23 +1420,49 @@ function sentences(text) {
   }
   return out;
 }
-async function speak(text) {
-  const tts = t => apiJ('/api/speak', 'POST', { text: t, voice: voiceSel.value }).then(r => r.arrayBuffer());
-  const jobs = sentences(text).map(tts);   // all requested at once; played in order as each one is ready
-  jobs.forEach(j => j.catch(() => {}));
+// Voice queue: each sentence is sent for voicing as soon as it is complete, and played in order.
+function voiceQueue() {
+  const jobs = []; let buf = '', ended = false, wake = null;
+  const add = t => { const j = apiJ('/api/speak', 'POST', { text: t, voice: voiceSel.value }).then(r => r.arrayBuffer()); j.catch(() => {}); jobs.push(j); wake?.(); };
+  const flush = all => {
+    let cut = 0; for (const m of buf.matchAll(/[.!?…]+["')\]]*\s/g)) cut = m.index + m[0].length;
+    if (all) cut = buf.length;
+    if (!cut) return;
+    sentences(buf.slice(0, cut)).forEach(add); buf = buf.slice(cut);
+  };
+  const played = play(jobs, () => ended, () => new Promise(r => wake = r));
+  return { feed(t) { buf += t; flush(false); }, end(rest = '') { if (!ended) { buf += rest; flush(true); ended = true; wake?.(); } return played; },
+           cancel() { buf = ''; jobs.length = 0; ended = true; wake?.(); }, push: t => add(t) };   // push: a piece as is, not re-split
+}
+function speak(text) { return voiceQueue().end(text); }   // whole text at once: the same pieces as sentences(text)
+// Cut the silence edge-tts leaves around each clip, so sentences follow each other without dead air.
+function trim(b, ctx) {
+  const d = b.getChannelData(0), on = x => Math.abs(x) > 0.01;
+  let a = d.findIndex(on), z = d.length - 1; while (z > a && !on(d[z])) z--;
+  if (a < 0) return b;
+  a = Math.max(0, a - b.sampleRate * 0.03 | 0); z = Math.min(d.length, z + b.sampleRate * 0.08 | 0);
+  const out = ctx.createBuffer(1, z - a, b.sampleRate); out.copyToChannel(d.subarray(a, z), 0); return out;
+}
+let speechLock = Promise.resolve();   // one voice at a time: a new line waits for the one before (no two voices over each other)
+async function play(jobs, isEnded, next) {
+  const prev = speechLock; let release; speechLock = new Promise(r => release = r);
+  await prev;
+  const ctx = audio(); let at = 0, started = false;
   try {
-    for (const job of jobs) {
-      const ctx = audio(), src = ctx.createBufferSource();
-      src.buffer = await ctx.decodeAudioData(await job);
-      src.connect(analyser); analyser.connect(ctx.destination);
+    for (let i = 0; ; i++) {
+      while (i >= jobs.length && !isEnded()) await next();
+      if (i >= jobs.length) break;
+      const buf = trim(await ctx.decodeAudioData(await jobs[i]), ctx);
       if (ctx.state !== 'running') await Promise.race([ctx.resume(), new Promise(r => setTimeout(r, 800))]).catch(() => {});
       if (ctx.state !== 'running') break;   // iPhone blocks sound until the first tap: skip quietly instead of a stuck "Speaking"
-      mode = 'speaking'; setStatus('Speaking');
-      await new Promise(res => { src.onended = res; src.start(); setTimeout(res, src.buffer.duration * 1000 + 1500); });
-      analyser.disconnect();
+      if (!started) { started = true; analyser.connect(ctx.destination); mode = 'speaking'; setStatus('Speaking'); }
+      const src = ctx.createBufferSource(); src.buffer = buf; src.connect(analyser);
+      at = Math.max(at + 0.15, ctx.currentTime + 0.03);   // queued back to back, a short breath between sentences
+      src.start(at); at += buf.duration;
     }
+    if (started) await new Promise(r => setTimeout(r, Math.max(0, at - ctx.currentTime) * 1000 + 60));
   } catch (e) { setStatus('Voice: ' + e.message, true); }
-  finally { try { analyser.disconnect(); } catch {} if (mode === 'speaking') { mode = 'idle'; setStatus('Standby'); } }
+  finally { try { analyser.disconnect(); } catch {} if (mode === 'speaking') { mode = 'idle'; setStatus('Standby'); } release(); }
 }
 $('#f').onsubmit = e => { e.preventDefault(); ask($('#q').value, { typed: true }); $('#q').value = ''; };
 
@@ -1244,6 +1524,8 @@ const hue = c => OLD_HUES[(c || '').toLowerCase()] || safeColor(c) || '#EF8746';
 function inkFor(c) { const m = /^#?([0-9a-f]{6})$/i.exec(c || ''); if (!m) return '#FFF8EF'; const n = parseInt(m[1], 16), l = (.299 * (n >> 16) + .587 * (n >> 8 & 255) + .114 * (n & 255)) / 255; return l > .55 ? '#17110E' : '#FFF8EF'; }
 function learnAgents(list) { for (const a of list) { AGENT_SHORT[a.id] = a.short || a.name; AGENT_COLORS[a.id] = hue(a.color); a.dev ? AGENT_DEV.add(a.id) : AGENT_DEV.delete(a.id); } }
 const fmt = n => n == null ? '—' : Number(n).toLocaleString();
+const YT_I = '<svg viewBox="0 0 24 24" aria-label="YouTube"><rect x="1" y="5" width="22" height="14" rx="4" fill="#FF0033"/><path d="M10 9v6l5-3z" fill="#fff"/></svg>';
+const IG_I = '<svg viewBox="0 0 24 24" aria-label="Instagram"><defs><linearGradient id="igg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FEDA75"/><stop offset=".5" stop-color="#D62976"/><stop offset="1" stop-color="#4F5BD5"/></linearGradient></defs><rect x="2" y="2" width="20" height="20" rx="6" fill="url(#igg)"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="#fff" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2" fill="#fff"/></svg>';
 const kfmt = n => !n ? '0' : n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(n);
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // text decode: letters settle from random glyphs, left to right
@@ -1318,8 +1600,8 @@ async function loadAgents() {
     learnAgents(agents); lastAgents = agents;
     const busy = agents.filter(a => a.status === 'working').length;
     $('#busy').dataset.n = busy; $('#busy').classList.toggle('on', busy > 0); $('#busy span').textContent = busy ? `${busy} agent${busy > 1 ? 's' : ''} working` : 'All agents resting';
-    const card = (a, i) => `<button type="button" class="card agent s-${AGENT_DEV.has(a.id) ? 'dev' : esc(a.status)}${AGENT_DEV.has(a.id) ? ' dev' : ''}" style="--a:${AGENT_COLORS[a.id] || '#3dff8f'};--i:${i}" data-id="${esc(a.id)}" aria-label="${esc(a.name)} report">
-      <i class="mono-a" aria-hidden="true" style="color:${inkFor(AGENT_COLORS[a.id])}">${esc((AGENT_SHORT[a.id] || a.name).trim()[0] || '?')}</i><span class="st">${esc(AGENT_SHORT[a.id] || a.name)}</span><b>${AGENT_DEV.has(a.id) ? 'In dev' : { working: 'Working', idle: 'Resting', offline: 'Offline' }[a.status] || esc(a.status)}</b>
+    const card = (a, i) => `<button type="button" class="card agent s-${AGENT_DEV.has(a.id) ? 'dev' : a.status === 'working' ? 'working' : 'idle'}${AGENT_DEV.has(a.id) ? ' dev' : ''}" style="--a:${AGENT_COLORS[a.id] || '#3dff8f'};--i:${i}" data-id="${esc(a.id)}" aria-label="${esc(a.name)} report">
+      <i class="mono-a" aria-hidden="true" style="color:${inkFor(AGENT_COLORS[a.id])}">${esc((AGENT_SHORT[a.id] || a.name).trim()[0] || '?')}</i><span class="st">${esc(AGENT_SHORT[a.id] || a.name)}</span><b>${AGENT_DEV.has(a.id) ? 'In dev' : (a.paused ? 'Paused' : a.status === 'working' ? 'Working' : 'Online') || esc(a.status)}</b>
       <small>${esc(a.last_reply || a.role)}</small><i class="live" aria-hidden="true"></i></button>`;
     // at most 6 cards on the home screen; more agents go on swipe pages or into a folder (Settings → Look)
     const lay = PREFS.agLay === 'folder' ? 'folder' : 'pages', many = agents.length > AG_PER, pages = many && lay === 'pages' ? Math.ceil(agents.length / AG_PER) : 1;
@@ -1334,7 +1616,7 @@ async function loadAgents() {
     $('#agents-r').innerHTML = tiles.slice(half).join('');
     paintPager(pages); requestAnimationFrame(placePager);
     if (!$('#agfold').hidden && $('#agfold').open) $('#agf-grid').innerHTML = extra.map(card).join('');
-    if (!loadAgents.done) { loadAgents.done = true; document.querySelectorAll('.agent b').forEach((b, i) => setTimeout(() => decode(b), 200 + i * 80)); setTimeout(() => document.body.classList.remove('boot'), 2500); }
+    if (!loadAgents.done) { loadAgents.done = true; window.NeesmoLoader?.ready(); document.querySelectorAll('.agent b').forEach((b, i) => setTimeout(() => decode(b), 200 + i * 80)); setTimeout(() => document.body.classList.remove('boot'), 2500); }
     for (const a of agents) { const prev = loadAgents.seen?.[a.id]; if (prev && prev !== a.last_reply) document.querySelector(`.agent[data-id="${CSS.escape(a.id)}"]`)?.classList.add('flash'); }
     loadAgents.seen = Object.fromEntries(agents.map(a => [a.id, a.last_reply]));
   } catch (e) { $('#agents-l').innerHTML = '<div class="card"><span>Agents</span><small>offline</small></div>'; }
@@ -1350,8 +1632,9 @@ async function openReport(id) {
     const t = r.today || {}, g = r.git || {}, ctxPct = Math.min(100, Math.round((r.context_tokens || 0) / 1e6 * 100));
     $('#report').style.setProperty('--a', AGENT_COLORS[r.id] || '#3dff8f');
     setMini(r.id, AGENT_COLORS[r.id] || '#3dff8f', r.status === 'working');
+    $('#r-av').textContent = (AGENT_SHORT[r.id] || r.name || '?').trim()[0]; $('#r-av').style.color = inkFor(AGENT_COLORS[r.id]);
     $('#r-name').textContent = AGENT_DEV.has(r.id) ? `${AGENT_SHORT[r.id]} (in development)` : r.name;
-    $('#r-sub').innerHTML = `<span class="st ${esc(r.status)}">${esc(r.status)}</span> · ${esc(r.role)} · last active ${esc(r.last_active_ago || '—')}${r.model ? ' · ' + esc(r.model) : ''}`;
+    $('#r-sub').innerHTML = `<span class="st ${r.status === 'working' ? 'working' : 'idle'}">${r.status === 'working' ? 'working' : 'online'}</span> · ${esc(r.role)} · last active ${esc(r.last_active_ago || '—')}${r.model ? ' · ' + esc(r.model) : ''}`;
     const last = (g.commits || [])[0], now = (r.requests || [])[0];
     const first = $('#report').dataset.shown !== id; $('#report').dataset.shown = id;
     const nb = (n, suf = '') => `<b data-n="${n || 0}" data-s="${suf}">${fmt(n || 0)}${suf}</b>`;
@@ -1477,6 +1760,13 @@ function togglePop(btn, pop, open = pop.hidden) {
 }
 $('#mapbtn').onclick = async () => { const f = $('#map-f'); if (!f.srcdoc) { try { f.srcdoc = (await (await fetch('/static/robot/graph.html')).text()).replace('<head>', '<head><base href="/"><script>window.EMBED = 1<\/script>'); } catch {} } $('#pop-s').hidden = $('#pop-n').hidden = true; $('#mapdlg').showModal(); };
 $('#map-x').onclick = () => $('#mapdlg').close();
+// a menu opened from Settings returns to Settings when closed with its x
+let sTap = 0;
+$('#pop-s').addEventListener('pointerdown', () => { sTap = performance.now(); }, true);
+{ const sm = HTMLDialogElement.prototype.showModal;
+  HTMLDialogElement.prototype.showModal = function () { if (performance.now() - sTap < 4000 && !this.open) this._fromS = 1; sTap = 0; return sm.call(this); }; }
+document.addEventListener('close', e => { const d = e.target; if (!d._fromS) return; d._fromS = 0;
+  setTimeout(() => { if (document.querySelector('dialog[open]') || !$('#pop-s').hidden) return; togglePop($('#gear'), $('#pop-s'), true); showTab(settingsTab); }, 0); }, true);
 $('#gear').onclick = () => { togglePop($('#gear'), $('#pop-s')); if (!$('#pop-s').hidden) { loadLicense(); showTab(settingsTab); } };
 // ── agents editor ──
 let agCfg = { agents: [], colors: [] }, agEdit = -1, agColor = '';
@@ -1557,7 +1847,7 @@ async function loadExtensions() {
   const job = x.plugins.filter(p => p.job), jobOn = job.filter(p => p.on).length;
   $('#plist2').innerHTML = job.map(prow).join(''); $('#pjob').hidden = !job.length;
   $('#pjob summary').textContent = `Job plugins (${job.length}${jobOn ? `, ${jobOn} on in every chat` : ''})`;
-  $('#plist').innerHTML = x.plugins.filter(p => !p.job).map(p => row('plugins', p.id, p.name, p.on, p.suggested ? p.description + ' · installs when switched on' : (p.version ? 'v' + p.version : ''), p.license)).join('') || '<li><small>No user-wide plugins installed.</small></li>';
+  $('#plist').innerHTML = x.plugins.filter(p => !p.job).map(prow).join('') || '<li><small>No user-wide plugins installed.</small></li>';
   const pOn = x.plugins.filter(p => p.on).length, sOn = x.skills.filter(k => k.on).length;
   $('#pcount').textContent = `${pOn} of ${x.plugins.length} on`; $('#scount').textContent = `${sOn} of ${x.skills.length} on`;
   $('#slist').innerHTML = x.skills.map(k => row('skills', k.name, k.name, k.on, k.description, k.license)).join('')
@@ -1585,7 +1875,7 @@ async function loadNotices() {
 const LANGS = {
   en: { n: 'English', v: 'en-GB', f: '<rect width="30" height="20" fill="#012169"/><path d="M0 0l30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0l30 20M30 0L0 20" stroke="#C8102E" stroke-width="1.6"/><path d="M15 0v20M0 10h30" stroke="#fff" stroke-width="6"/><path d="M15 0v20M0 10h30" stroke="#C8102E" stroke-width="3.4"/>',
     g: ['Good morning', 'Good afternoon', 'Good evening', 'Hello', 'Hi', 'Hey', 'Welcome back'], auto: 'by time of day', you: 'your name',
-    b: { none: 'Add an agent in Settings to get started.', one: 'Your agent is standing by.', all: n => `All ${n} agents are standing by.`, w1: a => `${a} is working.`, w2: (a, c) => `${a} and ${c} are working.`, wn: n => `${n} agents are working.`, ap1: 'One approval is waiting for you.', apn: n => `${n} approvals are waiting for you.`, off: 'Systems online.' } },
+    b: { none: 'Add an agent in Settings to get started.', one: 'Your agent is ready.', all: n => `All ${n} agents are standing by.`, w1: a => `${a} is working.`, w2: (a, c) => `${a} and ${c} are working.`, wn: n => `${n} agents are working.`, ap1: 'One approval is waiting for you.', apn: n => `${n} approvals are waiting for you.`, off: 'Systems online.' } },
   it: { n: 'Italiano', v: 'it-IT', f: '<rect width="10" height="20" fill="#009246"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#CE2B37"/>',
     g: ['Buongiorno', 'Buon pomeriggio', 'Buonasera', 'Salve', 'Ciao', 'Ehi', 'Bentornato'], auto: 'in base all’ora', you: 'il tuo nome',
     b: { none: 'Aggiungi un agente nelle Impostazioni per iniziare.', one: 'Il tuo agente è in attesa.', all: n => `Tutti i ${n} agenti sono in attesa.`, w1: a => `${a} sta lavorando.`, w2: (a, c) => `${a} e ${c} stanno lavorando.`, wn: n => `${n} agenti stanno lavorando.`, ap1: 'Una richiesta di approvazione ti aspetta.', apn: n => `${n} richieste di approvazione ti aspettano.`, off: 'Sistemi attivi.' } },
@@ -1620,8 +1910,9 @@ function greetWord(g) {
   if (!g || g === 'auto') return h < 5 ? w[2] : h < 12 ? w[0] : h < 18 ? w[1] : w[2];
   return w[{ hello: 3, hi: 4, hey: 5, welcome: 6 }[g] ?? 3];
 }
-const WEL_DEF = '{greeting}, {name}. {busy}';
+const WEL_DEF = '{greeting} {name}. {busy}';
 function welText(busy, src = PREFS.welText || WEL_DEF) {
+  src = src.replace(/\{(greeting(?::\w+)?)\}\{name\}/g, '{$1} {name}').replace(/\{name\}\{/g, '{name}. {').replace(/\}\{/g, '} {');   // chips placed side by side still read as sentences
   return src.replace(/\{greeting(?::(\w+))?\}/g, (_, g) => greetWord(g)).replace(/\{name\}/g, (PREFS.welName || '').trim()).replace(/\{busy\}/g, busy)
     .replace(/,\s*(?=[.!?]|$)/g, '').replace(/\s+([.,!?])/g, '$1').replace(/\s{2,}/g, ' ').trim();
 }
@@ -1669,6 +1960,7 @@ function edRead() {
 function edSave() { PREFS.welText = edRead().trim() ? edRead() : WEL_DEF; applyPrefs(); }
 function menu(anchor, items, pick) {
   const m = $('#wmenu'), r = anchor.getBoundingClientRect();
+  const host = anchor.closest('dialog[open]') || document.body; if (m.parentNode !== host) host.append(m);   // stay above an open dialog
   m.innerHTML = items.map((it, i) => `<button type="button" role="menuitemradio" aria-checked="${!!it.on}" data-i="${i}">${it.html}</button>`).join('');
   m.hidden = false; m.style.visibility = 'hidden';
   const w = m.offsetWidth, h = m.offsetHeight;
@@ -1678,7 +1970,7 @@ function menu(anchor, items, pick) {
   m.onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; m.hidden = true; pick(items[+b.dataset.i]); };
   m.querySelector('[aria-checked=true], button')?.focus();
 }
-document.addEventListener('pointerdown', e => { const m = $('#wmenu'); if (!m.hidden && !m.contains(e.target) && !e.target.closest('#wel-lang, #app-lang, .tok-greeting')) m.hidden = true; }, true);
+document.addEventListener('pointerdown', e => { const m = $('#wmenu'); if (!m.hidden && !m.contains(e.target) && !e.target.closest('#wel-lang, #app-lang, #d-vo-lang, .tok-greeting')) m.hidden = true; }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#wmenu').hidden) { $('#wmenu').hidden = true; e.stopPropagation(); } }, true);
 function greetMenu(chip) {
   const cur = chip.dataset.g || 'auto';
@@ -1739,6 +2031,7 @@ function trTree(root) {
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
   while ((n = w.nextNode())) doText(n);
 }
+setInterval(() => { for (const n of I18N.nodes.keys()) if (!n.isConnected) I18N.nodes.delete(n); for (const n of I18N.attrs.keys()) if (!n.isConnected) I18N.attrs.delete(n); }, 30000);
 function trRestore() {
   for (const [n, r] of I18N.nodes) if (n.data === r.out) n.data = r.src;
   for (const [el, m] of I18N.attrs) for (const a in m) if (el.getAttribute(a) === m[a].out) el.setAttribute(a, m[a].src);
@@ -1767,44 +2060,32 @@ $('#app-lang').onclick = e => menu(e.currentTarget, Object.entries(LANGS).map(([
 window.i18nReady = true; setAppLang(PREFS.appLang);
 async function welPreview() { $('#wel-name').value = PREFS.welName || ''; if (document.activeElement !== ed) edRender(); }
 $('#wel-name').oninput = () => { PREFS.welName = $('#wel-name').value; applyPrefs(); edFill(); };
-$('#wel-try').onclick = () => { try { audio().resume(); } catch {} togglePop($('#gear'), $('#pop-s'), false); welcome('voice'); };   // unlock sound inside the tap (iPhone), then say it
-function localVoice(lang) {
-  const vs = speechSynthesis.getVoices(), base = lang.slice(0, 2), score = v => (v.lang.replace('_', '-') === lang ? 4 : 0) + (/premium|enhanced|natural|google|neural/i.test(v.name) ? 2 : 0) + (v.localService ? 1 : 0);
-  return vs.filter(v => v.lang.toLowerCase().startsWith(base)).sort((a, b) => score(b) - score(a))[0];
-}
-async function speakLocal(text, lang) {
-  if (!('speechSynthesis' in window)) return speak(text);
-  if (!speechSynthesis.getVoices().length) await new Promise(r => { speechSynthesis.onvoiceschanged = r; setTimeout(r, 1200); });
-  const v = localVoice(lang);
-  if (!v) return speak(text);   // no voice for this language on this device: fall back to Neesmo's own voice
-  const u = new SpeechSynthesisUtterance(text); u.voice = v; u.lang = v.lang; u.rate = 1;
-  await new Promise(res => {
-    const quit = setTimeout(() => { speechSynthesis.cancel(); res(); }, 2000);   // never started (sound blocked until a tap): give up
-    u.onstart = () => { clearTimeout(quit); mode = 'speaking'; setStatus('Speaking'); };
-    u.onend = u.onerror = () => { clearTimeout(quit); res(); };
-    speechSynthesis.cancel(); speechSynthesis.speak(u);
-  });
-  if (mode === 'speaking') { mode = 'idle'; setStatus('Standby'); }
-}
-// the greeting and the name are said in the name's language; the agents' status in the app's language
-function welParts(busy) {
-  const src = PREFS.welText || WEL_DEF, i = src.indexOf('{busy}'), wl = PREFS.welLang || 'en', al = PREFS.appLang || 'en';
-  if (i < 0 || wl === al) return [[welText(busy), wl]];
-  return [[welText(busy, src.slice(0, i)), wl], [welText(busy, src.slice(i)), al]].filter(p => p[0]);
-}
-const sayIn = (text, lang) => lang && lang !== 'en' ? speakLocal(text, (LANGS[lang] || LANGS.en).v) : speak(text);
+$('#wel-try').onclick = () => { try { audio().resume(); } catch {} togglePop($('#gear'), $('#pop-s'), false); welcome('try'); };   // unlock sound inside the tap (iPhone), then say it
+// The greeting: the robot waves and says it, in one multilingual voice (the name's language, then the app's)
+let welAt = 0;
 async function welcome(force) {
-  const parts = welParts(await welBusy());
-  if (PREFS.welVoice || force === 'voice') {   // spoken: just say it, no text on screen
-    const go = async () => { for (const [t, l] of parts) await sayIn(t, l).catch(() => {}); };
-    try { await audio().resume(); } catch {}
-    if (ac?.state === 'running') go(); else addEventListener('pointerdown', () => { audio().resume().then(go); }, { once: true });
-    return;
-  }
-  // the greeting is never written on screen; it is only spoken when Say it out loud is on
+  if (!force && Date.now() - welAt < 60e3) return;   // never twice in a row (opening + coming back, two triggers at once)
+  welAt = Date.now();
+  const busy = await welBusy(), src = PREFS.welText || WEL_DEF, i = src.indexOf('{busy}');
+  // each language gets its own clip: one clip mixing Italian and English makes the voice stumble mid-sentence
+  const split = i > 0 && (PREFS.welLang || 'en') !== (PREFS.appLang || 'en');
+  const pieces = (split ? [src.slice(0, i), src.slice(i)] : [src]).map(t => welText(busy, t)).filter(Boolean)
+    .map(t => /[.!?…]$/.test(t) ? t : t + '.').flatMap(t => split ? [t] : sentences(t));
+  // make the audio first, then wave and talk together, the pieces queued back to back
+  const made = Promise.all(pieces.map(s => apiJ('/api/speak', 'POST', { text: s, voice: voiceSel.value }).catch(() => {})));
+  const go = async () => { await made; botWave(); const q = voiceQueue(); pieces.forEach(q.push); await q.end(); };
+  try { await audio().resume(); } catch {}
+  if (ac?.state === 'running') return go();
+  botWave(); setStatus('Tap to hear Neesmo');   // the phone blocks sound until a tap: wave now, wave and speak on the tap
+  addEventListener('pointerdown', () => { audio().resume().then(() => { setStatus('Standby'); go(); }); }, { once: true });
 }
 (() => { let seen = false; try { seen = sessionStorage.getItem('neesmo-welcomed'); sessionStorage.setItem('neesmo-welcomed', '1'); } catch {}
-  welLoaded.then(() => { if (PREFS.wel && !seen) setTimeout(() => welcome(), 1300); }); })();
+  welLoaded.then(() => { PREFS.wel && !seen ? setTimeout(() => welcome(), 1300) : botWave(); }); })();   // no greeting: just the opening wave
+let hiddenAt = 0;   // back in the app after a while (the iPhone app is usually still open in the background): greet again
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = Date.now(); return; }
+  if (PREFS.wel && hiddenAt && Date.now() - hiddenAt > 10 * 60e3 && mode === 'idle') welcome();
+});
 // ── drag to reorder (home cards and Settings → Agents), snaps into place on drop ──
 var dragOn = false, dragEndAt = 0;  // var: loadAgents() reads dragOn before this line runs
 const dragEnded = () => performance.now() - dragEndAt < 350;
@@ -1841,7 +2122,6 @@ function sortable(boxes, itemSel, onDrop) {
       arm();
     }
     e.preventDefault();
-    const r0 = el.getBoundingClientRect();
     el.style.transform = 'none';
     const home = el.getBoundingClientRect();
     el.style.transform = `translate(${e.clientX - start.x + base.left - home.left}px,${e.clientY - start.y + base.top - home.top}px)`;
@@ -1854,7 +2134,6 @@ function sortable(boxes, itemSel, onDrop) {
         over.parentNode.insertBefore(el, after ? over.nextSibling : over); }
       else if (!box.contains(el)) box.append(el);
     });
-    void r0;
   }, { passive: false });
   const end = () => {
     if (!el) return;
@@ -1925,14 +2204,51 @@ async function loadDevices() {
 }
 $('#devlist').addEventListener('click', async e => { const b = e.target.closest('[data-dev]'); if (b) { await api('/api/devices/' + b.dataset.dev, { method: 'DELETE' }).catch(() => {}); loadDevices(); } });
 $('#logout').onclick = async () => { await api('/api/logout', { method: 'POST' }).catch(() => {}); location.replace('/login'); };
+$('#ap-dtoggle').onclick = e => { const o = e.currentTarget.getAttribute('aria-expanded') !== 'true'; e.currentTarget.setAttribute('aria-expanded', o); $('#ap-details').hidden = !o; };
 $('#bell').onclick = () => togglePop($('#bell'), $('#pop-n'));
 document.addEventListener('click', e => { if (!e.target.closest('.pop, .ic, dialog, #wmenu')) { $('#pop-s').hidden = $('#pop-n').hidden = true; } });
 addEventListener('keydown', e => { if (e.key === 'Escape') { $('#pop-s').hidden = $('#pop-n').hidden = true; } });
 
 // ── notification history ──
 let notes = [], seenId = +(localStorage.getItem('neesmo-seen') || 0);
-const chipText = { pending: 'needs approval', approved: 'approved', denied: 'denied', expired: 'expired', ignored: 'ignored', 'changes asked': 'changes asked' };
+const chipText = { pending: 'needs approval', approved: 'approved', denied: 'denied', expired: 'expired', ignored: 'ignored', cancelled: 'cancelled', 'changes asked': 'changes asked' };
 const asks = n => n.kind === 'approval' || n.kind === 'review';
+// plain one-sentence asks, shown in the app language: {a} = agent, {t} = what it is about (no outside translator)
+const ASKP = {
+  en: { q: '{a} has a question: open it for details', det: 'Details', tn: 'needs approval', tv: 'video approval', video: '{a} wants to publish a video{t}', sudo: '{a} wants to run a command as administrator (sudo)', delete: '{a} wants to delete files outside its own folder{t}', push: '{a} wants to push code to the internet (git push)', spend: '{a} wants to use a paid service (it may cost money)', message: '{a} wants to send a message or data to the outside{t}', config: '{a} wants to change system settings or secret files{t}', secret: '{a} wants to touch keys or secrets{t}', outside: '{a} wants to change files outside its own folder{t}', run: '{a} wants to run a command outside its own folder', other: '{a} wants to use {t}' },
+  it: { q: '{a} ha una domanda: aprila per i dettagli', det: 'Dettagli', tn: 'richiede approvazione', tv: 'approvazione video', video: '{a} vuole pubblicare un video{t}', sudo: '{a} vuole eseguire un comando come amministratore (sudo)', delete: '{a} vuole eliminare file fuori dalla propria cartella{t}', push: '{a} vuole inviare codice online (git push)', spend: '{a} vuole usare un servizio a pagamento (potrebbe costare)', message: '{a} vuole inviare un messaggio o dati all’esterno{t}', config: '{a} vuole modificare impostazioni di sistema o file segreti{t}', secret: '{a} vuole toccare chiavi o segreti{t}', outside: '{a} vuole modificare file fuori dalla propria cartella{t}', run: '{a} vuole eseguire un comando fuori dalla propria cartella', other: '{a} vuole usare {t}' },
+  fr: { q: '{a} a une question : ouvrez pour les détails', det: 'Détails', tn: 'demande une approbation', tv: 'approbation vidéo', video: '{a} veut publier une vidéo{t}', sudo: '{a} veut exécuter une commande en administrateur (sudo)', delete: '{a} veut supprimer des fichiers hors de son dossier{t}', push: '{a} veut envoyer du code en ligne (git push)', spend: '{a} veut utiliser un service payant (cela peut coûter de l’argent)', message: '{a} veut envoyer un message ou des données à l’extérieur{t}', config: '{a} veut modifier des réglages système ou des fichiers secrets{t}', secret: '{a} veut toucher à des clés ou des secrets{t}', outside: '{a} veut modifier des fichiers hors de son dossier{t}', run: '{a} veut exécuter une commande hors de son dossier', other: '{a} veut utiliser {t}' },
+  de: { q: '{a} hat eine Frage: öffnen für Details', det: 'Details', tn: 'braucht Freigabe', tv: 'Video-Freigabe', video: '{a} möchte ein Video veröffentlichen{t}', sudo: '{a} möchte einen Befehl als Administrator ausführen (sudo)', delete: '{a} möchte Dateien außerhalb des eigenen Ordners löschen{t}', push: '{a} möchte Code ins Internet senden (git push)', spend: '{a} möchte einen kostenpflichtigen Dienst nutzen (kann Geld kosten)', message: '{a} möchte eine Nachricht oder Daten nach außen senden{t}', config: '{a} möchte Systemeinstellungen oder geheime Dateien ändern{t}', secret: '{a} möchte Schlüssel oder Geheimnisse anfassen{t}', outside: '{a} möchte Dateien außerhalb des eigenen Ordners ändern{t}', run: '{a} möchte einen Befehl außerhalb des eigenen Ordners ausführen', other: '{a} möchte {t} nutzen' },
+  es: { q: '{a} tiene una pregunta: ábrela para ver los detalles', det: 'Detalles', tn: 'pide aprobación', tv: 'aprobación de vídeo', video: '{a} quiere publicar un vídeo{t}', sudo: '{a} quiere ejecutar un comando como administrador (sudo)', delete: '{a} quiere borrar archivos fuera de su carpeta{t}', push: '{a} quiere subir código a internet (git push)', spend: '{a} quiere usar un servicio de pago (puede costar dinero)', message: '{a} quiere enviar un mensaje o datos al exterior{t}', config: '{a} quiere cambiar ajustes del sistema o archivos secretos{t}', secret: '{a} quiere tocar claves o secretos{t}', outside: '{a} quiere cambiar archivos fuera de su carpeta{t}', run: '{a} quiere ejecutar un comando fuera de su carpeta', other: '{a} quiere usar {t}' },
+  pt: { q: '{a} tem uma pergunta: abra para ver os detalhes', det: 'Detalhes', tn: 'pede aprovação', tv: 'aprovação de vídeo', video: '{a} quer publicar um vídeo{t}', sudo: '{a} quer executar um comando como administrador (sudo)', delete: '{a} quer apagar arquivos fora da sua pasta{t}', push: '{a} quer enviar código para a internet (git push)', spend: '{a} quer usar um serviço pago (pode custar dinheiro)', message: '{a} quer enviar uma mensagem ou dados para fora{t}', config: '{a} quer mudar configurações do sistema ou arquivos secretos{t}', secret: '{a} quer mexer em chaves ou segredos{t}', outside: '{a} quer alterar arquivos fora da sua pasta{t}', run: '{a} quer executar um comando fora da sua pasta', other: '{a} quer usar {t}' },
+  nl: { q: '{a} heeft een vraag: open voor details', det: 'Details', tn: 'vraagt goedkeuring', tv: 'videogoedkeuring', video: '{a} wil een video publiceren{t}', sudo: '{a} wil een opdracht als beheerder uitvoeren (sudo)', delete: '{a} wil bestanden buiten de eigen map verwijderen{t}', push: '{a} wil code naar internet sturen (git push)', spend: '{a} wil een betaalde dienst gebruiken (kan geld kosten)', message: '{a} wil een bericht of gegevens naar buiten sturen{t}', config: '{a} wil systeeminstellingen of geheime bestanden wijzigen{t}', secret: '{a} wil sleutels of geheimen aanraken{t}', outside: '{a} wil bestanden buiten de eigen map wijzigen{t}', run: '{a} wil een opdracht buiten de eigen map uitvoeren', other: '{a} wil {t} gebruiken' },
+  pl: { q: '{a} ma pytanie: otwórz, aby zobaczyć szczegóły', det: 'Szczegóły', tn: 'prosi o zgodę', tv: 'zatwierdzenie wideo', video: '{a} chce opublikować wideo{t}', sudo: '{a} chce uruchomić polecenie jako administrator (sudo)', delete: '{a} chce usunąć pliki poza własnym folderem{t}', push: '{a} chce wysłać kod do internetu (git push)', spend: '{a} chce użyć płatnej usługi (może kosztować)', message: '{a} chce wysłać wiadomość lub dane na zewnątrz{t}', config: '{a} chce zmienić ustawienia systemu lub tajne pliki{t}', secret: '{a} chce dotknąć kluczy lub sekretów{t}', outside: '{a} chce zmienić pliki poza własnym folderem{t}', run: '{a} chce uruchomić polecenie poza własnym folderem', other: '{a} chce użyć {t}' },
+  sv: { q: '{a} har en fråga: öppna för detaljer', det: 'Detaljer', tn: 'behöver godkännande', tv: 'videogodkännande', video: '{a} vill publicera en video{t}', sudo: '{a} vill köra ett kommando som administratör (sudo)', delete: '{a} vill ta bort filer utanför sin egen mapp{t}', push: '{a} vill skicka kod till internet (git push)', spend: '{a} vill använda en betaltjänst (kan kosta pengar)', message: '{a} vill skicka ett meddelande eller data utåt{t}', config: '{a} vill ändra systeminställningar eller hemliga filer{t}', secret: '{a} vill röra nycklar eller hemligheter{t}', outside: '{a} vill ändra filer utanför sin egen mapp{t}', run: '{a} vill köra ett kommando utanför sin egen mapp', other: '{a} vill använda {t}' },
+};
+// safety net: the owner never reads code. Strips code, commands, paths, JSON, flags and long URLs from shown text (raw stays under Details)
+const CMDW = 'sudo|python3?|node|npm|npx|git|curl|wget|rm|ls|cd|cat|echo|ffmpeg|ffprobe|pip3?|bash|sh|until|for|while|grep|sed|awk|mkdir|mv|cp|chmod|export|source|docker|runpodctl|yt-dlp|tail|head|kill|ps';
+function plain(t) {
+  let x = String(t ?? '');
+  x = x.replace(/```[\s\S]*?```/g, ' ').replace(/`[^`\n]*`/g, ' ');
+  x = x.split('\n').filter(l => !(/^\s*[$#>]\s/.test(l) || new RegExp('^\\s*(' + CMDW + ')\\s+\\S', 'i').test(l) && /[-/|&;<>=]/.test(l) || /&&|\|\||\s\|\s/.test(l))).join('\n');
+  x = x.replace(/\{[^{}]*\}|\[[^\[\]]*[:"{][^\[\]]*\]/g, ' ');
+  x = x.replace(/https?:\/\/([^\s/)]+)[^\s)]*/g, '$1');
+  x = x.replace(/(^|[\s("'])(?:~|\.{1,2})?((?:\/[\w.@%+=:,~-]+){2,}\/?)/g, (m, p, path) => p + path.replace(/\/+$/, '').split('/').pop());
+  x = x.replace(/(^|\s)--?[a-z][\w-]*(=\S+)?/gi, (m, p, f) => (m.trim().startsWith('--') ? p : m));
+  x = x.replace(/[\s]+/g, ' ').replace(/\s+([.,:;!?])/g, '$1').replace(/^[\s:;,.-]+/, '').trim();
+  return (x.match(/[A-Za-zÀ-ÿ]{2,}/g) || []).length >= 2 ? x : '';
+}
+const apQ = n => apP().q.replace('{a}', n.agent_name || 'Neesmo');
+const apP = () => ASKP[I18N.lang] || ASKP.en;
+const apAsk = n => {
+  if (n.kind !== 'approval') return plain(n.ask || n.body || n.title) || apQ(n);
+  const tpl = apP()[n.ask_key], en = I18N.lang === 'en' && n.ask;
+  if (en) return plain(n.ask) || apQ(n);
+  if (!tpl) return plain(n.ask || `${n.agent_name} wants to ${n.action}`) || apQ(n);
+  const t0 = plain(n.ask_t), t = t0 ? (n.ask_key === 'other' ? t0 : ': ' + t0) : '';
+  return tpl.replace('{a}', n.agent_name).replace('{t}', t);
+};
+const apTitle = n => n.kind === 'approval' && n.ask_key ? `${n.agent_name} · ${n.video ? apP().tv : apP().tn}` : (plain(n.title) || apQ(n));
 // approvals keep coming and auto permissions is off: offer to switch it on (Settings → General turns this tip off)
 function apHintCard(pending) {
   let snooze = 0; try { snooze = +(localStorage.getItem('neesmo-aphint') || 0); } catch {}
@@ -1949,7 +2265,7 @@ async function loadNotes() {
   const badge = $('#badge'); badge.hidden = !(pending || unread); badge.textContent = pending || unread;
   try { (pending || unread) ? navigator.setAppBadge?.(pending || unread) : navigator.clearAppBadge?.(); } catch {}  // home-screen icon badge
   $('#nlist').innerHTML = apHintCard(pending) + notes.map(n => `<li><button type="button" data-n="${n.id}" class="${n.id > seenId ? 'unread' : ''}" style="--a:${AGENT_COLORS[n.agent] || 'var(--dim)'}">
-    ${asks(n) ? `<em class="chip ${esc(n.status)}">${chipText[n.status] || esc(n.status)}</em>` : ''}<b>${esc(n.title)}</b><span>${esc(n.at)} · ${esc(n.body)}</span></button>${n.status === 'pending' ? `<button type="button" class="x ign" data-ign="${n.id}" aria-label="Ignore">Ignore</button>` : `<button type="button" class="x" data-del="${n.id}" aria-label="Delete">✕</button>`}</li>`).join('') || '<li><small>Nothing yet</small></li>';
+    ${asks(n) ? `<em class="chip ${esc(n.status)}">${chipText[n.status] || esc(n.status)}</em>` : ''}<b>${esc(apTitle(n))}</b><span>${esc(n.at)} · ${esc(n.kind === 'approval' ? apAsk(n) : (plain(n.body) || apQ(n)))}</span></button>${n.status === 'pending' ? `<button type="button" class="x ign" data-ign="${n.id}" aria-label="Ignore">Ignore</button>` : `<button type="button" class="x" data-del="${n.id}" aria-label="Delete">✕</button>`}</li>`).join('') || '<li><small>Nothing yet</small></li>';
   if (!$('#pop-n').hidden && notes.length) { seenId = Math.max(seenId, notes[0].id); try { localStorage.setItem('neesmo-seen', seenId); } catch {} }
 }
 $('#nlist').addEventListener('click', async e => {
@@ -1978,12 +2294,14 @@ async function openNote(id) {
   const n = notes.find(x => x.id === id); if (!n) return;
   apOpen = id; const dlg = $('#ap');
   dlg.style.setProperty('--a', AGENT_COLORS[n.agent] || 'var(--c)');
-  $('#ap-title').textContent = n.title;
+  $('#ap-title').textContent = apTitle(n);
   const rv = n.kind === 'review';
   $('#ap-sub').textContent = n.kind === 'approval' ? `${n.agent_name} · ${n.tool} · asked ${n.at}` : rv ? `${n.agent_name} · ${n.at}` : n.at;
-  $('#ap-what').textContent = n.kind === 'approval' ? `${n.agent_name} wants to ${n.action}:` : rv ? n.body : '';
+  $('#ap-what').textContent = n.kind === 'approval' ? apAsk(n) : rv ? apAsk(n) : '';
   $('#ap-details').textContent = asks(n) ? n.details : n.body;
-  $('#ap-details').hidden = !$('#ap-details').textContent;
+  const dtg = $('#ap-dtoggle'), raw = asks(n) && !!n.details;   // raw technical text hides behind a small Details toggle
+  dtg.hidden = !raw; dtg.textContent = apP().det; dtg.setAttribute('aria-expanded', 'false');
+  $('#ap-details').hidden = raw || !$('#ap-details').textContent;
   $('#ap-no').textContent = rv ? 'Ask for changes' : 'Deny'; $('#ap-yes').textContent = 'Approve';
   $('#ap-note').hidden = true; $('#ap-note').value = '';
   const media = $('#ap-media'), was = media.dataset.for; media.dataset.for = id;
@@ -1996,6 +2314,7 @@ async function openNote(id) {
   $('#ap-state').textContent = !asks(n) ? '' : pending ? 'Waiting for your answer.'
     : n.note ? `You asked for changes${n.decided_at ? ' at ' + n.decided_at : ''}: ${n.note}`
     : n.status === 'ignored' ? (n.kind === 'review' ? 'You ignored this. You can still answer it.' : 'You ignored this: answer it in the Claude app if it still needs you.')
+    : n.status === 'cancelled' ? 'Cancelled: you asked Neesmo to rewrite the script, so this version is gone.'
     : n.status === 'expired' ? 'No longer waiting here (over 2 days, or the chat moved on): answer it in the Claude app if it still needs you.' : `You ${n.status} this${n.decided_at ? ' at ' + n.decided_at : ''}.`;
   if (!dlg.open) dlg.showModal();
 }
@@ -2034,17 +2353,17 @@ const openParam = +new URLSearchParams(location.search).get('n');
 if (openParam) { openNote(openParam); history.replaceState(null, '', '/'); }
 for (const ev of ['gesturestart', 'gesturechange']) document.addEventListener(ev, e => e.preventDefault(), { passive: false });  // no pinch zoom
 navigator.serviceWorker?.addEventListener('message', e => { if (e.data?.open) openNote(+e.data.open); });
-let inboxAfter = 0, inboxPrimed = false;
+let inboxAfter = 0, inboxPrimed = false, inboxBusy = false;
 async function pollInbox() {
+  if (inboxBusy) return; inboxBusy = true;
   try {
     const { items } = await (await api('/api/inbox?after=' + inboxAfter)).json();
-    for (const i of inboxPrimed ? items : items.slice(-3).filter(i => !chatLog.some(h => h.text === `[${i.at}] ${i.text}`))) {   // on opening: the last few replies, quietly, not twice
+    const primed = inboxPrimed; for (const i of items) inboxAfter = Math.max(inboxAfter, i.id); inboxPrimed = true;
+    for (const i of primed ? items : items.slice(-3).filter(i => !chatLog.some(h => h.text === `[${i.at}] ${i.text}`))) {   // on opening: the last few replies, quietly, not twice
       say(`[${i.at}] ${i.text}`, 'vega');
-      if (inboxPrimed && mode === 'idle' && !document.hidden) await speak(i.text);
+      if (primed && mode === 'idle' && !document.hidden) await speak(i.text);
     }
-    for (const i of items) inboxAfter = Math.max(inboxAfter, i.id);
-    inboxPrimed = true;
-  } catch {}
+  } catch {} finally { inboxBusy = false; }
 }
 pollInbox(); setInterval(pollInbox, 10000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { pollInbox(); loadAgents(); } });
@@ -2090,7 +2409,7 @@ const botCv = $('#bot canvas'), botCx = botCv.getContext('2d'), botImgs = {};
 const off = () => Object.assign(document.createElement('canvas'), { width: 560, height: 625 });
 const bufA = off(), bufB = off(), bufP = off();
 for (const n of ['still', 'reading', 'approve', 'listening', 'working', 'wave']) (botImgs[n] = new Image()).src = `/static/robot/${n}.webp`;
-botImgs.wave.decode().then(() => { if (!botAct) { botAct = 'wave'; botActT = Date.now() + BOT.wave * 1000; } }).catch(() => {});   // opening: wave once, then back to idle
+function botWave() { botImgs.wave.decode().then(() => { botAct = 'wave'; botActT = Date.now() + BOT.wave * 1000; }).catch(() => {}); }   // opening and greeting: wave once, then back to idle
 let botPending = 0, botAsked = 0, botReply = 0, botAct = '', botActT = 0, botBlink = Date.now() + 3000;
 let botCur = '', botFrom = 0;   // current mood and when the crossfade into it began
 const bufT = [off(), off()];
@@ -2279,11 +2598,10 @@ var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || PREFS.cal
   $('#report').addEventListener('close', close);
 })();
 // ── agent dashboard: the view a card opens (bento tiles for one video); the chat opens from its bar ──
-let dashFor = null, dashAgent = null, dashVids = [], dashChan = null, dashKey = '';
-const D_STAGE = { scripting: [25, 'Scripting'], 'test render': [55, 'Test render'], final: [85, 'Final'], posted: [100, 'Posted'] };
+let dashDet = null, dashFor = null, dashAgent = null, dashVids = [], dashChan = null, dashKey = '';
 const dUrl = (id, p) => `/api/agents/${encodeURIComponent(id)}/file?p=${encodeURIComponent(p)}`;
-const dAgo = ts => { const m = Math.round((Date.now() / 1000 - ts) / 60); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
 const dSel = id => { try { return localStorage.getItem('neesmo-dash-' + id) || ''; } catch { return ''; } };
+const dFocus = vs => { const ok = vs.filter(v => v.status !== 'rejected'), sel = dSel(dashFor); return ok.find(v => v.id === sel) || [...ok].filter(v => !dLive(v)).sort((a, b) => b.updated - a.updated)[0] || [...ok].sort((a, b) => b.updated - a.updated)[0] || null; };
 const dReqs = () => notes.filter(n => asks(n) && n.agent === dashFor && n.status === 'pending');
 function dOpenChat(text) {
   const id = dashFor; if (!id) return;
@@ -2291,98 +2609,361 @@ function dOpenChat(text) {
   if (text) { rq.value = text; grow(); if (!rq.disabled) $('#r-form').requestSubmit(); }
 }
 async function openDash(id) {
-  dashFor = id; dashKey = ''; $('#d-chan').hidden = !document.querySelector(`.agent.chan[data-id="${id}"]`); dashVids = []; dashChan = null;
+  dashFor = id; dashKey = ''; dashDet = null; dashAgent = null; $('#d-chan').hidden = false; dashVids = []; dashChan = null;
   const dlg = $('#dash'); dlg.style.setProperty('--a', AGENT_COLORS[id] || '#EF8746');
   const ink = inkFor(AGENT_COLORS[id]); $('#d-av').style.color = ink;
   $('#d-av').textContent = (AGENT_SHORT[id] || id).trim()[0] || '?';
   $('#d-name').textContent = AGENT_SHORT[id] || id; $('#d-q').placeholder = `Ask ${AGENT_SHORT[id] || id}…`;
-  $('#d-grid').innerHTML = '<div class="t"><small>Loading…</small></div>'; $('#d-pick').innerHTML = '';
-  if (!dlg.open) { dlg.showModal(); $('#d-main').scrollTop = 0; }
+  $('#d-grid').innerHTML = '<div class="dskel" aria-busy="true" aria-label="Loading"><i class="sk big"></i><i class="sk half"></i><i class="sk half"></i><i class="sk half"></i><i class="sk half"></i><i class="sk vids"></i></div>'; $('#d-pick').innerHTML = '';
+  dVo = null; $('#d-pg-voice').innerHTML = $('#d-pg-sched').innerHTML = '';
+  if (!dlg.open) { dlg.showModal(); $('#d-main').scrollTop = 0; $('#d-pager').scrollLeft = 0; dPgIdx = 0; dSelTab('top'); requestAnimationFrame(() => dInd(0, false)); }
   dashLoad(id);
 }
+window.dashRefresh = () => dashFor && dashLoad(dashFor);
 async function dashLoad(id) {
-  const [r, v] = await Promise.all([api('/api/agents/' + encodeURIComponent(id)).then(x => x.json()).catch(() => null),
-    api(`/api/agents/${encodeURIComponent(id)}/videos`).then(x => x.json()).catch(() => ({ videos: [] }))]);
+  const [r, v, ch] = await Promise.all([api('/api/agents/' + encodeURIComponent(id)).then(x => x.json()).catch(() => null),
+    api(`/api/agents/${encodeURIComponent(id)}/videos`).then(x => x.json()).catch(() => ({ videos: [] })),
+    window.studioSt?.()?.channels?.includes(id) ? api('/api/studio/channels/' + encodeURIComponent(id)).then(x => x.json()).catch(() => null) : undefined]);
   if (dashFor !== id) return;
-  dashAgent = r; dashVids = v.videos || [];
-  if (window.studioSt?.()?.channels?.includes(id)) dashChan = await api('/api/studio/channels/' + encodeURIComponent(id)).then(x => x.json()).catch(() => null);
+  dashAgent = r; dashVids = v.videos || []; if (ch !== undefined) dashChan = ch;
+  const fv = dFocus(dashVids);
+  dashDet = fv ? await api(`/api/agents/${encodeURIComponent(id)}/videos/${encodeURIComponent(fv.id)}/detail`).then(x => x.json()).catch(() => null) : null;
+  if (dashFor !== id) return;
+  if (dashDet && !dashDet.id) dashDet.id = fv.id;
   if (r) {
     $('#d-name').textContent = AGENT_DEV.has(id) ? `${AGENT_SHORT[id]} (in development)` : r.name;
-    $('#d-sub').innerHTML = `<span class="st ${esc(r.status)}">${esc(r.status)}</span> · ${esc(r.role)} · last active ${esc(r.last_active_ago || '—')}`;
+    const dst = dashChan?.settings?.paused ? 'paused' : (dashChan?.busy || r.status === 'working' || dashVids.some(x => x.status === 'making')) ? 'working' : 'online';   // never show offline
+    $('#d-sub').innerHTML = `<span class="st ${dst}">${dst}</span> · ${esc(r.role)} · last active ${esc(r.last_active_ago || '—')}`;
   }
   dashRender();
 }
 function dashRender() {
   const id = dashFor; if (!id || !$('#dash').open) return;
-  const reqs = dReqs(), vids = dashVids, sel = vids.find(x => x.id === dSel(id)) || vids[0];
-  const key = JSON.stringify([id, sel && [sel.id, sel.updated, sel.stage], vids.map(x => x.id), reqs.map(n => n.id), dashAgent?.today?.requests, dashChan?.stats]);
-  const nTxt = reqs.length ? String(reqs.length) : '';
-  for (const e of [$('#d-tab-n'), $('#d-rail-n')]) { e.hidden = !nTxt; e.textContent = nTxt; }
+  const reqs = dReqs(), vids = dashVids;
+  const key = JSON.stringify([id, dashDet?.id, vids.map(x => [x.id, x.updated, x.stage, x.status, x.publish_at]), reqs.map(n => n.id), dashAgent?.today?.requests, dashChan?.stats, dashChan?.first_video, dashChan?.first_video_next]);
+  const nAll = reqs.length;
+  document.querySelectorAll('#dash [data-go=reqs]').forEach(b => { b.hidden = !nAll; });
+  const rb = $('#d-reqbar'); rb.hidden = !nAll; rb.classList.remove('red');
+  if (nAll) { $('#d-reqbar-n').textContent = nAll; $('#d-reqbar-t').textContent = nAll > 1 ? `${nAll} things need you` : dAsk(reqs[0]); }
+  if (!nAll && $('#d-tabs [aria-selected=true]')?.dataset.go === 'reqs') dSelTab(D_PAGES[dPgIdx]);
+  requestAnimationFrame(() => dInd(dPgIdx));
   const wl = dashChan?.warmup_left || 0;
   $('#dash .dsh').classList.toggle('warm', !!wl); $('#d-warm').hidden = !wl;
   $('#d-warm-n').textContent = `${wl} day${wl === 1 ? '' : 's'} left`;
+  $('#d-fin').hidden = !(dashChan?.render_pending && !wl);
   if (key === dashKey) return; dashKey = key;
-  $('#d-pick').innerHTML = vids.length ? '<span>Overviewing</span>' + vids.map(x => `<button type="button" role="tab" data-v="${esc(x.id)}" aria-selected="${x === sel}" title="${esc(x.title)}">${esc(x.title || x.id)}</button>`).join('') : '';
+  $('#d-pick').innerHTML = '';
   const t = dashAgent?.today || {}, g = dashAgent?.git || {};
   const ctx = Math.min(100, Math.round((dashAgent?.context_tokens || 0) / 1e6 * 100));
-  let h = '';
-  if (sel) {
-    const [pct, label] = D_STAGE[sel.stage] || [10, sel.stage], C = 2 * Math.PI * 44;
-    const pic = sel.poster || sel.frames[0];
-    h += sel.video || pic ? `<section class="t t-play" id="d-t-top" data-vid="${esc(sel.video)}">${pic ? `<img class="pic" alt="" src="${esc(dUrl(id, pic))}">` : ''}
-        <span class="stg">${esc(label)}</span>${sel.video ? '<button type="button" class="pbtn" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>' : ''}
-        <div class="meta"><div class="txt"><b>${esc(sel.title)}</b><small>${esc(sel.slug)}${sel.size_mb ? ' · ' + sel.size_mb + ' MB' : ''} · ${dAgo(sel.updated)}</small></div></div></section>`
-      : `<section class="t t-play empty" id="d-t-top"><div><h3>No render yet</h3><small>It shows here once the agent makes one.</small></div></section>`;
-    h += `<section class="t t-stat"><h3>Status</h3><div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct / 100)}" stroke-linecap="round"/></svg><b>${pct}%</b></div><small><b style="font-size:15px">${esc(label)}</b><br>updated ${dAgo(sel.updated)}</small></section>`;
+  const st = dashChan?.stats, live = vids.filter(dLive).length;
+  const foc = dFocus(vids), fp = foc?.pipeline;
+  const fimg = foc && dashDet && dashDet.id === foc.id ? (fp?.waiting && fp.media?.find(m => !m.video)?.url) || (dashDet.frames?.[0] && dUrl(id, dashDet.frames[0])) || '' : '';
+  const th = (v, img) => { if (v.status === 'rejected') return `<div class="th rej"><span class="tag">${esc(v.id)}</span><button type="button" class="vdel" data-del="${esc(v.id)}" aria-label="Delete video" title="Delete"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg></button></div>`; img = img || v.thumb || ''; const wk = v.status === 'making' ? '<svg class="wk" viewBox="-50 -50 100 100" aria-label="Being worked on" role="img"><path d="M0-48Q4-10 30 0Q4 10 0 48Q-4 10-30 0Q-4-10 0-48Z"/></svg>' : ''; return `<div class="th${img ? '' : ' ph'}"${img ? ` style="background-image:url('${esc(img)}')"` : ''}><span class="tag">${esc(v.id)}</span>${wk}${img ? '' : '<svg class="phi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2.2"/><circle cx="8.6" cy="8.6" r="2.3"/><path d="M5.2 20.6 14.4 10.4Q15.5 9.3 16.6 10.4L20.6 15V18.6A2 2 0 0 1 18.6 20.6Z"/></svg>'}</div>`; };
+  let h = '<div class="bgrid">';
+  if (dashChan?.first_video) {
+    h += `<section class="bc bnow nxs" id="d-t-top"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.1 5.4L20 9.5l-4.4 3.7 1.4 5.8L12 15.8 7 19l1.4-5.8L4 9.5l5.9-1.1z"/></svg></i><h3>${dashChan.first_video_next ? 'Create next video' : 'Create first video'}</h3><small>Tell Neesmo your story idea and add references.</small><button type="button" class="go" id="d-firstvid">Create video</button></section>`;
+  } else if (foc) {
+    const [fl] = dLabel(foc), cur = fp ? fp.labels[fp.order.indexOf(fp.current)] || fl : fl;
+    const desc = fp?.waiting ? fp.ask : (foc.verdict?.decision === 'reject' ? 'Your last version was not approved. Tell Neesmo what to change and it makes a new one.' : fp ? 'Neesmo is working on this step.' : '');
+    const bars = fp ? `<div class="bars">${fp.order.map(k => `<i class="${fp.done.includes(k) || fp.current === k ? 'on' : ''}"></i>`).join('')}</div><div class="lab">${fp.labels.map(l => `<span>${esc(l)}</span>`).join('')}</div>` : '';
+    h += `<div class="bc bnow" id="d-t-top">${foc.status === 'making' ? '<svg class="wk bwk" viewBox="-50 -50 100 100" aria-label="Being worked on" role="img"><path d="M0-48Q4-10 30 0Q4 10 0 48Q-4 10-30 0Q-4-10 0-48Z"/></svg>' : ''}${th(foc, fimg)}<div class="nowc"><h3 class="nowh">Now working on</h3><div class="big">Video ${esc(foc.id)}<br>${esc(cur)}</div>${desc ? `<div class="desc">${esc(desc)}</div>` : ''}
+      <div class="nowb">${bars}<div class="nacts"><button type="button" class="btn" data-open="${esc(foc.id)}">${fp?.waiting ? 'Review ' + esc(String(cur).toLowerCase()) : 'Open video'}</button><button type="button" class="btn l tg" id="d-askn">Ask Neesmo</button></div></div></div></div>`;
   } else h += dashChan?.kickoff && !dashChan.warmup_left
-    ? `<section class="t t-play empty pick" id="d-t-top"><button type="button" id="d-pickstyle"><i aria-hidden="true">+</i><h3>Pick your style</h3><small>Choose how this channel's videos look.</small></button></section>`
-    : `<section class="t t-play empty" id="d-t-top"><div><h3>No videos yet</h3><small>Scripts and renders in this agent's folder show up here.</small></div></section>`;
-  const st = dashChan?.stats;
-  h += st ? `<section class="t t-num"><h3>Channel</h3><div class="nums"><div><b>${kfmt(st.views)}</b><small>views</small></div><div><b>${kfmt(st.likes)}</b><small>likes</small></div><div><b>${kfmt(st.subs)}</b><small>subs</small></div><div><b>${fmt(st.videos)}</b><small>videos</small></div></div></section>`
-    : `<section class="t t-num"><h3>Today</h3><div class="nums"><div><b>${fmt(t.requests || 0)}</b><small>requests</small></div><div><b>${ctx}%</b><small>context</small></div><div><b>${fmt(t.tool_calls || 0)}</b><small>tool calls</small></div><div><b>${fmt(g.uncommitted || 0)}</b><small>unsaved</small></div></div></section>`;
-  if (sel) {
-    h += `<section class="t t-script" id="d-t-script" tabindex="0" role="button" aria-label="Open the script"><h3>${esc(sel.title.slice(0, 70))}</h3>${sel.script_excerpt ? `<div class="ex">${esc(sel.script_excerpt)}</div><span class="more">Tap to read all</span>` : '<div class="empty">No script yet.</div>'}</section>`;
-    h += `<section class="t t-frames" id="d-t-frames"><h3>Frames</h3>${sel.frames.length ? `<div class="fgr">${sel.frames.map((f, i) => `<button type="button" data-f="${i}" aria-label="Open frame ${i + 1}"><img loading="lazy" alt="" src="${esc(dUrl(id, f))}"></button>`).join('')}</div>` : '<div class="empty">No frames yet.</div>'}</section>`;
-  }
-  h += `<section class="t t-reqs${reqs.length ? '' : ' none'}" id="d-t-reqs"><h3>Requests${reqs.length ? ' · ' + reqs.length : ''}</h3>${reqs.length ? `<div class="rq-row">${reqs.map(n => `<article class="rq" data-n="${n.id}">
-      ${(n.media || []).length ? `<div class="ims">${n.media.map((m, i) => { const s = `/api/approvals/${n.id}/media/${i}`; return m.video ? `<video src="${s}" controls playsinline preload="metadata"></video>` : `<img loading="lazy" alt="${esc(m.name)}" src="${s}" data-big="${s}">`; }).join('')}</div>` : ''}
-      <b>${esc(n.kind === 'approval' ? `${n.agent_name} wants to ${n.action}` : n.title)}</b><p>${esc(n.kind === 'review' ? n.body + (n.details ? ' · ' + n.details : '') : n.details || '')}</p>
-      <textarea hidden rows="2" placeholder="What should change?"></textarea><span class="err"></span>
-      <div class="bt"><button type="button" class="no">${n.kind === 'review' ? 'Ask for changes' : 'Deny'}</button><button type="button" class="ok">Approve</button></div></article>`).join('')}</div>`
-      : '<div class="empty">Nothing waiting. When the agent is unsure, its questions show up here with pictures.</div>'}</section>`;
+    ? `<section class="bc bnow nxs" id="d-t-top"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.1 5.4L20 9.5l-4.4 3.7 1.4 5.8L12 15.8 7 19l1.4-5.8L4 9.5l5.9-1.1z"/></svg></i><h3>Pick your style</h3><small>Choose how your videos look.</small><button type="button" class="go" id="d-pickstyle">Pick style</button></section>`
+    : `<section class="bc bnow nxs" id="d-t-top"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4-2.5z"/></svg></i><h3>${vids.length ? 'Nothing in progress' : 'No videos yet'}</h3><small>${vids.length ? 'The next video starts here once your set-up is done. Or bring back a rejected one from the list below.' : "Scripts and renders in this agent's folder show up here."}</small>${dashChan ? '<button type="button" class="go" id="d-firstvid">+ New video</button>' : ''}</section>`;
+  const nxt = vids.map(v => v.publish_at && new Date(v.publish_at) > new Date() ? v.publish_at : '').filter(Boolean).sort()[0];
+  const sc = (t, b, sm) => `<div class="bc"><h3>${t}</h3><div class="num">${b}</div>${sm ? `<small class="mut">${sm}</small>` : ''}</div>`;
+  const ac = dashChan?.accounts || {}, pp = st?.platforms || {};   // both YouTube and socials connected: one line each under the total
+  const split = k => ac.youtube && ac.instagram ? `<span class="plat">${YT_I}${kfmt(pp.youtube?.[k] || 0)}</span><span class="plat">${IG_I}${kfmt(pp.instagram?.[k] || 0)}</span>` : '';
+  h += `<div class="stats">${sc('Videos made', fmt(vids.length), `${live} published`)}<div class="bc"><h3>Next upload</h3><div class="num sm">${nxt ? esc(dWhen(nxt)) : 'Not set'}</div></div>
+    <div class="two">${sc('Views', kfmt(st?.views || 0), split('views'))}${sc('Subs', kfmt(st?.subs || 0), split('subs'))}</div></div></div>`;
+  h += `<section class="bc vcard"><h3>Videos</h3><div class="vids">${vids.filter(v => v.status !== 'making').map(v => { const [l] = dLabel(v); return `<div class="vc" role="button" tabindex="0" data-open="${esc(v.id)}">${th(v, v === foc ? fimg : '')}<b>${esc(dTitle(v.title) || 'Video ' + v.id)}</b><small class="mut">${esc(l)}${v.publish_at ? ' · ' + esc(dWhen(v.publish_at)) : ''}</small></div>`; }).join('')}${vids.some(v => v.status !== 'making') ? '' : '<div class="nxt0">Next video<br>appears here</div>'}</div></section>`;
   const play = $('#d-grid .t-play.on video'), keep = play && !play.paused;
   if (!keep) $('#d-grid').innerHTML = h;
   else dashKey = '';
 }
-const dSheet = (html, img) => { $('#d-sheet').classList.toggle('img', !!img); $('#d-sheet-b').innerHTML = html; $('#d-sheet').hidden = false; $('#d-sheet .dsheet-in').scrollTop = 0; };
-async function dScript() {
-  const v = dashVids.find(x => x.id === (dSel(dashFor) || dashVids[0]?.id)) || dashVids[0]; if (!v?.script_path) return;
-  dSheet(`<h3>${esc(v.title)}</h3><pre>Loading…</pre>`);
-  try {
-    let txt = await (await api(dUrl(dashFor, v.script_path))).text();
-    if (v.script_path.endsWith('.json')) { try { txt = JSON.stringify(JSON.parse(txt), null, 2); } catch {} }
-    dSheet(`<h3>${esc(v.title)}</h3><pre>${esc(txt)}</pre>`);
-  } catch (e) { dSheet(`<h3>${esc(v.title)}</h3><pre>${esc(e.message)}</pre>`); }
+const dSub = (html, cls) => { const el = $('#d-over'); el.className = 'dsheet sub' + (cls ? ' ' + cls : ''); $('#d-over-b').innerHTML = html; el.hidden = false; $('#d-over .dsheet-in').scrollTop = 0; };
+const dSubX = () => { $('#d-over').hidden = true; $('#d-over-b').innerHTML = ''; };
+const dSkel = () => `<div aria-busy="true" aria-label="Loading"><i class="sk ttl"></i><i class="sk ttl w60"></i><div class="sk-row"><i class="sk skp"></i><i class="sk skp"></i><i class="sk skp"></i></div><i class="sk w30"></i><div class="sk-row"><i class="sk skc"></i><i class="sk skc"></i><i class="sk skc"></i><i class="sk skc"></i></div><i class="sk prev"></i><i class="sk box"></i><i class="sk w80"></i><i class="sk w60"></i></div>`;
+function dViewer(big) {   // every picture of that group, one at a time: swipe (or arrows) left / right
+  const grp = big.closest('.gal, .refs, .ims, .pl, .dsheet-in'), list = [...grp.querySelectorAll('[data-big]')].map(x => x.dataset.big);
+  let i = Math.max(0, list.indexOf(big.dataset.big));
+  dSub(`<div class="iv-track">${list.map(u => `<figure><img alt="" src="${esc(u)}"></figure>`).join('')}</div>${list.length > 1 ? `<button type="button" class="iv-a l" aria-label="Previous">‹</button><button type="button" class="iv-a r" aria-label="Next">›</button><div class="iv-n"></div>` : ''}`, 'iv');
+  const tr = $('#d-over .iv-track'), n = $('#d-over .iv-n'), l = $('#d-over .iv-a.l'), r = $('#d-over .iv-a.r');
+  const show = () => { if (n) n.textContent = `${i + 1} / ${list.length}`; if (l) { l.disabled = i === 0; r.disabled = i === list.length - 1; } };
+  tr.scrollLeft = i * tr.clientWidth; show();
+  tr.onscroll = () => { const k = Math.round(tr.scrollLeft / tr.clientWidth); if (k !== i) { i = k; show(); } };
+  const go = d => tr.scrollTo({ left: Math.min(list.length - 1, Math.max(0, i + d)) * tr.clientWidth, behavior: 'smooth' });
+  if (l) { l.onclick = () => go(-1); r.onclick = () => go(1); }
 }
+document.addEventListener('keydown', e => { if ($('#d-over')?.hidden !== false) return;
+  if ($('#d-over').classList.contains('iv') && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); $(`#d-over .iv-a.${e.key === 'ArrowLeft' ? 'l' : 'r'}`)?.click(); }
+  if (e.key === 'Escape') { e.preventDefault(); dSubX(); } }, true);
+const dSheet = (html, img) => { $('#d-sheet').classList.toggle('img', !!img); $('#d-sheet-b').innerHTML = html; $('#d-sheet').hidden = false; $('#d-sheet .dsheet-in').scrollTop = 0; };
+const dAsk = n => {   // one plain question for the owner; the long prompt stays inside
+  const cut = x => { const t = String(x || '').replace(/[`*_#>\[\]{}]/g, '').trim().split(/(?<=[.?!])\s|\n/)[0]; return t.length > 90 ? t.slice(0, 89).trimEnd() + '…' : t; };
+  return n.kind === 'approval' ? cut(apAsk(n)) : (plain(n.ask || cut(n.title)) || apQ(n));
+};
+const dTitle = t => String(t || '').replace(/\s*#\w+/g, '').trim();
+const dWhen = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); };
+const dDate = ts => new Date(ts * 1000).toLocaleDateString([], { day: 'numeric', month: 'short' });
+const D_LABEL = { posted: ['Live', 'ok'], scheduled: ['Scheduled', ''], to_post: ['Ready to post', ''], approved: ['Approved', 'ok'], ready_for_review: ['Waiting for you', ''], stills_review: ['Check the stills', ''], stage_review: ['Waiting for you', ''], making: ['Being made', ''], rejected: ['Rejected', 'bad'], needs_owner: ['Waiting for set-up', ''] };
+const dLabel = v => D_LABEL[v.status] || (v.stage === 'posted' ? ['Live', 'ok'] : v.stage === 'scripting' ? ['Script', ''] : [v.stage, '']);
+const dLive = v => v.status === 'posted' || (!v.status && v.stage === 'posted');
+let dBack = null, dBackAfterEdit = null;
+const dBackBtn = () => dBack ? '<button type="button" class="dback" data-back>‹ Back</button>' : '';
+const dVid = id => dashVids.find(x => x.id === id);
+let dVo = null, dVoAud = null, dVoAll = false, dVoLang = localStorage.dVoLang || PREFS.appLang || 'en';
+const dPg = (k, html) => { $('#d-pg-' + k).innerHTML = `<div>${html}</div>`; };
+const PLAY_I = '<svg viewBox="0 0 24 24"><path d="M8.5 5.2v13.6L19.5 12z"/></svg>', PAUSE_I = '<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+async function dVoices() {   // the Voice page: hear samples and pick this agent's voice
+  if (!dVo) dPg('voice', '<h3>Voice</h3><p class="sec">Loading…</p>');
+  try { dVo = await (await api(`/api/studio/channels/${encodeURIComponent(dashFor)}/voices`)).json(); } catch { return dPg('voice', '<h3>Voice</h3><p class="sec">Voices are only for video agents.</p>'); }
+  dVoPaint();
+}
+function dVoPaint() {
+  if (!dVo) return;
+  const c = dVo.current, on = (m, id) => c.mode === m && (!id || c.id === id);
+  const row = (m, v, src) => `<div class="vrow vv"><button type="button" class="vplay" data-vplay="${esc(src)}" aria-label="Play sample">${PLAY_I}</button><b>${esc(v.name)}${v.desc ? `<small> · ${esc(v.desc)}</small>` : ''}</b>${on(m, v.id) ? '<span class="chip2 ok">In use</span>' : `<button type="button" class="chip2" data-vuse="${m}" data-vid="${esc(v.id)}" data-vname="${esc(v.name)}">Use</button>`}</div>`;
+  const best = v => (on('elevenlabs', v.id) ? 0 : 10) + (['cloned', 'professional', 'generated'].includes(v.kind) ? 0 : 4) + (/narrat|story/.test(v.use_case) ? 0 : /social|informative|educat/.test(v.use_case) ? 1 : /conversation/.test(v.use_case) ? 2 : 3);
+  const el = dVo.elevenlabs, vs = dVo.voicestudio, ln = LANGS[dVoLang]?.n || dVoLang;
+  const ev = el.voices.filter(v => (v.lang || 'en') === dVoLang).sort((a, b) => best(a) - best(b));
+  dPg('voice', `<div class="vhd"><h3>Voice</h3><button type="button" class="flagbtn" id="d-vo-lang" aria-haspopup="menu" aria-label="Voice language: ${esc(ln)}" title="${esc(ln)}">${flagSvg(dVoLang)}</button></div>
+    <div class="vfix"><div class="vrow vv"><b>Clone your voice<small> · Voice Studio, 30 to 60 s of you talking</small></b>${on('clone') ? '<span class="chip2 ok">In use</span>' : ''}<label class="chip2">${on('clone') ? 'New recording' : 'Upload'}<input type="file" accept="audio/*" data-vclone hidden></label></div></div>
+    <p class="sec" style="margin-top:12px">Now: <b>${c.mode === 'clone' ? 'Your voice' : c.mode === 'none' ? 'No voice' : esc(c.name || 'Default voice')}</b>${c.mode === 'elevenlabs' ? ' (ElevenLabs)' : c.mode === 'none' ? '' : ' (Voice Studio)'}. The next video uses the one you pick.</p>
+    ${el.connected ? `<h4>ElevenLabs · ${esc(ln)}</h4>${el.error ? `<p class="sec">${esc(el.error)}</p>` : ''}${ev.length ? `<div class="vrows${dVoAll ? ' unroll' : ''}">${(dVoAll ? ev : ev.slice(0, 5)).map(v => row('elevenlabs', v, v.preview)).join('')}</div>${ev.length > 5 ? `<button type="button" class="vmore" data-vmore>${dVoAll ? 'Show fewer' : `Show all ${ev.length}`}</button>` : ''}` : `<p class="sec">No ElevenLabs voices in ${esc(ln)} yet.</p>`}` : ''}
+    <h4>Voice Studio</h4>${vs.up ? `<div class="vrows">${vs.voices.map(v => row('voicestudio', v, `/api/studio/voicestudio/sample/${encodeURIComponent(v.id)}`)).join('') || '<p class="sec">No saved voices yet.</p>'}</div>` : '<p class="sec">Voice Studio is not running.</p>'}
+    <p class="sec" id="d-vo-err"></p>`);
+}
+$('#d-pg-voice').addEventListener('click', async e => {
+  if (e.target.closest('#d-vo-lang')) return menu(e.target.closest('#d-vo-lang'), Object.entries(LANGS).map(([k, v]) => ({ k, on: k === dVoLang, html: `${flagSvg(k)}<span>${esc(v.n)}</span>` })), it => { dVoLang = localStorage.dVoLang = it.k; dVoAll = false; dVoPaint(); });
+  if (e.target.closest('[data-vmore]')) { dVoAll = !dVoAll; return dVoPaint(); }
+  const pl = e.target.closest('[data-vplay]');
+  if (pl) {
+    const same = dVoAud && dVoAud.src.endsWith(pl.dataset.vplay) && !dVoAud.paused;
+    document.querySelectorAll('#d-pg-voice [data-vplay]').forEach(b => b.innerHTML = PLAY_I); dVoAud?.pause();
+    if (same) return;
+    dVoAud = new Audio(pl.dataset.vplay); pl.innerHTML = PAUSE_I; dVoAud.onended = dVoAud.onerror = () => pl.innerHTML = PLAY_I;
+    dVoAud.play().catch(() => { pl.innerHTML = PLAY_I; }); return;
+  }
+  const u = e.target.closest('[data-vuse]'); if (!u) return;
+  u.disabled = true; u.textContent = 'Saving…';
+  const fd = new FormData(); fd.append('mode', u.dataset.vuse); fd.append('voice_id', u.dataset.vid); fd.append('voice_name', u.dataset.vname);
+  try { dVo = await (await api(`/api/studio/channels/${encodeURIComponent(dashFor)}/voice`, { method: 'POST', body: fd })).json(); dVoPaint(); } catch (x) { u.disabled = false; u.textContent = 'Use'; $('#d-vo-err').textContent = x.message || 'Could not save.'; }
+});
+$('#d-pg-voice').addEventListener('change', async e => {
+  const f = e.target.closest('[data-vclone]')?.files?.[0]; if (!f) return;
+  const fd = new FormData(); fd.append('mode', 'clone'); fd.append('file', f); e.target.closest('label').firstChild.textContent = 'Uploading…';
+  try { dVo = await (await api(`/api/studio/channels/${encodeURIComponent(dashFor)}/voice`, { method: 'POST', body: fd })).json(); dVoPaint(); } catch (x) { dVoPaint(); $('#d-vo-err').textContent = x.message || 'Could not upload.'; }
+});
+// Overview, Voice and Scheduled are pages side by side: tap a tab or swipe; the orange pill follows
+const D_PAGES = ['top', 'voice', 'sched'];
+let dPgIdx = 0;
+const dSelTab = where => document.querySelectorAll('#d-tabs [role=tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.go === where));
+function dInd(pos, anim = true) {   // anim off while a swipe or slide drives it frame by frame
+  const seg = $('#d-tabs .seg'), ind = seg?.querySelector('.ind'); if (!ind) return;
+  ind.style.transition = anim ? '' : 'none';
+  const bs = D_PAGES.map(k => seg.querySelector(`[data-go=${k}]`));
+  let a = pos, b = pos, f = 0;
+  if (typeof pos === 'number') { const i = Math.max(0, Math.min(D_PAGES.length - 1, Math.floor(pos))); a = bs[i]; b = bs[Math.min(i + 1, bs.length - 1)]; f = Math.max(0, Math.min(1, pos - i)); }
+  if (!a?.offsetWidth) return;
+  ind.style.top = a.offsetTop + 'px'; ind.style.height = a.offsetHeight + 'px';
+  ind.style.transform = `translateX(${a.offsetLeft + (b.offsetLeft - a.offsetLeft) * f}px)`; ind.style.width = (a.offsetWidth + (b.offsetWidth - a.offsetWidth) * f) + 'px';
+}
+function dPageLoad(i) { if (i === 1) dVoices(); if (i === 2) dSched(); }
+function dPage(i) { const p = $('#d-pager'); p.scrollTo({ left: i * p.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+let dIndRaf = 0;
+$('#d-pager').addEventListener('scroll', () => {
+  const p = $('#d-pager'), pos = p.scrollLeft / (p.clientWidth || 1), i = Math.round(pos);
+  if (($('#d-sheet').hidden || dSheetMode !== 'reqs') && !dIndRaf) dIndRaf = requestAnimationFrame(() => { dIndRaf = 0; dInd(p.scrollLeft / (p.clientWidth || 1), false); });
+  if (i !== dPgIdx) { dPgIdx = i; dSelTab(D_PAGES[i]); dPageLoad(i); }
+}, { passive: true });
+addEventListener('resize', () => { if ($('#dash').open) { $('#d-pager').scrollLeft = dPgIdx * $('#d-pager').clientWidth; dInd(dPgIdx, false); } });
+function dScripts() {   // the agent's scripts, newest first
+  dBack = null;
+  const list = dashVids.filter(v => v.script_path).sort((a, b) => b.updated - a.updated);
+  dSheet(`<h3>Scripts</h3>${list.length ? `<div class="vrows">${list.map(v => { const [l, c] = dLabel(v), vd = v.verdict?.decision;
+    return `<button type="button" class="vrow" data-script="${esc(v.id)}"><b>${esc(dTitle(v.title) || v.id)}</b><small>${esc(dDate(v.updated))}</small>${vd ? `<span class="chip2 ${vd === 'approve' ? 'ok' : 'bad'}">${vd === 'approve' ? 'You approved' : 'You rejected'}</span>` : ''}<span class="chip2 ${c}">${esc(l)}</span></button>`; }).join('')}</div>` : '<p class="sec">No scripts yet. They show up here when the agent writes one.</p>'}`);
+}
+const dSec = (h, body) => body ? `<h4>${h}</h4>${body}` : '';
+const dBox = (h, body, btn = '') => `<div class="dbox"><h4 class="big"><span>${h}</span>${btn}</h4>${body}</div>`;   // a boxed section, like the dashboard cards
+let dScriptText = {};   // video id -> the script as plain text (Copy button)
+function dScriptPlain(sc) {
+  return [`SCENE / SETTING\n${sc.setting || ''}`, `CHARACTERS\n${(sc.characters || []).join('\n')}`, `STORY\n${sc.story || ''}`,
+    `VOICE LINES\n${(sc.scenes || []).map((s, i) => `Scene ${i + 1}: ${s.voice}${s.picture ? `\n  Shows: ${s.picture}` : ''}`).join('\n')}`].join('\n\n');
+}
+function dScriptBody(sc) {
+  return dSec('Scene / setting', `<p class="sec">${esc(sc.setting || 'Not written yet.')}</p>`)
+    + dSec('Characters', sc.characters.length ? sc.characters.map(c => `<p class="sec">${esc(c)}</p>`).join('') : '<p class="sec">Not written yet.</p>')
+    + dSec('Story', `<p class="sec">${esc(sc.story || 'Not written yet.')}</p>`)
+    + dSec('Voice lines', sc.scenes.length ? sc.scenes.map((s, i) => `<div class="vo"><b>Scene ${i + 1}</b><span>${esc(s.voice)}</span>${s.picture ? `<small>Shows: ${esc(s.picture)}</small>` : ''}</div>`).join('') : '<p class="sec">Not written yet.</p>');
+}
+async function dScriptOpen(id, flash, back) {
+  dActVid = null;
+  dBack = back === undefined ? dScripts : back;
+  const v = dVid(id); dSheet(dSkel());
+  let sc; try { sc = await (await api(`/api/agents/${encodeURIComponent(dashFor)}/scripts/${encodeURIComponent(id)}`)).json(); } catch { return dSheet(`${dBackBtn()}<h3>Script</h3><p class="sec">Could not open this script.</p>`); }
+  if (sc.detail) return dSheet(`${dBackBtn()}<h3>Script</h3><p class="sec">${esc(sc.detail)}</p>`);
+  const vd = sc.verdict?.decision, trial = !!dashChan?.in_trial;
+  dSheet(`${dBackBtn()}<h3>${esc(dTitle(sc.title))}</h3>
+    <span class="chip2 ${dLabel(v || sc)[1]}">${esc(dLabel(v || sc)[0])}</span>${vd ? ` <span class="chip2 ${vd === 'approve' ? 'ok' : 'bad'}">You ${vd === 'approve' ? 'approved' : 'rejected'} this</span>` : ''}
+    <div class="acts" data-sid="${esc(id)}">${trial && !vd ? '<button type="button" class="go" data-sv="approve">Approve</button><button type="button" data-sv="reject">Reject</button>' : ''}<button type="button" data-sedit>Edit</button><button type="button" class="warn" data-sdel>Delete</button></div>
+    <div id="d-scfm"></div>${flash ? `<p class="okmsg">${esc(flash)}</p>` : ''}${dScriptBody(sc)}`);
+  dScCache = sc;
+}
+let dScCache = null;
+function dScriptEdit(id) {
+  const sc = dScCache; if (!sc) return;
+  dSub(`<h3>Edit script</h3>
+    <div class="dask"><label>Ask Neesmo to change it</label><textarea id="e-ask" rows="3" placeholder="e.g. Give Daniel a dog, and end on a cliffhanger"></textarea>
+    <p class="dask-n">Neesmo rewrites the script at any step. The blockout and drafts made so far are deleted and open approvals are cancelled; you approve the new script, then it remakes the video.</p>
+    <div class="acts"><button type="button" class="go" data-srew="${esc(id)}">Rewrite</button></div><p class="err" id="e-aerr"></p></div>
+    <h4 class="dask-or">Or edit it yourself</h4>
+    <label>Scene / setting</label><textarea id="e-set" rows="4">${esc(sc.setting)}</textarea>
+    <label>Characters (one per line)</label><textarea id="e-chr" rows="4">${esc(sc.characters.join('\n'))}</textarea>
+    <label>Story</label><textarea id="e-sto" rows="6">${esc(sc.story)}</textarea>
+    <label>Voice lines</label>${sc.scenes.map((s, i) => `<div class="vo"><b>Scene ${i + 1}</b><textarea class="e-vo" rows="2">${esc(s.voice)}</textarea><textarea class="e-pic" rows="2" placeholder="What we see">${esc(s.picture)}</textarea></div>`).join('')}
+    <div class="acts"><button type="button" class="go" data-ssave="${esc(id)}">Save</button><button type="button" data-subx>Cancel</button></div><p class="err" id="e-err"></p>`);
+}
+async function dScriptSave(id) {
+  const body = { setting: $('#e-set').value, characters: $('#e-chr').value.split('\n'), story: $('#e-sto').value,
+    scenes: [...document.querySelectorAll('#d-over-b .vo')].map(el => ({ voice: el.querySelector('.e-vo').value, picture: el.querySelector('.e-pic').value })) };
+  try { const r = await api(`/api/agents/${encodeURIComponent(dashFor)}/scripts/${encodeURIComponent(id)}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); if (!r.ok) throw new Error('Could not save'); }
+  catch (x) { $('#e-err').textContent = x.message; return; }
+  dSubX(); await dashLoad(dashFor); if (dActVid === id) return dVideo(id, dBack); dScriptOpen(id, 'Saved. Your agent will write the next scripts this way.');
+}
+async function dScriptRewrite(id, btn) {
+  const note = $('#e-ask').value.trim(), err = $('#e-aerr');
+  if (!note) { err.textContent = 'Write what should change.'; return; }
+  btn.disabled = true; err.textContent = '';
+  try {
+    const r = await api(`/api/agents/${encodeURIComponent(dashFor)}/scripts/${encodeURIComponent(id)}/rewrite`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ note }) });
+    if (!r.ok) { let m = 'Could not send'; try { m = (await r.json()).detail || m; } catch (_) {} throw new Error(m); }
+  } catch (x) { err.textContent = x.message; btn.disabled = false; return; }
+  dSubX(); await dashLoad(dashFor); dVideo(id, dBack);
+}
+async function dScriptVerdict(id, decision, note) {
+  try { await api(`/api/agents/${encodeURIComponent(dashFor)}/scripts/${encodeURIComponent(id)}/verdict`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ decision, note: note || '' }) }); }
+  catch (x) { const f = $('#d-scfm'); if (f) f.innerHTML = `<div class="cfm"><span>Could not save: ${esc(x.message || x)}</span><button type="button" data-sdel0>OK</button></div>`; return; }
+  await dashLoad(dashFor); if (dActVid === id) return dVideo(id, dBack); dScriptOpen(id, decision === 'approve' ? 'Approved. Your agent learns from this.' : 'Rejected. Your agent learns from this.');
+}
+function dSched() {   // upcoming videos: planned upload time first
+  dBack = null;
+  const up = dashVids.filter(v => ['scheduled', 'to_post', 'approved', 'ready_for_review', 'stills_review', 'stage_review'].includes(v.status));
+  up.sort((a, b) => (a.publish_at ? Date.parse(a.publish_at) : 9e15) - (b.publish_at ? Date.parse(b.publish_at) : 9e15));
+  dPg('sched', `<h3>Scheduled</h3>${up.length ? `<div class="vrows">${up.map(v => { const [l, c] = dLabel(v);
+    return `<button type="button" class="vrow" data-open="${esc(v.id)}"><b>${esc(dTitle(v.title) || v.id)}</b><small>${v.publish_at ? esc(dWhen(v.publish_at)) : 'Time not set yet'}</small><span class="chip2 ${c}">${esc(l)}</span></button>`; }).join('')}</div>` : '<p class="sec">Nothing scheduled yet. Approved videos show up here with the day and time they go live.</p>'}`);
+}
+const ST_I = { done: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>', bad: '<svg viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>', run: '<i class="spin"></i>' };
+function dPipeline(v) {   // script > blockout > draft > HD: a check, cross or spinner in each step, the preview, then approve / reject when it waits for you
+  const p = v.pipeline; if (!p) return '';
+  const chips = p.order.map((k, i) => { const cur = p.current === k && p.state !== 'done', st = p.done.includes(k) && !(cur && p.rejected) ? 'done' : cur && p.rejected ? 'bad' : cur && p.state === 'working' ? 'run' : '';
+    return `<span class="${st || (cur ? 'cur' : '')}${cur ? ' cur' : ''}">${st ? ST_I[st] : ''}${esc(p.labels[i])}</span>`; }).join('');
+  const m = p.media?.find(x => x.video) || (p.preview ? { url: p.preview, video: true } : null) || p.media?.[0];
+  const prev = m ? (m.video ? `<video class="pprev" controls playsinline preload="metadata" src="${esc(m.url)}#t=0.1"></video>` : `<img class="pprev" alt="" src="${esc(m.url)}" data-big="${esc(m.url)}">`)
+    : `<div class="th ph pprev"><svg class="phi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2.2"/><circle cx="8.6" cy="8.6" r="2.3"/><path d="M5.2 20.6 14.4 10.4Q15.5 9.3 16.6 10.4L20.6 15V18.6A2 2 0 0 1 18.6 20.6Z"/></svg></div>`;
+  const ask = p.waiting ? `<div class="pask" data-pv="${esc(v.id)}"><p>${esc(p.ask)}</p>
+    <div class="acts"><button type="button" class="go" data-pstep="approve">Approve</button><button type="button" data-pstep="edit">Edit</button></div><div class="pnote"></div></div>` : '';
+  return `${ask}<h4>Steps</h4><div class="pl">${chips}</div>${prev}`;
+}
+async function dVideo(id, back) {
+  dBack = back === undefined ? null : back;
+  const v0 = dVid(id); dSheet(dSkel());
+  let v; try { v = await (await api(`/api/agents/${encodeURIComponent(dashFor)}/videos/${encodeURIComponent(id)}/detail`)).json(); } catch { v = null; }
+  if (!v || v.detail) return dSheet(`${dBackBtn()}<h3>Video</h3><p class="sec">Could not open this video.</p>`);
+  const [l, c] = dLabel(v), live = dLive(v), sc = v.script, up = v.upload || {}, S = v.stats;
+  if (sc) dScriptText[v.id] = dScriptPlain(sc);
+  const img = (arr) => `<div class="gal">${arr.map(f => `<img loading="lazy" alt="" src="${esc(dUrl(dashFor, f))}" data-big="${esc(dUrl(dashFor, f))}">`).join('')}</div>`;
+  const nums = S ? `<div class="kv">${[['views', 'Views'], ['likes', 'Likes'], ['comments', 'Comments'], ['shares', 'Shares'], ['subs', 'Subs gained']].map(([k, n]) => S[k] == null ? '' : `<div><b>${kfmt(S[k])}</b><small>${n}</small></div>`).join('')}</div>` : '<p class="sec">No numbers yet. They show up a day after it goes live.</p>';
+  const vd = v.verdict?.decision || sc?.verdict?.decision;
+  const acts = v.status === 'rejected'
+    ? `<div class="acts"><button type="button" class="go" data-react="${esc(v.id)}">Reactivate</button><button type="button" class="warn" data-del="${esc(v.id)}">Delete</button></div>`
+    : sc && v.pipeline ? `<div class="acts" data-sid="${esc(v.id)}"><button type="button" data-sedit>Edit</button><button type="button" class="warn" data-sdel="reject">Reject</button></div><div id="d-scfm"></div>`   // owner: Approve only in the step card, when a step waits
+    : sc ? `<div class="acts" data-sid="${esc(v.id)}">${vd ? '' : '<button type="button" class="go" data-sv="approve">Approve</button><button type="button" data-sv="reject">Reject</button>'}<button type="button" data-sedit>Edit</button><button type="button" class="warn" data-sdel>Delete</button></div><div id="d-scfm"></div>` : '';
+  const pl = !!v.pipeline;   // with steps, the step icons say the status: no extra chips
+  dSheet(`${dBackBtn()}<h3>${esc(dTitle(v.title))}</h3>${pl ? '' : `<span class="chip2 ${c}">${esc(l)}</span>`}${v.publish_at ? ` <span class="chip2">${live ? 'Went live' : 'Uploads'} ${esc(dWhen(v.publish_at))}</span>` : ''}${v.platforms?.length ? ` <span class="chip2">${esc(v.platforms.join(', '))}</span>` : ''}${vd && !pl ? ` <span class="chip2 ${vd === 'approve' ? 'ok' : 'bad'}">You ${vd === 'approve' ? 'approved' : 'rejected'} the script</span>` : ''}
+    ${acts}
+    ${dPipeline(v)}
+    ${v.video && !pl ? `<h4>Video</h4><video controls playsinline preload="metadata" src="${esc(dUrl(dashFor, v.video))}"></video>` : ''}
+    ${live ? dSec('Numbers', nums) : ''}
+    ${!live && (up.title || up.description || up.tags || up.pinned) ? dBox('Upload', dSec('Title', up.title ? `<p class="sec">${esc(up.title)}</p>` : '') + dSec('Description', up.description ? `<p class="sec">${esc(up.description)}</p>` : '') + dSec('Tags', up.tags?.length ? `<p class="sec">${esc(up.tags.join(', '))}</p>` : '') + dSec('Pinned comment', up.pinned ? `<p class="sec">${esc(up.pinned)}</p>` : '') + dSec('Planned upload', `<p class="sec">${v.publish_at ? esc(dWhen(v.publish_at)) : 'not set yet'}</p>`)) : ''}
+    ${sc ? dBox('Script', dScriptBody(sc), `<button type="button" class="dcopy" data-copyscript="${esc(v.id)}">Copy</button>`) : dBox('Script', '<p class="sec">No script yet.</p>')}
+    ${v.refs?.length ? dSec('References', img(v.refs)) : ''}
+    ${window.studioSt?.()?.channels?.includes(dashFor) ? dSec('Your references', '<div id="d-myrefs"></div>') : ''}
+    ${v.frames?.length ? dSec('Frames', img(v.frames)) : ''}`);
+  dActVid = id; dScCache = sc || null;
+  const mr = $('#d-myrefs'); if (mr) window.studioRefs?.(mr, dashFor, id);
+}
+let dActVid = null;
+function dReqSheet() {
+  const reqs = dReqs(); dBack = null; dSheetMode = 'reqs';
+  dSheet(`<h3>Requests</h3>${reqs.length ? `<div class="rq-row">${reqs.map(n => `<article class="rq" data-n="${n.id}">
+      ${(n.media || []).length ? `<div class="ims">${n.media.map((m, i) => { const s = `/api/approvals/${n.id}/media/${i}`; return m.video ? `<video src="${s}" controls playsinline preload="metadata"></video>` : `<img loading="lazy" alt="${esc(m.name)}" src="${s}" data-big="${s}">`; }).join('')}</div>` : ''}
+      <b>${esc(dAsk(n))}</b>${n.studio?.ask === 'auto_schedule' ? '<div data-cadw></div>' : ''}
+      <textarea hidden rows="2" placeholder="What should change?"></textarea><span class="err"></span>
+      <div class="bt"><button type="button" class="no">${n.kind === 'review' ? 'Ask for changes' : 'Deny'}</button><button type="button" class="ok">Approve</button></div></article>`).join('')}</div>` : '<p class="sec">Nothing waiting.</p>'}`);
+  document.querySelectorAll('#d-sheet-b [data-cadw]').forEach(e => window.studioCadence?.(e, null));
+}
+let dSheetMode = '';
 function dGo(where) {
   if (!$('#d-sheet').hidden) $('#d-sheet').hidden = true;
+  dSheetMode = '';
+  if (where === 'reqs') return dReqSheet();
+  if (where === 'script') where = 'voice';
+  const pi = D_PAGES.indexOf(where);
+  const to = pi > 0 ? pi : 0, moving = Math.abs($('#d-pager').scrollLeft - to * $('#d-pager').clientWidth) > 2;
+  dSelTab(pi > 0 ? where : 'top'); if (!moving) dInd(to);   // when the pager slides, the scroll drives the pill
+  if (pi > 0) { if (pi === dPgIdx) dPageLoad(pi); return dPage(pi); }
+  if (moving) dPage(0);
   const el = $(where === 'top' ? '#d-main' : '#d-t-' + where); if (!el) return;
   where === 'top' ? $('#d-main').scrollTo({ top: 0, behavior: 'smooth' }) : el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   if (where !== 'top') { el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1400); }
-  document.querySelectorAll('#d-tabs [role=tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.go === where));
-  if (where === 'script') dScript();
 }
 $('#dash').addEventListener('click', async e => {
   const t = e.target;
   if (t === $('#dash')) return $('#dash').close();
+  const del = t.closest('[data-del]');
+  if (del) {
+    if (!confirm('Delete this rejected video? It is moved to the trash folder, not erased.')) return;
+    try { await api(`/api/agents/${encodeURIComponent(dashFor)}/videos/${encodeURIComponent(del.dataset.del)}/delete`, { method: 'POST' }); } catch (x) { alert('Could not delete: ' + (x.message || x)); return; }
+    if (t.closest('.dsheet')) $('#d-sheet').hidden = true;
+    await dashLoad(dashFor); dashKey = ''; dashRender(); return;
+  }
+  const re = t.closest('[data-react]');
+  if (re) {
+    const vid = re.dataset.react, inSheet = !!t.closest('.dsheet'); re.disabled = true; re.textContent = 'Reactivating…';
+    try { await api(`/api/agents/${encodeURIComponent(dashFor)}/videos/${encodeURIComponent(vid)}/reactivate`, { method: 'POST' }); } catch (x) { re.disabled = false; re.textContent = 'Reactivate'; return; }
+    await dashLoad(dashFor); dashKey = ''; dashRender(); return inSheet ? dVideo(vid, dBack) : undefined;
+  }
   const go = t.closest('[data-go]'); if (go) return dGo(go.dataset.go);
-  const pk = t.closest('[data-v]'); if (pk) { try { localStorage.setItem('neesmo-dash-' + dashFor, pk.dataset.v); } catch {} dashKey = ''; return dashRender(); }
+  if (t.closest('[data-back]')) return dBack && dBack();
+  const cs = t.closest('[data-copyscript]'); if (cs) { const txt = dScriptText[cs.dataset.copyscript] || '';
+    try { await navigator.clipboard.writeText(txt); } catch { const ta = document.createElement('textarea'); ta.value = txt; document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+    cs.textContent = 'Copied'; cs.classList.add('ok'); return setTimeout(() => { cs.textContent = 'Copy'; cs.classList.remove('ok'); }, 1500); }
+  if (t === $('#d-over') || t.closest('[data-subx]')) return dSubX();
+  const op = t.closest('[data-open]'); if (op) { const sched = !!t.closest('.dsheet'); return dVideo(op.dataset.open, sched ? (document.querySelector('#d-tabs [aria-selected=true]')?.dataset.go === 'sched' ? dSched : dScripts) : undefined); }
+  const so = t.closest('[data-script]'); if (so) { const fromVid = so.dataset.from === 'video', vb = dBack, vid = so.dataset.script; dBackAfterEdit = fromVid ? () => dVideo(vid, vb) : dScripts; return dScriptOpen(so.dataset.script, '', dBackAfterEdit); }
+  const sv = t.closest('[data-sv]'); if (sv) { const id = sv.closest('[data-sid]').dataset.sid; if (sv.dataset.sv === 'approve') return dScriptVerdict(id, 'approve'); return $('#d-scfm').innerHTML = `<div class="cfm"><span>Why? One line helps your agent learn (optional).</span><textarea id="e-note" rows="2"></textarea><button type="button" class="warn" data-sv2="${esc(id)}">Reject script</button></div>`; }
+  const sv2 = t.closest('[data-sv2]'); if (sv2) return dScriptVerdict(sv2.dataset.sv2, 'reject', $('#e-note').value);
+  if (t.closest('[data-sedit]')) return dScriptEdit(t.closest('.dsheet-in').querySelector('[data-sid]').dataset.sid);
+  if (t.closest('[data-sdel]')) { const id = t.closest('.dsheet-in').querySelector('[data-sid]').dataset.sid, rj = t.closest('[data-sdel]').dataset.sdel === 'reject'; return $('#d-scfm').innerHTML = rj ? `<div class="cfm"><span>Reject this video? It stops, keeps its script, and you can bring it back.</span><button type="button" class="warn" data-sdel2="${esc(id)}">Reject</button><button type="button" data-sdel0>Keep</button></div>` : `<div class="cfm"><span>Delete this script? Your agent will not use it.</span><button type="button" class="warn" data-sdel2="${esc(id)}">Delete</button><button type="button" data-sdel0>Keep</button></div>`; }
+  if (t.closest('[data-sdel0]')) return $('#d-scfm').innerHTML = '';
+  const sd2 = t.closest('[data-sdel2]'); if (sd2) { try { await api(`/api/agents/${encodeURIComponent(dashFor)}/scripts/${encodeURIComponent(sd2.dataset.sdel2)}`, { method: 'DELETE' }); } catch (e) { return $('#d-scfm').innerHTML = `<div class="cfm"><span>Could not delete: ${esc(e.message || e)}</span><button type="button" data-sdel0>OK</button></div>`; } await dashLoad(dashFor); const vid = sd2.dataset.sdel2; if (dActVid === vid) return dVideo(vid, dBack); return dScripts(); }
+  const ss = t.closest('[data-ssave]'); if (ss) return dScriptSave(ss.dataset.ssave);
+  const sr = t.closest('[data-srew]'); if (sr) return dScriptRewrite(sr.dataset.srew, sr);
   const pb = t.closest('.pbtn');
   if (pb) { const box = pb.closest('.t-play'); box.classList.add('on'); box.insertAdjacentHTML('afterbegin', `<video controls autoplay playsinline src="${esc(dUrl(dashFor, box.dataset.vid))}"></video>`); return; }
-  if (t.closest('.t-script')) return dScript();
-  const fr = t.closest('[data-f]');
-  if (fr) { const v = dashVids.find(x => x.id === (dSel(dashFor) || dashVids[0]?.id)) || dashVids[0]; return dSheet(`<img alt="" src="${esc(dUrl(dashFor, v.frames[+fr.dataset.f]))}">`, true); }
-  const big = t.closest('[data-big]'); if (big) return dSheet(`<img alt="" src="${esc(big.dataset.big)}">`, true);
+  const ps = t.closest('[data-pstep]');
+  if (ps) {
+    const box = ps.closest('.pask'), vid = box.dataset.pv, note = box.querySelector('.pnote');
+    if (ps.dataset.pstep === 'edit') { if (!note.innerHTML) note.innerHTML = '<textarea rows="3" placeholder="What should change? e.g. Daniel walks slower, show the city first"></textarea><div class="acts"><button type="button" class="go" data-pstep="reject">Send changes</button></div><p class="err"></p>'; return note.querySelector('textarea').focus(); }
+    if (ps.dataset.pstep === 'reject' && !note.querySelector('textarea')?.value.trim()) { note.querySelector('.err').textContent = 'Write what should change first.'; return note.querySelector('textarea').focus(); }
+    box.querySelectorAll('button').forEach(b => b.disabled = true);
+    try { await api(`/api/agents/${encodeURIComponent(dashFor)}/videos/${encodeURIComponent(vid)}/step`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ decision: ps.dataset.pstep, note: note.querySelector('textarea')?.value || '' }) }); } catch (x) { box.querySelectorAll('button').forEach(b => b.disabled = false); return; }
+    loadAgents();   // the home card's working glow starts now, not at the next 15 s poll
+    await loadNotes(); await dashLoad(dashFor); return dVideo(vid, dBack);
+  }
+  const big = t.closest('[data-big]'); if (big) return dViewer(big);
   const rq = t.closest('.rq');
   if (rq && t.closest('.bt button')) {
     const n = notes.find(x => x.id === +rq.dataset.n), ta = rq.querySelector('textarea'), err = rq.querySelector('.err');
@@ -2393,29 +2974,28 @@ $('#dash').addEventListener('click', async e => {
     else if (rv) { ta.hidden = !ta.hidden; rq.querySelector('.ok').textContent = ta.hidden ? 'Approve' : 'Send changes'; rq.querySelector('.no').textContent = ta.hidden ? 'Ask for changes' : 'Back'; if (!ta.hidden) ta.focus(); return; }
     else d = 'deny';
     rq.querySelectorAll('button').forEach(b => b.disabled = true);
-    try { await postDecision(+rq.dataset.n, d, note); } catch (x) { err.textContent = x.message; rq.querySelectorAll('button').forEach(b => b.disabled = false); return; }
+    try { const cw = yes && rq.querySelector('[data-cadw]'); if (cw?._get) await window.studioCadenceSave(dashFor, cw); await postDecision(+rq.dataset.n, d, note); } catch (x) { err.textContent = x.message; rq.querySelectorAll('button').forEach(b => b.disabled = false); return; }
     await loadNotes(); dashKey = ''; dashRender();
+    if (dSheetMode === 'reqs') { if (dReqs().length) dReqSheet(); else { $('#d-sheet').hidden = true; dSheetMode = ''; } }
   }
 });
-$('#d-sheet-x').onclick = () => { $('#d-sheet').hidden = true; };
-$('#dash').addEventListener('close', () => { dashFor = null; $('#d-sheet').hidden = true; $('#d-grid').innerHTML = ''; });
+$('#d-over-x').onclick = dSubX;
+$('#d-sheet-x').onclick = () => { dSubX(); const r = dSheetMode === 'reqs'; $('#d-sheet').hidden = true; dSheetMode = ''; if (r) { dSelTab(D_PAGES[dPgIdx]); dInd(dPgIdx); } };
+$('#dash').addEventListener('close', () => { loadAgents(); dashFor = null; $('#d-sheet').hidden = true; $('#d-grid').innerHTML = ''; });
 $('#dash').addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#d-sheet').hidden) { e.preventDefault(); $('#d-sheet').hidden = true; } });
 $('#d-close').onclick = () => $('#dash').close();
 $('#d-chan').onclick = async () => {   // this channel agent's settings: Channel tab (accounts, posting)
   if (!dashFor) return;
   if (!agCfg.agents.length) await loadAgentCfg();
   const i = (agCfg?.agents || []).findIndex(a => a.id === dashFor); if (i < 0) return;
-  openAgentEditor(i); showAgTab('channel');
+  openAgentEditor(i); if (document.querySelector(`.agent.chan[data-id="${dashFor}"]`)) showAgTab('channel');
 };
 $('#d-chatbtn').onclick = () => dOpenChat('');
 addEventListener('neesmo:warmdone', async e => { if (!dashChan || e.detail !== dashFor) return; dashChan.warmup_left = 0; dashRender();   // unblur at once
   const c = await api('/api/studio/channels/' + encodeURIComponent(e.detail)).then(x => x.json()).catch(() => null);
   if (c && e.detail === dashFor) { dashChan = c; dashKey = ''; dashRender(); } });
-$('#d-grid').addEventListener('click', e => { if (!e.target.closest('#d-pickstyle')) return; window.studioKickoff?.(dashFor); });
-$('#d-gear').onclick = async () => {
-  if (!agCfg.agents.length) await loadAgentCfg();
-  const i = (agCfg?.agents || []).findIndex(a => a.id === dashFor); if (i >= 0) openAgentEditor(i);
-};
+$('#d-finb').onclick = () => window.studioKickoff?.(dashFor);
+$('#d-grid').addEventListener('click', e => { if (e.target.closest('#d-askn')) return dOpenChat(); if (e.target.closest('#d-firstvid')) return window.studioFirstVideo?.(dashFor); if (!e.target.closest('#d-pickstyle')) return; window.studioKickoff?.(dashFor); });
 $('#d-form').onsubmit = e => { e.preventDefault(); const q = $('#d-q'), text = q.value.trim(); if (!text) return q.focus(); q.value = ''; dOpenChat(text); };
 (() => {   // dictate into the pill (browsers without speech recognition: no mic button)
   const mic = $('#d-mic'); if (!SR) { mic.hidden = true; return; }
@@ -2432,6 +3012,6 @@ setInterval(() => { if (dashFor && !document.hidden) { dashRender(); } }, 4000);
 setInterval(() => { if (dashFor && !document.hidden && !$('#dash .t-play.on')) dashLoad(dashFor); }, 30000);
 document.querySelectorAll('#d-tabs [role=tab]').forEach(b => b.type = 'button');
 </script>
-<script src="/static/studio.js"></script>
+<script src="/static/studio.js?v=1218c"></script>
 </body>
 </html>

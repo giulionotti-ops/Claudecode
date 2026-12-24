@@ -62,3 +62,21 @@ Hook in the first 2 seconds. Plain spoken words. One idea per line.
 - Long videos: average view duration and click-through rate of the thumbnail.
 - Keep about 80 % of videos on what is proven and 20 % experiments, so the channel doesn't get stuck.
 - Change one thing at a time (topic, hook type, length, look) so a lesson is clear.
+
+## 8. Story and hook checks (Kallaway, heyDominik, 2026-12)
+- **Beats joined by "but" or "therefore", never "and then".** Each beat changes something and causes the next.
+  Read the outline aloud with those words; a beat that only "happens next" gets cut or rewritten.
+- **Check the hook for the four failures:** delay (subject not in line 1: cut greetings and set-up),
+  confusion (one plain meaning; a stranger can say what the video is about after line 1), irrelevance (a problem or
+  outcome the viewer cares about), disinterest (no gap between what they expect and what might happen).
+- **Don't give the answer away in the first shot.** Show the problem and the stakes; hide the obvious giveaway; pay
+  it off fully when it comes.
+- **Write the ending first.** One sentence: the answer, reveal or decision. Then the first line, then the beats
+  between them.
+- **A vote costs something on both sides.** "A: check the back room and lose the daylight. B: leave with the water
+  and abandon someone who knows his name." Never a free or obvious choice. When the ending asks for a vote, the
+  first question must already be paid off.
+- **Rhythm:** mix short and long sentences, one per line, read the script aloud. Write it the way you'd tell one
+  friend.
+- **The channel page repeats the series promise** (banner, description, pinned video): a viewer who taps through
+  from a short sees the same promise at once.

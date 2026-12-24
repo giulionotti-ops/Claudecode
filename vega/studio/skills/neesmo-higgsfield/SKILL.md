@@ -5,7 +5,7 @@ description: Neesmo's cinematic paid-model studio looks (a still, then image-to-
 
 # Neesmo paid-model studios
 
-22 Neesmo studio looks for paid AI video models. They were tuned on Higgsfield, but any paid image + image-to-video model works. Each look has its own file in `styles/<id>.md`
+18 Neesmo studio looks for paid AI video models. They were tuned on Higgsfield, but any paid image + image-to-video model works. Each look has its own file in `styles/<id>.md`
 (the style id without the `hf-` prefix) holding four parts: still image prompt, negative prompt,
 animation prompt (Seedance 2.0) and model route.
 
@@ -39,12 +39,17 @@ If none is set up, tell the owner in one line and offer the closest free built-i
 
 Every cinematic video goes in this order. Never skip step 1.
 
-1. **Storytelling blockout in three.js.** Grey-box every shot with the `neesmo-3d` engine: simple shapes for
-   characters and sets, the real camera moves, the real timing and cuts, no textures. Render
-   `videos/<id>/draft/blockout.mp4`. This fixes story, staging and rhythm before any paid frame.
-2. **Draft.** Make each shot cheaply from the blockout (the blockout frame or clip as the composition/control
-   reference, the style file's prompts for the look). Higgsfield drafts are free: always use draft mode there.
-   Local or RunPod: low resolution and few steps. Cut `draft/draft.mp4` and a contact sheet
+1. **Storytelling blockout in C++ = the consistency guide.** Grey-box every shot with the `neesmo-3d` C++ blockout engine (`cpp/blk.h`, `python3 -m studio.cppblockout`), never three.js.
+   Main goal: consistency, character motion and camera. The same proxy per character in every shot (size, colour,
+   silhouette), the real motion paths and timing, the exact angle and move from the shot list (`camera-moves.md`:
+   dolly in, crane, pan, zoom, worm's-eye, OTS, POV...). Placeholder props and sets too. Render
+   `videos/<id>/draft/blockout.mp4`.
+2. **Draft: feed everything.** `python3 -m studio.draftfeed videos/<id>` cuts the blockout clip per shot (the
+   control video), each shot's character sheets, the full prompt (camera + fixed cast looks + action + style look) and one
+   reference sheet (cast, props, places). Then film it through the owner's AI video plan (the blockout clip as the control/start video where the provider takes one, the sheets as references; AI input roles: blockout = skeleton, script = story, sheets = consistency, style prompt = look).
+   Shots longer than one provider clip are filmed in pieces and joined with a short crossfade, so a long shot plays as one clip. Frame = the channel's 9:16 or 16:9 (`style.json` render.aspect, picked in the render settings). Shorts run about 60 s unless the owner asks for another length.
+   NO keyframes, ever (owner's rule): the look comes from the owner's character sheets
+   (inspiration/characters/) and scene art (inspiration/); only a missing sheet is made (`studio.castsheets`). Never just the clay frame as a start image. Higgsfield drafts are free: always use draft mode there; other providers: their cheapest draft setting. Cut `draft/draft.mp4` and a contact sheet
    `draft/draft_sheet.jpg`.
 3. **Owner approval** (agent setting "Approve drafts first", on by default). Yes: go to step 4. Changes: make a
    new draft from the owner's note (step 2 again; step 1 too if the staging changes). Setting off: go straight on,
@@ -56,10 +61,9 @@ Every cinematic video goes in this order. Never skip step 1.
 `style.json` → `render` says how this agent films (`python3 -m studio.render show <aid>` prints it):
 
 - `provider`: the owner's AI video plan (Higgsfield, Kling, Veo, Runway...). Their CLI, MCP or API key.
-- `local`: the named model on this computer's GPU (ComfyUI or the model's own script). Install it on first use.
-- `runpod`: the named model on a RunPod pod with the chosen GPU, through `RUNPOD_API_KEY` (in ~/.env, never print
-  it). Start the pod only for the render, stop it right after: the owner pays per hour.
 
-Models without native audio (all but LTX-2.5): after the video, add voice (Qwen3-TTS), music (ACE-Step 1.5) and
-SFX (MMAudio). When `audio_after` is true, unload the video model first; the card cannot hold both.
+Cinematic studios film ONLY through the AI video plan; there is no local-GPU or rented-GPU route (an old `local`/`runpod` value counts as `provider`).
+If the provider's model has no native audio: after the video, add the voice with the agent's chosen voice
+(`style.json` voice: edge-tts, clone or ElevenLabs `voice_id`), SFX with the `sound-effects` skill and music with
+the `neesmo-music` skill, or ElevenLabs for SFX and music (few credits).
 If `render` is missing, ask the owner once (agent settings › Cinematic studio) and draft on the free route meanwhile.
