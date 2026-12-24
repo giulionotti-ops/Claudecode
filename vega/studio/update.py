@@ -15,6 +15,8 @@ import os
 import subprocess
 import sys
 import tarfile
+import time
+import urllib.error
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -111,9 +113,18 @@ def apply() -> dict:
     if not _newer(m["version"], version()):
         return {"ok": True, "msg": "Already up to date.", "version": version()}
     url = m["url"] if "://" in m["url"] else UPDATE_URL.rsplit("/", 1)[0] + "/" + m["url"]
-    data = _get(url, auth=True)
-    if hashlib.sha256(data).hexdigest() != m["sha256"]:
-        raise ValueError("the download does not match the signed update; nothing was changed")
+    for left in (2, 1, 0):      # a dropped connection gives a cut file or an error: try again
+        try:
+            data = _get(url, auth=True)
+            if hashlib.sha256(data).hexdigest() != m["sha256"]:
+                raise ValueError("the download does not match the signed update; nothing was changed")
+            break
+        except urllib.error.HTTPError:
+            raise               # the server said no (license): asking again does not help
+        except Exception:
+            if not left:
+                raise
+            time.sleep(5)
     backup = _backup()
     try:
         _install(zipfile.ZipFile(io.BytesIO(data)), m)
