@@ -1,6 +1,6 @@
 """THE CHARACTER LIBRARY: every ready Thornfall character, drawn the same way in any scene.
 
- python characters.py              -> cast.jpg (everybody in the meadow), people.jpg (the dressed people), bases.jpg (the plain bodies), orcs.jpg (the three orcs walking), creatures.jpg (red knight, Morel, Reed, dragon walking)
+ python characters.py              -> cast.jpg (everybody in the meadow), people.jpg (the dressed people), bases.jpg (the plain bodies), orcs.jpg (the three orcs walking), creatures.jpg (red knight, Morel, Reed, dragon walking), champions.jpg (dark, wrath and lion knight)
 In a shot (your copy of forest.py, meadow.py or your own set):
   import characters as L
   L.put('orc_fur','walk',t,[x,y,z],f)      # f = facing. Draws him and hands him to the renderer (calls done() itself)
@@ -30,12 +30,16 @@ CAST={                                   # name: (metres to the top, who)
  'orc_fur':(2.28,'orc warrior in fur'),
  'orc_spiked':(2.26,'orc warrior in spiked armour'),
  'red_knight':(1.9,'pale steel plate, slotted great helm, small ruby shield and thorn-leaf plates on one shoulder, red shoulder cloth, tabard and cape, two-handed sword'),
+ 'dark_knight':(2.1,'tall thin dark knight: crown of black thorns, spiked shoulders, torn purple robes; long thorn axe in his left hand'),
+ 'lion_knight':(2.2,'huge bare-armed warrior: pale skin, blank face plate, stone-coloured apron, sandals; greatsword in his left hand'),
+ 'wrath_knight':(2.1,'broad knight in worn green-grey plate: red skull helmet with one horn, skull on one shoulder, long torn skirt; empty hands'),
  'morel':(1.24,'mushroom wanderer: big mossy cap, green tunic, sword on his back'),
  'reed':(2.05,'frog wanderer: long legs, wrapped arms, skirt of leaves, glowing staff'),
  'dragon':(5.,'blue-grey dragon, 7.7 m long, wings; roars, breathes fire, flies'),
 }
 PEOPLE=('man','woman','vera','fat_man','fat_woman','man_dressed','woman_dressed','vera_dressed','teen_girl','teen_boy')
 KNIGHTS=('knight','red_knight')
+CHAMPIONS=('dark_knight','lion_knight','wrath_knight')      # champions.py: weapon in the fist, stand and walk
 BEASTS=dict(morel=('creatures','Morel'),reed=('creatures','Reed'),dragon=('dragon','Dragon'))      # own bones and own moves
 DRAGON=('fly','look','roar','fire')
 _mod=lru_cache(None)(importlib.import_module)
@@ -45,6 +49,7 @@ def _orc(name):return _mod('orcs').load(name[4:])
 def _body(name):
  if name in PEOPLE:return _mod('people').load(name)
  if name.startswith('orc_'):return _orc(name)
+ if name in CHAMPIONS:return _mod('champions').load(name)
  return _mod('rowan').BODY
 def _pose(name,action,c,t):
  """bone matrices. c = phase in cycles, t = seconds"""
@@ -52,7 +57,8 @@ def _pose(name,action,c,t):
   ok=('stand','walk')+(DRAGON if name=='dragon' else ())
   if action not in ok:raise ValueError(f"{name}: choose from {', '.join(ok)}")
   b=beast(name);return b.walk(c) if action=='walk' else getattr(b,{'look':'look_'}.get(action,action))(t)
- o=_body(name) if name.startswith('orc_') or name in PEOPLE else _mod(name)
+ if name in CHAMPIONS and action not in('stand','walk'):raise ValueError(name+": 'stand' or 'walk'")
+ o=_body(name) if name.startswith('orc_') or name in PEOPLE+CHAMPIONS else _mod(name)
  if action=='stand':return o.stand(t)
  if action=='walk':return o.walk(c)
  if action=='leap':
@@ -133,6 +139,8 @@ def put(name,action,t,loc,f,sword=False,phase=0.,**k):
  if name.startswith('orc_'):
   o=_orc(name);v=o.skin(W)[0][o.F];n=np.cross(v[:,1]-v[:,0],v[:,2]-v[:,0]);n/=np.linalg.norm(n,axis=1)[:,None]+1e-12
   _soup(v.reshape(-1,3),np.repeat(n,3,0),_paint(name),loc,f);return _done(True)
+ if name in CHAMPIONS:
+  _soup(*_body(name).soup(W),loc,f);return _done(True)
  if name in PEOPLE:
   o=_body(name);v=o.skin(W)[0][o.F];n=np.cross(v[:,1]-v[:,0],v[:,2]-v[:,0]);n/=np.linalg.norm(n,axis=1)[:,None]+1e-12
   _soup(v.reshape(-1,3),np.repeat(n,3,0),np.repeat(o.paint,3,0),loc,f);return _done(True)
@@ -144,20 +152,25 @@ def put(name,action,t,loc,f,sword=False,phase=0.,**k):
 def cast_picture(more=(),w=3400,h=1080):
  """everybody but the dragon (too big, see creatures_picture) in one row in the meadow. more = extra [name, draw(loc,f)] to stand beside the knight"""
  from meadow import ground
- row=['orc_spiked','orc_warrior','orc_fur','rowan_armor','knight','red_knight',*more,'reed','morel','teen_girl','teen_boy','rowan','vera','man','woman','fat_man','fat_woman']
- gap=dict(orc_spiked=1.35,orc_warrior=1.35,orc_fur=1.3,rowan_armor=1.3,knight=1.05,red_knight=1.2,reed=1.05,morel=1.3,teen_girl=.72,teen_boy=.8,rowan=1.1,vera=.85,man=.9,woman=.8,fat_man=1.35,fat_woman=1.)
+ row=['orc_spiked','orc_warrior','orc_fur','rowan_armor','knight','red_knight','dark_knight','lion_knight','wrath_knight',*more,'reed','morel','teen_girl','teen_boy','rowan','vera','man','woman','fat_man','fat_woman']
+ gap=dict(orc_spiked=1.35,orc_warrior=1.35,orc_fur=1.3,rowan_armor=1.3,knight=1.05,red_knight=1.2,dark_knight=1.7,lion_knight=1.7,wrath_knight=1.5,reed=1.05,morel=1.3,teen_girl=.72,teen_boy=.8,rowan=1.1,vera=.85,man=.9,woman=.8,fat_man=1.35,fat_woman=1.)
  W=[gap[n] if isinstance(n,str) else 1.1 for n in row];x=-sum(W)/2
  size(w,h);look('meadow',reach=9.,shafts=0.,mist=.012)
  for n,g in zip(row,W):
   x+=g/2;p=[x,ground(x,0.),0.];f=unit(arr([-.05*x,0,1.]))
   put(n,'stand',1.,p,f) if isinstance(n,str) else n[1](arr(p),f)
   x+=g/2
- d=sum(W)/2+.25;return shoot(1.,[0,1.5,d*4.008*h/w*2.2],[0,1.13,0],2.2).crop((0,0,w,int(h*.91)))   # the row is wider than the meadow is deep: cut the edge of the set
+ d=sum(W)/2+.25;return shoot(1.,[0,1.5,d*4.008*h/w*2.2],[0,1.13,0],2.2).crop((0,0,w,int(h*.765)))   # the row is wider than the meadow is deep: cut the edge of the set
 def creatures_picture(t=1.):
  from meadow import ground
  size(1800,1000);look('meadow',reach=9.,shafts=0.);f=unit(arr([-.75,0,1.]))
  for name,x,z,p in (('red_knight',-2.9,2.6,0.),('morel',-1.5,3.4,.2),('dragon',1.4,-1.4,.1),('reed',3.4,2.8,.4)):put(name,'walk',t,[x,ground(x,z),z],f,phase=p)
  return shoot(t,[-1.2,1.9,13.4],[.35,2.15,0],1.12)
+def champions_picture(t=1.):
+ from meadow import ground
+ size(1800,1000);look('meadow',reach=9.,shafts=0.);f=unit(arr([-.35,0,1.]))
+ for name,x,z,a in (('dark_knight',-1.75,.3,'stand'),('wrath_knight',.05,.9,'walk'),('lion_knight',1.75,.3,'stand')):put(name,a,t,[x,ground(x,z),z],f)
+ return shoot(t,[-.3,1.6,9.6],[-.1,1.22,.3],1.5)
 def people_picture(t=1.):
  from forest import ground
  F=unit(arr([.12,0,1.]))
@@ -180,5 +193,5 @@ def orcs_picture(t=1.):
  fireflies(t);done(matte=True);return shoot(t,[-1.5,1.35,6.2],[.1,1.12,.2],1.12)
 if __name__=='__main__':
  for n in CAST:print(n,'walk %.2f m/s'%speed(n),*(['run %.2f m/s'%speed(n,'run')] if n.startswith(('orc_','rowan')) or n in PEOPLE else []),flush=True)
- creatures_picture().save('creatures.jpg',quality=95);cast_picture().save('cast.jpg',quality=95);size();look('forest')          # the meadow pictures first: the forest set takes its place
+ creatures_picture().save('creatures.jpg',quality=95);champions_picture().save('champions.jpg',quality=95);cast_picture().save('cast.jpg',quality=95);size();look('forest')          # the meadow pictures first: the forest set takes its place
  orcs_picture().save('orcs.jpg',quality=95);people_picture().save('people.jpg',quality=95);bases_picture().save('bases.jpg',quality=95)
