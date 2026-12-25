@@ -1,6 +1,6 @@
 ---
 name: neesmo-thornfall
-description: "Thornfall style: matte faceted low-poly 3D fantasy (flat-shaded facets, vertex colours, no textures). Two looks: soft studio light, and the cinematic river look (emerald forest, light shafts, mirror water). Comes with a character library (knight, red knight, Rowan plain and in spiked fur-and-iron armour, three orc warriors, dark knight, lion knight, wrath knight, king knight, dragon, mushroom and frog wanderers, man, woman, Vera, two teens, girl, boy) moving on the Quaternius animation libraries, plus a story-writing workflow. Includes picture-to-creature: give it one picture of a creature or character and it builds an accurate, rigged 3D model in matte faceted low-poly (flat-shaded facets, vertex colours, no textures), then animates it in short 3D story clips. CPU only, no Blender, no paid AI. Use for fantasy creatures, monsters, mascots, critters, dragons, knights, orcs and armour, moody forest tales and cute or quirky character stories."
+description: "Thornfall style: matte faceted low-poly 3D fantasy (flat-shaded facets, vertex colours, no textures). Two looks: soft studio light, and the cinematic river look (emerald forest, light shafts, mirror water). Comes with a character library (knight, red knight, Rowan plain and in spiked fur-and-iron armour, three orc warriors, dark knight, lion knight, wrath knight, king knight, Ragecleaver, dragon, mushroom and frog wanderers, man, woman, Vera, two teens, girl, boy) moving on the Quaternius animation libraries, plus a story-writing workflow. Includes picture-to-creature: give it one picture of a creature or character and it builds an accurate, rigged 3D model in matte faceted low-poly (flat-shaded facets, vertex colours, no textures), then animates it in short 3D story clips. CPU only, no Blender, no paid AI. Use for fantasy creatures, monsters, mascots, critters, dragons, knights, orcs and armour, moody forest tales and cute or quirky character stories."
 ---
 
 # Thornfall
@@ -78,7 +78,7 @@ Setup: `python -m venv .venv && .venv/bin/pip install -r requirements.txt`. Linu
 | `characters.py` | **the character library: start here.** Draws any ready character with one call (see below) |
 | `orcs.py` | the three orc warriors (`cast/Orc-Warrior*.glb`), coloured, eyes at 2.05 m |
 | `people.py` | man, woman and Vera, plain or dressed, and two dressed teens. Colours in `COLOURS`, sizes in `HEIGHT` |
-| `champions.py` | dark knight, lion knight, wrath knight and king knight (`cast/*-Knight.glb`), with their weapons in the fist. `walk` and `stand` only. The first walk takes a few seconds, the closed fist is solved once |
+| `champions.py` | dark knight, lion knight, wrath knight, king knight and Ragecleaver (`cast/*-Knight.glb`), with their weapons in the fist. `walk` and `stand` only. The first walk takes a few seconds, the closed fist is solved once |
 | `knight.py` | the knight: plate, torn tabard, cape, sheathed sword, second helmet on his belt. `walk`, `stand`, or an authored `kneel`/`sit` |
 | `red_knight.py` | the red knight: pale steel, slotted helm, red cloth, two-handed sword. `walk`, `stand`, or an authored `kneel`/`sit` |
 | `creatures.py`, `dragon.py` | Morel, Reed and the dragon with their own hand-written walk and stand; the dragon also looks round, roars, breathes fire and flies (`mouth.py` = his mouth, `breath.py` = flames, smoke, sparks and their light) |
@@ -105,6 +105,7 @@ Setup: `python -m venv .venv && .venv/bin/pip install -r requirements.txt`. Linu
 | `lion_knight` | bare chest, brass helm and guards, navy cloth, long sword | 2.2 m | stand (one arm out), walk |
 | `wrath_knight` | pale green and gold armour, one curved horn, red plume, dark red cape, empty hands | 2.1 m | stand, walk |
 | `king_knight` | broad king in dark red plate, spiked crown helm with two small eyes, one huge shoulder plate, flail with a burning head in his left hand (it glows but lights nothing: add a `lamp()` in dark scenes) | 2.1 m | stand, walk |
+| `ragecleaver` | horned demon woman, red and gold skin, long dark red hair, bone and iron armour, great glowing blade in her left hand (across the shoulders standing, at her side walking; it lights nothing either). Her spiked tail swings by itself, joint after joint, and she has her own walk | 1.8 m, horns above | stand, walk |
 | `orc_warrior` | wolf-head belt, red shoulder cloth, long hair | 2.25 m | stand, walk, run, leap, any Quaternius clip |
 | `orc_fur` | white fur collar, ponytail | 2.28 m | same |
 | `orc_spiked` | spiked shoulder, skull belt, short hair | 2.26 m | same |
@@ -116,7 +117,7 @@ Setup: `python -m venv .venv && .venv/bin/pip install -r requirements.txt`. Linu
 
 Clip examples: `Sword_Attack`, `Idle_Loop`; list them with `qchar.libs()[0].clips`. The orcs' hair, skirts and cloth follow the body, they have no swing of their own. They carry no weapon. The people have no face or hair: add your own for a main character. When a knee comes up high (sprint, low lunge) it pushes past the tunic; the trousers are under it.
 
-What it looks like: `examples/ruins.webp` (night, rain, snow, dusk), `build.webp` (the ready pieces), `cast.webp` (everybody but the dragon in one row), `creatures.webp` (dragon, red knight, Morel, Reed), `people.webp`, `bases.webp`, `orcs.webp`, `champions.webp` (dark, wrath, lion and king knight), `river_knight.webp`, `knight.webp`, `rowan_armor.webp`, `kids.webp`.
+What it looks like: `examples/ruins.webp` (night, rain, snow, dusk), `build.webp` (the ready pieces), `cast.webp` (everybody but the dragon in one row), `creatures.webp` (dragon, red knight, Morel, Reed), `people.webp`, `bases.webp`, `orcs.webp`, `champions.webp` (dark, wrath, lion and king knight, Ragecleaver), `river_knight.webp`, `knight.webp`, `rowan_armor.webp`, `kids.webp`.
 
 **Splashes and dust are always on.** Whatever touches the ground answers: water splashes and makes waves, dry ground gives dust and pebbles, grass a little dust. The effects find out by themselves what is under the foot.
 - Character: `L.put(n,'run',t,where(t),f); R=E.steps(n,'run',t,where(0),f,where=where)`, then `shoot(t,eye,target,zoom,R)`. Works for walk, run and leap, strength follows the speed. `dust=1.6` for a very dry road.
@@ -158,7 +159,7 @@ Lessons that cost us time:
 
 Do not redesign the ready characters in place. Copy the file for a variation, and give a new story its own cast.
 Bodies and motion come from Quaternius (CC0, `QUATERNIUS-LICENSE.txt`, `ual/License.txt`). The red knight, the three orcs, the dragon, Morel and Reed are the owner's own characters: never add a credit for them or name the tool they were made with in videos, descriptions or posts.
-The dark, lion, wrath and king knights and their weapons are the owner's models after drawings by Rolo (@rolo_things). Keep that credit in notes, and ask the owner before selling anything built on them.
+The dark, lion, wrath and king knights, Ragecleaver and their weapons are the owner's models after drawings by Rolo (@rolo_things). The owner has permission (2026-12-25). Keep that credit in notes.
 
 ## Rules
 - Every style test is a 5 s little story with a beginning, middle and end (e.g. idle -> hears a noise and looks -> reaches for the sword -> ready stance), with the character moving the whole time.
