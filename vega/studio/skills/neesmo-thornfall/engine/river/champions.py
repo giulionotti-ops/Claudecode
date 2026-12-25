@@ -39,11 +39,16 @@ def slim(n,v):
 def basis(a,b):
  """axes a, then b made square to it, then the third"""
  a=un(a);b=un(np.asarray(b,float)-a*np.dot(a,b));return np.stack([a,b,np.cross(a,b)],1)
+FINE,MOST=.014,450000      # metres: the longest edge of a facet; bigger ones smear the painted runes, rivets and rims. No more facets than MOST, or loading gets slow
 LIFT=dict(dark_knight=1.65,lion_knight=1.15,wrath_knight=1.2,king_knight=.85,ragecleaver=1.15)      # how much light the paint gets
-def split(x,n=2):
- for _ in range(n):
-  a,b,c=x[:,0],x[:,1],x[:,2];ab,bc,ac=(a+b)/2,(b+c)/2,(a+c)/2;x=np.concatenate([np.stack(q,1) for q in ((a,ab,ac),(ab,b,bc),(ac,bc,c),(ab,bc,ac))])
- return x
+def facets(V,F,size):
+ """cut big triangles more often than small ones, until no edge is longer than size (metres): triangle of each facet, its corners as weights (n,3,3)"""
+ q=V[F];e=np.linalg.norm(q-np.roll(q,1,1),axis=2).max(1);k=np.clip(np.ceil(np.log2(np.maximum(e,1e-9)/size)),0,5).astype(int);T=[];B=[]
+ for d in range(k.max()+1):
+  i=np.where(k==d)[0];b=np.eye(3)[None]
+  for _ in range(d):x,y,z=b[:,0],b[:,1],b[:,2];xy,yz,xz=(x+y)/2,(y+z)/2,(x+z)/2;b=np.concatenate([np.stack(c,1) for c in ((x,xy,xz),(xy,y,yz),(xz,yz,z),(xy,yz,xz))])
+  T.append(np.repeat(i,len(b)));B.append(np.tile(b,(len(i),1,1)))
+ return np.concatenate(T),np.concatenate(B)
 CLEAVE=((.45,.02,-.28),(-.95,.06,-.35)),((.45,-.80,.08),(.30,-.45,.80))      # the Ragecleaver's blade: standing it lies across the shoulders behind the hair, walking it hangs at the side
 BLADE=((-.36,-.84,.30),(.66,-.44,.61)),((-.40,-.84,.12),(-.06,-.40,.92))      # the wrath knight's sword, standing and walking: hand, direction of the tip
 BOARD=((.40,-.60,.52),(0,.88,.48),(.85,0,.40)),((.40,-.60,.50),(0,.86,.52),(.95,0,.22))      # his shield: hand, its upper end, where its face looks
@@ -71,7 +76,8 @@ class Knight(orcs.Orc):
  sword=(((.40,-.74,.40),(-.78,-.50,.45)),((.40,-.74,.40),(.15,-.32,.93)))
  carry=(((.52,-.80,-.04),(.90,.24,.36)),((.60,-.70,-.22),(.35,.22,.90)))      # dark knight's axe, standing and walking: hand, direction of the head
  def __init__(s,name):
-  super().__init__(os.path.join(HERE,'cast',FILES[name]));s.name=name;s.held=[];s.fine=2 if len(s.F)<33000 else 1      # the king has more triangles already
+  super().__init__(os.path.join(HERE,'cast',FILES[name]));s.name=name;s.held=[];size=FINE;s.tri,s.at3=facets(s.V,s.F,size)
+  while len(s.tri)>MOST:size*=1.1;s.tri,s.at3=facets(s.V,s.F,size)
   s.gear={'dark_knight':[('l','Regent')],'lion_knight':[('l','Lion')],'wrath_knight':[('r','Wrath-Sword'),('l','Wrath-Shield')],'king_knight':[('l','King')],'ragecleaver':[('l','Rage')]}[name];s.gear=[(sd,n,weapon(n)) for sd,n in s.gear]
  def at(s,W,n):return W[s.ix(n)][:3,3].copy()
  def fj(s,sd,f):return [s.names.index(n) for n in (f"mixamorig:{'Left' if sd=='l' else 'Right'}Hand{f}{i}" for i in (1,2,3)) if n in s.names]
@@ -238,20 +244,20 @@ class Knight(orcs.Orc):
   """colour of every small facet, from the texture"""
   if not hasattr(s,'_paint'):
    from light import pbr
-   u=split(s.uv[s.F],s.fine);h,w=s.cmap.shape[:2];C=0
+   u=np.einsum('ijk,ikl->ijl',s.at3,s.uv[s.F][s.tri]);h,w=s.cmap.shape[:2];C=0
    for q in ((1/3,1/3,1/3),(.6,.2,.2),(.2,.6,.2),(.2,.2,.6)):p=np.einsum('k,nkj->nj',np.array(q),u);C=C+s.cmap[(p[:,1]%1*h).astype(int)%h,(p[:,0]%1*w).astype(int)%w]**2.2
    C=C/4;l=C@np.array([.21,.72,.07])[:,None]+1e-4      # as for the orcs: dark parts are lifted most, or they turn black in the full light
    k=dict(king_knight=.22,ragecleaver=.24).get(s.name)
    if k:C=C+k*(l.reshape(-1,1)-C)      # the strong light would turn dark red into signal red
-   C=np.minimum(C*LIFT[s.name]*l**-.32,.8);m=C.reshape(4**s.fine,-1,3).mean(0);r,g,b=m.T;hi=m.max(1);dull=(hi-m.min(1))/(hi+1e-6)
+   C=np.minimum(C*LIFT[s.name]*l**-.32,.8);m=np.stack([np.bincount(s.tri,q) for q in C.T],1)/np.bincount(s.tri)[:,None];r,g,b=m.T;hi=m.max(1);dull=(hi-m.min(1))/(hi+1e-6)
    soft=((g<=np.minimum(r,b))&(b>.7*r)&(dull>.38))|((b>=hi)&(dull>.25)&(g<.8*b))|((r>=hi)&(g<.42*r)&(b<.5*r))      # purple, navy and red are cloth and hair: chalk, or they gleam like steel
    if s.name=='lion_knight':soft|=(r>=hi)&(hi>.25)                                                                  # his skin too
-   if s.name=='ragecleaver':red=(r>=hi)&(dull>.45);soft|=red;C=np.where(np.tile(red,4**s.fine)[:,None],C*.78,C)      # skin, hair and cloth; bone and iron stay hard and light
-   C=np.where(np.tile(soft,4**s.fine)[:,None],pbr(C,.95),C);s._paint=np.repeat(C,3,0)
+   if s.name=='ragecleaver':red=(r>=hi)&(dull>.45);soft|=red;C=np.where(red[s.tri][:,None],C*.78,C)      # skin, hair and cloth; bone and iron stay hard and light
+   C=np.where(soft[s.tri][:,None],pbr(C,.95),C);s._paint=np.repeat(C,3,0)
   return s._paint
  def soup(s,W):
-  """flat facets, every one split in 16 (the king's in 4) so the painted scratches, rivets and edges stay readable; weapon included: positions, normals, colours"""
-  v=split(s.skin(W)[0][s.F],s.fine);n=np.cross(v[:,1]-v[:,0],v[:,2]-v[:,0]);n/=np.linalg.norm(n,axis=1)[:,None]+1e-12;X=[[v.reshape(-1,3)],[np.repeat(n,3,0)],[s.paint()]]
+  """flat facets, big triangles cut until no edge is longer than FINE (a little more on the heaviest knights), so the painted scratches, rivets and edges stay readable; weapon included: positions, normals, colours"""
+  v=np.einsum('ijk,ikl->ijl',s.at3,s.skin(W)[0][s.F][s.tri]);n=np.cross(v[:,1]-v[:,0],v[:,2]-v[:,0]);n/=np.linalg.norm(n,axis=1)[:,None]+1e-12;X=[[v.reshape(-1,3)],[np.repeat(n,3,0)],[s.paint()]]
   for name,p,B in s.held:
    v,m,c=next(g[2] for g in s.gear if g[1]==name)
    v=v-[0,GRIP[name],0]
