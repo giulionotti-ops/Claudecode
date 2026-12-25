@@ -32,7 +32,7 @@ CAST={                                   # name: (metres to the top, who)
  'red_knight':(1.9,'pale steel plate, slotted great helm, small ruby shield and thorn-leaf plates on one shoulder, red shoulder cloth, tabard and cape, two-handed sword'),
  'dark_knight':(2.1,'tall thin dark knight: crown of black thorns, spiked shoulders, torn purple robes; long thorn axe in his left hand'),
  'lion_knight':(2.2,'huge bare-armed warrior: pale skin, blank face plate, stone-coloured apron, sandals; greatsword in his left hand'),
- 'wrath_knight':(2.1,'broad knight in worn green-grey plate: red skull helmet with one horn, skull on one shoulder, long torn skirt; empty hands'),
+ 'wrath_knight':(2.1,'broad knight in worn green-grey plate: red skull helmet with one horn, skull on one shoulder, long torn skirt; burning sword and long red kite shield'),
  'king_knight':(2.12,'broad king in dark red plate: crowned helm with two small eyes, one huge shoulder plate, spiked collar; flail with a burning head in his left hand'),
  'ragecleaver':(1.8,'horned demon woman: red and gold skin, long dark red hair, bone and iron armour, spiked tail that swings; great glowing blade in her left hand, across the shoulders when she stands'),
  'morel':(1.24,'mushroom wanderer: big mossy cap, green tunic, sword on his back'),
@@ -155,7 +155,7 @@ def cast_picture(more=(),w=3400,h=1080):
  """everybody but the dragon (too big, see creatures_picture) in one row in the meadow. more = extra [name, draw(loc,f)] to stand beside the knight"""
  from meadow import ground
  row=['orc_spiked','orc_warrior','orc_fur','rowan_armor','knight','red_knight','dark_knight','lion_knight','wrath_knight','king_knight','ragecleaver',*more,'reed','morel','teen_girl','teen_boy','rowan','vera','man','woman','fat_man','fat_woman']
- gap=dict(orc_spiked=1.35,orc_warrior=1.35,orc_fur=1.3,rowan_armor=1.3,knight=1.05,red_knight=1.2,dark_knight=1.7,lion_knight=1.7,wrath_knight=1.5,king_knight=1.75,ragecleaver=1.9,reed=1.05,morel=1.3,teen_girl=.72,teen_boy=.8,rowan=1.1,vera=.85,man=.9,woman=.8,fat_man=1.35,fat_woman=1.)
+ gap=dict(orc_spiked=1.35,orc_warrior=1.35,orc_fur=1.3,rowan_armor=1.3,knight=1.05,red_knight=1.2,dark_knight=1.7,lion_knight=1.7,wrath_knight=2.1,king_knight=1.75,ragecleaver=1.9,reed=1.05,morel=1.3,teen_girl=.72,teen_boy=.8,rowan=1.1,vera=.85,man=.9,woman=.8,fat_man=1.35,fat_woman=1.)
  W=[gap[n] if isinstance(n,str) else 1.1 for n in row];x=-sum(W)/2
  size(w,h);look('meadow',reach=9.,shafts=0.,mist=.012)
  for n,g in zip(row,W):
@@ -171,8 +171,8 @@ def creatures_picture(t=1.):
 def champions_picture(t=1.):
  from meadow import ground
  size(1800,1000);look('meadow',reach=9.,shafts=0.);f=unit(arr([-.35,0,1.]))
- for name,x,z,a in (('dark_knight',-3.3,.2,'stand'),('wrath_knight',-1.7,.9,'walk'),('lion_knight',-.15,.2,'stand'),('king_knight',1.6,.2,'stand'),('ragecleaver',3.3,.5,'stand')):put(name,a,t,[x,ground(x,z),z],f)
- return shoot(t,[-.15,1.6,11.2],[-.05,1.3,.3],1.10)
+ for name,x,z,a in (('dark_knight',-4.05,.2,'stand'),('wrath_knight',-1.85,.7,'walk'),('lion_knight',.2,.2,'stand'),('king_knight',1.95,.2,'stand'),('ragecleaver',3.65,.5,'stand')):put(name,a,t,[x,ground(x,z),z],unit(arr([-1.,0,1.])) if name=='wrath_knight' else f)      # turned, so his shield shows
+ return shoot(t,[-.25,1.6,12.3],[-.15,1.3,.3],1.10)
 def people_picture(t=1.):
  from forest import ground
  F=unit(arr([.12,0,1.]))

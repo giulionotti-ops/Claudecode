@@ -1,4 +1,4 @@
-"""THE CHAMPIONS: dark knight (thorn axe), lion knight (greatsword), wrath knight (empty hands), king knight (flail), Ragecleaver (great blade; her tail swings by itself). The weapon is always in the fist.
+"""THE CHAMPIONS: dark knight (thorn axe), lion knight (greatsword), wrath knight (burning sword + kite shield), king knight (flail), Ragecleaver (great blade; her tail swings by itself). The weapon is always in the fist.
 
 In a scene use characters.py: put('dark_knight','walk',...).
 In code:  import champions as C;  k=C.load('dark_knight');  W=k.stand(t) or k.walk(c);  V,N,C=k.soup(W)
@@ -10,12 +10,13 @@ import numpy as np
 from scipy.spatial.transform import Rotation as R
 import orcs,qchar
 from qchar import libs
-GRIP=dict(Regent=1.36,Lion=.62,King=1.03,Rage=.62)      # where the hand is, up the weapon
+GRIP=dict(Regent=1.36,Lion=.62,King=1.03,Rage=.62,**{'Wrath-Sword':-.02,'Wrath-Shield':0.})      # where the hand is, up the weapon
 un=lambda x:np.asarray(x,float)/np.linalg.norm(x)
 FILES=dict(dark_knight='Dark-Knight.glb',lion_knight='Lion-Knight.glb',wrath_knight='Wrath-Knight.glb',king_knight='King-Knight.glb',ragecleaver='Rage-Knight.glb')
-EMBER={'King':((3*21782,3*20261,1.6),),'Rage':((0,3*9592,1.),)}      # parts of a weapon that burn: first corner, how many, how strong
+EMBER={'King':((3*21782,3*20261,1.6),),'Rage':((0,3*9592,1.),),'Wrath-Sword':((0,3*8589,1.),)}      # parts of a weapon that burn: first corner, how many, how strong
 def embers(n,c):
  from light import glow
+ if n=='Wrath-Shield':c=np.clip(c*1.5*(c@np.array([.21,.72,.07])+1e-3)[:,None]**-.28,0,.75)      # dark red leather turns black in the meadow without this
  for a,k,g in EMBER.get(n,()):c[a:a+k]=glow(c[a:a+k]+(.16*(1-c[a:a+k]) if n=='Rage' else 0),g)
  return c
 def hang(v,n,B):
@@ -25,9 +26,12 @@ def hang(v,n,B):
   M=B.T@np.diag([sg,sg,1.]);m=j==k;v[m]=(v[m]-at)@M.T+at;n[m]=n[m]@M.T
  return v,n
 def weapon(n):
- g,r=qchar._glb(f'{HERE}/cast/Weapon-{n}.glb');p=g['meshes'][0]['primitives'][0]['attributes'];v=r(p['POSITION']).astype(float);HAFT[n]=slim(n,v);return v,r(p['NORMAL']).astype(float),embers(n,r(p['COLOR_0'])[:,:3].astype(float))
+ g,r=qchar._glb(f'{HERE}/cast/Weapon-{n}.glb');p=g['meshes'][0]['primitives'][0]['attributes'];v=r(p['POSITION']).astype(float);HAFT[n]=slim(n,v);v=roomy(v) if n=='Wrath-Shield' else v;return v,r(p['NORMAL']).astype(float),embers(n,r(p['COLOR_0'])[:,:3].astype(float))
 HAFT={}      # thickness inside the fist
-SLIM={'Regent':.62,'Lion':.80,'King':.72,'Rage':.74}
+SLIM={'Regent':.62,'Lion':.80,'King':.72,'Rage':.74,'Wrath-Sword':.86,'Wrath-Shield':.90}
+def roomy(v,out=.065,back=.035):
+ """the drawn kite shield sits too close for an armoured forearm: its board stands further off the grip, the strap behind the arm further back"""
+ sm=lambda x:np.clip(x,0,1)**2*(3-2*np.clip(x,0,1));v=v.copy();z=v[:,2].copy();low=v[:,1]<-.24;v[:,2]+=out*np.where(low,1,sm((z-.022)/.045))-back*sm((.05-z)/.06)*(v[:,0]>.10)*~low;return v
 def slim(n,v):
  """the drawn handles are too fat for fingers to close around: thinner where the fist sits, fading out along the handle. Returns the radius there"""
  l,x=1,0;o=GRIP.get(n,0.);s=v[:,l]-o;d=np.hypot(v[:,x],v[:,2]);m=d<.06;f=1-(1-SLIM[n])*(1-np.clip((abs(s)-.075)/.06,0,1)**2*(3-2*np.clip((abs(s)-.075)/.06,0,1)));f=np.where(m,f,1)
@@ -41,6 +45,8 @@ def split(x,n=2):
   a,b,c=x[:,0],x[:,1],x[:,2];ab,bc,ac=(a+b)/2,(b+c)/2,(a+c)/2;x=np.concatenate([np.stack(q,1) for q in ((a,ab,ac),(ab,b,bc),(ac,bc,c),(ab,bc,ac))])
  return x
 CLEAVE=((.45,.02,-.28),(-.95,.06,-.35)),((.45,-.80,.08),(.30,-.45,.80))      # the Ragecleaver's blade: standing it lies across the shoulders behind the hair, walking it hangs at the side
+BLADE=((-.36,-.84,.30),(.66,-.44,.61)),((-.40,-.84,.12),(-.06,-.40,.92))      # the wrath knight's sword, standing and walking: hand, direction of the tip
+BOARD=((.40,-.60,.52),(0,.88,.48),(.85,0,.40)),((.40,-.60,.50),(0,.86,.52),(.95,0,.22))      # his shield: hand, its upper end, where its face looks
 HIP=dict(shift=.032,tilt=7.5,turn=10.,chest=7.,lean=2.5,line=.030,**{'pass':.066})      # her walk (stroll): metres and degrees
 STAND=dict(side=(9,46),lift=(3,13),lag=.85,drop=(-52,-46,-26,2,16));WALK=dict(side=(8,30),lift=(3,8),lag=.80,drop=(-66,-62,-44,-14,8))
 def shape(n,c,side,lift,lag,drop):
@@ -66,7 +72,7 @@ class Knight(orcs.Orc):
  carry=(((.52,-.80,-.04),(.90,.24,.36)),((.60,-.70,-.22),(.35,.22,.90)))      # dark knight's axe, standing and walking: hand, direction of the head
  def __init__(s,name):
   super().__init__(os.path.join(HERE,'cast',FILES[name]));s.name=name;s.held=[];s.fine=2 if len(s.F)<33000 else 1      # the king has more triangles already
-  s.gear={'dark_knight':[('l','Regent')],'lion_knight':[('l','Lion')],'wrath_knight':[],'king_knight':[('l','King')],'ragecleaver':[('l','Rage')]}[name];s.gear=[(sd,n,weapon(n)) for sd,n in s.gear]
+  s.gear={'dark_knight':[('l','Regent')],'lion_knight':[('l','Lion')],'wrath_knight':[('r','Wrath-Sword'),('l','Wrath-Shield')],'king_knight':[('l','King')],'ragecleaver':[('l','Rage')]}[name];s.gear=[(sd,n,weapon(n)) for sd,n in s.gear]
  def at(s,W,n):return W[s.ix(n)][:3,3].copy()
  def fj(s,sd,f):return [s.names.index(n) for n in (f"mixamorig:{'Left' if sd=='l' else 'Right'}Hand{f}{i}" for i in (1,2,3)) if n in s.names]
  def turn(s,W,n,deg,axis,only=None):s.rotate(W,s.ix(n),R.from_rotvec(np.radians(deg)*un(axis)).as_matrix())
@@ -187,11 +193,9 @@ class Knight(orcs.Orc):
    up=un((0,1,0) if raise_hand else (0,.4,-1));s.held.append(('Rage',s.fist(W,'l',ax,HAFT['Rage']),basis(un(up-ax*(up@ax)),ax)))
    if raise_hand:s.reach(W,'r',sh['r']+L*np.array([-.80,-.38,.34]),(-.35,-.6,-.7));s.aim(W,'r',(-.80,-.10,.55),(.30,.35,.85));s.curl(W,'r',(14,34,26),(4,10,14))
   elif s.name=='wrath_knight':
-   # no weapon: arms a little out from the body so the big plates clear it, hands half closed
-   for q,sg in (('l',1),('r',-1)):
-    if raise_hand:s.reach(W,q,sh[q]+L*np.array([.40*sg,-.86,.16]),(.75*sg,-.1,-.65));s.aim(W,q,(.10*sg,-.96,.22),(-.30*sg,.15,.94))
-    else:f=np.clip((s.at(W,'hand_'+q)-sh[q])[2]/L,-.35,.45);s.reach(W,q,sh[q]+L*np.array([.40*sg,-.84,f]),(.75*sg,-.1,-.65));s.aim(W,q,(.10*sg,-.95,f+.1),(-.30*sg,.15,.94))      # keeps the walk's swing, clear of the belly
-   for q in 'lr':s.open(W,q)
+   # burning sword low in the right hand, the blade across in front of the legs. The shield on the left arm: forearm along its back, face out to the side, the long lower end trails behind him
+   at,ax=BLADE[0 if raise_hand else 1];ax=un(ax);s.reach(W,'r',sh['r']+L*np.array(at),(-.75,-.1,-.65));s.aim(W,'r',(-.10,-.93,.25),ax);s.held.append(('Wrath-Sword',s.fist(W,'r',ax,HAFT['Wrath-Sword']),basis(np.cross(ax,(0,0,1.)),ax)))
+   at,up,n=BOARD[0 if raise_hand else 1];up=un(up);s.reach(W,'l',sh['l']+L*np.array(at),(.8,-.3,-.6));f=un(s.at(W,'hand_l')-s.at(W,'lowerarm_l'));n=un(n);n=un(un(n-f*(n@f))+.30*f);up=un(up-n*(up@n));x=np.cross(up,n);s.aim(W,'l',-x,up);s.held.append(('Wrath-Shield',s.fist(W,'l',up,HAFT['Wrath-Shield']),np.stack([x,up,n],1)))
    s.drape(W)
   elif s.name=='dark_knight':
    # the axe low in the left hand, its head out to the side; the haft passes behind the hips. Right hand high, fingers spread
