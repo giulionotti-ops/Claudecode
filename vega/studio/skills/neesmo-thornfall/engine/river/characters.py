@@ -34,6 +34,8 @@ CAST={                                   # name: (metres to the top, who)
  'lion_knight':(2.2,'huge bare-armed warrior: pale skin, blank face plate, stone-coloured apron, sandals; greatsword in his left hand'),
  'wrath_knight':(2.1,'broad knight in worn green-grey plate: red skull helmet with one horn, skull on one shoulder, long torn skirt; burning sword and long red kite shield'),
  'king_knight':(2.12,'broad king in dark red plate: crowned helm with two small eyes, one huge shoulder plate, spiked collar; flail with a burning head in his left hand'),
+ 'horned_knight':(2.1,'yellow knight: bone skull face with pointed cheekbones, long horns arched back; long axe in his right hand, shield on his left arm'),
+ 'furnace_knight':(2.1,'grey steel skull with small amber eyes, short ridged horns, yellow barrel filters, amber cape; long double axe in his left hand'),
  'ragecleaver':(1.8,'horned demon woman: red and gold skin, long dark red hair, bone and iron armour, spiked tail that swings; great glowing blade in her left hand, across the shoulders when she stands'),
  'morel':(1.24,'mushroom wanderer: big mossy cap, green tunic, sword on his back'),
  'reed':(2.05,'frog wanderer: long legs, wrapped arms, skirt of leaves, glowing staff'),
@@ -41,7 +43,7 @@ CAST={                                   # name: (metres to the top, who)
 }
 PEOPLE=('man','woman','vera','fat_man','fat_woman','man_dressed','woman_dressed','vera_dressed','teen_girl','teen_boy')
 KNIGHTS=('knight','red_knight')
-CHAMPIONS=('dark_knight','lion_knight','wrath_knight','king_knight','ragecleaver')      # champions.py: weapon in the fist, stand and walk
+CHAMPIONS=('dark_knight','lion_knight','wrath_knight','king_knight','ragecleaver','horned_knight','furnace_knight')      # champions.py: weapon in the fist, stand and walk
 BEASTS=dict(morel=('creatures','Morel'),reed=('creatures','Reed'),dragon=('dragon','Dragon'))      # own bones and own moves
 DRAGON=('fly','look','roar','fire')
 _mod=lru_cache(None)(importlib.import_module)
@@ -154,15 +156,15 @@ def put(name,action,t,loc,f,sword=False,phase=0.,**k):
 def cast_picture(more=(),w=3400,h=1080):
  """everybody but the dragon (too big, see creatures_picture) in one row in the meadow. more = extra [name, draw(loc,f)] to stand beside the knight"""
  from meadow import ground
- row=['orc_spiked','orc_warrior','orc_fur','rowan_armor','knight','red_knight','dark_knight','lion_knight','wrath_knight','king_knight','ragecleaver',*more,'reed','morel','teen_girl','teen_boy','rowan','vera','man','woman','fat_man','fat_woman']
- gap=dict(orc_spiked=1.35,orc_warrior=1.35,orc_fur=1.3,rowan_armor=1.3,knight=1.05,red_knight=1.2,dark_knight=1.7,lion_knight=1.7,wrath_knight=2.1,king_knight=1.75,ragecleaver=1.9,reed=1.05,morel=1.3,teen_girl=.72,teen_boy=.8,rowan=1.1,vera=.85,man=.9,woman=.8,fat_man=1.35,fat_woman=1.)
+ row=['orc_spiked','orc_warrior','orc_fur','rowan_armor','knight','red_knight','dark_knight','lion_knight','wrath_knight','king_knight','ragecleaver','horned_knight','furnace_knight',*more,'reed','morel','teen_girl','teen_boy','rowan','vera','man','woman','fat_man','fat_woman']
+ gap=dict(orc_spiked=1.35,orc_warrior=1.35,orc_fur=1.3,rowan_armor=1.3,knight=1.05,red_knight=1.2,dark_knight=1.7,lion_knight=1.7,wrath_knight=2.1,king_knight=1.75,ragecleaver=1.9,horned_knight=2.,furnace_knight=1.9,reed=1.05,morel=1.3,teen_girl=.72,teen_boy=.8,rowan=1.1,vera=.85,man=.9,woman=.8,fat_man=1.35,fat_woman=1.)
  W=[gap[n] if isinstance(n,str) else 1.1 for n in row];x=-sum(W)/2
  size(w,h);look('meadow',reach=9.,shafts=0.,mist=.012)
  for n,g in zip(row,W):
   x+=g/2;p=[x,ground(x,0.),0.];f=unit(arr([-.05*x,0,1.]))
   put(n,'stand',1.,p,f) if isinstance(n,str) else n[1](arr(p),f)
   x+=g/2
- d=sum(W)/2+.25;return shoot(1.,[0,1.5,d*4.008*h/w*2.2],[0,1.13,0],2.2).crop((0,0,w,int(h*.705)))   # the row is wider than the meadow is deep: cut the edge of the set
+ d=sum(W)/2+.25;return shoot(1.,[0,1.5,d*4.008*h/w*2.2],[0,1.13,0],2.2).crop((0,0,w,int(h*.66)))   # the row is wider than the meadow is deep: cut the edge of the set
 def creatures_picture(t=1.):
  from meadow import ground
  size(1800,1000);look('meadow',reach=9.,shafts=0.);f=unit(arr([-.75,0,1.]))
@@ -170,9 +172,9 @@ def creatures_picture(t=1.):
  return shoot(t,[-1.2,1.9,13.4],[.35,2.15,0],1.12)
 def champions_picture(t=1.):
  from meadow import ground
- size(1800,1000);look('meadow',reach=9.,shafts=0.);f=unit(arr([-.35,0,1.]))
- for name,x,z,a in (('dark_knight',-4.05,.2,'stand'),('wrath_knight',-1.85,.7,'walk'),('lion_knight',.2,.2,'stand'),('king_knight',1.95,.2,'stand'),('ragecleaver',3.65,.5,'stand')):put(name,a,t,[x,ground(x,z),z],unit(arr([-1.,0,1.])) if name=='wrath_knight' else f)      # turned, so his shield shows
- return shoot(t,[-.25,1.6,12.3],[-.15,1.3,.3],1.10)
+ size(2200,900);look('meadow',reach=9.,shafts=0.);f=unit(arr([-.35,0,1.]))
+ for name,x,z,a in (('dark_knight',-4.05,.2,'stand'),('wrath_knight',-1.85,.7,'walk'),('lion_knight',.2,.2,'stand'),('king_knight',1.95,.2,'stand'),('ragecleaver',3.65,.5,'stand'),('horned_knight',-6.35,.5,'stand'),('furnace_knight',5.75,.3,'stand')):put(name,a,t,[x,ground(x,z),z],unit(arr([-1.,0,1.])) if name=='wrath_knight' else unit(arr([.4,0,1.])) if name=='horned_knight' else f)      # turned, so his shield shows; the horned knight the other way, or his shield hides him
+ return shoot(t,[-.2,1.7,15.6],[-.2,1.45,.3],1.2)
 def people_picture(t=1.):
  from forest import ground
  F=unit(arr([.12,0,1.]))
