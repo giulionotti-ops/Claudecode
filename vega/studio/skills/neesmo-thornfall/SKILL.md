@@ -103,7 +103,7 @@ Setup: `python -m venv .venv && .venv/bin/pip install -r requirements.txt`. Linu
 | `rowan_armor` | spiked horned armour with fur; `sword=True` = greatsword in hand | 2.3 m | stand, walk, run, any Quaternius clip |
 | `dark_knight` | tall horned helm, hooded purple cape and robe, bone armour, big black axe | 2.1 m | stand (one hand raised), walk |
 | `lion_knight` | bare chest, brass helm and guards, navy cloth, long sword | 2.2 m | stand (one arm out), walk |
-| `wrath_knight` | pale green and gold armour, one curved horn, red plume, dark red cape, empty hands | 2.1 m | stand, walk |
+| `wrath_knight` | pale green and gold armour, one curved horn, red plume, dark red cape, burning sword and long red kite shield | 2.1 m | stand, walk |
 | `king_knight` | broad king in dark red plate, spiked crown helm with two small eyes, one huge shoulder plate, flail with a burning head in his left hand (it glows but lights nothing: add a `lamp()` in dark scenes) | 2.1 m | stand, walk |
 | `ragecleaver` | horned demon woman, red and gold skin, long dark red hair, bone and iron armour, great glowing blade in her left hand (across the shoulders standing, at her side walking; it lights nothing either). Her spiked tail swings by itself, joint after joint, and she has her own walk | 1.8 m, horns above | stand, walk |
 | `orc_warrior` | wolf-head belt, red shoulder cloth, long hair | 2.25 m | stand, walk, run, leap, any Quaternius clip |
