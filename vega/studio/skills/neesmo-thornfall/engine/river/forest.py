@@ -7,6 +7,7 @@ In code, one copy of this file per shot:
 Metres, Y up. Water plane y=0. Everything static is baked once below; characters and props are drawn again each frame.
 """
 from light import *                        # the renderer: shadows, shafts, water, colour
+import flora as F
 faces.clear();look('forest');rng.seed(44)
 for i in range(54):r(-3,6.8);r(.15,.31)                    # keeps the random numbers, and so the forest, as approved
 def land(x,z):
@@ -31,7 +32,7 @@ for i in range(153):
   limb(a,end,w*.42,bark,.17)
   for k in range(4):
    p=end+arr([r(-.76,.76),r(-.39,.39),r(-.74,.74)])
-   ring(p,[r(.48,1.29),r(.38,.96),.93],arr([.235,.42,.089])*r(.45,1.5),6,.55,j)
+   F.leafball(p,[r(.48,1.29),r(.38,.96),.93],arr([.150,.265,.055])*r(.45,1.5),i*24+j*4+k,80 if z>-9 else 34)
 for i in range(570):
  z=r(-11,4.6);x=r(-7,7)
  if abs(z)<.58:continue
@@ -40,15 +41,9 @@ for i in range(570):
  p=pt(x,z);h=w*r(.58,1.31);col=arr([.27,.28,.26])*r(.56,1.28)
  ring(p,[w,h,w*.83],col,6,.65,i,Rotation.from_euler('z',.29*sin(i)).as_matrix())
  if p[1]>.01:ring(p+.45*h*Y,[w*.68,h*.24,w*.54],(.25,.36,.065),6,.76,i)
-for i in range(5600):
- x=r(-8,8);z=r(-9,4.3);b=pt(x,z)
- if b[1]<.015 or abs(z)<.47:continue
- h=r(.077,.39)*(.87+.36*sin(x*4+z));col=arr([.38,.57,.11])*r(.47,1.42)
- for j in range(7):
-  u=cos(j)*X+sin(j)*Z;p=b+u*r(.02,.16)-.048*Y
-  tip=p+h*(Y*r(.66,1.37)+u*.54);m=(tip+p)*.5+Y*h*.11;l=np.cross(Y,u)*.023
-  faces.extend([(p-l,p+l,m+l,col),(p-l,m+l,m-l,col),(m-l,m+l,tip,col*1.28)])
- if i%14==0:ring(b+h*Y,[.043,.05,.043],(1,.66,.17),5,1.2)
+k=lambda x,z:0. if land(x,z)<.015 or abs(z)<.47 else 1.                        # grass on the banks, none on the path
+F.tufts(land,None,k,60,area=(-8,8,-9,4.3),tall=(.10,.40),colour=(.16,.24,.05));F.tufts(land,None,k,90,seed=21,Bn=6,tall=(.05,.14),area=(-7,7,-5,4.3),colour=(.16,.24,.05))
+F.spikes(land,[(r(-7,7),r(-7,-1),.5,(1,.66,.17),7) for i in range(14)],tall=.36)
 for j in range(50):
  x=r(-13,13);z=r(-19,-11);ring([x,0,z],[r(1,3),r(2,6),2],(.084,.19,.133),7,.27,j)
 ground=lambda x,z:max(-.126,land(x,z))      # what feet stand on: the bank, or the stream bed

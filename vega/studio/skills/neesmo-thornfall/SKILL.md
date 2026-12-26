@@ -43,7 +43,7 @@ Folder `engine/river/`, copy it to the job folder first. CPU only (Mesa llvmpipe
 - New place: copy `meadow.py` or `ruins.py`, build the ground and props, `stage()`, then `look(...)`. Water at y=0: draw its surface, `stage(water=True)`.
 - `size(w, h)` sets the picture size, e.g. `size(1080, 1920)` for 9:16.
 - `film(frame, seconds, 'frames')` renders a shot on all cores at once. Always use it for a shot, never your own loop over the frames. Keep it at the end of the script, under `if __name__=='__main__':`. Check motion first with `TF_DRAFT=1 python shot.py`: half size, every second picture, same length. Delete the draft frames, then render without it.
-- **Surfaces**: `pbr(colour, rough, metal)` wherever a colour goes: steel `.35,1`, polished wood `.4`, cloth `.95`. Leaves and grass: `sway=True`. Plain colours stay matte as before.
+- **Surfaces**: `pbr(colour, rough, metal)` wherever a colour goes: steel `.35,1`, polished wood `.4`, cloth `.95`. Leaves and grass: `sway=True` (plants from `flora.py` and `build.py` bend in gusts by themselves). Plain colours stay matte as before.
 - **Things that shine**: `glow(colour, strength)` for the thing itself, plus `lamp(pos, colour, strength, flicker=)` for the light it throws. `stay=True` = part of the set, without it = this frame only (a staff, a torch in a hand). The 8 most important lamps count per frame; they throw no shadow, only the sun does.
 - **Weather and grade** are values of the look: `wet=.8` (rain, puddles), `snow=.8` (snow lies on everything that faces up), `bump` (surface relief), `bloom`, `contrast`, `sat`, `temp`, `shadows`, `lights`. Small steps: contrast 1.05, not 1.3.
 - `soft(...)` draws see-through dust and spray, rings with strength above 1 are heavy splashes.
@@ -68,6 +68,7 @@ Setup: `python -m venv .venv && .venv/bin/pip install -r requirements.txt`. Linu
 | `light.py` | **the renderer**: `look`, `size`, `stage`, `done`, `shoot`, `film` |
 | `meadow.py` | open field with trees and hills, no water: the set to copy for a new place |
 | `build.py` | **pieces grown from noise and a seed**: `terrain` `hills` `rock` `cliff` `tree` (pine, oak, birch, dead) `bush` `grass` `fern` `log` `mushroom` `crystal` `wall` `column` `arch` `slabs` `steps` `lantern` `torch` `firewood`, and `scatter` to spread them. `python build.py` shows them. Use these for new places before modelling by hand |
+| `flora.py` | **detailed plants**, already used by `build.tree`, `bush`, `grass` and all sets: `pine` `leafy` (birch, oak) `leafball` (one leafy ball for a hand-made crown) `tufts` (creased blades: `area=` for even cover, or `eye` for a meadow thick near the camera) `spikes` (flower spikes in patches). Real geometry, no alpha masks. Hero meadow: tall `tufts` over a short thick layer on dark ground, `size(1080,1920)` and shrink. Trees far away: `tree(...,n=110)`. Never go back to plain blobs for crowns or flat triangles for grass |
 | `particles.py` | **weather, fire, air**: `snow` `rain` `leaves` `pollen` `fireflies` `embers` `fire` `campfire` `smoke` `steam` `mist`. Call each frame before `shoot` |
 | `ruins.py` | night ruins with campfire, lanterns and glowing mushrooms: the example for all of these. `python ruins.py rain` (also night, dusk, winter) |
 | `road.py` | dusty forest road, 3 m wide along X, no water: runs, rides, chases, dry landings |

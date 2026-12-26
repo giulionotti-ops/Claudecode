@@ -86,8 +86,13 @@ def cliff(a,b,height=4,seed=0,colour=STONE,depth=1.2,step=.35,moss=.4):
  U,W=np.meshgrid(u,w);U=U+(rg.random(U.shape)-.5)*.8/len(u);W=W+(rg.random(U.shape)-.5)*.7/len(w);P=a+U[...,None]*(b-a)+(W*height)[...,None]*Y;layer=np.floor(W*height/.55+1.5*noise(P*.5,seed))
  o=depth*1.5*(ridge(P*[.45,.16,.45],4,seed)-.4)+.45*(_hash(layer.astype(np.int64),0*layer.astype(np.int64),(U*L/1.1).astype(np.int64),seed)-.5)-.35*W*height/3;P=P+out*o[...,None]+Y*(.5*noise(P*.8,seed+4)*W)[...,None]
  back=P[-1]-out*depth*2.5;P=np.concatenate([P,back[None]]);T=_grid(P);T=T if (_normal(T)@out).sum()>0 else T[:,::-1];band=.80+.4*_hash(np.floor(T.mean(1)[:,1]/.55+1.5*noise(T.mean(1)*.5,seed)).astype(np.int64),3,5,seed)[:,None];c,k=_moss(T,_vary(np.asarray(colour)*band,len(T),rg),seed,much=moss);tri(T,pbr(c,.8+.12*k))
-def tree(pos,height=6,kind='pine',seed=0,leaf=None,bark=None):
- """kind: pine, oak, birch, dead"""
+def tree(pos,height=6,kind='pine',seed=0,leaf=None,bark=None,n=280):
+ """kind: pine, oak, birch, dead. leaf, bark = other colours. n = leaves per ball (oak, birch): fewer for trees far away"""
+ import flora as F
+ if kind=='pine':F.pine(pos,height,seed,6 if n>=200 else 4,leaf,bark)
+ elif kind=='dead':_tree(pos,height,kind,seed,leaf,bark)
+ else:F.leafy(pos,height,kind,seed,n,leaf,bark)
+def _tree(pos,height,kind,seed,leaf=None,bark=None):
  rg=np.random.default_rng([seed,13]);pos=arr(pos,float);h=height;w=h*(.030 if kind in('pine','birch') else .045);lean=(rg.random(3)-.5)*[h*.10,0,h*.10]
  u=np.linspace(0,1,8);path=pos+u[:,None]*(Y*h*(.94 if kind=='pine' else .62)+lean)+.025*h*np.stack([fbm(np.stack([u*2+seed,0*u,0*u],1)),0*u,fbm(np.stack([u*2,0*u+seed,0*u],1))],1)*u[:,None]
  rad=w*(1.55*np.exp(-u*14)+1-.78*u);T=_tube(path,rad,8,wob=.16,rg=rg);bk=np.asarray(bark or ((.62,.60,.55) if kind=='birch' else BARK),float);c=_vary(bk,len(T),rg,.22)
@@ -116,22 +121,20 @@ def tree(pos,height=6,kind='pine',seed=0,leaf=None,bark=None):
    for i,p in enumerate(tips):
     v,f=_BALL[2];S=h*(.075+.055*rg.random())*(1.25 if kind=='oak' else .9);q=push(v*[1.15,.78,1.15],.26,.55,seed+i)*S+p;T=q[f];n=_normal(T);tri(T,pbr(_vary(lf*(.9+.22*rg.random()),len(T),rg,.15)*(1+.18*n[:,1:2]),.68,sway=True))
 def bush(pos,size=.5,seed=0,leaf=LEAF,berries=None):
- rg=np.random.default_rng([seed,14]);v,f=_BALL[2]
+ import flora as F;rg=np.random.default_rng([seed,14]);v,f=_BALL[2]
  for i in range(4):
-  p=arr(pos,float)+(rg.random(3)-.5)*[size*1.3,0,size*1.3]+Y*size*(.35+.2*rg.random());T=(push(v*[1,.8,1],.4,.45,seed+i)*size*(.42+.25*rg.random())+p)[f];tri(T,pbr(_vary(leaf,len(T),rg,.24),.7))
+  p=arr(pos,float)+(rg.random(3)-.5)*[size*1.3,0,size*1.3]+Y*size*(.35+.2*rg.random());T=(push(v*[1,.8,1],.4,.45,seed+i)*size*(.42+.25*rg.random())+p)[f];F.cover(T,F._tint(F.LEAVES['oak'],leaf),rg,170)
   if berries is not None:
    for t in T[rg.integers(0,len(T),7)]:tri(_BALL[1][0][_BALL[1][1]]*.022+t.mean(0),pbr(berries,.3))
 def grass(ground,n=3000,area=(-8,8,-10,5),height=(.08,.32),colour=(.20,.30,.07),keep=None,seed=0,flowers=None):
- """tufts of blades, thicker where the noise wants it. keep(x,z) -> 0..1 how likely grass stands there. It sways by itself"""
- rg=np.random.default_rng([seed,15]);x=area[0]+(area[1]-area[0])*rg.random(n);z=area[2]+(area[3]-area[2])*rg.random(n);k=np.clip((noise(np.stack([x*.7,0*x,z*.7],1),seed)-.32)*3,0,1)
- if keep:k=k*np.vectorize(keep,otypes=[float])(x,z)
- q=rg.random(n)<k;x,z=x[q],z[q];n=len(x)
- if not n:return
- b=np.stack([x,np.vectorize(ground,otypes=[float])(x,z)-.03,z],1);h=(height[0]+(height[1]-height[0])*rg.random(n)**1.6)*(.6+.8*noise(b*.9,seed+2));B_=6;a=rg.random((n,B_))*2*pi;u=np.stack([np.cos(a),0*a,np.sin(a)],-1)
- p=b[:,None]+u*(.02+.11*rg.random((n,B_,1)));hh=(h[:,None]*(.55+.65*rg.random((n,B_))))[...,None];tip=p+hh*(Y+u*.5);m=(tip+p)/2+hh*Y*.12;l=np.cross(Y,u)*.017*(1+rg.random((n,B_,1)))
- c=(np.asarray(colour)*(.65+.7*rg.random((n,1)))*(1+[.5,.1,0]*noise(b*.4,seed+6)[:,None]))[:,None]*np.ones((1,B_,1));T=np.stack([np.stack([p-l,p+l,m+l],2),np.stack([p-l,m+l,m-l],2),np.stack([m-l,m+l,tip],2)],2);C_=np.stack([c*.75,c,c*1.25],2);tri(T.reshape(-1,3,3),pbr(C_.reshape(-1,3),.6,sway=True))
+ """tufts of creased blades that bend in the gusts, thicker where the noise wants it. n = how many tufts, keep(x,z) -> 0..1 how much grows there.
+ A hero meadow close to the camera: flora.tufts"""
+ import flora as F
+ k=keep or (lambda x,z:1.);F.tufts(ground,None,k,1.6*n/((area[1]-area[0])*(area[3]-area[2])),seed=seed+5,area=area,tall=height,colour=colour)
  if flowers is not None:
-  for i in range(0,n,19):ring(b[i]+Y*(h[i]*1.15+.03),[.03,.035,.03],pbr(flowers[(i//19)%len(flowers)],.7),5,1.3)
+  rg=np.random.default_rng([seed,15]);m=n//40;x=area[0]+(area[1]-area[0])*rg.random(m);z=area[2]+(area[3]-area[2])*rg.random(m)
+  for i in range(m):
+   if rg.random()<k(x[i],z[i]):F.spikes(ground,((x[i],z[i],.02,flowers[i%len(flowers)],1),),seed+i,tall=height[1]*1.25)
 def fern(pos,size=.5,seed=0,leaf=(.12,.26,.07)):
  rg=np.random.default_rng([seed,16]);pos=arr(pos,float);T=[]
  for i in range(9):

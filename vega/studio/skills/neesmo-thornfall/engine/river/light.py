@@ -42,11 +42,17 @@ vec3 q=p,cc=c;
 // surface packed into the colour by pbr() and glow(): M = rough, metal, glow, 1 if given
 vec3 k8=floor(c/8.);cc-=k8*8.;
 #if PASS==0||PASS==2
-M=vec4((k8.r-1.)/15.,mod(k8.g,16.)/15.,k8.b*.25,k8.r>0.?1.:0.);
+M=vec4((k8.r-1.)/15.,k8.g>15.5?0.:mod(k8.g,16.)/15.,k8.b*.25,k8.r>0.?1.:0.);
 #endif
 if(actor==0&&moving==0&&(k8.r+k8.b>0.?k8.g>15.5:cc.g>1.08*cc.r&&cc.b<2.*cc.g)){ // only leaves and grass of the set sway (green, or pbr sway=True), never a character
+ float hw=k8.g>15.5?mod(k8.g,16.)/15.:0.;                                  // grass from flora.py: height above the root, bends in the gusts
+ if(hw>0.){vec2 D=normalize(vec2(1.,.30));float s=dot(p.xz,D),v=dot(p.xz,vec2(-D.y,D.x));
+  float g=.5+.5*sin(s*.95-time*2.3+1.1*sin(v*.55+time*.25)+.5*sin(s*.31));g=g*g*(3.-2.*g);g*=.65+.35*sin(v*.8-s*.4-time*.9);
+  float f=sin(p.x*9.+p.z*7.+time*(6.+3.*g))*(.012+.016*g);
+  float b=hw*hw*(.03+.36*g);q.xz+=D*b+vec2(-D.y,D.x)*f*hw+D*f*hw*.5;q.y-=b*b*1.25/max(hw,.2);cc*=1.+.30*g*hw;}
+ else{
  float w=sin(p.x*1.6+p.z-time*3.)+.5*sin(p.z*4.+time*5.);
- q.x+=w*(p.y>2.? .065:.045)*(k8.g>15.5?.8:clamp((cc.b-.015)*15.,0.,1.));}
+ q.x+=w*(p.y>2.? .065:.045)*(k8.g>15.5?.8:clamp((cc.b-.015)*15.,0.,1.))*(.35+.9*(.5+.5*sin(p.x*.5+p.z*.2-time*1.3)));}}
 #if PASS==1
  gl_Position=(p.y>top||moving==2)?vec4(3,3,3,1):vec4(sunMat*(q-centre),1.);
 #else
@@ -287,7 +293,7 @@ class Tiles(Batch):
   q=d.reshape(-1,3,9);v=q[:,:,:3].astype(float);c=q[:,0,6:9].astype(float);k=np.floor(c/8);c-=k*8;sway=np.where(k[:,0]+k[:,2]>0,k[:,1]>15,(c[:,1]>1.07*c[:,0])&(c[:,2]<2.01*c[:,1]))
   m=np.floor(v.mean(1)/2.).astype(int);key=np.c_[m[:,1],m[:,2],m[:,0],sway];o=np.lexsort(key.T);key=key[o];v=v[o]
   a=np.r_[0,np.flatnonzero((key[1:]!=key[:-1]).any(1))+1];s.a=a;s.n=np.diff(np.r_[a,len(o)]);s.sway=key[a,3]>0
-  lo=np.minimum.reduceat(v.min(1),a)-.15;hi=np.maximum.reduceat(v.max(1),a)+.15;s.box=np.stack([np.where([i&1,i&2,i&4],hi,lo) for i in range(8)],1);super().__init__(q[o].reshape(-1,9))
+  lo=np.minimum.reduceat(v.min(1),a)-.5;hi=np.maximum.reduceat(v.max(1),a)+.5;s.box=np.stack([np.where([i&1,i&2,i&4],hi,lo) for i in range(8)],1);super().__init__(q[o].reshape(-1,9))
  def render(s,p,see=None,only=None):
   s.array(p)
   k=np.ones(len(s.a),bool) if see is None else see(s.box)
